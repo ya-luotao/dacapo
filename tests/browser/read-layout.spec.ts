@@ -202,18 +202,21 @@ for (const session of [
       window.scrollTo(0, 0);
     }, SAFE_BOTTOM);
     const card = await page.locator(session.card).boundingBox();
-    expect(card!.height).toBeGreaterThanOrEqual(80);
+    // Harmony's compact symbol card is shorter than staff/ear prompts.
+    expect(card!.height).toBeGreaterThanOrEqual(session.name === 'Harmony' ? 64 : 80);
     expect(Math.abs(card!.x + card!.width / 2 - viewport.width / 2)).toBeLessThanOrEqual(2);
-    if (session.sideFeedback) {
-      const feedback = await page.locator(`${session.root} .read-feedback`).boundingBox();
-      expect(feedback!.x).toBeGreaterThanOrEqual(card!.x + card!.width - 1);
-    }
     const pianoKey = await page.locator(`${session.root} .piano`).boundingBox();
     expect(pianoKey!.height).toBeGreaterThanOrEqual(111);
     expect(pianoKey!.height).toBeLessThanOrEqual(113);
     const piano = await page.locator(`${session.root} .piano-scroller`).boundingBox();
     expect(piano!.y + piano!.height).toBeLessThanOrEqual(viewport.height - SAFE_BOTTOM);
     expect(card!.y + card!.height).toBeLessThanOrEqual(piano!.y + 1);
+    if (session.sideFeedback) {
+      const feedback = await page.locator(`${session.root} .read-feedback`).boundingBox();
+      expect(feedback!.x).toBeGreaterThanOrEqual(card!.x + card!.width - 1);
+      // Prompt/result in the side column must stay above the piano (Harmony regressed here).
+      expect(feedback!.y + feedback!.height).toBeLessThanOrEqual(piano!.y + 1);
+    }
     if (session.name === 'Ear') {
       // Waiting prompt needs text width; staff-aspect alone left the card ~230px and clipped Space.
       expect(card!.width).toBeGreaterThanOrEqual(280);

@@ -2603,6 +2603,19 @@ kbd {
     align-self: center;
   }
 
+  .read-session.harmony-session .read-feedback {
+    /* Keep the prompt in the card row; long wrap was painting over the piano. */
+    align-self: start;
+    max-height: 100%;
+    overflow: hidden;
+    padding-top: 0.25rem;
+  }
+
+  .read-session.harmony-session .read-prompt {
+    margin: 0;
+    font-size: 0.9375rem;
+  }
+
   .read-session.ear-session:not(.rhythm-ear-session) .read-keyboard,
   .read-session.harmony-session .read-keyboard {
     grid-row: 3;
@@ -2622,10 +2635,6 @@ kbd {
     grid-row: 5;
   }
 
-  .read-session.harmony-session .harmony-latch {
-    grid-row: 5;
-  }
-
   .read-session.ear-session:not(.rhythm-ear-session) .ear-title {
     font-size: 1.375rem;
   }
@@ -2637,6 +2646,35 @@ kbd {
 
   .read-session.harmony-session .harmony-card {
     min-height: 0;
+    padding-block: 0.5rem 0.375rem;
+  }
+
+  .read-session.harmony-session .harmony-symbol {
+    font-size: clamp(2.75rem, 6vw, 4rem);
+  }
+
+  /*
+   * Latch beside the card (not under the piano). Clamp so the long tip cannot spill onto the keys;
+   * the hold-to-toggle behaviour still works without the full sentence on short screens.
+   */
+  .read-session.harmony-session .harmony-latch {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: start;
+    margin: 0;
+    max-width: none;
+    max-height: 100%;
+    padding-top: 0.25rem;
+    overflow: hidden;
+    font-size: 0.75rem;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+  }
+
+  .read-session.harmony-session .read-keyboard {
+    max-height: 40%;
+    overflow: hidden;
   }
 
   .read-session.note-read-session .read-feedback,
@@ -2710,12 +2748,6 @@ kbd {
     align-self: end;
     margin-block: 0.25rem;
     font-size: 0.75rem;
-  }
-
-  .read-session.harmony-session .harmony-latch {
-    grid-column: 1 / -1;
-    margin-top: 0.25rem;
-    max-width: none;
   }
 
   /* Named theory: one centred stage cell; answer buttons stay inside the stage. */
