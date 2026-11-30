@@ -2528,8 +2528,10 @@ kbd {
   }
 
   .note-read-session .piano {
+    /* Phone landscape (≈375–402px tall) keeps a full 7rem keyboard. */
     height: 7rem;
     max-height: 7rem;
+    min-height: 7rem;
   }
 
   .note-read-session .read-keyboard {
@@ -2538,6 +2540,30 @@ kbd {
     align-self: end;
     margin-block: 0.25rem;
     font-size: 0.75rem;
+  }
+
+  /*
+   * Below ~345px the fixed 7rem piano + min staff no longer fit. Shrink only in that band;
+   * ordinary phone landscape stays on the 7rem keyboard above.
+   */
+  @media (max-height: 21.5rem) {
+    .note-read-session {
+      --staff-w: clamp(
+        7rem,
+        calc((100dvh - 11rem - var(--safe-top) - var(--safe-bottom)) * var(--staff-aspect)),
+        24rem
+      );
+    }
+
+    .note-read-session .piano-scroller {
+      margin-top: 0.25rem;
+    }
+
+    .note-read-session .piano {
+      height: clamp(4.25rem, 22dvh, 7rem);
+      max-height: none;
+      min-height: 0;
+    }
   }
 }
 
