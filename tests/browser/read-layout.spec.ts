@@ -214,6 +214,19 @@ for (const session of [
     const piano = await page.locator(`${session.root} .piano-scroller`).boundingBox();
     expect(piano!.y + piano!.height).toBeLessThanOrEqual(viewport.height - SAFE_BOTTOM);
     expect(card!.y + card!.height).toBeLessThanOrEqual(piano!.y + 1);
+    if (session.name === 'Ear') {
+      // Waiting prompt needs text width; staff-aspect alone left the card ~230px and clipped Space.
+      expect(card!.width).toBeGreaterThanOrEqual(280);
+      const again = page.locator(`${session.root} .ear-again`);
+      await expect(again).toBeVisible();
+      expect(await again.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      expect(await again.evaluate((el) => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
+      const space = await again.locator('kbd').boundingBox();
+      const againBox = await again.boundingBox();
+      expect(space!.y + space!.height).toBeLessThanOrEqual(card!.y + card!.height + 1);
+      expect(space!.x + space!.width).toBeLessThanOrEqual(againBox!.x + againBox!.width + 1);
+      expect(space!.y + space!.height).toBeLessThanOrEqual(piano!.y + 1);
+    }
     const bar = await page.locator(`${session.root} .read-bar`).boundingBox();
     const stop = await page.locator(`${session.root} .read-bar .button`).last().boundingBox();
     expect(bar!.height).toBeLessThanOrEqual(stop!.height + 1);

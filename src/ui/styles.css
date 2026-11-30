@@ -2556,17 +2556,49 @@ kbd {
     max-height: calc(100dvh - 1rem - var(--safe-top) - var(--safe-bottom));
   }
 
+  /* Waiting prompts need text width, not staff-aspect width (~230px was clipping Hear again). */
+  .read-session.ear-session:not(.rhythm-ear-session) {
+    --staff-w: clamp(18rem, 42vw, 26rem);
+  }
+
   .read-session.ear-session:not(.rhythm-ear-session) .read-card,
   .read-session.harmony-session .read-card {
     grid-row: 3;
     align-self: center;
     max-height: 100%;
-    overflow: auto;
     min-height: 0;
+    overflow: visible;
+  }
+
+  .read-session.ear-session:not(.rhythm-ear-session) .ear-card {
+    /* Base ear-card is 12.5rem tall; that forces clipping on phone landscape. */
+    gap: 0.375rem;
+    min-height: 0;
+    padding-block: 0.5rem 0.375rem;
+  }
+
+  .read-session.ear-session:not(.rhythm-ear-session) .ear-state {
+    gap: 0.5rem;
+    min-height: 0;
+  }
+
+  .read-session.ear-session:not(.rhythm-ear-session) .ear-state-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .read-session.ear-session:not(.rhythm-ear-session) .ear-again {
+    flex-wrap: nowrap;
+    width: max-content;
+    max-width: 100%;
+    min-height: 2.25rem;
+    padding: 0.25rem 0.875rem;
+    font-size: 0.875rem;
   }
 
   .read-session.ear-session:not(.rhythm-ear-session) .read-feedback,
   .read-session.harmony-session .read-feedback {
+    grid-column: 3;
     grid-row: 3;
     align-self: center;
   }
@@ -2595,11 +2627,12 @@ kbd {
   }
 
   .read-session.ear-session:not(.rhythm-ear-session) .ear-title {
-    font-size: 1.25rem;
+    font-size: 1.375rem;
   }
 
   .read-session.ear-session:not(.rhythm-ear-session) .ear-task {
     font-size: 0.9375rem;
+    min-height: 0;
   }
 
   .read-session.harmony-session .harmony-card {
@@ -2607,12 +2640,16 @@ kbd {
   }
 
   .read-session.note-read-session .read-feedback,
-  .read-session.ear-session:not(.rhythm-ear-session) .read-feedback,
-  .read-session.harmony-session .read-feedback,
   .read-session.theory-session:not(.is-named) .read-feedback {
     /* Same rows as the card so wrong-answer copy cannot push the piano down. */
     grid-area: 3 / 3 / 5;
     align-self: center;
+    min-height: 0;
+    margin-block: 0.25rem;
+  }
+
+  .read-session.ear-session:not(.rhythm-ear-session) .read-feedback,
+  .read-session.harmony-session .read-feedback {
     min-height: 0;
     margin-block: 0.25rem;
   }
