@@ -108,6 +108,30 @@ test('Read: Japanese wrong answer stays on a 667×375 landscape screen', async (
   await context.close();
 });
 
+test('Read: staff height stays continuous across the 32rem compact boundary', async ({
+  browser,
+}) => {
+  const measure = async (height: number) => {
+    const context = await browser.newContext({
+      viewport: { width: 874, height },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const page = await context.newPage();
+    await page.goto(`${normalURL}/#/read?family=notes&level=L1`);
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    await expect(page.locator('.read-card .grand-staff svg')).toBeVisible();
+    const box = await page.locator('.read-card .grand-staff').boundingBox();
+    await context.close();
+    return box!.height;
+  };
+  const atCompact = await measure(512);
+  const justAbove = await measure(520);
+  // Before continuous chrome this fell from ~288px to ~160px; keep the step small.
+  expect(Math.abs(atCompact - justAbove)).toBeLessThanOrEqual(40);
+  expect(justAbove).toBeGreaterThan(220);
+});
+
 test('Read: phone landscape keeps a 7rem piano; very short landscape still fits', async ({
   browser,
 }) => {
