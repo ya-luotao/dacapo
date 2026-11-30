@@ -166,3 +166,57 @@ test('Read: phone landscape keeps a 7rem piano; very short landscape still fits'
   expect(piano!.y + piano!.height).toBeLessThanOrEqual(short.height - SAFE_BOTTOM);
   await context.close();
 });
+
+for (const session of [
+  {
+    name: 'Ear',
+    path: '/#/ear?family=interval',
+    root: '.ear-session',
+    card: '.ear-card',
+    sideFeedback: true,
+  },
+  {
+    name: 'Theory',
+    path: '/#/read?family=readChord',
+    root: '.theory-session',
+    card: '.theory-card',
+    sideFeedback: true,
+  },
+  {
+    name: 'Harmony',
+    path: '/#/harmony?practice=chords',
+    root: '.harmony-session',
+    card: '.harmony-card',
+    sideFeedback: true,
+  },
+] as const) {
+  test(`${session.name}: piano flashcards fit a 874×402 landscape screen`, async ({ browser }) => {
+    const viewport = { width: 874, height: 402 };
+    const context = await browser.newContext({ viewport, isMobile: true, hasTouch: true });
+    const page = await context.newPage();
+    await page.goto(`${normalURL}${session.path}`);
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    await expect(page.locator(session.root)).toBeVisible();
+    await page.evaluate((inset) => {
+      document.documentElement.style.setProperty('--safe-bottom', `${inset}px`);
+      window.scrollTo(0, 0);
+    }, SAFE_BOTTOM);
+    const card = await page.locator(session.card).boundingBox();
+    expect(card!.height).toBeGreaterThanOrEqual(80);
+    expect(Math.abs(card!.x + card!.width / 2 - viewport.width / 2)).toBeLessThanOrEqual(2);
+    if (session.sideFeedback) {
+      const feedback = await page.locator(`${session.root} .read-feedback`).boundingBox();
+      expect(feedback!.x).toBeGreaterThanOrEqual(card!.x + card!.width - 1);
+    }
+    const pianoKey = await page.locator(`${session.root} .piano`).boundingBox();
+    expect(pianoKey!.height).toBeGreaterThanOrEqual(111);
+    expect(pianoKey!.height).toBeLessThanOrEqual(113);
+    const piano = await page.locator(`${session.root} .piano-scroller`).boundingBox();
+    expect(piano!.y + piano!.height).toBeLessThanOrEqual(viewport.height - SAFE_BOTTOM);
+    expect(card!.y + card!.height).toBeLessThanOrEqual(piano!.y + 1);
+    const bar = await page.locator(`${session.root} .read-bar`).boundingBox();
+    const stop = await page.locator(`${session.root} .read-bar .button`).last().boundingBox();
+    expect(bar!.height).toBeLessThanOrEqual(stop!.height + 1);
+    await context.close();
+  });
+}
