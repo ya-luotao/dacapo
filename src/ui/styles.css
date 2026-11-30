@@ -2556,6 +2556,11 @@ kbd {
     max-height: calc(100dvh - 1rem - var(--safe-top) - var(--safe-bottom));
   }
 
+  /* Harmony side copy is longer; keep a taller content row so latch + prompt are not clipped. */
+  .read-session.harmony-session {
+    grid-template-rows: auto auto minmax(10rem, 1fr) auto;
+  }
+
   /* Waiting prompts need text width, not staff-aspect width (~230px was clipping Hear again). */
   .read-session.ear-session:not(.rhythm-ear-session) {
     --staff-w: clamp(18rem, 42vw, 26rem);
@@ -2604,10 +2609,8 @@ kbd {
   }
 
   .read-session.harmony-session .read-feedback {
-    /* Keep the prompt in the card row; long wrap was painting over the piano. */
-    align-self: start;
-    max-height: 100%;
-    overflow: hidden;
+    align-self: center;
+    min-height: 0;
     padding-top: 0.25rem;
   }
 
@@ -2653,28 +2656,15 @@ kbd {
     font-size: clamp(2.75rem, 6vw, 4rem);
   }
 
-  /*
-   * Latch beside the card (not under the piano). Clamp so the long tip cannot spill onto the keys;
-   * the hold-to-toggle behaviour still works without the full sentence on short screens.
-   */
+  /* Latch beside the card (not under the piano), full tip in the taller content row. */
   .read-session.harmony-session .harmony-latch {
     grid-column: 1;
     grid-row: 3;
-    align-self: start;
+    align-self: center;
     margin: 0;
     max-width: none;
-    max-height: 100%;
     padding-top: 0.25rem;
-    overflow: hidden;
     font-size: 0.75rem;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 4;
-  }
-
-  .read-session.harmony-session .read-keyboard {
-    max-height: 40%;
-    overflow: hidden;
   }
 
   .read-session.note-read-session .read-feedback,
