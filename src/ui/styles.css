@@ -2443,8 +2443,9 @@ kbd {
 }
 
 /* Short landscape screens need room for the music, not the desktop chrome allowance.
-   Keep the card centred, feedback beside it and the touch keyboard shallow; only note flashcards use this
-   layout, since the other sessions sharing .read-session have different controls. */
+   Keep the card centred, keyboard help on the left, feedback on the right, and the touch keyboard
+   shallow; only note flashcards use this layout, since the other sessions sharing .read-session
+   have different controls. */
 @media (orientation: landscape) and (max-height: 32rem) {
   .main:has(.note-read-session) {
     padding-top: calc(0.5rem + var(--safe-top));
@@ -2478,7 +2479,7 @@ kbd {
   }
 
   .note-read-session .read-level {
-    flex: 1 1 0;
+    flex: 0 1 auto;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2504,8 +2505,8 @@ kbd {
   }
 
   .note-read-session .read-feedback {
-    grid-column: 3;
-    grid-row: 3;
+    /* Same rows as the card so wrong-answer copy cannot push the piano down. */
+    grid-area: 3 / 3 / 5;
     align-self: center;
     min-height: 0;
     margin-block: 0.25rem;
@@ -2532,8 +2533,8 @@ kbd {
   }
 
   .note-read-session .read-keyboard {
-    grid-column: 3;
-    grid-row: 4;
+    /* Left of the card, same rows: keeps help off the feedback stack. */
+    grid-area: 3 / 1 / 5;
     align-self: end;
     margin-block: 0.25rem;
     font-size: 0.75rem;

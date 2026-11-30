@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { normalURL } from './servers.ts';
 
+const SAFE_BOTTOM = 21;
+
 for (const viewport of [
   { width: 874, height: 402 },
   { width: 844, height: 390 },
@@ -16,10 +18,10 @@ for (const viewport of [
     const staff = page.locator('.read-card .grand-staff');
     await expect(staff.locator('svg')).toBeVisible();
     // Starting from the setup may retain its scroll offset; measure the layout at its top.
-    await page.evaluate(() => {
-      document.documentElement.style.setProperty('--safe-bottom', '21px');
+    await page.evaluate((inset) => {
+      document.documentElement.style.setProperty('--safe-bottom', `${inset}px`);
       window.scrollTo(0, 0);
-    });
+    }, SAFE_BOTTOM);
     const expectLayout = async () => {
       // Wrong answers briefly nudge the card; check its resting layout after that animation.
       await page.locator('.read-card').evaluate(async (card) => {
@@ -34,7 +36,8 @@ for (const viewport of [
       const card = await page.locator('.read-card').boundingBox();
       expect(feedback!.x).toBeGreaterThanOrEqual(card!.x + card!.width);
       const piano = await page.locator('.piano-scroller').boundingBox();
-      expect(piano!.y + piano!.height).toBeLessThanOrEqual(viewport.height);
+      // Piano must clear the simulated home-indicator inset, not only the raw viewport edge.
+      expect(piano!.y + piano!.height).toBeLessThanOrEqual(viewport.height - SAFE_BOTTOM);
       const stop = await page.getByRole('button', { name: 'Stop', exact: true }).boundingBox();
       expect(stop!.y).toBeGreaterThanOrEqual(0);
       const bar = await page.locator('.read-bar').boundingBox();
@@ -42,6 +45,13 @@ for (const viewport of [
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         viewport.width,
       );
+      // Card count stays beside the level name, not beside the hint toggle.
+      const level = await page.locator('.read-level').boundingBox();
+      const count = await page.locator('.read-count').first().boundingBox();
+      const hint = await page.locator('.read-bar .check').boundingBox();
+      expect(count!.x).toBeGreaterThan(level!.x);
+      expect(count!.x + count!.width).toBeLessThan(hint!.x);
+      expect(count!.x - (level!.x + level!.width)).toBeLessThan(48);
     };
     await expectLayout();
     // Force overflow independently of the host's system-font metrics (macOS vs Linux CI).
@@ -67,3 +77,33 @@ for (const viewport of [
     await context.close();
   });
 }
+
+test('Read: Japanese wrong answer stays on a 667×375 landscape screen', async ({ browser }) => {
+  const viewport = { width: 667, height: 375 };
+  const context = await browser.newContext({
+    viewport,
+    isMobile: true,
+    hasTouch: true,
+    locale: 'ja-JP',
+  });
+  const page = await context.newPage();
+  await page.goto(`${normalURL}/?lang=ja#/read?family=notes&level=L1`);
+  await page.getByRole('button', { name: '開始', exact: true }).click();
+  await expect(page.locator('.read-card .grand-staff svg')).toBeVisible();
+  await page.evaluate((inset) => {
+    document.documentElement.style.setProperty('--safe-bottom', `${inset}px`);
+    window.scrollTo(0, 0);
+  }, SAFE_BOTTOM);
+  await page.locator('.piano [data-midi="69"]').click();
+  await expect(page.locator('.read-card')).toHaveClass(/is-wrong/);
+  await expect(page.locator('.read-target')).toBeVisible();
+  await page.locator('.read-card').evaluate(async (card) => {
+    await Promise.all(card.getAnimations().map((animation) => animation.finished));
+  });
+  const piano = await page.locator('.piano-scroller').boundingBox();
+  expect(piano!.y + piano!.height).toBeLessThanOrEqual(viewport.height - SAFE_BOTTOM);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(
+    viewport.height,
+  );
+  await context.close();
+});
