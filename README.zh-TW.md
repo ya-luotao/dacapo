@@ -9,6 +9,10 @@ dacapo 是一個開放原始碼的鋼琴練習網頁應用程式，搭配 MIDI �
 
 **線上試用：** [playdacapo.com](https://playdacapo.com/)——不用安裝，也不用註冊。
 
+<p>
+  <img src="docs/images/read-zh-TW.webp" alt="大譜表上的一張識譜卡片：低音譜表上一個音，下方是鋼琴鍵盤" width="60%">
+</p>
+
 ## 功能
 
 - **入門基礎**：十五堂給初學者的短課：鍵盤、五線譜、地標音、節奏、升降記號、大調音階、坐姿手型，以及附點、連結線、三連音、小調、強弱奏法、踏板、裝飾音、和弦，還有怎麼練琴、風格與曲式，配有可以動手彈的圖示和收尾的練習。每一課學完，可以直接進入它對應的練習（合適的等級、音階或樂曲）；各項練習也會告訴新手該先看哪一課；學完的課會打勾，登入後在你的各個裝置上都看得到。課程和內建樂曲也各有自己的網址，不必打開 app 就能讀：[playdacapo.com/zh-tw/learn/](https://playdacapo.com/zh-tw/learn/) 和 [playdacapo.com/zh-tw/pieces/](https://playdacapo.com/zh-tw/pieces/)。

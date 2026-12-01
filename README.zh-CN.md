@@ -10,7 +10,7 @@ _Da capo_——“从头开始”。
 **[打开 playdacapo.com →](https://playdacapo.com/zh-cn/)** 电脑上的 Chrome 或 Edge，用 USB 连接 MIDI 键盘，或者直接用电脑键盘。无需安装，无需注册。
 
 <p>
-  <img src="docs/images/read.webp" alt="大谱表上的一张识谱卡片：低音谱表上一个音，下方是钢琴键盘" width="32%">
+  <img src="docs/images/read-zh-CN.webp" alt="大谱表上的一张识谱卡片：低音谱表上一个音，下方是钢琴键盘" width="32%">
   <img src="docs/images/pieces-rhythm-sheet.webp" alt="节奏模式弹完《欢乐颂》后：多少个音合拍，以及每个音的图表" width="32%">
   <img src="docs/images/heatmap-staff.webp" alt="大谱表上的薄弱音热力图，以及其中一个音的详情" width="32%">
 </p>
