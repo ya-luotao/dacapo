@@ -2444,8 +2444,9 @@ kbd {
 
 /*
  * Landscape note sessions: chrome grows with viewport height so staff size does not cliff when the
- * compact grid turns off at 32rem. Floor 14rem keeps phone landscape (≈375–402px) unchanged;
- * 45dvh only rises above that past ~498px, up to the desktop 22.5rem.
+ * compact grid turns off. Floor 14rem keeps phone landscape (≈375–402px) unchanged; 45dvh only
+ * rises above that past ~498px, and saturates at the desktop 22.5rem once height reaches 50rem
+ * (800px) — the same height where the compact grid hands off to the vertical stack.
  */
 @media (orientation: landscape) {
   .note-read-session {
@@ -2453,11 +2454,10 @@ kbd {
   }
 }
 
-/* Short landscape screens need room for the music, not the desktop chrome allowance.
-   Keep the card centred, keyboard help on the left, feedback on the right, and the touch keyboard
-   shallow; only note flashcards use this layout, since the other sessions sharing .read-session
-   have different controls. */
-@media (orientation: landscape) and (max-height: 32rem) {
+/* Short and mid landscape: keep the compact stand until --read-chrome reaches 22.5rem (50rem /
+   800px). Handing off earlier left the desktop stack with under-reported chrome and overflowed
+   the piano. Card centred, keyboard help left, feedback right; only note flashcards use this. */
+@media (orientation: landscape) and (max-height: 50rem) {
   .main:has(.note-read-session) {
     padding-top: calc(0.5rem + var(--safe-top));
     padding-bottom: calc(0.5rem + var(--safe-bottom));

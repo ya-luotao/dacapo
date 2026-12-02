@@ -108,7 +108,7 @@ test('Read: Japanese wrong answer stays on a 667×375 landscape screen', async (
   await context.close();
 });
 
-test('Read: staff height stays continuous across the 32rem compact boundary', async ({
+test('Read: staff height stays continuous and piano fits mid landscape heights', async ({
   browser,
 }) => {
   const measure = async (height: number) => {
@@ -121,15 +121,25 @@ test('Read: staff height stays continuous across the 32rem compact boundary', as
     await page.goto(`${normalURL}/#/read?family=notes&level=L1`);
     await page.getByRole('button', { name: 'Start', exact: true }).click();
     await expect(page.locator('.read-card .grand-staff svg')).toBeVisible();
-    const box = await page.locator('.read-card .grand-staff').boundingBox();
+    await page.evaluate((inset) => {
+      document.documentElement.style.setProperty('--safe-bottom', `${inset}px`);
+      window.scrollTo(0, 0);
+    }, SAFE_BOTTOM);
+    const staff = await page.locator('.read-card .grand-staff').boundingBox();
+    const piano = await page.locator('.piano-scroller').boundingBox();
     await context.close();
-    return box!.height;
+    return { staffHeight: staff!.height, pianoBottom: piano!.y + piano!.height };
   };
-  const atCompact = await measure(512);
-  const justAbove = await measure(520);
-  // Before continuous chrome this fell from ~288px to ~160px; keep the step small.
-  expect(Math.abs(atCompact - justAbove)).toBeLessThanOrEqual(40);
-  expect(justAbove).toBeGreaterThan(220);
+  const at512 = await measure(512);
+  const at520 = await measure(520);
+  // Before continuous chrome + raised compact handoff this fell from ~288px to ~160px.
+  expect(Math.abs(at512.staffHeight - at520.staffHeight)).toBeLessThanOrEqual(40);
+  expect(at520.staffHeight).toBeGreaterThan(220);
+  // Mid band used to under-report --read-chrome on the desktop stack and push the piano out.
+  for (const height of [520, 600, 700] as const) {
+    const { pianoBottom } = height === 520 ? at520 : await measure(height);
+    expect(pianoBottom).toBeLessThanOrEqual(height - SAFE_BOTTOM);
+  }
 });
 
 test('Read: phone landscape keeps a 7rem piano; very short landscape still fits', async ({
