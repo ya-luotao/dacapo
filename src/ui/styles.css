@@ -2443,9 +2443,10 @@ kbd {
 }
 
 /*
- * Landscape Read sessions: chrome grows with viewport height so staff size does not cliff when a
- * compact grid turns off at 32rem. Floor 14rem keeps phone landscape (≈375–402px) unchanged;
- * 45dvh only rises above that past ~498px, up to the desktop 22.5rem.
+ * Landscape Read sessions: chrome grows with viewport height so staff size does not cliff when the
+ * compact grid turns off. Floor 14rem keeps phone landscape (≈375–402px) unchanged; 45dvh only
+ * rises above that past ~498px, and saturates at the desktop 22.5rem once height reaches 50rem
+ * (800px) — the same height where the compact grid hands off to the vertical stack.
  */
 @media (orientation: landscape) {
   .read-session {
@@ -2454,11 +2455,13 @@ kbd {
 }
 
 /*
- * Short landscape: shared bar/padding for every .read-session, then a centred card + side feedback
- * grid for piano flashcard sessions (notes, ear-by-key, harmony chords, theory-by-key). Rhythm,
- * sight, rhythm-ear and improv keep their own chrome and only take the shared bar rules.
+ * Short and mid landscape: keep the compact stand until --read-chrome reaches 22.5rem (50rem /
+ * 800px). Handing off earlier left the desktop stack with under-reported chrome and overflowed
+ * the piano. Shared bar/padding for every .read-session; centred card + side feedback for piano
+ * flashcards (notes, ear-by-key, harmony chords, theory-by-key). Rhythm, sight, rhythm-ear and
+ * improv keep their own chrome and only take the shared bar rules.
  */
-@media (orientation: landscape) and (max-height: 32rem) {
+@media (orientation: landscape) and (max-height: 50rem) {
   .main:has(.read-session) {
     padding-top: calc(0.5rem + var(--safe-top));
     padding-bottom: calc(0.5rem + var(--safe-bottom));
@@ -2619,8 +2622,7 @@ kbd {
     font-size: 0.9375rem;
   }
 
-  .read-session.ear-session:not(.rhythm-ear-session) .read-keyboard,
-  .read-session.harmony-session .read-keyboard {
+  .read-session.ear-session:not(.rhythm-ear-session) .read-keyboard {
     grid-row: 3;
   }
 
@@ -2656,14 +2658,26 @@ kbd {
     font-size: clamp(2.75rem, 6vw, 4rem);
   }
 
-  /* Latch beside the card (not under the piano), full tip in the taller content row. */
-  .read-session.harmony-session .harmony-latch {
+  /*
+   * Latch + keyboard help share one left-column flow so long copy (e.g. Japanese) cannot overlap.
+   * Both used to sit in grid-row 3 with different align-self and collided by ~20–30px.
+   */
+  .read-session.harmony-session .harmony-side-help {
     grid-column: 1;
     grid-row: 3;
-    align-self: center;
+    align-self: end;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-block: 0.25rem;
+    max-width: none;
+  }
+
+  .read-session.harmony-session .harmony-latch,
+  .read-session.harmony-session .read-keyboard {
     margin: 0;
     max-width: none;
-    padding-top: 0.25rem;
+    padding-top: 0;
     font-size: 0.75rem;
   }
 
@@ -2732,8 +2746,7 @@ kbd {
     font-size: 0.75rem;
   }
 
-  .read-session.ear-session:not(.rhythm-ear-session) .read-keyboard,
-  .read-session.harmony-session .read-keyboard {
+  .read-session.ear-session:not(.rhythm-ear-session) .read-keyboard {
     grid-column: 1;
     align-self: end;
     margin-block: 0.25rem;
@@ -2752,48 +2765,88 @@ kbd {
     );
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    /* Bar + progress + main padding; no piano (hidden below). */
+    max-height: calc(100dvh - 1rem - var(--safe-top) - var(--safe-bottom));
   }
 
   .read-session.theory-session.is-named .read-bar,
   .read-session.theory-session.is-named .read-progress,
-  .read-session.theory-session.is-named .theory-stage,
-  .read-session.theory-session.is-named .piano-scroller {
+  .read-session.theory-session.is-named .theory-stage {
     grid-column: 1;
     width: 100%;
   }
 
+  /*
+   * Answering by name suspends the keyboard; hide the unused piano and put the answer buttons
+   * beside the card (width is plentiful; height is not) so feedback and .theory-names stay in view.
+   */
+  .read-session.theory-session.is-named .piano-scroller {
+    display: none;
+  }
+
   .read-session.theory-session.is-named .theory-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(1rem, 2.5vw, 2rem);
     min-height: 0;
-    max-height: calc(100dvh - 12rem - var(--safe-top) - var(--safe-bottom));
+    max-height: none;
     overflow: auto;
   }
 
-  .read-session.theory-session.is-named .theory-names {
-    width: min(100%, 36rem);
-    margin-bottom: 0.5rem;
+  .read-session.theory-session.is-named .theory-main {
+    flex: none;
+    margin-inline: 0;
   }
 
-  .read-session.theory-session.is-named .piano {
-    height: 7rem;
-    max-height: 7rem;
-    min-height: 7rem;
+  .read-session.theory-session.is-named .theory-card {
+    padding-bottom: 1.5rem;
+  }
+
+  .read-session.theory-session.is-named .read-feedback {
+    min-height: 0;
+    margin-block: 0.25rem;
+  }
+
+  .read-session.theory-session.is-named .theory-names {
+    flex: 0 1 26rem;
+    align-self: center;
+    width: auto;
+    max-width: 28rem;
+    margin: 0;
+    gap: 0.5rem;
+  }
+
+  .read-session.theory-session.is-named .theory-names.is-chord {
+    flex-basis: 28rem;
+  }
+
+  .read-session.theory-session.is-named .theory-row-label {
+    margin-bottom: 0.25rem;
+  }
+
+  .read-session.theory-session.is-named .theory-buttons {
+    gap: 0.375rem;
   }
 
   /*
    * Below ~345px the fixed 7rem piano + min staff no longer fit. Shrink only in that band;
    * ordinary phone landscape stays on the 7rem keyboard above.
+   * Match :not(.is-named) / .is-named specificity so these win over the 7rem piano locks above,
+   * and over later .theory-session.is-one-staff --staff-w.
    */
   @media (max-height: 21.5rem) {
     .read-session.note-read-session,
     .read-session.ear-session:not(.rhythm-ear-session),
     .read-session.harmony-session,
-    .read-session.theory-session {
+    .read-session.theory-session:not(.is-named),
+    .read-session.theory-session.is-named {
       --read-chrome: 11rem;
     }
 
     .read-session.note-read-session,
-    .read-session.ear-session:not(.rhythm-ear-session),
-    .read-session.theory-session {
+    .read-session.theory-session:not(.is-named),
+    .read-session.theory-session.is-one-staff:not(.is-named) {
       --staff-w: clamp(
         7rem,
         calc(
@@ -2803,6 +2856,20 @@ kbd {
       );
     }
 
+    /* Named: smaller staff so the answer column can sit beside it on ~320px-tall screens. */
+    .read-session.theory-session.is-named {
+      --staff-w: clamp(
+        6rem,
+        calc((100dvh - 8rem - var(--safe-top) - var(--safe-bottom)) * var(--staff-aspect)),
+        14rem
+      );
+    }
+
+    /* Keep Ear waiting-card text width; do not fall back to staff-aspect. */
+    .read-session.ear-session:not(.rhythm-ear-session) {
+      --staff-w: clamp(14rem, 42vw, 22rem);
+    }
+
     .read-session.harmony-session {
       --staff-w: clamp(8rem, 36dvh, 18rem);
     }
@@ -2810,17 +2877,64 @@ kbd {
     .read-session.note-read-session .piano-scroller,
     .read-session.ear-session:not(.rhythm-ear-session) .piano-scroller,
     .read-session.harmony-session .piano-scroller,
-    .read-session.theory-session .piano-scroller {
+    .read-session.theory-session:not(.is-named) .piano-scroller {
       margin-top: 0.25rem;
     }
 
     .read-session.note-read-session .piano,
     .read-session.ear-session:not(.rhythm-ear-session) .piano,
     .read-session.harmony-session .piano,
-    .read-session.theory-session .piano {
+    .read-session.theory-session:not(.is-named) .piano {
       height: clamp(4.25rem, 22dvh, 7rem);
       max-height: none;
       min-height: 0;
+    }
+
+    .read-session.theory-session.is-named .theory-stage {
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .read-session.theory-session.is-named .theory-card {
+      padding-block: 0.25rem 0.75rem;
+    }
+
+    .read-session.theory-session.is-named .read-feedback {
+      margin-block: 0.125rem;
+    }
+
+    .read-session.theory-session.is-named .read-prompt,
+    .read-session.theory-session.is-named .read-result {
+      font-size: 0.875rem;
+    }
+
+    .read-session.theory-session.is-named .theory-names {
+      flex-basis: min(18rem, 48vw);
+      max-width: min(20rem, 52vw);
+      gap: 0.25rem;
+    }
+
+    .read-session.theory-session.is-named .theory-row-label {
+      margin-bottom: 0.125rem;
+      font-size: 0.75rem;
+    }
+
+    .read-session.theory-session.is-named .theory-buttons {
+      gap: 0.25rem;
+    }
+
+    .read-session.theory-session.is-named .theory-name {
+      min-height: 1.75rem;
+      padding-block: 0.125rem;
+      font-size: 0.8125rem;
+    }
+
+    .read-session.theory-session.is-named .theory-name kbd {
+      display: none;
+    }
+
+    .read-session.theory-session.is-named .theory-roots .theory-name {
+      font-size: 1rem;
     }
   }
 }
@@ -3920,10 +4034,14 @@ kbd {
   --read-chrome: 28.5rem;
 }
 
-/* Landscape: ease chrome down with height so short screens keep a readable staff. */
+/*
+ * Landscape: grow chrome with height and saturate at the desktop 28.5rem once height reaches
+ * 50rem (800px), matching the compact-grid handoff. 57dvh hits 28.5rem at that height; the old
+ * 50dvh curve stayed under the cap until 912px and left mid landscape under-sized.
+ */
 @media (orientation: landscape) {
   .theory-session {
-    --read-chrome: clamp(16rem, 50dvh, 28.5rem);
+    --read-chrome: clamp(16rem, 57dvh, 28.5rem);
   }
 }
 
@@ -4268,8 +4386,7 @@ kbd {
 }
 
 /* Under the keyboard, in its column: how the screen's keys hold, and the computer keyboard's. */
-.harmony-latch,
-.harmony-session .read-keyboard {
+.harmony-side-help {
   max-width: 46rem;
   margin-inline: auto;
 }
