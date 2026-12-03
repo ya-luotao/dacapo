@@ -177,8 +177,10 @@ export function ChordsSession({ session, controller, onHint }: ChordsSessionProp
         wrong={wrong}
         keyClasses={keyClasses}
       />
-      <p className="help harmony-latch">{t('harmony.latch')}</p>
-      <KeyboardLine />
+      <div className="harmony-side-help">
+        <p className="help harmony-latch">{t('harmony.latch')}</p>
+        <KeyboardLine />
+      </div>
     </section>
   );
 }
