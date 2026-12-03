@@ -111,7 +111,7 @@ test('Read: Japanese wrong answer stays on a 667×375 landscape screen', async (
 test('Read: staff height stays continuous and piano fits mid landscape heights', async ({
   browser,
 }) => {
-  const measure = async (height: number) => {
+  const measure = async (height: number, inset = SAFE_BOTTOM) => {
     const context = await browser.newContext({
       viewport: { width: 874, height },
       isMobile: true,
@@ -121,24 +121,76 @@ test('Read: staff height stays continuous and piano fits mid landscape heights',
     await page.goto(`${normalURL}/#/read?family=notes&level=L1`);
     await page.getByRole('button', { name: 'Start', exact: true }).click();
     await expect(page.locator('.read-card .grand-staff svg')).toBeVisible();
-    await page.evaluate((inset) => {
-      document.documentElement.style.setProperty('--safe-bottom', `${inset}px`);
+    await page.evaluate((bottom) => {
+      document.documentElement.style.setProperty('--safe-bottom', `${bottom}px`);
       window.scrollTo(0, 0);
-    }, SAFE_BOTTOM);
+    }, inset);
     const staff = await page.locator('.read-card .grand-staff').boundingBox();
     const piano = await page.locator('.piano-scroller').boundingBox();
     await context.close();
     return { staffHeight: staff!.height, pianoBottom: piano!.y + piano!.height };
   };
-  const at512 = await measure(512);
-  const at520 = await measure(520);
-  // Before continuous chrome + raised compact handoff this fell from ~288px to ~160px.
-  expect(Math.abs(at512.staffHeight - at520.staffHeight)).toBeLessThanOrEqual(40);
-  expect(at520.staffHeight).toBeGreaterThan(220);
-  // Mid band used to under-report --read-chrome on the desktop stack and push the piano out.
-  for (const height of [520, 600, 700] as const) {
-    const { pianoBottom } = height === 520 ? at520 : await measure(height);
+  // Continuous across the 36rem (576px) compact-to-desktop handoff, with and without a safe inset.
+  const at576 = await measure(576);
+  const at584 = await measure(584);
+  expect(Math.abs(at576.staffHeight - at584.staffHeight)).toBeLessThanOrEqual(40);
+  expect(at584.staffHeight).toBeGreaterThan(170);
+  const at576Desktop = await measure(576, 0);
+  const at584Desktop = await measure(584, 0);
+  expect(Math.abs(at576Desktop.staffHeight - at584Desktop.staffHeight)).toBeLessThanOrEqual(40);
+  expect(at584Desktop.staffHeight).toBeGreaterThan(190);
+  // Piano stays inside the viewport across the compact/desktop transition and mid heights.
+  for (const height of [520, 584, 600, 700] as const) {
+    const { pianoBottom } = height === 584 ? at584 : await measure(height);
     expect(pianoBottom).toBeLessThanOrEqual(height - SAFE_BOTTOM);
+  }
+});
+
+test('Read & Named Theory: laptop viewports keep the desktop layout', async ({ browser }) => {
+  for (const viewport of [
+    { width: 1280, height: 700 },
+    { width: 1280, height: 768 },
+    { width: 1280, height: 800 },
+  ]) {
+    const context = await browser.newContext({ viewport });
+    const page = await context.newPage();
+    await page.goto(`${normalURL}/#/read?family=notes&level=L1`);
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    const staff = page.locator('.read-card .grand-staff');
+    await expect(staff.locator('svg')).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const card = await page.locator('.read-card').boundingBox();
+    const feedback = await page.locator('.read-feedback').boundingBox();
+    const staffBox = await staff.boundingBox();
+    const scroller = await page.locator('.piano-scroller').boundingBox();
+    const piano = await page.locator('.piano-scroller .piano').boundingBox();
+    // Vertical desktop stack: feedback sits below the card, not in a phone-landscape side column.
+    expect(feedback!.y).toBeGreaterThanOrEqual(card!.y + card!.height - 1);
+    expect(scroller!.y + scroller!.height).toBeLessThanOrEqual(viewport.height);
+    expect(piano!.width).toBeGreaterThanOrEqual(scroller!.width - 1);
+    if (viewport.height === 800) {
+      expect(staffBox!.height).toBeGreaterThanOrEqual(420);
+    }
+    await context.close();
+  }
+
+  for (const viewport of [
+    { width: 1280, height: 768 },
+    { width: 1280, height: 800 },
+  ]) {
+    const context = await browser.newContext({ viewport });
+    const page = await context.newPage();
+    await page.goto(`${normalURL}/#/read?family=readChord`);
+    await page.getByRole('radio', { name: 'Name it', exact: true }).click();
+    await page.getByRole('button', { name: 'Start', exact: true }).click();
+    const root = page.locator('.theory-session.is-named');
+    await expect(root).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const piano = root.locator('.piano-scroller');
+    await expect(piano).toBeVisible();
+    const box = await piano.boundingBox();
+    expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height);
+    await context.close();
   }
 });
 

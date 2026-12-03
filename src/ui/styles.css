@@ -1957,6 +1957,17 @@ kbd {
   );
 }
 
+/* Touch keyboards use wider keys (--white-min: 30px), so cap their height and reserve the extra chrome. */
+@media (pointer: coarse) {
+  .read-session {
+    --read-chrome: 24rem;
+  }
+
+  .read-session .piano {
+    max-height: 8.5rem;
+  }
+}
+
 .main:has(.read-session) {
   padding-top: 1rem;
 }
@@ -2443,25 +2454,23 @@ kbd {
 }
 
 /*
- * Landscape Read sessions: chrome grows with viewport height so staff size does not cliff when the
- * compact grid turns off. Floor 14rem keeps phone landscape (≈375–402px) unchanged; 45dvh only
- * rises above that past ~498px, and saturates at the desktop 22.5rem once height reaches 50rem
- * (800px) — the same height where the compact grid hands off to the vertical stack.
+ * Short landscape: keep the compact stand strictly for short screens (<= 36rem / 576px) so
+ * standard laptop viewports (e.g. 1280×700–800) keep the desktop vertical stack and Named Theory
+ * piano. Capping --staff-w at 15.5rem matches the desktop staff height right above 36rem, avoiding
+ * a height cliff at the handoff without changing desktop --read-chrome.
+ * Shared bar/padding for every .read-session; centred card + side feedback for piano flashcards
+ * (notes, ear-by-key, harmony chords, theory-by-key). Rhythm, sight, rhythm-ear and improv keep
+ * their own chrome and only take the shared bar rules.
  */
-@media (orientation: landscape) {
+@media (orientation: landscape) and (max-height: 36rem) {
   .read-session {
-    --read-chrome: clamp(14rem, 45dvh, 22.5rem);
+    --read-chrome: 14rem;
   }
-}
 
-/*
- * Short and mid landscape: keep the compact stand until --read-chrome reaches 22.5rem (50rem /
- * 800px). Handing off earlier left the desktop stack with under-reported chrome and overflowed
- * the piano. Shared bar/padding for every .read-session; centred card + side feedback for piano
- * flashcards (notes, ear-by-key, harmony chords, theory-by-key). Rhythm, sight, rhythm-ear and
- * improv keep their own chrome and only take the shared bar rules.
- */
-@media (orientation: landscape) and (max-height: 50rem) {
+  .read-session.theory-session {
+    --read-chrome: 16rem;
+  }
+
   .main:has(.read-session) {
     padding-top: calc(0.5rem + var(--safe-top));
     padding-bottom: calc(0.5rem + var(--safe-bottom));
@@ -2506,7 +2515,7 @@ kbd {
       calc(
         (100dvh - var(--read-chrome) - var(--safe-top) - var(--safe-bottom)) * var(--staff-aspect)
       ),
-      24rem
+      15.5rem
     );
     display: grid;
     grid-template-columns:
@@ -2731,7 +2740,8 @@ kbd {
   .read-session.ear-session:not(.rhythm-ear-session) .piano,
   .read-session.harmony-session .piano,
   .read-session.theory-session:not(.is-named) .piano {
-    /* Phone landscape (≈375–402px tall) keeps a full 7rem keyboard. */
+    /* Phone landscape (≈375–402px tall) keeps a full 7rem keyboard; fill wide scrollers too. */
+    width: 100%;
     height: 7rem;
     max-height: 7rem;
     min-height: 7rem;
@@ -2761,7 +2771,7 @@ kbd {
       calc(
         (100dvh - var(--read-chrome) - var(--safe-top) - var(--safe-bottom)) * var(--staff-aspect)
       ),
-      24rem
+      15.5rem
     );
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -4032,17 +4042,6 @@ kbd {
  */
 .theory-session {
   --read-chrome: 28.5rem;
-}
-
-/*
- * Landscape: grow chrome with height and saturate at the desktop 28.5rem once height reaches
- * 50rem (800px), matching the compact-grid handoff. 57dvh hits 28.5rem at that height; the old
- * 50dvh curve stayed under the cap until 912px and left mid landscape under-sized.
- */
-@media (orientation: landscape) {
-  .theory-session {
-    --read-chrome: clamp(16rem, 57dvh, 28.5rem);
-  }
 }
 
 .theory-card {
