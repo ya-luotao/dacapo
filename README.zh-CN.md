@@ -5,15 +5,17 @@
 
 _Da capo_——“从头开始”。
 
-**在真正的乐谱上，用 MIDI 键盘练钢琴。** dacapo 在大谱表上练识谱，为每次作答计时，哪些音、哪几小节、哪条音阶让你慢下来，就多练哪些。它在浏览器里运行，免费开源，数据保存在你自己的设备上。
+**看懂谱，找对键。** 跟着白猫教练 Ruby，从大谱表上的第一个音练到整首曲子。可以接上 MIDI 键盘，也可以用电脑键盘或直接点屏幕上的琴键。dacapo 免费开源，练习记录默认保存在你的设备上。
 
-**[打开 playdacapo.com →](https://playdacapo.com/zh-cn/)** 电脑上的 Chrome 或 Edge，用 USB 连接 MIDI 键盘，或者直接用电脑键盘。无需安装，无需注册。
+**[和 Ruby 一起弹 →](https://playdacapo.com/?lang=zh-CN)** 无需安装，无需注册。
 
-<p>
-  <img src="docs/images/read-zh-CN.webp" alt="大谱表上的一张识谱卡片：低音谱表上一个音，下方是钢琴键盘" width="32%">
-  <img src="docs/images/pieces-rhythm-sheet.webp" alt="节奏模式弹完《欢乐颂》后：多少个音合拍，以及每个音的图表" width="32%">
-  <img src="docs/images/heatmap-staff.webp" alt="大谱表上的薄弱音热力图，以及其中一个音的详情" width="32%">
-</p>
+[![Ruby 坐在三角钢琴上，下方是五线谱和可以弹奏的琴键](docs/images/ruby-home-zh-CN.webp)](https://playdacapo.com/?lang=zh-CN)
+
+## 先弹三个音
+
+第一次打开首页，点「考考我」，照着谱一个一个弹。用电脑键盘的话，依次按 **D、G、A**。最后一个音弹对后，听听这三个音一起响起来的声音，这就是 C 大三和弦。
+
+打开[认识键盘](https://playdacapo.com/?lang=zh-CN#/learn/keyboard)，点「跟 Ruby 一起练」。找不到琴键时，点「给我提示」，Ruby 会标出位置，等你自己弹。练识谱时，她会提醒你往高音还是低音找，练完还会挑出值得再练的错音。累计练满一分钟，回首页点「Ruby」，就能给她戴上小雏菊。摸摸她，还能听见呼噜声。
 
 ## 能做什么
 
@@ -23,7 +25,7 @@ _Da capo_——“从头开始”。
 - **练耳与和声**：靠耳朵辨认音程、和弦、旋律和节奏；照和弦记号弹和弦；任意调的和弦进行；跟着伴奏即兴。
 - **计划与记录**：十五节入门课，按你自己的记录排出的当天计划，薄弱音热力图，练习记录，以及老师可以用链接布置的作业。
 
-全部功能，按练习分项：[docs/FEATURES.zh-CN.md](docs/FEATURES.zh-CN.md)。
+看看[节奏练习小结](docs/images/pieces-rhythm-sheet.webp)、[薄弱音热力图](docs/images/heatmap-staff.webp)和[完整功能介绍](docs/FEATURES.zh-CN.md)。
 
 ## 原则
 
@@ -49,7 +51,7 @@ _Da capo_——“从头开始”。
 
 ## 状态
 
-版本 0.2.0。以上功能都已完成、经过测试并已上线；每个版本的内容见 [CHANGELOG.md](CHANGELOG.md)。已知的限制：
+版本 0.2.0。已发布的更新见 [CHANGELOG.md](CHANGELOG.md)。已知的限制：
 
 - 力度、踏板和按键时长的评判使用暂定阈值，等用真实乐器录下的演奏来确定。
 - 日语、韩语和繁体中文文本还在等母语者审阅。

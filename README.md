@@ -9,18 +9,23 @@
 
 _Da capo_ — "from the beginning."
 
-**Piano practice with a MIDI keyboard, on real notation.** dacapo drills reading on the grand
-staff, times every answer, and keeps practising the notes, bars and scales that slow you down.
-It runs in the browser, is free and open source, and keeps your data on your own device.
+**Read the staff. Find the key.** Practise piano with real sheet music and Ruby, the white cat
+who coaches you as you play. Use a MIDI keyboard, your computer keys or the on-screen piano.
+dacapo is free and open source. Your practice stays on your device unless you choose to sync it.
 
-**[Open playdacapo.com →](https://playdacapo.com/)** Chrome or Edge on a computer, with a MIDI
-keyboard over USB or your computer keys. Nothing to install, no account.
+**[Play with Ruby →](https://playdacapo.com/)** No installation or account needed.
 
-<p>
-  <img src="docs/images/read.webp" alt="A flashcard on the grand staff: one note in the bass clef, with the piano keyboard below" width="32%">
-  <img src="docs/images/pieces-rhythm-sheet.webp" alt="Ode to Joy after a run in rhythm mode, with how many notes came in time and a chart of every note" width="32%">
-  <img src="docs/images/heatmap-staff.webp" alt="The weakness heatmap on the grand staff, with the details of one note" width="32%">
-</p>
+[![Ruby perched on a grand piano above the first note and a playable keyboard](docs/images/ruby-home.webp)](https://playdacapo.com/)
+
+## Try your first three notes
+
+Choose **Quiz me** on your first visit. Play the three notes one at a time, then listen to them
+ring together as a C major chord. On a computer, press **D**, **G**, then **A**.
+
+Open [the keyboard lesson](https://playdacapo.com/#/learn/keyboard) and choose **Practise with Ruby**.
+If you get stuck, **Show me** marks a key without answering for you. In reading practice, Ruby
+shows you which way to move and suggests a missed note to revisit. After a minute of active
+practice, open **Ruby** on the home screen to give her a daisy. Pet her to hear her purr.
 
 ## What it does
 
@@ -37,7 +42,8 @@ keyboard over USB or your computer keys. Nothing to install, no account.
 - **A plan and a record.** Fifteen lessons for beginners, a plan for the day made from your own
   records, a weakness heatmap, a practice log, and assignments a teacher can send as a link.
 
-Everything, practice by practice: [docs/FEATURES.md](docs/FEATURES.md).
+See [a rhythm review](docs/images/pieces-rhythm-sheet.webp), [a note heatmap](docs/images/heatmap-staff.webp)
+or the [full feature guide](docs/FEATURES.md).
 
 ## Principles
 
@@ -75,8 +81,7 @@ It has a mechanical-style pendulum, works offline and keeps ticking with the scr
 
 ## Status
 
-Version 0.2.0. Everything above is built, tested and live; [CHANGELOG.md](CHANGELOG.md) lists
-each release. Known limitations:
+Version 0.2.0. See [CHANGELOG.md](CHANGELOG.md) for released changes. Known limitations:
 
 - What is judged from loudness, the pedal and how long a key is held uses provisional thresholds,
   until they are set from runs recorded on real instruments.
