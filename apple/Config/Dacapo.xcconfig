@@ -1,8 +1,7 @@
 // The app target, shared by Debug and Release: one multiplatform target for iPhone, iPad and Mac.
 
 PRODUCT_NAME = Dacapo
-// Placeholder; A2 registers the final identifier.
-PRODUCT_BUNDLE_IDENTIFIER = io.github.yaluotao.dacapo
+PRODUCT_BUNDLE_IDENTIFIER = co.rubycat.dacapo
 MARKETING_VERSION = 0.2.0
 CURRENT_PROJECT_VERSION = 1
 TARGETED_DEVICE_FAMILY = 1,2
@@ -29,6 +28,7 @@ INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPo
 INFOPLIST_KEY_UIRequiresFullScreen = NO
 INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleDefault
 
+ASSETCATALOG_COMPILER_APPICON_NAME[sdk=iphone*] = AppIcon
 ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor
 LD_RUNPATH_SEARCH_PATHS[sdk=iphone*] = $(inherited) @executable_path/Frameworks
 LD_RUNPATH_SEARCH_PATHS[sdk=macosx*] = $(inherited) @executable_path/../Frameworks

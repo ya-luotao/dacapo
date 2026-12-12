@@ -2,7 +2,7 @@
 // through @testable import.
 
 PRODUCT_NAME = DacapoTests
-PRODUCT_BUNDLE_IDENTIFIER = io.github.yaluotao.dacapo.tests
+PRODUCT_BUNDLE_IDENTIFIER = co.rubycat.dacapo.tests
 TARGETED_DEVICE_FAMILY = 1,2
 GENERATE_INFOPLIST_FILE = YES
 CODE_SIGN_STYLE = Automatic

@@ -71,7 +71,7 @@ To sign with your own team, create `apple/Config/Local.xcconfig` (git-ignored):
 
 ```
 DEVELOPMENT_TEAM = ABCDE12345
-// Optional, if the placeholder identifier is taken in your account:
+// Use your own unique identifier when signing with a different team:
 // PRODUCT_BUNDLE_IDENTIFIER = com.example.dacapo
 ```
 
@@ -115,7 +115,7 @@ open -W <path/to/Debug/Dacapo.app> --args -dacapoAuto probe,hotplug,timing -daca
 | `route:#/…`, `sleep:N`, `shot:name`, `window:WxH`, `orient:…` | Helpers for screenshots                                                                                                        |
 
 Results go to `Documents/harness/*.json` in the app's container (on the Mac:
-`~/Library/Containers/io.github.yaluotao.dacapo/Data/Documents/harness`).
+`~/Library/Containers/co.rubycat.dacapo/Data/Documents/harness`).
 
 The iOS simulator does not see the Mac's MIDI devices; the harness's virtual ports stand in for a
 keyboard. Test a real keyboard on a device (see docs/APPLE.md).
