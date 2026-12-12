@@ -3,7 +3,7 @@
 PRODUCT_NAME = Dacapo
 PRODUCT_BUNDLE_IDENTIFIER = co.rubycat.dacapo
 MARKETING_VERSION = 0.2.0
-CURRENT_PROJECT_VERSION = 1
+CURRENT_PROJECT_VERSION = 2
 TARGETED_DEVICE_FAMILY = 1,2
 
 // No team: "Sign to Run Locally" on the Mac, unsigned for the simulator. A device build or an
