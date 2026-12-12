@@ -7,27 +7,8 @@ struct DacapoApp: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
     #endif
     @Environment(\.scenePhase) private var scenePhase
-    @State private var host: WebHost
-    #if os(macOS)
-    @State private var visibility: WindowVisibility
-    #endif
-    #if DEBUG
-    @State private var harness: Harness
-    #endif
-
-    init() {
-        #if os(iOS)
-        AudioSession.configure()
-        #endif
-        let host = WebHost()
-        _host = State(initialValue: host)
-        #if os(macOS)
-        _visibility = State(initialValue: WindowVisibility(host: host))
-        #endif
-        #if DEBUG
-        _harness = State(initialValue: Harness(host: host))
-        #endif
-    }
+    // App.init runs before UIApplicationMain. Let SwiftUI create the web view with the scene.
+    @StateObject private var session = AppSession()
 
     var body: some Scene {
         // One window: the app has one web view and one practice state. On iPhone and iPad the
@@ -36,15 +17,15 @@ struct DacapoApp: App {
         Window("dacapo", id: "main") { content }
             .defaultSize(width: 1280, height: 820)
             .windowResizability(.contentMinSize)
-            .commands { AppCommands(host: host, harness: debugHarness) }
+            .commands { AppCommands(host: session.host, harness: session.harness) }
         #else
         WindowGroup { content }
-            .commands { AppCommands(host: host, harness: debugHarness) }
+            .commands { AppCommands(host: session.host, harness: session.harness) }
         #endif
     }
 
     private var content: some View {
-        WebContainer(webView: host.webView)
+        WebContainer(webView: session.host.webView)
             .background(Color.paper)
             #if os(macOS)
             .frame(minWidth: 720, minHeight: 560)
@@ -55,20 +36,38 @@ struct DacapoApp: App {
                 #if os(iOS)
                 // Inactive (Control Center, the app switcher) keeps the page on screen; only
                 // leaving for the background hides it.
-                if phase == .background { host.setVisible(false) }
-                if phase == .active { host.setVisible(true) }
+                if phase == .background { session.host.setVisible(false) }
+                if phase == .active { session.host.setVisible(true) }
                 #endif
             }
             #if DEBUG
-            .task { await harness.runLaunchArguments() }
+            .task { await session.harness.runLaunchArguments() }
             #endif
     }
+}
 
-    private var debugHarness: Harness? {
+@MainActor
+private final class AppSession: ObservableObject {
+    let host: WebHost
+    #if os(macOS)
+    private let visibility: WindowVisibility
+    #endif
+    #if DEBUG
+    let harness: Harness
+    #else
+    let harness: Harness? = nil
+    #endif
+
+    init() {
+        #if os(iOS)
+        AudioSession.configure()
+        #endif
+        host = WebHost()
+        #if os(macOS)
+        visibility = WindowVisibility(host: host)
+        #endif
         #if DEBUG
-        harness
-        #else
-        nil
+        harness = Harness(host: host)
         #endif
     }
 }
