@@ -18,7 +18,17 @@ import { ExerciseFrame } from './exercises.tsx';
 import { LessonPiano } from './LessonPiano.tsx';
 import { pitch } from './notes.ts';
 import { Choices } from './kit.tsx';
-import { keyName, useCopy, useExercise, useNoteOn, usePlayKey, useStaticPage } from './lesson.ts';
+import {
+  exerciseMood,
+  keyHint,
+  keyName,
+  useCopy,
+  useExercise,
+  useKeyGuide,
+  useNoteOn,
+  usePlayKey,
+  useStaticPage,
+} from './lesson.ts';
 
 // The lessons' staves: the lines and spaces, a clef that names them, the grand staff joined to
 // the keyboard, and flashcards answered on it.
@@ -316,12 +326,14 @@ export function StaffQuiz({
   const done = at >= cards.length;
   const card = cards[Math.min(at, cards.length - 1)]!;
   const target = pitchToMidi(pitch(card.pitch));
+  const guide = useKeyGuide(target, missed);
 
   useNoteOn((midi) => {
     if (!exercise.active || done) return;
+    guide.clear();
     if (midi !== target) {
       setMissed(true);
-      setMessage(copy('wrong', { played: keyName(midi), answer: keyName(target) }));
+      setMessage(keyHint(copy, midi, target));
       return;
     }
     const right = firstTime + (missed ? 0 : 1);
@@ -345,17 +357,14 @@ export function StaffQuiz({
     exercise.start();
   };
 
-  const marked = useMemo(
-    () => (missed && !done ? new Set([target]) : new Set<number>()),
-    [missed, done, target],
-  );
-
   return (
     <ExerciseFrame
       active={exercise.active}
+      mood={guide.hint ? 'listening' : exerciseMood(exercise.active, done, at, missed)}
+      showHint={guide.showHint}
       prompt={ask}
       progress={copy('progress', { n: Math.min(at + 1, cards.length), total: cards.length })}
-      message={message ?? (exercise.active ? copy('listening') : copy('ready'))}
+      message={guide.hint ?? message ?? (exercise.active ? copy('listening') : copy('ready'))}
       action={
         exercise.active
           ? null
@@ -387,7 +396,7 @@ export function StaffQuiz({
           }
         />
       </div>
-      <LessonPiano range={STAFF_KEYS} marked={marked} />
+      <LessonPiano range={STAFF_KEYS} marked={guide.marked} />
     </ExerciseFrame>
   );
 }

@@ -1,16 +1,22 @@
 import { useMemo, useState, type ComponentProps, type PointerEvent, type ReactNode } from 'react';
 import { useT } from '../../i18n/index.ts';
+import { Coach, type Mood } from '../Coach.tsx';
+import { useTouchOnly } from '../input/touchOnly.ts';
 import { useKeyboardFallback } from '../input/useKeyboardFallback.ts';
 import { LessonPiano } from './LessonPiano.tsx';
 import {
+  exerciseMood,
+  keyHint,
   keyName,
   useCopy,
   useExercise,
   useFlash,
+  useKeyGuide,
   useNoteOn,
   usePlaySequence,
   useStartOnPress,
   useStaticPage,
+  visitExercise,
 } from './lesson.ts';
 
 // The lessons' exercises, which all look alike: what to do and how far along, the figure, what
@@ -19,6 +25,8 @@ import {
 
 interface FrameProps {
   active: boolean;
+  mood: Mood;
+  showHint?: () => void;
   prompt: ReactNode;
   /** The prompt is the question itself ("Play D4"), set large. */
   ask?: boolean;
@@ -33,13 +41,15 @@ interface FrameProps {
 }
 
 /** What a page without scripts has in place of an exercise (docs/SITE.md): one line saying so. */
-export function ExerciseLine() {
+function ExerciseLine() {
   const t = useT();
   return <p className="exercise-line">{t('site.exercise')}</p>;
 }
 
 export function ExerciseFrame({
   active,
+  mood,
+  showHint,
   prompt,
   ask = false,
   progress,
@@ -50,11 +60,15 @@ export function ExerciseFrame({
   children,
 }: FrameProps) {
   const copy = useCopy();
+  const t = useT();
   const fallback = useKeyboardFallback();
+  const touch = useTouchOnly();
   if (useStaticPage()) return <ExerciseLine />;
   return (
     <div
       className={active ? 'exercise is-active' : 'exercise'}
+      data-mood={mood}
+      tabIndex={-1}
       onPointerDownCapture={onPointerDownCapture}
     >
       <div className="exercise-head">
@@ -65,20 +79,40 @@ export function ExerciseFrame({
       </div>
       {children}
       <div className="exercise-foot">
-        <p className="exercise-message" aria-live="polite">
-          {message}
-        </p>
+        <div className="exercise-coach">
+          <Coach key={progress} mood={mood} />
+          <div>
+            <strong className="coach-name">{t('coach.name')}</strong>
+            <p className="exercise-message" aria-live="polite">
+              {message}
+            </p>
+          </div>
+        </div>
+        {active && showHint && (
+          <button type="button" className="button is-compact" onClick={showHint}>
+            {copy('show')}
+          </button>
+        )}
         {action && (
           <button
             type="button"
-            className="button button-primary is-compact"
+            className={mood === 'done' ? 'button is-compact' : 'button button-primary is-compact'}
             onClick={action.onClick}
           >
             {action.label}
           </button>
         )}
+        {mood === 'done' && (
+          <button
+            type="button"
+            className="button button-primary is-compact"
+            onClick={(e) => visitExercise(e.currentTarget)}
+          >
+            {copy('onwards')} ↓
+          </button>
+        )}
       </div>
-      {keys && fallback && <p className="plate-note">{copy('howToPlay')}</p>}
+      {keys && fallback && !touch && <p className="plate-note">{copy('howToPlay')}</p>}
     </div>
   );
 }
@@ -113,14 +147,16 @@ export function KeyQuiz({
   const [wrong, flashWrong] = useFlash();
   const done = at >= items.length;
   const target = items[at]?.key;
+  const guide = useKeyGuide(target, missed);
   const { onPointerDownCapture, listening } = useStartOnPress(exercise, done);
 
   useNoteOn((midi) => {
     if (!listening() || done || target === undefined) return;
+    guide.clear();
     if (anyOctave ? (midi - target) % 12 !== 0 : midi !== target) {
       flashWrong(midi);
       setMissed(true);
-      setMessage(copy('wrong', { played: keyName(midi), answer: keyName(target) }));
+      setMessage(keyHint(copy, midi, target));
       return;
     }
     const right = firstTime + (missed ? 0 : 1);
@@ -143,20 +179,18 @@ export function KeyQuiz({
     setMessage(null);
     exercise.start();
   };
-  const marked = useMemo(
-    () => (missed && target !== undefined ? new Set([target]) : new Set<number>()),
-    [missed, target],
-  );
   const figure = items[Math.min(at, items.length - 1)]?.figure;
 
   return (
     <ExerciseFrame
       active={exercise.active}
+      mood={guide.hint ? 'listening' : exerciseMood(exercise.active, done, at, missed)}
+      showHint={guide.showHint}
       onPointerDownCapture={onPointerDownCapture}
       ask
       prompt={done || !exercise.active ? ' ' : items[at]!.ask}
       progress={copy('progress', { n: Math.min(at + 1, items.length), total: items.length })}
-      message={message ?? (exercise.active ? copy('listening') : copy('ready'))}
+      message={guide.hint ?? message ?? (exercise.active ? copy('listening') : copy('ready'))}
       action={
         exercise.active
           ? null
@@ -167,7 +201,7 @@ export function KeyQuiz({
       }
     >
       {figure && <div className="exercise-card">{figure}</div>}
-      <LessonPiano range={range} {...piano} wrong={wrong} marked={marked} />
+      <LessonPiano range={range} {...piano} wrong={wrong} marked={guide.marked} />
     </ExerciseFrame>
   );
 }
@@ -195,6 +229,7 @@ export function SequenceExercise({
   const listen = usePlaySequence();
   const [at, setAt] = useState(0);
   const [slips, setSlips] = useState(0);
+  const [retry, setRetry] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [wrong, flashWrong] = useFlash();
   const done = at >= keys.length;
@@ -206,9 +241,11 @@ export function SequenceExercise({
     if (midi !== target) {
       flashWrong(midi);
       setSlips(slips + 1);
-      setMessage(copy('notIt', { name: keyName(midi) }));
+      setRetry(true);
+      setMessage(keyHint(copy, midi, target));
       return;
     }
+    setRetry(false);
     setAt(at + 1);
     if (at + 1 >= keys.length) {
       setMessage(copy('sequenceDone', { total: keys.length, slips }));
@@ -243,6 +280,7 @@ export function SequenceExercise({
   return (
     <ExerciseFrame
       active={exercise.active}
+      mood={exerciseMood(exercise.active, done, at, retry)}
       onPointerDownCapture={onPointerDownCapture}
       prompt={prompt}
       progress={copy('progress', { n: Math.min(at + 1, keys.length), total: keys.length })}
@@ -325,7 +363,7 @@ export function ChoiceQuiz({
   const message = done
     ? copy('done', { right: firstTime, total: questions.length })
     : !answered
-      ? ' '
+      ? copy('choose')
       : right
         ? copy('choiceRight')
         : copy('choiceWrong', { answer: question.options[question.answer]! });
@@ -333,6 +371,7 @@ export function ChoiceQuiz({
   return (
     <ExerciseFrame
       active={false}
+      mood={done ? 'done' : !answered ? 'waiting' : right ? 'correct' : 'wrong'}
       keys={false}
       prompt={prompt}
       progress={copy('progress', {

@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type PointerEvent,
@@ -28,15 +29,18 @@ const WRITTEN_HERE = {
     again: 'Again',
     progress: '{n} of {total}',
     found: '{n} of {total} found',
-    allFound: 'All found. Well done.',
-    right: 'Right: {name}.',
-    notIt: 'That was {name}.',
-    wrong: 'That was {played}. The answer is {answer}, marked on the keyboard.',
-    done: 'Finished: {right} of {total} right the first time.',
-    howToPlay:
-      'Play on your MIDI keyboard, click or tap the keys, or use your computer keys: A plays C4, and Z and X change the octave.',
-    listening: 'Listening: play on your keyboard.',
-    ready: 'Press Start when you are ready.',
+    allFound: 'You found them all! Can you see the pattern now?',
+    right: 'Yes, that’s {name}!',
+    show: 'Show me',
+    marked: 'Try {name}. I’ve marked the key for you.',
+    repeat: 'You’ve found that one. Look for the same pattern in another octave.',
+    higher: 'That’s {played}. Move right to {answer}.',
+    lower: 'That’s {played}. Move left to {answer}.',
+    onwards: 'Continue',
+    done: 'You made it! {right} of {total} on the first try.',
+    howToPlay: 'Click the keys or type the letters shown. Z and X shift the octave.',
+    listening: 'I’m listening. Take your time.',
+    ready: 'Ready when you are!',
     lastPlayed: 'You played',
     playAny: 'Play any key',
     middleC: 'middle C',
@@ -45,14 +49,15 @@ const WRITTEN_HERE = {
     space: 'Space {n}',
     next: 'Next: {name}',
     sequenceDone: 'Played through: {total} notes, with {slips} wrong keys on the way.',
-    choiceRight: 'Right.',
+    choose: 'Pick an answer. We’ll check it together.',
+    choiceRight: 'You’ve got it!',
     choiceWrong: 'Not quite: it is {answer}.',
     nextQuestion: 'Next',
     stop: 'Stop',
-    tapAlong: 'Tap any key with the beat.',
+    tapAlong: 'Tap the pad or play a key on each beat.',
     early: 'early',
     late: 'late',
-    onTime: 'on time',
+    onTime: 'Right on the beat!',
     offBy: '{ms} ms {side}',
     rhythmDone: '{good} of {total} in time. {tendency}',
     tendsEarly: 'You tend to be a little early.',
@@ -94,14 +99,18 @@ const WRITTEN_HERE = {
     again: '再来一次',
     progress: '第 {n} 题，共 {total} 题',
     found: '已找到 {n} / {total}',
-    allFound: '全部找到了，很好。',
-    right: '对了：{name}。',
-    notIt: '这是 {name}。',
-    wrong: '你弹的是 {played}。正确答案是 {answer}，已在键盘上标出。',
-    done: '完成：{total} 题中有 {right} 题一次答对。',
-    howToPlay: '用 MIDI 键盘弹，点屏幕上的琴键，或者用电脑键盘：A 键是 C4，Z 和 X 切换八度。',
-    listening: '正在听：请在键盘上弹。',
-    ready: '准备好了就点「开始」。',
+    allFound: '都找到了！看出琴键排列的规律了吗？',
+    right: '没错，就是 {name}！',
+    show: '给我提示',
+    marked: '试试 {name}，我把琴键标出来啦。',
+    repeat: '这个已经找到啦，换个八度再找找看。',
+    higher: '你弹的是 {played}，往右找找 {answer}。',
+    lower: '你弹的是 {played}，往左找找 {answer}。',
+    onwards: '继续',
+    done: '完成啦！{total} 题里有 {right} 题一次就答对了。',
+    howToPlay: '点击琴键，或按琴键上标的字母。用 Z 和 X 切换八度。',
+    listening: '我在听，慢慢弹。',
+    ready: '准备好了就开始吧！',
     lastPlayed: '你弹的是',
     playAny: '随便弹一个键',
     middleC: '中央 C',
@@ -110,14 +119,15 @@ const WRITTEN_HERE = {
     space: '第 {n} 间',
     next: '下一个：{name}',
     sequenceDone: '弹完了：一共 {total} 个音，途中按错 {slips} 次。',
-    choiceRight: '对了。',
-    choiceWrong: '不对，答案是 {answer}。',
+    choose: '选一个答案，我们一起看看。',
+    choiceRight: '答对啦！',
+    choiceWrong: '这次是 {answer}，再对照一下吧。',
     nextQuestion: '下一题',
     stop: '停止',
-    tapAlong: '跟着拍子，随便按一个键。',
+    tapAlong: '跟着拍子，每拍轻点一下打击垫或弹一个音。',
     early: '早了',
     late: '晚了',
-    onTime: '准',
+    onTime: '正好踩在拍子上！',
     offBy: '{side} {ms} 毫秒',
     rhythmDone: '{total} 个音里有 {good} 个在拍子上。{tendency}',
     tendsEarly: '你整体稍微偏早。',
@@ -218,6 +228,53 @@ export function useCompleteLesson(): () => void {
 /** A key's name as printed: C4, F♯3. */
 export function keyName(midi: number): string {
   return midiName(midi).replace('#', '♯');
+}
+
+export function keyHint(copy: ReturnType<typeof useCopy>, played: number, target: number): string {
+  return copy(played < target ? 'higher' : 'lower', {
+    played: keyName(played),
+    answer: keyName(target),
+  });
+}
+
+/** A requested hint shows the same key as a correction, without recording a miss. */
+export function useKeyGuide(target: number | undefined, missed: boolean) {
+  const copy = useCopy();
+  const [shown, setShown] = useState(false);
+  const marked = useMemo(
+    () => new Set((missed || shown) && target !== undefined ? [target] : []),
+    [target, missed, shown],
+  );
+  return {
+    marked,
+    hint: shown && target !== undefined ? copy('marked', { name: keyName(target) }) : null,
+    showHint: missed || shown ? undefined : () => setShown(true),
+    clear: () => setShown(false),
+  };
+}
+
+export function exerciseMood(active: boolean, done: boolean, at: number, retry: boolean) {
+  if (done) return 'done';
+  if (!active) return 'waiting';
+  if (retry) return 'wrong';
+  return at ? 'correct' : 'listening';
+}
+
+/** The lesson is lazy-loaded. Follow its actual exercises in reading order, including
+ * optional ones, without starting a timed exercise or sounding a key on the player's behalf. */
+export function visitExercise(from: HTMLElement) {
+  const lesson = from.closest('.lesson')!;
+  const frames = Array.from(lesson.querySelectorAll<HTMLElement>('.exercise'));
+  const current = from.closest<HTMLElement>('.exercise');
+  const next = current
+    ? frames[frames.indexOf(current) + 1]
+    : (frames.find((f) => f.dataset.mood !== 'done') ?? frames[0]);
+  const target = next ?? lesson.querySelector<HTMLElement>('.lesson-end')!;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({
+    block: 'center',
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+  });
 }
 
 /** Keys a figure is sounding by itself (a demo, Listen): not the player's, so never an answer. */

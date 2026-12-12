@@ -130,6 +130,9 @@ export function InstrumentChip() {
         onClick={() => setOpen((was) => !was)}
       >
         <span className={`instrument-dot ${dotClass}`} aria-hidden="true" />
+        {!touch && status.state !== 'connected' && (
+          <span className="instrument-chip-title">{t('settings.keyboard')}</span>
+        )}
         <span className={flashNote ? 'instrument-chip-label is-note' : 'instrument-chip-label'}>
           {compactLabel}
         </span>

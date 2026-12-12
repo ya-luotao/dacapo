@@ -21,10 +21,19 @@ import {
   type Placed,
   type Time,
 } from '../engraving/rhythmLayout.ts';
+import { useInput } from '../input/context.ts';
 import { sharedClickTrack } from '../pieces/useRhythmPlayer.ts';
-import { ExerciseFrame, ExerciseLine } from './exercises.tsx';
+import { TapPads } from '../read/RhythmPads.tsx';
+import { ExerciseFrame } from './exercises.tsx';
 import { Choices } from './kit.tsx';
-import { useCopy, useExercise, useNoteOn, usePlayKey, useStaticPage } from './lesson.ts';
+import {
+  exerciseMood,
+  useCopy,
+  useExercise,
+  useNoteOn,
+  usePlayKey,
+  useStaticPage,
+} from './lesson.ts';
 
 // The rhythm lessons: a beat to hear and tap along with, rhythms written on a single line with
 // their counts under them, played back with the click, and an exercise that times your taps.
@@ -221,10 +230,15 @@ function CountDots({
 
 // Figures.
 
+function timingAdvice(offsets: readonly number[], copy: ReturnType<typeof useCopy>) {
+  const mean = offsets.length ? offsets.reduce((a, b) => a + b, 0) / offsets.length : 0;
+  return copy(Math.abs(mean) < 35 ? 'tendsEven' : mean < 0 ? 'tendsEarly' : 'tendsLate');
+}
+
 /** A steady beat: pick a tempo, start it, and tap any key along with it to see how close you are. */
 export function BeatPulse({ labels }: { labels: { tempo: string } }) {
   const copy = useCopy();
-  const staticPage = useStaticPage();
+  const { pointer } = useInput();
   const exercise = useExercise();
   const [bpm, setBpm] = useState(72);
   const [origin, setOrigin] = useState<number | null>(null);
@@ -271,22 +285,30 @@ export function BeatPulse({ labels }: { labels: { tempo: string } }) {
 
   const beat = useCountIndex(running ? origin : null, tickMs(bpm), QUARTER);
   const last = taps.at(-1);
-  const verdict =
-    last === undefined
-      ? !running
-        ? copy('ready')
-        : copy('tapAlong')
-      : Math.abs(last) <= 40
-        ? copy('onTime')
-        : copy('offBy', {
-            ms: Math.round(Math.abs(last)),
-            side: last < 0 ? copy('early') : copy('late'),
-          });
+  const done = !running && last !== undefined;
+  const offBeat = last !== undefined && Math.abs(last) > 40;
+  let verdict: string;
+  if (last === undefined) verdict = copy(running ? 'listening' : 'ready');
+  else if (done) verdict = timingAdvice(taps, copy);
+  else if (offBeat)
+    verdict = copy('offBy', {
+      ms: Math.round(Math.abs(last)),
+      side: last < 0 ? copy('early') : copy('late'),
+    });
+  else verdict = copy('onTime');
 
-  // Tapping with the beat is an exercise: a page without scripts says so in its place.
-  if (staticPage) return <ExerciseLine />;
   return (
-    <div className={exercise.active ? 'exercise is-active' : 'exercise'}>
+    <ExerciseFrame
+      active={running}
+      keys={false}
+      prompt={copy('tapAlong')}
+      progress="4/4"
+      mood={exerciseMood(running, done, taps.length, offBeat)}
+      message={verdict}
+      action={
+        running ? { label: copy('stop'), onClick: stop } : { label: copy('start'), onClick: start }
+      }
+    >
       <div className="beat-row">
         <div className="lesson-beats" aria-hidden="true">
           {[0, 1, 2, 3].map((i) => (
@@ -332,19 +354,10 @@ export function BeatPulse({ labels }: { labels: { tempo: string } }) {
         <span>{copy('early')}</span>
         <span>{copy('late')}</span>
       </div>
-      <div className="exercise-foot">
-        <p className="exercise-message" aria-live="polite">
-          {verdict}
-        </p>
-        <button
-          type="button"
-          className="button button-primary is-compact"
-          onClick={running ? stop : start}
-        >
-          {running ? copy('stop') : copy('start')}
-        </button>
+      <div hidden={!running}>
+        <TapPads hands={false} pointer={pointer} />
       </div>
-    </div>
+    </ExerciseFrame>
   );
 }
 
@@ -654,6 +667,7 @@ export function RhythmTap({
   onComplete?: () => void;
 }) {
   const copy = useCopy();
+  const { pointer } = useInput();
   const exercise = useExercise();
   const [at, setAt] = useState(0);
   const [run, setRun] = useState<{ start: number; end: number } | null>(null);
@@ -740,12 +754,7 @@ export function RhythmTap({
   );
   const counting = run !== null && count !== null && count < meter.counts;
   const scores = score(results);
-  const mean =
-    scores.offsets.length === 0
-      ? 0
-      : scores.offsets.reduce((a, b) => a + b, 0) / scores.offsets.length;
-  const tendency =
-    Math.abs(mean) < 35 ? copy('tendsEven') : mean < 0 ? copy('tendsEarly') : copy('tendsLate');
+  const tendency = timingAdvice(scores.offsets, copy);
 
   let message: string;
   if (done) message = copy('rhythmDone', { good: scores.good, total: scores.total, tendency });
@@ -760,6 +769,18 @@ export function RhythmTap({
   return (
     <ExerciseFrame
       active={exercise.active}
+      keys={false}
+      mood={
+        done
+          ? 'done'
+          : run
+            ? 'listening'
+            : !result
+              ? 'waiting'
+              : result.inTime.some(Boolean)
+                ? 'correct'
+                : 'wrong'
+      }
       prompt={prompt}
       progress={copy('progress', { n: Math.min(at + 1, rhythms.length), total: rhythms.length })}
       message={message}
@@ -775,6 +796,9 @@ export function RhythmTap({
     >
       <CountDots counts={meter.counts} lit={run ? count : null} compound={meter.compound} />
       <RhythmLine rhythm={rhythm} time={time} label={prompt} tones={tones} bracket={bracket} />
+      <div hidden={!run || !exercise.active}>
+        <TapPads hands={false} pointer={pointer} />
+      </div>
       {result && (
         <button type="button" className="button-link retry" onClick={go}>
           {copy('again')}

@@ -11,11 +11,14 @@ import {
 import { Link } from 'wouter';
 import { useI18n } from '../../i18n/index.ts';
 import { isExtra, lessonBySlug, lessonLanguage, LESSONS, neighbours } from '../../learn/lessons.ts';
+import { Coach } from '../Coach.tsx';
 import { useRouteSearch } from '../hashRoute.ts';
 import { NotFoundPage } from '../pages/NotFoundPage.tsx';
 import { isTodayOrigin } from '../startParams.ts';
 import { TodayFlowSlot } from '../today/TodayFlowSlot.tsx';
 import { LessonProvider } from './kit.tsx';
+import { visitExercise } from './lesson.ts';
+import { useLessonsDone } from './progress.ts';
 import { LoadBoundary } from './LoadBoundary.tsx';
 import { LESSON_TEXTS } from './lessons/index.ts';
 
@@ -74,6 +77,7 @@ export function LessonPage({ slug }: { slug: string }) {
   const language = lessonLanguage(locale);
   const body = useRef<HTMLDivElement>(null);
   const { headings, current, collect } = useContents(body);
+  const done = useLessonsDone().has(slug);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -135,7 +139,26 @@ export function LessonPage({ slug }: { slug: string }) {
               {t('learn.minutes', { n: lesson.minutes })}
             </p>
             <h1>{lesson.title[language]}</h1>
-            <p className="lesson-lede">{lesson.summary[language]}</p>
+            <div className="lesson-coach">
+              <Coach mood={done ? 'done' : 'waiting'} />
+              <div>
+                <strong className="coach-name" lang={locale}>
+                  {t('coach.name')}
+                  {done && ` · ✓ ${t('learn.done')}`}
+                </strong>
+                <p className="lesson-lede">{lesson.summary[language]}</p>
+                {headings.length > 0 && (
+                  <button
+                    lang={locale}
+                    type="button"
+                    className="button button-primary is-compact"
+                    onClick={(e) => visitExercise(e.currentTarget)}
+                  >
+                    {t('coach.try')} <span aria-hidden="true">↓</span>
+                  </button>
+                )}
+              </div>
+            </div>
             {language === 'en' && locale !== 'en' && (
               <p className="help" lang={locale}>
                 {t('learn.language')}
@@ -153,7 +176,7 @@ export function LessonPage({ slug }: { slug: string }) {
             </LoadBoundary>
           </div>
 
-          <footer className="lesson-end" lang={locale}>
+          <footer className="lesson-end" lang={locale} tabIndex={-1}>
             {/* Without them the lesson is whole: a failure to load them leaves only the pager. */}
             <LoadBoundary fallback={null}>
               <Suspense fallback={<div className="lesson-practice" />}>

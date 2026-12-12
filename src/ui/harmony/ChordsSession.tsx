@@ -10,6 +10,7 @@ import {
 import type { HarmonySessionState } from '../../core/harmonySession.ts';
 import { pitchClass } from '../../core/note.ts';
 import { useT } from '../../i18n/index.ts';
+import { SessionTrail } from '../Coach.tsx';
 import { useHubState, useInput, useKeyboardOctave } from '../input/context.ts';
 import { useKeyboardFallback } from '../input/useKeyboardFallback.ts';
 import { useNoteNames } from '../noteNames.ts';
@@ -113,11 +114,7 @@ export function ChordsSession({ session, controller, onHint }: ChordsSessionProp
           {t('read.stop')}
         </button>
       </div>
-      <div className="read-progress" aria-hidden="true">
-        <span
-          style={{ transform: `scaleX(${Math.min(index, session.length) / session.length})` }}
-        />
-      </div>
+      <SessionTrail index={index} total={session.length} mood={status} />
 
       <div className={`read-card harmony-card is-${status}`}>
         <PaintedSymbol symbol={symbol} label={format.words(symbol)} onPainted={onPainted} />

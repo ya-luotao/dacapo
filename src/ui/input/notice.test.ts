@@ -58,13 +58,13 @@ describe('what is playing when no MIDI keyboard is', () => {
   it('says so in the words of Play’s status line, and what plays instead', () => {
     const web = say('web');
     expect(noticeText('no-device', web)).toBe(
-      'No MIDI keyboard connected: the computer keys play, A to K.',
+      'Play with A to K on your keyboard. No MIDI keyboard connected.',
     );
     expect(noticeText('unsupported', web)).toBe(
-      'MIDI is not available in this browser: the computer keys play, A to K.',
+      'Play with A to K on your keyboard. MIDI is not available in this browser.',
     );
     expect(noticeText('no-permission', web)).toBe(
-      'MIDI access is blocked: the computer keys play, A to K.',
+      'Play with A to K on your keyboard. MIDI access is blocked.',
     );
     for (const state of ['no-device', 'unsupported', 'no-permission'] as const) {
       expect(noticeText(state, web)).toContain(web(STATUS_OF_PLAY[state]));
@@ -76,11 +76,11 @@ describe('what is playing when no MIDI keyboard is', () => {
   it('names no browser in the app, and the keys on the screen first', () => {
     const app = say('apple');
     expect(noticeText('no-device', app)).toBe(
-      'No MIDI keyboard connected: the keys on the screen play, and a computer keyboard’s A to K.',
+      'Play on screen or use A to K on a keyboard. No MIDI keyboard connected.',
     );
     for (const state of ['unsupported', 'no-permission'] as const) {
       expect(noticeText(state, app)).toBe(
-        'MIDI is not available: the keys on the screen play, and a computer keyboard’s A to K.',
+        'Play on screen or use A to K on a keyboard. MIDI is not available.',
       );
     }
     expect(noticeText('pending', app)).toBeNull();
@@ -90,21 +90,21 @@ describe('what is playing when no MIDI keyboard is', () => {
   it('names the keys on the screen on a device played by touch alone', () => {
     const web = say('web');
     expect(noticeText('no-device', web, true)).toBe(
-      'No MIDI keyboard connected: the keys on the screen play.',
+      'Tap the on-screen keys to play. No MIDI keyboard connected.',
     );
     expect(noticeText('unsupported', web, true)).toBe(
-      'MIDI is not available in this browser: the keys on the screen play.',
+      'Tap the on-screen keys to play. MIDI is not available in this browser.',
     );
     expect(noticeText('no-permission', web, true)).toBe(
-      'MIDI access is blocked: the keys on the screen play.',
+      'Tap the on-screen keys to play. MIDI access is blocked.',
     );
     // In the app too, on a phone or a tablet without a keyboard: no computer keys are named.
     const app = say('apple');
     expect(noticeText('no-device', app, true)).toBe(
-      'No MIDI keyboard connected: the keys on the screen play.',
+      'Tap the on-screen keys to play. No MIDI keyboard connected.',
     );
     expect(noticeText('unsupported', app, true)).toBe(
-      'MIDI is not available: the keys on the screen play.',
+      'Tap the on-screen keys to play. MIDI is not available.',
     );
     for (const state of STATES) {
       // Touch changes what plays instead, never whether there is something to say.

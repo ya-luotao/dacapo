@@ -4,6 +4,7 @@ import type { LevelFamily } from '../core/assignmentRecords.ts';
 import { pageOfFamily } from '../core/assignments.ts';
 import { SENTENCE_GAP, useI18n } from '../i18n/index.ts';
 import { Advice } from './Advice.tsx';
+import { Coach } from './Coach.tsx';
 import { familyKey, levelKey } from './assignments/taskFormat.ts';
 import { TodayFlowSlot } from './today/TodayFlowSlot.tsx';
 
@@ -15,6 +16,8 @@ interface SummaryEndProps {
   mastery: { mastered: boolean; text: string };
   /** The share of the session's answers right, as the summary writes it. */
   percent: string;
+  /** A specific note to revisit when no change of level is recommended. */
+  revisit?: string;
   /** What to work on next (docs/ADVICE.md, "Cards"); null when no rule applied. */
   advice?: CardAdvice | null;
   onAdvice?: (action: CardAction) => void;
@@ -40,6 +43,7 @@ export function SummaryEnd({
   level,
   mastery,
   percent,
+  revisit,
   advice = null,
   onAdvice,
   onAgain,
@@ -67,7 +71,9 @@ export function SummaryEnd({
         ].join(SENTENCE_GAP[locale])
       : say?.rule === 'tooFar'
         ? t('read.advice.tooFar', { percent, below: levelName(say.below) })
-        : null;
+        : revisit
+          ? t('coach.revisit', { note: revisit })
+          : null;
   // The sentence's button: the next level, the family to go on with, or the level below.
   const lead =
     action === null
@@ -81,17 +87,25 @@ export function SummaryEnd({
 
   return (
     <div className="summary-end">
-      {/* Mastered just now: the advice says so, once. */}
-      {!masteredNow && (
-        <p className={mastery.mastered ? 'read-mastery is-mastered' : 'read-mastery'}>
-          {mastery.text}
-        </p>
-      )}
-      {text && (
-        <div className={masteredNow ? 'card-advice is-mastered' : 'card-advice'}>
-          <Advice text={text} />
+      <div className="coach-recap">
+        <Coach
+          mood={masteredNow ? 'done' : say?.rule === 'tooFar' || revisit ? 'listening' : 'correct'}
+        />
+        <div>
+          <strong className="coach-name">{t('coach.name')}</strong>
+          {/* Mastered just now: the advice says so, once. */}
+          {!masteredNow && (
+            <p className={mastery.mastered ? 'read-mastery is-mastered' : 'read-mastery'}>
+              {mastery.text}
+            </p>
+          )}
+          {text && (
+            <div className={masteredNow ? 'card-advice is-mastered' : 'card-advice'}>
+              <Advice text={text} />
+            </div>
+          )}
         </div>
-      )}
+      </div>
       <div className="actions">
         {lead !== null && action && (
           <button

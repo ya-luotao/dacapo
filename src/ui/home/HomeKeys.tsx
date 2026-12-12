@@ -23,7 +23,13 @@ export function HomeKeys({ next }: { next: NextStep }) {
   const { held, sustained } = useHubState();
   const [, navigate] = useLocation();
 
-  useEffect(() => onMidiKey(() => navigate(next.href)), [onMidiKey, navigate, next.href]);
+  useEffect(
+    () =>
+      onMidiKey(() => {
+        if (!document.querySelector('dialog[open]')) navigate(next.href);
+      }),
+    [onMidiKey, navigate, next.href],
+  );
 
   return (
     <div className="home-keys">

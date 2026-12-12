@@ -80,7 +80,7 @@ export function Keycaps({ held }: { held?: ReadonlyMap<number, number> }) {
   );
 }
 
-export function KeyboardHint() {
+export function KeyboardHint({ held }: { held: ReadonlyMap<number, number> }) {
   const t = useT();
   const { midiName } = useNoteNames();
   const octave = useKeyboardOctave();
@@ -90,7 +90,7 @@ export function KeyboardHint() {
     <section className="keys-hint" aria-labelledby="keys-hint-title">
       <h2 id="keys-hint-title">{t('keys.title')}</h2>
       <p className="help">{t('keys.body')}</p>
-      <Keycaps />
+      <Keycaps held={held} />
       <p className="help">
         {t('keys.range', { low: midiName(playable[0]!), high: midiName(playable.at(-1)!) })}
       </p>

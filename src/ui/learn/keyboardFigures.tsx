@@ -3,7 +3,17 @@ import { isBlack, MIDDLE_C, PIANO_HIGHEST, PIANO_LOWEST, pitchClass } from '../.
 import { ExerciseFrame } from './exercises.tsx';
 import { LessonPiano } from './LessonPiano.tsx';
 import { Choices } from './kit.tsx';
-import { keyName, useCopy, useExercise, useFlash, useNoteOn, useStartOnPress } from './lesson.ts';
+import {
+  exerciseMood,
+  keyHint,
+  keyName,
+  useCopy,
+  useExercise,
+  useFlash,
+  useKeyGuide,
+  useNoteOn,
+  useStartOnPress,
+} from './lesson.ts';
 
 // The lessons' keyboards: the app's own piano (so every figure plays and lights like the Play
 // page), coloured and labelled for what the lesson is showing, and the exercises that listen to it.
@@ -170,17 +180,29 @@ export function FindKeys({
     return all;
   }, [range, groupOf]);
   const done = found.size === groups.size;
+  const [retry, setRetry] = useState<number | null>(null);
+  // Point to an unfound group near the player's last try, not one they've already solved.
+  const near = retry ?? MIDDLE_C;
+  const target = keysIn(range)
+    .filter((key) => {
+      const group = groupOf(key);
+      return group !== null && !found.has(group);
+    })
+    .sort((a, b) => Math.abs(a - near) - Math.abs(b - near))[0];
+  const guide = useKeyGuide(target, retry !== null);
   const { onPointerDownCapture, listening } = useStartOnPress(exercise, done);
 
   useNoteOn((midi) => {
     if (!listening() || done) return;
+    guide.clear();
     const group = groupOf(midi);
     const inRange = midi >= range[0] && midi <= range[1];
-    if (group === null || !inRange) {
-      flashWrong(midi);
-      setMessage(copy('notIt', { name: keyName(midi) }));
+    if (group === null || !inRange || found.has(group)) {
+      if (group === null || !inRange) flashWrong(midi);
+      setRetry(midi);
       return;
     }
+    setRetry(null);
     setMessage(copy('right', { name: keyName(midi) }));
     const next = new Set(found).add(group);
     setFound(next);
@@ -209,10 +231,20 @@ export function FindKeys({
   return (
     <ExerciseFrame
       active={exercise.active}
+      mood={
+        guide.hint ? 'listening' : exerciseMood(exercise.active, done, found.size, retry !== null)
+      }
+      showHint={guide.showHint}
       onPointerDownCapture={onPointerDownCapture}
       prompt={prompt}
       progress={copy('found', { n: found.size, total: groups.size })}
-      message={message ?? (exercise.active ? copy('listening') : copy('ready'))}
+      message={
+        retry !== null && target !== undefined
+          ? found.has(groupOf(retry) ?? '')
+            ? copy('repeat')
+            : keyHint(copy, retry, target)
+          : (guide.hint ?? message ?? (exercise.active ? copy('listening') : copy('ready')))
+      }
       action={
         exercise.active
           ? null
@@ -222,7 +254,7 @@ export function FindKeys({
             }
       }
     >
-      <LessonPiano range={range} keyClasses={classes} wrong={wrong} />
+      <LessonPiano range={range} keyClasses={classes} wrong={wrong} marked={guide.marked} />
     </ExerciseFrame>
   );
 }

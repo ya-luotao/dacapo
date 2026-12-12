@@ -53,6 +53,7 @@ import {
 import { useInput } from '../input/context.ts';
 import { InputNotice } from '../input/InputNotice.tsx';
 import { LessonLine } from '../learn/LessonLine.tsx';
+import { PracticeMeter } from '../PracticeMeter.tsx';
 import { CalibrationSheet } from '../pieces/RhythmParts.tsx';
 import { readLatency, type Latency } from '../pieces/rhythmPrefs.ts';
 import { usePractice, usePracticeStore, useStorageStatus } from '../practice/context.ts';
@@ -567,7 +568,24 @@ function Read({ search }: { search: string }) {
 
   return (
     <section className="read">
-      <h1>{t('read.title')}</h1>
+      {summary || rhythmSummary || sightSummary || theorySummary ? (
+        <h1>{t('read.title')}</h1>
+      ) : (
+        <header className="practice-cover">
+          <h1>{t('read.title')}</h1>
+          <p className="muted read-intro" aria-live="polite">
+            {t(
+              choice === 'rhythm'
+                ? 'rhythm.intro'
+                : choice === 'sight'
+                  ? 'sight.intro'
+                  : family
+                    ? `theory.intro.${family}`
+                    : 'read.intro',
+            )}
+          </p>
+        </header>
+      )}
       {!loaded ? (
         // Until stored progress is in, every level would look "not practised yet".
         <p className="muted" role="status">
@@ -668,17 +686,9 @@ function Read({ search }: { search: string }) {
       ) : (
         <>
           <ReadChooser choice={choice} onChoice={(next) => changePrefs({ choice: next })} />
-          <p className="muted setup-mastered-count">{t('setup.masteredCount', masteredCount)}</p>
-          <p className="muted read-intro">
-            {t(
-              choice === 'rhythm'
-                ? 'rhythm.intro'
-                : choice === 'sight'
-                  ? 'sight.intro'
-                  : family
-                    ? `theory.intro.${family}`
-                    : 'read.intro',
-            )}
+          <p className="muted setup-mastered-count">
+            {t('setup.masteredCount', masteredCount)}
+            <PracticeMeter {...masteredCount} />
           </p>
           <InputNotice />
           <LessonLine practice={choice} known={known} />

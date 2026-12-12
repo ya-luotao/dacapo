@@ -1,1 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#131110"/><ellipse cx="16" cy="16" rx="9" ry="6" transform="rotate(-20 16 16)" fill="none" stroke="#efe9dd" stroke-width="3.2"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="#211c19">
+  <title>Ruby · dacapo</title>
+  <circle cx="50" cy="50" r="50" fill="#fa5625"/>
+  <path fill="#ca113e" stroke="#211c19" stroke-width="2.6" d="M38 78Q38 74 42 75L54 79L66 73Q70 71 70 76L71 87Q71 91 67 90L54 85L43 91Q39 93 39 88Z"/>
+  <g transform="rotate(-12 49 50)">
+    <path fill="#fffefa" d="M16 44L20 16Q20 12 23 14L40 27Q50 25 59 27L77 15Q80 13 80 17L83 44C88 63 71 73 50 73S11 64 16 44Z"/>
+    <path fill="#ffa99d" d="M23 34L25 22L34 30ZM65 30L75 23L76 35Z"/>
+    <ellipse cx="39" cy="46" rx="9.5" ry="11"/>
+    <ellipse cx="64" cy="45" rx="9.5" ry="11"/>
+    <g fill="#fffefa">
+      <circle cx="42" cy="41" r="3.5"/>
+      <circle cx="67" cy="40" r="3.5"/>
+    </g>
+    <path fill="#dc2948" d="M48 56Q52 54 56 56L52 61Z"/>
+    <path d="M28 54L6 49M28 59L7 62M74 54L94 49M74 59L93 62" fill="none" stroke="#211c19" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+</svg>

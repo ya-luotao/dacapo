@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, type CSSProperties } from 'react';
 import type { SessionState } from '../../core/session.ts';
 import { useT } from '../../i18n/index.ts';
+import { SessionTrail } from '../Coach.tsx';
 import { useHubState, useInput, useKeyboardOctave } from '../input/context.ts';
 import { useKeyboardFallback } from '../input/useKeyboardFallback.ts';
 import { useHintWords, useNoteNames } from '../noteNames.ts';
@@ -55,6 +56,7 @@ export function ReadSession({ session, controller, onHint }: ReadSessionProps) {
 
   const attempt = session.attempts.at(-1);
   const scored = attempt && card.status !== 'waiting' ? attempt : null;
+  const streak = session.attempts.length - 1 - session.attempts.findLastIndex((a) => !a.correct);
 
   return (
     <section
@@ -90,11 +92,7 @@ export function ReadSession({ session, controller, onHint }: ReadSessionProps) {
           {t('read.stop')}
         </button>
       </div>
-      <div className="read-progress" aria-hidden="true">
-        <span
-          style={{ transform: `scaleX(${Math.min(index, session.length) / session.length})` }}
-        />
-      </div>
+      <SessionTrail index={index} total={session.length} mood={card.status} />
 
       <div className={`read-card is-${card.status}`} ref={sheet}>
         <GrandStaff
@@ -116,10 +114,19 @@ export function ReadSession({ session, controller, onHint }: ReadSessionProps) {
       </div>
 
       <div className={`read-feedback is-${card.status}`} role="status">
-        {card.status === 'waiting' && <p className="read-prompt">{t('read.prompt')}</p>}
+        {card.status === 'waiting' && (
+          <p className="read-prompt">
+            {streak >= 3 && (
+              <strong className="coach-streak">{t('coach.streak', { n: streak })}</strong>
+            )}
+            {t('read.prompt')}
+          </p>
+        )}
         {card.status === 'correct' && (
           <p className="read-result">
-            <ResultIcon ok />
+            <svg className="read-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3.5 8.5l3 3 6-7" />
+            </svg>
             {scored?.correct
               ? t('read.correct.time', { time: format.seconds(scored.ms) })
               : t('read.correct.after')}
@@ -128,8 +135,9 @@ export function ReadSession({ session, controller, onHint }: ReadSessionProps) {
         {card.status === 'wrong' && card.wrongKey !== null && (
           <>
             <p className="read-result">
-              <ResultIcon ok={false} />
-              {t('read.wrong', { played: midiName(card.wrongKey) })}
+              {t(card.wrongKey < note.midi ? 'coach.higher' : 'coach.lower', {
+                played: midiName(card.wrongKey),
+              })}
             </p>
             <p className="read-target">
               {t('read.wrong.target', { target: formatPitch(note.pitch) })}
@@ -141,14 +149,6 @@ export function ReadSession({ session, controller, onHint }: ReadSessionProps) {
       <Piano held={held} sustained={sustained} pointer={pointer} marked={marked} />
       <KeyboardLine />
     </section>
-  );
-}
-
-function ResultIcon({ ok }: { ok: boolean }) {
-  return (
-    <svg className="read-icon" viewBox="0 0 16 16" aria-hidden="true">
-      {ok ? <path d="M3.5 8.5l3 3 6-7" /> : <path d="M4 4l8 8M12 4l-8 8" />}
-    </svg>
   );
 }
 

@@ -23,6 +23,7 @@ import { pitchToMidi, type Pitch } from '../../core/note.ts';
 import { WHOLE_TUNE } from '../../core/tuneList.ts';
 import { getTune, tunePitch, tuneSpan } from '../../core/tunes.ts';
 import { useT } from '../../i18n/index.ts';
+import { SessionTrail } from '../Coach.tsx';
 import { useHubState, useInput, useKeyboardOctave } from '../input/context.ts';
 import { useKeyboardFallback } from '../input/useKeyboardFallback.ts';
 import { useNoteNames } from '../noteNames.ts';
@@ -267,13 +268,11 @@ export function EarSession({ view, controller }: EarSessionProps) {
           {t('read.stop')}
         </button>
       </div>
-      <div className="read-progress" aria-hidden="true">
-        <span
-          style={{
-            transform: `scaleX(${Math.min(card.index, session.length) / session.length})`,
-          }}
-        />
-      </div>
+      <SessionTrail
+        index={card.index}
+        total={session.length}
+        mood={listening && status === 'waiting' ? 'listening' : status}
+      />
 
       {/* The sheet: what to do while waiting, then what it was (drawn after a wrong answer). */}
       <div className={`read-card ear-card is-${status}`}>

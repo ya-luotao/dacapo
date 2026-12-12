@@ -23,6 +23,7 @@ import { press, startWait, type StepRecord, type WaitState } from '../../core/wa
 import { useT } from '../../i18n/index.ts';
 import { createDemoPlayer } from '../../output/demo.ts';
 import { browserClock } from '../../output/scheduler.ts';
+import { SessionTrail } from '../Coach.tsx';
 import { useInput } from '../input/context.ts';
 import { readInstrumentKeys } from '../instrument.ts';
 import { useMetronome } from '../metronome/context.ts';
@@ -106,9 +107,7 @@ export function SightSession({ session, controller, prefs, bpm }: SightSessionPr
           </button>
         )}
       </div>
-      <div className="read-progress" aria-hidden="true">
-        <span style={{ transform: `scaleX(${index / session.length})` }} />
-      </div>
+      <SessionTrail index={index} total={session.length} />
 
       <FragmentRun
         key={`${session.id}:${index}`}

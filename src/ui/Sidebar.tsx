@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useT } from '../i18n/index.ts';
 import { BrandMark } from './BrandMark.tsx';
+import { NavIcon } from './NavIcon.tsx';
 import { useFocusActive } from './focus/focus.ts';
 import { InstrumentChip } from './input/InstrumentChip.tsx';
 import { MetronomeChip } from './metronome/MetronomeChip.tsx';
@@ -89,6 +90,7 @@ function Navigation({ onOpenJump }: { onOpenJump?: () => void }) {
             aria-current={active ? 'page' : undefined}
             onClick={inDrawer ? () => drawer.current?.close() : undefined}
           >
+            <NavIcon path={path} />
             {label}
           </Link>
         </li>
@@ -140,8 +142,9 @@ function Navigation({ onOpenJump }: { onOpenJump?: () => void }) {
             writePref(ALL_KEY, open ? '0' : '1');
           }}
         >
+          <NavIcon path="all" />
           {t('nav.all')}
-          <svg viewBox="0 0 12 12" aria-hidden="true">
+          <svg className="side-chevron" viewBox="0 0 12 12" aria-hidden="true">
             <path d="M4.5 2.5 8 6 4.5 9.5" />
           </svg>
         </button>

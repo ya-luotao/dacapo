@@ -4,12 +4,19 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { en } from '../../i18n/en.ts';
 import { I18nProvider } from '../../i18n/index.ts';
-import type { HubState, InputSystem } from '../../input/index.ts';
+import { createInputHub } from '../../input/hub.ts';
+import type { InputSystem } from '../../input/index.ts';
+import { createPointerInput } from '../../input/pointer.ts';
+import { createMidiOutput } from '../../output/output.ts';
+import { FakePort } from '../../output/testing.ts';
 import { InputContext } from '../input/context.ts';
+import { PianoCat } from './PianoCat.tsx';
+import * as purr from './purr.ts';
 import { Specimen } from './Specimen.tsx';
 
 let root: Root | null = null;
 let host: HTMLElement;
+let stopOutput: () => void;
 
 beforeEach(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -19,55 +26,191 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root?.unmount());
   root = null;
+  stopOutput();
+  localStorage.clear();
+  vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
-function makeInput() {
-  let state: HubState = { held: new Map(), sustained: new Set(), sustain: false, lastChord: [] };
-  let down = false;
-  const listeners = new Set<() => void>();
-  const press = vi.fn((_pointerId: number, midi: number) => {
-    down = true;
-    state = { ...state, held: new Map([[midi, 96]]) };
-    for (const fn of listeners) fn();
+function mount() {
+  vi.useFakeTimers();
+  const hub = createInputHub();
+  const pointer = createPointerInput();
+  hub.add(pointer);
+  const port = new FakePort();
+  const output = createMidiOutput({
+    requestAccess: null,
+    builtin: { port },
+    page: null,
+    prefs: { read: () => null, write: vi.fn() },
   });
-  const release = vi.fn(() => {
-    down = false;
-    state = { ...state, held: new Map() };
-    for (const fn of listeners) fn();
+  stopOutput = output.start();
+  const system = { hub, pointer, output } as InputSystem;
+  const press = vi.spyOn(pointer, 'press');
+  const release = vi.spyOn(pointer, 'release');
+  root = createRoot(host);
+  act(() =>
+    root!.render(
+      createElement(I18nProvider, {
+        initial: { locale: 'en', dictionary: en },
+        children: createElement(InputContext, {
+          value: system,
+          children: [
+            createElement(Specimen, { key: 'keys' }),
+            createElement(PianoCat, { key: 'ruby' }),
+          ],
+        }),
+      }),
+    ),
+  );
+
+  const play = (midi: number) =>
+    act(() => {
+      press(1, midi, 0);
+      release(1, 100);
+    });
+  return { press, release, play, port, output };
+}
+
+function advance(ms: number) {
+  act(() => {
+    vi.advanceTimersByTime(ms);
   });
-  const system = {
-    hub: {
-      subscribe: (fn: () => void) => {
-        listeners.add(fn);
-        return () => listeners.delete(fn);
-      },
-      getState: () => state,
-    },
-    pointer: {
-      press,
-      release,
-      isDown: () => down,
-    },
-  } as unknown as InputSystem;
-  return { system, press, release };
 }
 
 describe('Home Specimen keyboard interaction', () => {
-  it('plays and highlights a clicked key on the specimen keyboard', () => {
-    const { system, press, release } = makeInput();
-    root = createRoot(host);
-    act(() =>
-      root!.render(
-        createElement(I18nProvider, {
-          initial: { locale: 'en', dictionary: en },
-          children: createElement(InputContext, {
-            value: system,
-            children: createElement(Specimen),
-          }),
-        }),
-      ),
-    );
+  it('lets Ruby play and nap only while the keyboard is quiet, without sounding any notes', () => {
+    const { press, release, play, port } = mount();
+    const ruby = host.querySelector<HTMLButtonElement>('.piano-cat')!;
+    act(() => {
+      press(1, 64, 0);
+    });
+    advance(1000);
+    advance(20_000);
+    expect(ruby.dataset.face).toBe('idle');
+    act(() => {
+      release(1, 21_000);
+    });
+    advance(6100);
+    expect(ruby.dataset.face).toBe('chase');
+    advance(3300);
+    advance(5600);
+    expect(ruby.dataset.face).toBe('yawn');
+    advance(2500);
+    expect(ruby.dataset.face).toBe('sleep');
+    expect(port.sent).toEqual([]);
+    play(67);
+    expect(ruby.dataset.face).toBe('wink');
+    expect(host.querySelector('.specimen-name')?.textContent).toBe('G4');
+  });
 
+  it('recognizes a visit and a pet, without greeting again on a quick tab switch', () => {
+    mount();
+    const ruby = host.querySelector<HTMLButtonElement>('.piano-cat')!;
+    const hidden = vi.spyOn(document, 'hidden', 'get');
+    function visible(show: boolean) {
+      hidden.mockReturnValue(!show);
+      act(() => {
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+    }
+    expect(ruby.textContent).toBe(en['home.pet']);
+    visible(false);
+    advance(300_000);
+    visible(true);
+    expect(ruby.textContent).toBe(en['home.welcome']);
+    act(() => ruby.click());
+    expect(ruby.textContent).toBe(en['home.purr']);
+    advance(2200);
+    visible(false);
+    advance(4000);
+    visible(true);
+    expect(ruby.textContent).toBe(en['home.pet']);
+    visible(false);
+    advance(300_000);
+    visible(true);
+    expect(ruby.textContent).toBe(en['home.friend']);
+    advance(3500);
+    expect(ruby.textContent).toBe(en['home.pet']);
+  });
+
+  it('sustains a single purr across pets without playing notes or advancing the quiz', () => {
+    const { play, output, port } = mount();
+    const stop = vi.fn();
+    const start = vi.spyOn(purr, 'startPurr').mockReturnValue(stop);
+    const ruby = host.querySelector<HTMLButtonElement>('button[aria-label="Pet Ruby"]')!;
+    act(() => host.querySelector<HTMLButtonElement>('.specimen button')!.click());
+    act(() => ruby.click());
+    advance(1500);
+    act(() => ruby.click());
+    advance(700);
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(stop).not.toHaveBeenCalled();
+    expect(ruby.textContent).toContain(en['home.purr']);
+    expect(host.querySelector('strong')?.textContent).toBe('0 / 3');
+    expect(port.sent).toEqual([]);
+    play(64);
+    expect(stop).toHaveBeenCalledTimes(1);
+    expect(host.querySelector('strong')?.textContent).toBe('1 / 3');
+    act(() => ruby.click());
+    act(() => output.choose({ kind: 'none' }));
+    expect(stop).toHaveBeenCalledTimes(2);
+    act(() => ruby.click());
+    expect(start).toHaveBeenCalledTimes(2);
+    expect(ruby.textContent).toContain(en['home.purr']);
+    advance(2500);
+    expect(ruby.textContent).toContain(en['home.pet']);
+  });
+
+  it('gives directions on a miss, counts only matches and returns to free exploration', () => {
+    const { play, port } = mount();
+    const status = () => host.querySelector('[role="status"]')?.textContent;
+    act(() => host.querySelector('button')!.click());
+    expect(host.querySelector('.is-lit')).toBeNull();
+    play(52);
+    expect(status()).toContain('higher');
+    play(65);
+    expect(status()).toContain('lower');
+    play(64);
+    play(67);
+    expect(host.querySelector('strong')?.textContent).toBe('2 / 3');
+    play(60);
+    expect(status()).toBe(en['home.quiz.done']);
+    expect(host.querySelectorAll('.engraved-note')).toHaveLength(3);
+    expect(
+      Array.from(host.querySelectorAll('rect.is-lit'), (key) => key.getAttribute('data-midi')),
+    ).toEqual(['60', '64', '67']);
+    play(62);
+    expect(host.querySelectorAll('.engraved-note')).toHaveLength(1);
+    expect(host.querySelectorAll('rect.is-lit')).toHaveLength(1);
+    expect(host.querySelector('.specimen-name')?.textContent).toBe('D4');
+    expect(status()).toBe(en['home.specimen.caption']);
+    advance(2000);
+    expect(port.sent).toEqual([]);
+  });
+
+  it('answers the final note with one C major chord, then releases all three keys', () => {
+    const { play, port } = mount();
+    act(() => host.querySelector('button')!.click());
+    play(64);
+    play(67);
+    advance(1500);
+    play(60);
+    expect(port.sent).toEqual([]);
+    advance(2000);
+    expect(port.sent.map(({ data }) => data.slice(0, 2))).toEqual([
+      [0x90, 60],
+      [0x90, 64],
+      [0x90, 67],
+      [0x80, 60],
+      [0x80, 64],
+      [0x80, 67],
+    ]);
+    expect(new Set(port.sent.slice(0, 3).map(({ time }) => time)).size).toBe(1);
+  });
+
+  it('plays and highlights a clicked key on the specimen keyboard', () => {
+    const { press, release } = mount();
     const key = host.querySelector('.specimen-keys rect[data-midi="67"]')!;
     expect(key).not.toBeNull();
 

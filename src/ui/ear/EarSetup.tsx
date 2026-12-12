@@ -16,6 +16,7 @@ import { SESSION_LENGTHS } from '../../core/session.ts';
 import { isTuneId } from '../../core/tuneList.ts';
 import { getTune, tuneKey } from '../../core/tunes.ts';
 import { useT } from '../../i18n/index.ts';
+import { PracticeMeter } from '../PracticeMeter.tsx';
 import { useReadFormat } from '../read/format.ts';
 import { Segmented } from '../Segmented.tsx';
 import { useEarFormat } from './format.ts';
@@ -94,7 +95,10 @@ export function EarSetup({
           value={prefs.family}
           onChange={(family) => onPrefs({ family })}
         />
-        <p className="muted setup-mastered-count">{t('setup.masteredCount', mastered)}</p>
+        <p className="muted setup-mastered-count">
+          {t('setup.masteredCount', mastered)}
+          <PracticeMeter {...mastered} />
+        </p>
 
         {family === null ? (
           <RhythmEarLevels

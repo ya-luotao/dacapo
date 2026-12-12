@@ -73,6 +73,14 @@ const SOFTWARE: readonly Credit[] = [
 
 const FONTS: readonly Credit[] = [
   {
+    id: 'display',
+    lines: [],
+    files: [
+      { name: 'Fraunces · SIL Open Font License 1.1', path: `${LICENCES}fraunces/LICENSE.txt` },
+      { name: 'DM Sans · SIL Open Font License 1.1', path: `${LICENCES}dm-sans/LICENSE.txt` },
+    ],
+  },
+  {
     id: 'bravura',
     lines: ['about.bravura'],
     files: [{ name: 'SIL Open Font License 1.1', path: `${LICENCES}bravura/LICENSE.txt` }],
@@ -164,6 +172,7 @@ function Preface() {
   return (
     <>
       <p className="about-lede">{t('about.lede')}</p>
+      <p className="about-ruby">{t('about.ruby')}</p>
 
       <section className="about-section" aria-labelledby="about-why">
         <h2 id="about-why">{t('about.why')}</h2>
@@ -332,6 +341,15 @@ export function AboutPage() {
               file={{ name: 'CC BY 3.0', path: `${LICENCES}salamander/CC-BY-3.0.txt` }}
             />
             <LicenceText file={{ name: 'README.txt', path: `${LICENCES}salamander/README.txt` }} />
+          </li>
+          <li className="credit">
+            <p>{t('about.purr')}</p>
+            <p>
+              {withUrl(
+                t('about.source'),
+                'https://commons.wikimedia.org/wiki/File:Purring_cat.oga',
+              )}
+            </p>
           </li>
         </ul>
       </section>

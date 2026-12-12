@@ -50,7 +50,7 @@ export function StartPage() {
 
   return (
     <form className="start-page" onSubmit={begin}>
-      <header className="start-head">
+      <header className="start-head practice-cover">
         <h1>{t('start.title')}</h1>
         <p className="muted read-intro">{t('start.intro')}</p>
       </header>
@@ -109,8 +109,6 @@ function Keys() {
   return (
     <section className="start-keys" aria-labelledby="start-keys-title">
       <h2 id="start-keys-title">{t('start.play')}</h2>
-      <DeviceStatus />
-      <DeviceHelp />
       <Piano
         held={held}
         sustained={sustained}
@@ -139,6 +137,8 @@ function Keys() {
       </p>
       {fallback && !touch && <Keycaps held={held} />}
       <SoundCheck />
+      <DeviceStatus />
+      <DeviceHelp />
     </section>
   );
 }

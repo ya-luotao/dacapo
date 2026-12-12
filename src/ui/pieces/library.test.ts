@@ -113,4 +113,29 @@ describe('Library search and status filter', () => {
     act(() => unplayedRadio.click());
     expect(host.querySelectorAll('.library-piece').length).toBe(BUILT_IN.length - 1);
   });
+
+  it('counts scores and lead sheets at the selected grade, and clears combined filters', () => {
+    mountLibrary(new Set());
+    const grade = host.querySelector<HTMLSelectElement>('.library-grade')!;
+    const level = BUILT_IN.find((piece) => piece.leadSheet)!.level;
+    act(() => {
+      grade.value = String(level);
+      grade.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    const expected = BUILT_IN.filter((piece) => piece.level === level);
+    const links = () =>
+      [...host.querySelectorAll('.library-piece')].map((el) => el.getAttribute('href'));
+    expect(links().sort()).toEqual(expected.map((piece) => `/pieces/${piece.id}`).sort());
+    expect(host.querySelector('.library-heading [role="status"]')?.textContent).toContain(
+      `${expected.length} of ${BUILT_IN.length}`,
+    );
+    setSearch('Bach');
+    act(() =>
+      host.querySelector<HTMLInputElement>('.library-filter input[value="played"]')!.click(),
+    );
+    expect(links()).toHaveLength(0);
+    act(() => host.querySelector<HTMLButtonElement>('.library-heading button')!.click());
+    expect(grade.value).toBe('');
+    expect(links()).toHaveLength(BUILT_IN.length);
+  });
 });

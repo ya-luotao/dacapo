@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'wouter';
 import { dailyTotals, practiceLog } from '../../core/streak.ts';
-import { useT, type MessageKey } from '../../i18n/index.ts';
-import { EmptyState } from '../EmptyState.tsx';
+import { useT } from '../../i18n/index.ts';
+import { NavIcon } from '../NavIcon.tsx';
 import { usePractice, useStorageStatus } from '../practice/context.ts';
 import { DayHistory } from '../progress/DayHistory.tsx';
 import { FamilyProgress } from '../progress/families/FamilyProgress.tsx';
@@ -15,45 +15,35 @@ import { useNow } from '../progress/useNow.ts';
 import { WeekRecap } from '../progress/WeekRecap.tsx';
 import { WhereYouAre } from '../progress/WhereYouAre.tsx';
 import { readStartPref } from '../start/prefs.ts';
+import { levelStartPath, pieceStartPath } from '../startParams.ts';
 
-/** What the page holds once there is practice, in the order it shows it. */
-const PREVIEW: readonly (readonly [numeral: string, title: MessageKey, text: MessageKey])[] = [
-  ['I', 'progress.today', 'progress.preview.today'],
-  ['II', 'where.title', 'progress.preview.where'],
-  ['III', 'heatmap.title', 'progress.preview.heatmap'],
-  ['IV', 'trends.title', 'progress.preview.trends'],
-];
+const FIRST_PRACTICE = {
+  read: levelStartPath('read', { family: 'notes', level: 'L1' }),
+  ear: levelStartPath('ear', { family: 'interval', level: 'I1' }),
+  pieces: pieceStartPath('beethoven-ode-to-joy', {
+    bars: { from: 0, to: 3 },
+    hands: 'right',
+    mode: 'wait',
+    tempo: null,
+  }),
+};
 
-/**
- * Before the first practice: the empty staff and the way in, then what the page will hold, as the
- * home page's contents set it, in a paler ink, so the page says what it is for.
- */
 function ProgressPreview() {
   const t = useT();
   return (
-    <>
-      <EmptyState action={{ href: '/read', label: t('progress.empty.action') }}>
-        {t('progress.empty')}
-      </EmptyState>
-      <section className="progress-preview" aria-labelledby="progress-preview">
-        <h2 id="progress-preview" className="eyebrow">
-          {t('progress.preview')}
-        </h2>
-        <ol className="contents">
-          {PREVIEW.map(([numeral, title, text]) => (
-            <li key={title} className="contents-row">
-              <span className="contents-numeral" aria-hidden="true">
-                {numeral}
-              </span>
-              <span className="contents-body">
-                <span className="contents-title">{t(title)}</span>
-                <span className="contents-text">{t(text)}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
-      </section>
-    </>
+    <section className="progress-preview" aria-labelledby="progress-preview">
+      <h2 id="progress-preview">{t('progress.preview')}</h2>
+      <div className="practice-links">
+        {(['read', 'ear', 'pieces'] as const).map((page) => (
+          <Link key={page} className={`practice-link art-${page}`} href={FIRST_PRACTICE[page]}>
+            <span>
+              <strong>{t(page === 'read' ? 'progress.empty.action' : `nav.${page}`)}</strong>
+              {t(`progress.preview.${page}`)}
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -65,6 +55,7 @@ export function ProgressPage() {
   // has for whoever said on the start page where they start from (docs/START.md).
   const [answered] = useState(() => readStartPref() !== null);
   const begun = lessons.length > 0 || answered;
+  const empty = sessions.length === 0 && !begun;
   const now = useNow();
   // Each day by the goal it had (docs/PERSONAL.md): the streak, the chart's line and the grid.
   const goal = useGoal();
@@ -76,20 +67,21 @@ export function ProgressPage() {
 
   return (
     <section className="progress">
-      <h1>{t('progress.title')}</h1>
-      <p className="progress-assignments">
-        <Link href="/assignments">{t('progress.assignments')}</Link>
-      </p>
+      <header className="practice-cover">
+        <h1>{t('progress.title')}</h1>
+        {loaded && empty && <p className="muted read-intro">{t('progress.empty')}</p>}
+        <Link className="progress-assignments" href="/assignments">
+          <NavIcon path="/assignments" /> {t('progress.assignments')}
+        </Link>
+      </header>
       {!loaded ? (
         <p className="muted" role="status">
           {t('storage.loading')}
         </p>
-      ) : sessions.length === 0 && !begun ? (
-        <ProgressPreview />
       ) : (
         <>
           <PracticeFigures log={log} piecesToday={piecesToday} />
-          <WhereYouAre today={log.today} />
+          {empty ? <ProgressPreview /> : <WhereYouAre today={log.today} />}
           {sessions.length > 0 && (
             <>
               <DayHistory history={log.history} totals={log.totals} today={log.today} goal={goal} />
@@ -98,7 +90,7 @@ export function ProgressPage() {
             </>
           )}
           {/* What the weeks came to, then how the practices are going (docs/PERSONAL.md). */}
-          <WeekRecap today={log.today} />
+          {!empty && <WeekRecap today={log.today} />}
           {sessions.length > 0 && (
             <>
               <Trends sessions={sessions} attempts={attempts} answers={answers} today={log.today} />

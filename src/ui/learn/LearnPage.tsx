@@ -3,6 +3,7 @@ import { CURRICULUM_LESSONS, lessonNumber, nextLesson } from '../../core/curricu
 import { useI18n } from '../../i18n/index.ts';
 import { EXTRAS, lessonBySlug, lessonLanguage, LESSONS } from '../../learn/lessons.ts';
 import { TERMS } from '../../learn/terms.ts';
+import { PracticeMeter } from '../PracticeMeter.tsx';
 import { useStorageStatus } from '../practice/context.ts';
 import { useLessonsDone } from './progress.ts';
 
@@ -26,30 +27,39 @@ export function LearnPage() {
   // The way on: the first lesson not ticked; none once all are, and none until the ticks are read.
   const next = loaded ? nextLesson(done) : null;
   const nextInfo = next === null ? undefined : lessonBySlug(next);
-  const begun = CURRICULUM_LESSONS.some((slug) => done.has(slug));
+  const completed = CURRICULUM_LESSONS.filter((slug) => done.has(slug)).length;
   // Until the records are read a lesson's line holds its place, saying neither.
   const meta = (slug: string, minutes: number) =>
     !loaded ? ' ' : done.has(slug) ? `✓ ${t('learn.done')}` : t('learn.minutes', { n: minutes });
 
   return (
     <section className="learn">
-      <h1>{t('learn.title')}</h1>
-      <p className="learn-lede">{t('learn.intro')}</p>
-      {language === 'en' && locale !== 'en' && <p className="help">{t('learn.language')}</p>}
-      {/* Its place is kept while the ticks are read; it goes once every lesson is ticked. */}
-      {(!loaded || nextInfo) && (
-        <p className="learn-continue">
-          {nextInfo && (
-            <Link href={`/learn/${nextInfo.slug}`} className="home-link">
-              {t(begun ? 'learn.continue' : 'learn.begin', {
-                n: lessonNumber(nextInfo.slug),
-                title: nextInfo.title[language],
-              })}
-              <Arrow />
-            </Link>
-          )}
-        </p>
-      )}
+      <header className="practice-cover">
+        <h1>{t('learn.title')}</h1>
+        <p className="learn-lede">{t('learn.intro')}</p>
+        {language === 'en' && locale !== 'en' && <p className="help">{t('learn.language')}</p>}
+        {(!loaded || nextInfo) && (
+          <p className="learn-continue">
+            {nextInfo && (
+              <Link href={`/learn/${nextInfo.slug}`} className="button button-primary">
+                {t(completed ? 'learn.continue' : 'learn.begin', {
+                  n: lessonNumber(nextInfo.slug),
+                  title: nextInfo.title[language],
+                })}
+                <Arrow />
+              </Link>
+            )}
+          </p>
+        )}
+      </header>
+      <div className="lesson-count">
+        {loaded && (
+          <>
+            {t('where.lessons', { done: completed, of: CURRICULUM_LESSONS.length })}
+            <PracticeMeter done={completed} total={CURRICULUM_LESSONS.length} />
+          </>
+        )}
+      </div>
 
       <ol className="contents lessons">
         {LESSONS.map((lesson, i) => {
@@ -77,7 +87,9 @@ export function LearnPage() {
               {lesson.ready ? (
                 <Link
                   href={`/learn/${lesson.slug}`}
-                  className="contents-row"
+                  className={
+                    loaded && done.has(lesson.slug) ? 'contents-row is-done' : 'contents-row'
+                  }
                   aria-current={isNext ? 'step' : undefined}
                 >
                   {body}

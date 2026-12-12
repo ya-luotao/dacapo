@@ -111,6 +111,7 @@ function createMockInput({
     },
     output: {
       subscribe: () => () => undefined,
+      onInterrupt: () => () => undefined,
       getState: () => outputState,
     },
     samples: {

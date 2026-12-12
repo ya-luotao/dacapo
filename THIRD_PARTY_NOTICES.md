@@ -81,13 +81,21 @@ move the drawing in the app (`src/ui/learn/grandPiano/draw.ts`) are ported from 
 
 ## Fonts
 
+- **Fraunces** and **DM Sans**, Latin variable fonts from Fontsource (`@fontsource-variable/fraunces`
+  5.3.2 and `@fontsource-variable/dm-sans` 5.3.1). Copyright 2020 The Fraunces Project Authors
+  and 2014 The DM Sans Project Authors. SIL Open Font License 1.1, shipped in
+  [fraunces](public/licenses/fraunces/LICENSE.txt) and [dm-sans](public/licenses/dm-sans/LICENSE.txt).
 - **Bravura**, the music font of the Read page (`@vexflow-fonts/bravura`). Copyright © 2019
   Steinberg Media Technologies GmbH. SIL Open Font License 1.1.
 - **dacapo Accidentals** (`src/ui/fonts/accidentals.woff2`), the ♭ ♮ ♯ 𝄪 𝄫 in the text: a
   subset of **Bravura Text** by Steinberg Media Technologies GmbH, renamed because "Bravura" is a
   Reserved Font Name. SIL Open Font License 1.1.
 
-## Sounds (the built-in piano)
+## Sounds
+
+- **Ruby’s purr** in `src/ui/art/purr.mp3` is a filtered mono excerpt of
+  [Purring cat](https://commons.wikimedia.org/wiki/File:Purring_cat.oga), a recording released
+  into the public domain by Mysid.
 
 - **Salamander Grand Piano V3** (the FreePats edition of 2020-06-02), a Yamaha C5 recorded by
   Alexander Holm. [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/);

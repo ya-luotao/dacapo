@@ -71,6 +71,7 @@ export function ReadSummary({
       <SummaryEnd
         family="notes"
         level={level}
+        revisit={summary.missed[0] && format.note(summary.missed[0])}
         mastery={{
           mastered: progress.mastered,
           text: progress.mastered

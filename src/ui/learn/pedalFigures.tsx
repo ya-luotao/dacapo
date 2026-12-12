@@ -632,6 +632,7 @@ export function PedalExercise({
   return (
     <ExerciseFrame
       active={exercise.active}
+      mood={decided ? 'done' : exercise.active ? 'listening' : 'waiting'}
       keys={false}
       prompt={prompt}
       progress={copy('chordProgress', {

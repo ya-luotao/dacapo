@@ -62,6 +62,7 @@ import { firstWaited, waitRange, type BarLoop, type WaitState } from '../../core
 import type { TakeState } from '../../core/takes.ts';
 import { pieceKey, transposedKey, TRANSPOSITIONS } from '../../core/transpose.ts';
 import { useT } from '../../i18n/index.ts';
+import { Coach } from '../Coach.tsx';
 import { isTextEntry } from '../../input/keyboard.ts';
 import { readPref, writePref } from '../../lib/localPrefs.ts';
 import { transposed, withLeftHand } from '../../pieces/derive.ts';
@@ -2741,6 +2742,10 @@ function StatusLine({
   if (wait.laps > 0) parts.push(t('pieces.status.lap', { n: wait.laps + 1 }));
   return (
     <p className="piece-status-main">
+      <Coach
+        key={wait.current}
+        mood={wait.finished ? 'done' : wait.wrong ? 'wrong' : started ? 'correct' : 'waiting'}
+      />
       <span>{parts.join(' · ')}</span>
       {showKeys && (
         <strong className="piece-status-keys">

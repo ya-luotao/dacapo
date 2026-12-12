@@ -52,6 +52,9 @@
 /* Read & Ear setup mastery counter */
 
 .setup-mastered-count {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
   margin: 0.625rem 0 0;
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
@@ -61,8 +64,8 @@
   margin-top: 0.75rem;
 }
 
-.setup-mastered-count + .read-intro {
-  margin-top: 0.75rem;
+.setup-mastered-count .practice-meter {
+  width: min(35%, 8rem);
 }
 
 /* Progress: collapsible locked practices & session history filter/links */

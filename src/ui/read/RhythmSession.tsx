@@ -28,6 +28,7 @@ import {
 } from '../../core/rhythmRead.ts';
 import { rhythmHands, rhythmMusicXml } from '../../core/rhythmXml.ts';
 import { useT } from '../../i18n/index.ts';
+import { SessionTrail } from '../Coach.tsx';
 import { useInput } from '../input/context.ts';
 import { useMetronome } from '../metronome/context.ts';
 import { ScoreView, type ScoreStatus } from '../notation/ScoreView.tsx';
@@ -270,9 +271,11 @@ export function RhythmSession({ session, controller, prefs, onPrefs }: RhythmSes
           </button>
         )}
       </div>
-      <div className="read-progress" aria-hidden="true">
-        <span style={{ transform: `scaleX(${session.index / session.length})` }} />
-      </div>
+      <SessionTrail
+        index={session.index}
+        total={session.length}
+        mood={running ? 'listening' : 'waiting'}
+      />
 
       <div className="rhythm-head">
         <p className="rhythm-status" role="status">

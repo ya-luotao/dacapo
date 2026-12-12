@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { loopBars } from '../../core/improv.ts';
 import { useT } from '../../i18n/index.ts';
+import { Coach } from '../Coach.tsx';
 import { useHubState, useInput, useKeyboardOctave } from '../input/context.ts';
 import { useKeyboardFallback } from '../input/useKeyboardFallback.ts';
 import { useEscapeToStop } from '../useEscapeToStop.ts';
@@ -65,6 +66,7 @@ export function ImprovSession({ view, controller }: ImprovSessionProps) {
       </div>
 
       <p className="improv-scale-line">
+        <Coach mood={held.size ? 'listening' : 'waiting'} />
         <span className="improv-scale-name">{format.scaleOf(spec.key, spec.scale)}</span>{' '}
         <span className="improv-scale-notes">{format.scaleNotes(spec.key, spec.scale)}</span>
       </p>

@@ -34,6 +34,7 @@ import {
   type TheorySessionState,
 } from '../../core/theorySession.ts';
 import { useT } from '../../i18n/index.ts';
+import { SessionTrail } from '../Coach.tsx';
 import { useHubState, useInput, useKeyboardOctave } from '../input/context.ts';
 import { useKeyboardFallback } from '../input/useKeyboardFallback.ts';
 import { useHintWords, useNoteNames, type NoteNames } from '../noteNames.ts';
@@ -215,11 +216,7 @@ export function TheorySession({ session, controller, onHint }: TheorySessionProp
           {t('read.stop')}
         </button>
       </div>
-      <div className="read-progress" aria-hidden="true">
-        <span
-          style={{ transform: `scaleX(${Math.min(index, session.length) / session.length})` }}
-        />
-      </div>
+      <SessionTrail index={index} total={session.length} mood={status} />
 
       {/* The card and what it says; the answer buttons beside it on a wide screen. */}
       <div className="theory-stage">

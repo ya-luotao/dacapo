@@ -1,6 +1,7 @@
 import { Link } from 'wouter';
 import type { PracticeLog } from '../../core/streak.ts';
 import { SENTENCE_GAP, useI18n } from '../../i18n/index.ts';
+import { PracticeMeter } from '../PracticeMeter.tsx';
 import { useLogFormat } from './format.ts';
 
 const MINUTE_MS = 60_000;
@@ -33,6 +34,7 @@ export function PracticeFigures({
           <dd>{format.days(log.longestStreak)}</dd>
         </div>
       </dl>
+      <PracticeMeter done={log.todayMs} total={log.goalMs} />
       <p className={reached ? 'goal is-reached' : 'goal'}>
         <svg viewBox="0 0 16 16" aria-hidden="true">
           {reached ? <path d="M3.5 8.5l3 3 6-7" /> : <circle cx="8" cy="8" r="5.5" />}

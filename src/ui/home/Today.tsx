@@ -8,6 +8,7 @@ import { useGoal } from '../progress/goal.ts';
 import { useNow } from '../progress/useNow.ts';
 import { Segmented } from '../Segmented.tsx';
 import { HomeKeys, type NextStep } from './HomeKeys.tsx';
+import { Ruby } from './Ruby.tsx';
 import { keptRoom, readPlanMinutes, writePlanMinutes } from '../today/prefs.ts';
 
 // The plan's rows: loaded apart from the start, since making a plan takes the rules of every
@@ -94,6 +95,7 @@ export function Today() {
     <>
       <section className="today" aria-labelledby="today-title">
         <div className="today-head">
+          <Ruby />
           <div>
             <h1 id="today-title">{t('progress.today')}</h1>
             <p className="today-line">{line.join(' · ')}</p>

@@ -402,7 +402,14 @@ function Ear({ search }: { search: string }) {
 
   return (
     <section className="read ear">
-      <h1>{t('ear.title')}</h1>
+      {summary || rhythmSummary ? (
+        <h1>{t('ear.title')}</h1>
+      ) : (
+        <header className="practice-cover">
+          <h1>{t('ear.title')}</h1>
+          <p className="muted read-intro">{t('ear.intro')}</p>
+        </header>
+      )}
       {!loaded ? (
         // Until stored progress is in, every level would look "not practised yet".
         <p className="muted" role="status">
@@ -457,7 +464,6 @@ function Ear({ search }: { search: string }) {
         />
       ) : (
         <>
-          <p className="muted read-intro">{t('ear.intro')}</p>
           <InputNotice />
           <LessonLine practice={prefs.family} known={known} />
           {sound === 'none' && (

@@ -2,6 +2,7 @@ import { Suspense, lazy, useMemo, useState, type CSSProperties } from 'react';
 import { isFullKeys } from '../../core/instrument.ts';
 import { useT } from '../../i18n/index.ts';
 import { useHubState, useInput } from '../input/context.ts';
+import { useTouchOnly } from '../input/touchOnly.ts';
 import { useKeyboardFallback } from '../input/useKeyboardFallback.ts';
 import { useInstrumentKeys } from '../instrument.ts';
 import { Piano } from '../piano/Piano.tsx';
@@ -20,6 +21,7 @@ export function PlayPage() {
   const { pointer } = useInput();
   const { held, sustained, sustain, lastChord } = useHubState();
   const keyboardFallback = useKeyboardFallback();
+  const touch = useTouchOnly();
   useFreePlay();
   // The keyboard on the screen shows the instrument's keys (docs/PERSONAL.md, "The instrument's
   // keys"), and every key when asked: the keys on the screen reach every note.
@@ -40,7 +42,6 @@ export function PlayPage() {
         <h1>{t('play.title')}</h1>
         <DeviceStatus />
       </div>
-      <DeviceHelp />
       <div className="play-now">
         <NoteReadout held={held} lastChord={lastChord} />
         <SustainIndicator down={sustain} />
@@ -60,7 +61,9 @@ export function PlayPage() {
           <span>{t('settings.keyboard.all')}</span>
         </label>
       )}
-      {keyboardFallback && <KeyboardHint />}
+      {keyboardFallback &&
+        (touch ? <p className="touch-idea">{t('keys.touch')}</p> : <KeyboardHint held={held} />)}
+      <DeviceHelp />
     </section>
   );
 }

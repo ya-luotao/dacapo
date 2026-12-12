@@ -27,6 +27,7 @@ import {
 import { Choices, PlayButton } from './kit.tsx';
 import { LessonPiano } from './LessonPiano.tsx';
 import {
+  exerciseMood,
   keyName,
   useCopy,
   useExercise,
@@ -776,6 +777,7 @@ export function ChordQuiz({
   return (
     <ExerciseFrame
       active={exercise.active}
+      mood={pressed.length ? 'listening' : exerciseMood(exercise.active, done, at, missed)}
       onPointerDownCapture={onPointerDownCapture}
       ask
       prompt={done || !exercise.active ? ' ' : item.ask}

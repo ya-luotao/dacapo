@@ -3,6 +3,7 @@ import { beatsPerBar, timeSignature, type RhythmMeter } from '../../core/rhythmC
 import { cellStarts, type TappedBar } from '../../core/rhythmEar.ts';
 import { inTime } from '../../core/rhythmRead.ts';
 import { useT } from '../../i18n/index.ts';
+import { SessionTrail } from '../Coach.tsx';
 import { useInput } from '../input/context.ts';
 import { CalibrationSheet, TimingMark } from '../pieces/RhythmParts.tsx';
 import { readLatency, type Latency } from '../pieces/rhythmPrefs.ts';
@@ -183,9 +184,11 @@ export function RhythmEarSession({ view, controller }: RhythmEarSessionProps) {
           {t('read.stop')}
         </button>
       </div>
-      <div className="read-progress" aria-hidden="true">
-        <span style={{ transform: `scaleX(${question.index / session.length})` }} />
-      </div>
+      <SessionTrail
+        index={question.index}
+        total={session.length}
+        mood={sounding && !answered ? 'listening' : status}
+      />
 
       <div className={`read-card ear-card rhythm-ear-card is-${status}`}>
         <div className="ear-state">

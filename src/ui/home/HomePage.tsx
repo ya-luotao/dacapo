@@ -4,11 +4,14 @@ import { currentAssignments } from '../../core/assignmentRecords.ts';
 import { dayKey } from '../../core/streak.ts';
 import { useT } from '../../i18n/index.ts';
 import { KeeptimeRecommendation } from '../KeeptimeRecommendation.tsx';
+import { NavIcon } from '../NavIcon.tsx';
+import { useTouchOnly } from '../input/touchOnly.ts';
 import { readLegacyLessons } from '../learn/progress.ts';
 import { usePractice, useStorageStatus } from '../practice/context.ts';
 import { useNow } from '../progress/useNow.ts';
 import { readStartPref } from '../start/prefs.ts';
 import { readReturning, writeReturning } from '../today/prefs.ts';
+import { Ruby } from './Ruby.tsx';
 import { Specimen } from './Specimen.tsx';
 import { Today } from './Today.tsx';
 
@@ -19,7 +22,7 @@ const HomeAssignment = lazy(() =>
 
 /** The tagline's sentences, each set on its own line: "Read the staff." / "Find the key." */
 function sentences(text: string): string[] {
-  return text.split(/(?<=[.。])\s*/).filter(Boolean);
+  return text.split(/(?<=[.。,，])\s*/).filter(Boolean);
 }
 
 export function Arrow() {
@@ -62,6 +65,7 @@ function useReturning(): boolean {
  */
 export function FirstVisit({ still = false }: { still?: boolean }) {
   const t = useT();
+  const touch = useTouchOnly();
   const { loaded } = useStorageStatus();
   const { assignments } = usePractice();
   const today = dayKey(useNow());
@@ -80,20 +84,25 @@ export function FirstVisit({ still = false }: { still?: boolean }) {
               </Fragment>
             ))}
           </h1>
-          <p className="home-lede">{t('home.lede')}</p>
+          <p className="home-lede">{t(touch ? 'home.lede.touch' : 'home.lede')}</p>
           <div className="home-actions">
             <Link href="/start" className="button button-primary button-large">
               {t('home.start')}
               <Arrow />
             </Link>
-            <Link href="/play" className="home-link">
+            <Link href="/play" className="button button-large">
+              <NavIcon path="/play" />
               {t('home.play')}
             </Link>
           </div>
-          <p className="home-facts">{t('home.facts')}</p>
         </div>
-        <Specimen still={still} />
+        <div className="home-piano">
+          <span />
+          {!still && <Ruby />}
+        </div>
       </section>
+
+      <Specimen still={still} touch={touch} />
 
       {assigned && (
         <Suspense fallback={null}>
@@ -110,6 +119,7 @@ export function FirstVisit({ still = false }: { still?: boolean }) {
  * navigation; what a newcomer asks is answered on About.
  */
 export function HomePage() {
+  const t = useT();
   const returning = useReturning();
   return (
     <div className="home">
@@ -118,6 +128,23 @@ export function HomePage() {
       ) : (
         <>
           <FirstVisit />
+          <section className="home-explore" aria-labelledby="explore-title">
+            <h2 id="explore-title">{t('home.explore')}</h2>
+            <div className="practice-links">
+              {(['learn', 'read', 'pieces', 'ear', 'metronome', 'progress'] as const).map(
+                (page) => (
+                  <Link key={page} className={`practice-link art-${page}`} href={`/${page}`}>
+                    <span>
+                      <strong>{t(`nav.${page}`)}</strong>
+                      {t(`home.explore.${page}`)}
+                    </span>
+                    <Arrow />
+                  </Link>
+                ),
+              )}
+            </div>
+          </section>
+          <p className="home-facts">{t('home.facts')}</p>
           <KeeptimeRecommendation />
         </>
       )}

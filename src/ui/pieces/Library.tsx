@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'wouter';
 import { fitsKeys, isFullKeys } from '../../core/instrument.ts';
 import { useT } from '../../i18n/index.ts';
@@ -23,13 +23,15 @@ export function Library({ finished }: { finished: ReadonlySet<string> | null }) 
   const id = useId();
   const keys = useInstrumentKeys();
   const narrowKeys = !isFullKeys(keys);
+  const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
+  const [grade, setGrade] = useState('');
   const [filter, setFilter] = useState<StatusFilter>('all');
   const [onlyFits, setOnlyFits] = useState(false);
 
   const pieces = BUILT_IN.filter((p) => !p.leadSheet);
   const leadSheets = BUILT_IN.filter((p) => p.leadSheet).sort((a, b) => a.level - b.level);
-  const levels = [...new Set(pieces.map((p) => p.level))].sort((a, b) => a - b);
+  const levels = [...new Set(BUILT_IN.map((p) => p.level))].sort((a, b) => a - b);
 
   const normalizedQuery = query.trim().toLowerCase();
   const activeFilter = finished ? filter : 'all';
@@ -37,6 +39,7 @@ export function Library({ finished }: { finished: ReadonlySet<string> | null }) 
 
   const matches = useMemo(
     () => (piece: BuiltInPiece) => {
+      if (grade && String(piece.level) !== grade) return false;
       if (activeFilter === 'played' && !finished?.has(piece.id)) return false;
       if (activeFilter === 'unplayed' && finished?.has(piece.id)) return false;
       if (activeOnlyFits && piece.facts.keys && !fitsKeys(piece.facts.keys, keys)) return false;
@@ -51,7 +54,7 @@ export function Library({ finished }: { finished: ReadonlySet<string> | null }) 
         .toLowerCase();
       return haystack.includes(normalizedQuery);
     },
-    [activeFilter, activeOnlyFits, finished, keys, normalizedQuery, t],
+    [activeFilter, activeOnlyFits, finished, grade, keys, normalizedQuery, t],
   );
 
   const levelGroups = levels
@@ -69,16 +72,37 @@ export function Library({ finished }: { finished: ReadonlySet<string> | null }) 
     })
     .filter((group) => group.shown.length > 0);
   const shownLeadSheets = leadSheets.filter(matches);
-  const nothingShown = levelGroups.length === 0 && shownLeadSheets.length === 0;
+  const count = levelGroups.reduce((n, group) => n + group.shown.length, shownLeadSheets.length);
 
   return (
     <section className="library" aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`} className="visually-hidden">
-        {t('pieces.library')}
-      </h2>
+      <div className="library-heading">
+        <h2 id={`${id}-title`}>{t('pieces.library')}</h2>
+        <span role="status">{t('pieces.library.count', { n: count, total: BUILT_IN.length })}</span>
+        {(normalizedQuery || grade || activeFilter !== 'all' || activeOnlyFits) && (
+          <button
+            type="button"
+            className="button-link"
+            onClick={() => {
+              setQuery('');
+              setGrade('');
+              setFilter('all');
+              setOnlyFits(false);
+              search.current?.focus();
+            }}
+          >
+            {t('pieces.library.reset')}
+          </button>
+        )}
+      </div>
       <div className="library-toolbar">
         <div className="library-search">
+          <svg className="library-lens" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="8" cy="8" r="6" />
+            <path d="m12.5 12.5 5 5" />
+          </svg>
           <input
+            ref={search}
             type="search"
             className="library-search-input"
             aria-label={t('pieces.library.search')}
@@ -92,7 +116,10 @@ export function Library({ finished }: { finished: ReadonlySet<string> | null }) 
               className="button-icon library-search-clear"
               aria-label={t('pieces.library.search.clear')}
               title={t('pieces.library.search.clear')}
-              onClick={() => setQuery('')}
+              onClick={() => {
+                setQuery('');
+                search.current?.focus();
+              }}
             >
               <svg viewBox="0 0 16 16" aria-hidden="true">
                 <path d="M4 4l8 8M12 4l-8 8" />
@@ -100,6 +127,19 @@ export function Library({ finished }: { finished: ReadonlySet<string> | null }) 
             </button>
           )}
         </div>
+        <select
+          className="library-grade"
+          aria-label={t('read.level')}
+          value={grade}
+          onChange={(e) => setGrade(e.target.value)}
+        >
+          <option value="">{t('families.filter.level.all')}</option>
+          {levels.map((level) => (
+            <option key={level} value={level}>
+              {format.level(level)}
+            </option>
+          ))}
+        </select>
         {finished && (
           <fieldset className="library-filter">
             <legend className="visually-hidden">{t('pieces.library.filter')}</legend>
@@ -130,7 +170,7 @@ export function Library({ finished }: { finished: ReadonlySet<string> | null }) 
           </label>
         )}
       </div>
-      {nothingShown ? (
+      {count === 0 ? (
         <p className="muted library-empty">{t('pieces.library.empty')}</p>
       ) : (
         <>

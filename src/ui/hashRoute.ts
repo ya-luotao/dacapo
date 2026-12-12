@@ -25,7 +25,10 @@ export function navigate(
   const url = new URL(oldURL);
   url.hash = `/${to.replace(/^#?\/?/, '')}`;
   const newURL = url.href;
+  const changedPage = splitRoute(location.hash).path !== splitRoute(url.hash).path;
   history[replace ? 'replaceState' : 'pushState'](state, '', newURL);
+  // A link below the fold starts its destination at the top. Keep in-page settings in place.
+  if (changedPage && window.scrollY) window.scrollTo(0, 0);
   // wouter's hash hook listens for this, as after its own navigation.
   dispatchEvent(new HashChangeEvent('hashchange', { oldURL, newURL }));
 }

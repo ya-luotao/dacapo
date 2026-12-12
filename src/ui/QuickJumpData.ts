@@ -182,7 +182,13 @@ export function buildJumpEntries({
       group: 'lessons' as const,
       title: lesson.title[lang],
       subtitle: lesson.summary[lang],
-      keywords: lesson.slug,
+      // Index the concepts taught, leaving abbreviations in parentheses to the glossary.
+      keywords: [
+        lesson.slug,
+        ...TERMS.filter((term) => term.lessons.includes(lesson.slug)).map(
+          (term) => term.title[lang].split(/[(（]/, 1)[0],
+        ),
+      ].join(' '),
       href: `/learn/${lesson.slug}`,
     }));
 

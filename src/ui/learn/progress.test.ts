@@ -85,7 +85,8 @@ function mount(store: PracticeStore, children: ReactNode, locale: Locale = 'en')
   // The first visit's specimen and Today's keyboard listen for keys: none are played.
   const idle = { held: new Map(), sustained: new Set() };
   const input = {
-    hub: { subscribe: () => () => undefined, getState: () => idle },
+    hub: { subscribe: () => () => undefined, getState: () => idle, onEvent: () => () => undefined },
+    output: { onInterrupt: () => () => undefined },
     onMidiKey: () => () => undefined,
     pointer: {},
   } as unknown as InputSystem;

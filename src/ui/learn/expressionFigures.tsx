@@ -841,6 +841,7 @@ export function CrescendoExercise({
   return (
     <ExerciseFrame
       active={exercise.active}
+      mood={done ? 'done' : exercise.active ? 'listening' : 'waiting'}
       keys={false}
       prompt={prompt}
       progress={copy('noteProgress', {

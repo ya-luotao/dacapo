@@ -20,9 +20,11 @@ export function PiecesPage() {
 
   return (
     <section className="pieces">
-      <h1>{t('pieces.title')}</h1>
-      <p className="muted pieces-intro">{t('pieces.intro')}</p>
-      <LessonLine practice="pieces" known={loading || reviews.length > 0} />
+      <header className="practice-cover">
+        <h1>{t('pieces.title')}</h1>
+        <p className="muted pieces-intro">{t('pieces.intro')}</p>
+        <LessonLine practice="pieces" known={loading || reviews.length > 0} />
+      </header>
       <ReviewList />
       <NextForYou standing={standing} />
       <Library finished={standing?.finished ?? null} />

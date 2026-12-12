@@ -36,6 +36,7 @@ import {
 import { isTechnique } from '../../core/technique.ts';
 import { buildSteps, keyRange, type Hand } from '../../core/score.ts';
 import { useT } from '../../i18n/index.ts';
+import { Coach } from '../Coach.tsx';
 import type { MidiStatus } from '../../input/index.ts';
 import { isTextEntry } from '../../input/keyboard.ts';
 import { useHubState, useInput } from '../input/context.ts';
@@ -741,6 +742,19 @@ function ScaleSession({
       <div className="scale-head">
         {!focus.on && <h2 className="scale-title">{title(exercise)}</h2>}
         <p className="scale-status" role="status">
+          {!focus.on && (
+            <Coach
+              mood={
+                playing || clicking
+                  ? 'listening'
+                  : run.phase !== 'done'
+                    ? 'waiting'
+                    : ok
+                      ? 'done'
+                      : 'wrong'
+              }
+            />
+          )}
           {statusText}
         </p>
         {crossings.length > 0 && (
