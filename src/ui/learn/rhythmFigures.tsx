@@ -31,7 +31,7 @@ import {
   useCopy,
   useExercise,
   useNoteOn,
-  usePlayKey,
+  useDemoKeys,
   useStaticPage,
 } from './lesson.ts';
 
@@ -136,11 +136,10 @@ const clicks = {
 };
 
 /**
- * Plays a rhythm: a bar of clicks to count in, then the notes on the built-in piano with the click
+ * Plays a rhythm: a bar of clicks to count in, then the notes on the selected output with the click
  * going on under them. Says which note is sounding.
  */
 function usePlayRhythm() {
-  const playKey = usePlayKey();
   const id = useId();
   const [run, setRun] = useState<{ origin: number; msPerTick: number; placed: Placed[] } | null>(
     null,
@@ -150,12 +149,12 @@ function usePlayRhythm() {
     for (const t of timers.current) clearTimeout(t);
     timers.current = [];
   };
-  const stop = useCallback(() => {
+  const cancel = useCallback(() => {
     clear();
     clicks.stop(id);
     setRun(null);
   }, [id]);
-  useEffect(() => () => stop(), [stop]);
+  const { playKey, stop } = useDemoKeys(cancel);
 
   const play = (
     rhythm: readonly Beat[],

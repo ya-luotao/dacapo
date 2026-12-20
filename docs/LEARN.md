@@ -1,9 +1,9 @@
 # The basics (Learn)
 
 Short lessons for someone who has never read music, at `#/learn`. Each lesson teaches one thing
-with prose, figures to play with and an exercise at the end. They are part of the app, so every
-figure uses the app's own keyboard: it sounds on the built-in piano and answers to a MIDI keyboard,
-the computer keyboard, a click or a tap, like the Play page.
+with prose, figures to play with and an exercise at the end. Demonstrations use the output selected
+in Settings. The figures also respond to a MIDI keyboard, computer keys, clicks and taps. These
+keys use the same sound settings as on the Play page.
 
 ## Lessons
 
@@ -94,7 +94,7 @@ all.
   a timeline under it of every note heard, yours or the figure's: how long each was held, and
   whether it joined the next, left a gap or overlapped it, by the thresholds EXPRESSION.md plans
   for the Pieces (`expression.ts`). A figure plays its notes with their own times, lengths and
-  loudness (`usePlayNotes`); the built-in piano sounds them at that velocity.
+  loudness (`usePlayNotes`). The selected output receives each note at that velocity.
 - `pedalFigures.tsx` has lesson 11's: four chords on the grand staff with the pedal marked both
   ways, heard without it, held through and changed with each chord; and a timeline of keys,
   pedal and sound (a key rings on while the pedal is down) that follows your keyboard and its

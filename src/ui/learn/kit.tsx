@@ -1,7 +1,8 @@
 import { useId, useMemo, useState, type ReactNode } from 'react';
+import { createInputHub } from '../../input/hub.ts';
 import type { LessonLanguage } from '../../learn/lessons.ts';
 import { LetterNames } from '../LetterNames.tsx';
-import { LessonContext, useCopy, useStaticPage } from './lesson.ts';
+import { LessonContext, LessonDemos, useCopy, useStaticPage } from './lesson.ts';
 
 // The parts of a lesson's page: the lesson itself (its language, and which exercise listens),
 // sections, numbered plates, notes in the margin, pictures and a row of choices.
@@ -19,6 +20,7 @@ export function LessonProvider({
   children: ReactNode;
 }) {
   const [active, setActive] = useState<string | null>(null);
+  const [demos] = useState(createInputHub);
   const value = useMemo(
     () => ({ slug, language, active, setActive, staticPage }),
     [slug, language, active, staticPage],
@@ -27,7 +29,9 @@ export function LessonProvider({
   // the note names chosen in Settings (docs/PERSONAL.md).
   return (
     <LessonContext value={value}>
-      <LetterNames>{children}</LetterNames>
+      <LessonDemos value={demos}>
+        <LetterNames>{children}</LetterNames>
+      </LessonDemos>
     </LessonContext>
   );
 }

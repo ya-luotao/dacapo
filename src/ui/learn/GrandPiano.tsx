@@ -3,7 +3,7 @@ import { FIRST_MIDI, freqOf, NAMES, PEDAL_NAMES, type PedalName } from '../../co
 import { useHubState, useInput } from '../input/context.ts';
 import { GrandPianoLive, type FigurePhase, type Reading } from './grandPiano/live.ts';
 import { Choices } from './kit.tsx';
-import { useStaticPage } from './lesson.ts';
+import { useFigureEvents, useStaticPage } from './lesson.ts';
 import { LessonPiano } from './LessonPiano.tsx';
 
 // One octave of a grand piano from the keys to the soundboard, played: every key from every
@@ -28,7 +28,7 @@ type Speed = '1' | '4' | '10';
 
 export function GrandPiano({ copy }: { copy: GrandPianoCopy }) {
   const staticPage = useStaticPage();
-  const { hub, pointer } = useInput();
+  const { pointer } = useInput();
   const { sustain: hubSustain } = useHubState();
   const holder = useRef<HTMLDivElement>(null);
   const live = useRef<GrandPianoLive | null>(null);
@@ -75,22 +75,14 @@ export function GrandPiano({ copy }: { copy: GrandPianoCopy }) {
   }, [copy.label]);
 
   // Every key from every source, folded into the octave the drawing has.
-  useEffect(
-    () =>
-      hub.onEvent((event) => {
-        if (event.type === 'on' || event.type === 'off') {
-          live.current?.press(
-            ((event.midi % 12) + 12) % 12,
-            event.type === 'on',
-            event.velocity / 127,
-          );
-        } else if (event.type === 'pedal' && event.controller !== 64) {
-          const name: PedalName = event.controller === 66 ? 'sostenuto' : 'soft';
-          setMidiFeet((now) => ({ ...now, [name]: event.value >= 64 }));
-        }
-      }),
-    [hub],
-  );
+  useFigureEvents((event) => {
+    if (event.type === 'on' || event.type === 'off') {
+      live.current?.press(((event.midi % 12) + 12) % 12, event.type === 'on', event.velocity / 127);
+    } else if (event.type === 'pedal' && event.controller !== 64) {
+      const name: PedalName = event.controller === 66 ? 'sostenuto' : 'soft';
+      setMidiFeet((now) => ({ ...now, [name]: event.value >= 64 }));
+    }
+  });
 
   // The pedals: a button or a real pedal holds each one down.
   const sustain = hubSustain || midiFeet.sustain;
