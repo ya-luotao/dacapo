@@ -609,7 +609,9 @@ function useStrokes(): { strokes: readonly Heard[]; now: number } {
       });
     } else if (event.type === 'off') {
       setStrokes((list) => {
-        const i = list.findLastIndex((s) => s.midi === event.midi && s.off === null);
+        const i = list.findLastIndex(
+          (s) => s.midi === event.midi && s.demo === demo && s.off === null,
+        );
         if (i < 0) return list;
         const next = [...list];
         next[i] = { ...next[i]!, off: event.time };

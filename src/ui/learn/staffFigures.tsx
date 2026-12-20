@@ -13,7 +13,6 @@ import {
   type StaffMark,
   type StaffNote,
 } from '../engraving/EngravedStaff.tsx';
-import { useHubState } from '../input/context.ts';
 import { ExerciseFrame } from './exercises.tsx';
 import { LessonPiano } from './LessonPiano.tsx';
 import { pitch } from './notes.ts';
@@ -25,6 +24,7 @@ import {
   useCopy,
   useExercise,
   useKeyGuide,
+  useLessonKeys,
   useNoteOn,
   usePlayKey,
   useStaticPage,
@@ -246,7 +246,7 @@ export function GrandStaffLink({
 }: {
   labels: { play: string; middle: string; staff: string };
 }) {
-  const { held } = useHubState();
+  const { held } = useLessonKeys();
   const [view, setView] = useState<'play' | 'middle'>('play');
 
   const notes: StaffNote[] =

@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
-import { useHubState, useInput } from '../input/context.ts';
+import { useInput } from '../input/context.ts';
 import { Piano } from '../piano/Piano.tsx';
-import { useStaticPage } from './lesson.ts';
+import { useLessonKeys, useStaticPage } from './lesson.ts';
 
 type PianoFigureProps = Omit<
   ComponentProps<typeof Piano>,
@@ -14,7 +14,7 @@ type PianoFigureProps = Omit<
  */
 export function LessonPiano({ className, ...props }: PianoFigureProps) {
   const { pointer } = useInput();
-  const { held, sustained } = useHubState();
+  const { held, sustained } = useLessonKeys();
   const still = useStaticPage();
   return (
     <Piano

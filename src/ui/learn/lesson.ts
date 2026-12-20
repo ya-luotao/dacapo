@@ -7,14 +7,17 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type PointerEvent,
   type RefObject,
 } from 'react';
-import { midiName } from '../../core/note.ts';
-import type { HubEvent, PedalEvent } from '../../input/index.ts';
+import { isPianoKey, midiName } from '../../core/note.ts';
+import { createInputHub, type HubEvent, type InputHub } from '../../input/hub.ts';
+import type { PedalEvent } from '../../input/types.ts';
+import { createPointerInput, POINTER_VELOCITY } from '../../input/pointer.ts';
 import type { LessonLanguage } from '../../learn/lessons.ts';
 import { formatMessage } from '../../i18n/locale.ts';
-import { useInput } from '../input/context.ts';
+import { useHubState, useInput } from '../input/context.ts';
 import { usePracticeStore } from '../practice/context.ts';
 import { writeReturning } from '../today/prefs.ts';
 import { LESSON_WORDS_ZH_TW } from './lessonWords.zh-TW.ts';
@@ -196,6 +199,9 @@ export const LessonContext = createContext<LessonContextValue>({
   setActive: () => undefined,
 });
 
+/** The notes a lesson's figures play, for their keyboards and drawings. */
+export const LessonDemos = createContext(createInputHub());
+
 export function useLessonLanguage(): LessonLanguage {
   return useContext(LessonContext).language;
 }
@@ -277,8 +283,17 @@ export function visitExercise(from: HTMLElement) {
   });
 }
 
-/** Keys a figure is sounding by itself (a demo, Listen): not the player's, so never an answer. */
-const demoKeys = new Set<number>();
+/** Show both the player's keys and the keys a figure is demonstrating. */
+export function useLessonKeys() {
+  const demos = useContext(LessonDemos);
+  const { held, sustained } = useHubState();
+  const preview = useSyncExternalStore(demos.subscribe, demos.getState, demos.getState).held;
+  const visible = useMemo(
+    () => (preview.size ? new Map([...held, ...preview]) : held),
+    [held, preview],
+  );
+  return { held: visible, sustained };
+}
 
 /**
  * Calls `listener` with every key the player presses, from any keyboard, when (performance.now())
@@ -297,33 +312,45 @@ export function useNoteOn(
   useEffect(() => {
     if (!enabled) return;
     return hub.onEvent((event) => {
-      if (event.type === 'on' && !demoKeys.has(event.midi))
-        latest.current(event.midi, event.time, event.velocity);
+      if (event.type === 'on') latest.current(event.midi, event.time, event.velocity);
     });
   }, [hub, enabled]);
 }
 
-/**
- * Calls `listener` with every key going down and up, and the sustain pedal, as they happen; `demo`
- * says the key is one a figure is playing by itself.
- */
-export function useKeyEvents(
-  listener: (event: Exclude<HubEvent, PedalEvent>, demo: boolean) => void,
+function useLessonEvents(
+  listener: (event: HubEvent, demo: boolean, other: InputHub) => void,
 ): void {
   const { hub } = useInput();
+  const demos = useContext(LessonDemos);
   const latest = useRef(listener);
   useEffect(() => {
     latest.current = listener;
   });
-  useEffect(
-    () =>
-      hub.onEvent((event) => {
-        if (event.type === 'pedal') return;
-        // A demo key is still marked as it comes up: it is let go before it is unmarked.
-        latest.current(event, event.type !== 'sustain' && demoKeys.has(event.midi));
-      }),
-    [hub],
-  );
+  useEffect(() => {
+    const offPlayer = hub.onEvent((event) => latest.current(event, false, demos));
+    const offDemo = demos.onEvent((event) => latest.current(event, true, hub));
+    return () => {
+      offPlayer();
+      offDemo();
+    };
+  }, [hub, demos]);
+}
+
+/** A drawing sees one key press until both the figure and the player let go. */
+export function useFigureEvents(listener: (event: HubEvent) => void): void {
+  useLessonEvents((event, _demo, other) => {
+    if ('midi' in event && other.getState().held.has(event.midi)) return;
+    listener(event);
+  });
+}
+
+/** Only the keys and sustain transitions that a lesson timeline records. */
+export function useKeyEvents(
+  listener: (event: Exclude<HubEvent, PedalEvent>, demo: boolean) => void,
+): void {
+  useLessonEvents((event, demo) => {
+    if (event.type !== 'pedal') listener(event, demo);
+  });
 }
 
 /**
@@ -344,50 +371,54 @@ export function useExercise(): {
 }
 
 /**
- * Plays a key for a moment, as if it were clicked: the built-in piano sounds it and it lights. A
- * figure can play it softly or loudly (`velocity`, 1–127); otherwise it has a click's touch.
+ * Plays and lights a figure's notes. Stopping releases its keys and cancels the rest of its run.
  */
-export function usePlayKey(): (midi: number, ms?: number, velocity?: number) => void {
-  const { pointer } = useInput();
-  // Each key sounding, and the timer that lets it go.
-  const sounding = useRef(new Map<number, ReturnType<typeof setTimeout>>());
+export function useDemoKeys(cancelRun?: () => void) {
+  const { output } = useInput();
+  const demos = useContext(LessonDemos);
+  const id = useId();
+  const [pointer] = useState(createPointerInput);
+  const sounding = useRef(new Map<number, () => void>());
+  const stop = useCallback(() => {
+    for (const release of sounding.current.values()) release();
+    cancelRun?.();
+  }, [cancelRun]);
   useEffect(() => {
-    const keys = sounding.current;
-    // Leaving the page lets go of every key at once: a key never released would stay held, and
-    // pressing it for real would then not count as a new note.
+    const remove = demos.add({ id, start: pointer.start });
+    const off = output.onInterrupt(stop);
     return () => {
-      for (const [midi, timer] of keys) {
-        clearTimeout(timer);
-        pointer.release(-1000 - midi, performance.now());
-        demoKeys.delete(midi);
-      }
-      keys.clear();
+      off();
+      stop();
+      remove();
     };
-  }, [pointer]);
-  return useCallback(
-    (midi, ms = 450, velocity) => {
-      // A pointer id of its own, below the ones real pointers use.
-      const id = -1000 - midi;
+  }, [demos, id, pointer, output, stop]);
+  const playKey = useCallback(
+    (midi: number, ms = 450, velocity = POINTER_VELOCITY) => {
+      if (!isPianoKey(midi)) return;
       const keys = sounding.current;
-      // Played again while it still sounds: let go and struck again, so the first stroke's timer
-      // does not cut the second one short.
-      const before = keys.get(midi);
-      if (before !== undefined) {
-        clearTimeout(before);
-        pointer.release(id, performance.now());
-      }
-      // Marked before the press, which reaches the listeners at once.
-      demoKeys.add(midi);
-      pointer.press(id, midi, performance.now(), velocity);
-      const timer = setTimeout(() => {
+      keys.get(midi)?.();
+      const now = performance.now();
+      const note = output.getState().selected
+        ? output.scheduler.play({ midi, velocity, on: now, off: now + ms })
+        : null;
+      pointer.press(midi, midi, now, velocity);
+      const release = () => {
+        clearTimeout(timer);
+        if (note !== null) output.scheduler.cut(note);
+        pointer.release(midi, performance.now());
         keys.delete(midi);
-        pointer.release(id, performance.now());
-        demoKeys.delete(midi);
-      }, ms);
-      keys.set(midi, timer);
+      };
+      const timer = setTimeout(release, ms);
+      keys.set(midi, release);
     },
-    [pointer],
+    [pointer, output],
   );
+  return { playKey, stop };
+}
+
+/** A figure that plays a single key, such as a landmark pitch. */
+export function usePlayKey() {
+  return useDemoKeys().playKey;
 }
 
 /**
@@ -434,17 +465,16 @@ export function usePlaySequence(): {
   stop: () => void;
   at: number | null;
 } {
-  const playKey = usePlayKey();
   const [at, setAt] = useState<number | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const stop = useCallback(() => {
+  const cancel = useCallback(() => {
     clearTimeout(timer.current);
     setAt(null);
   }, []);
+  const { playKey, stop } = useDemoKeys(cancel);
   const play = useCallback(
     (steps: readonly (number | readonly number[])[], gapMs = 480) => {
-      clearTimeout(timer.current);
+      stop();
       const next = (i: number) => {
         if (i >= steps.length) {
           setAt(null);
@@ -457,7 +487,7 @@ export function usePlaySequence(): {
       };
       next(0);
     },
-    [playKey],
+    [playKey, stop],
   );
   return { play, stop, at };
 }
@@ -503,17 +533,16 @@ export function usePlayNotes(): {
   /** When the run started (performance.now()), or null when nothing is playing. */
   started: number | null;
 } {
-  const playKey = usePlayKey();
   const [lit, setLit] = useState<ReadonlySet<number>>(new Set());
   const [started, setStarted] = useState<number | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const stop = useCallback(() => {
+  const cancel = useCallback(() => {
     for (const t of timers.current) clearTimeout(t);
     timers.current = [];
     setLit(new Set());
     setStarted(null);
   }, []);
-  useEffect(() => stop, [stop]);
+  const { playKey, stop } = useDemoKeys(cancel);
   const play = useCallback(
     (notes: readonly TimedNote[]) => {
       stop();

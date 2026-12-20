@@ -6,10 +6,10 @@ import {
   type ActionPhase,
   type ActionState,
 } from '../../core/pianoAction.ts';
-import { useHubState, useInput } from '../input/context.ts';
+import { useHubState } from '../input/context.ts';
 import { PART_IDS, type PartId } from './actionParts.ts';
 import { Choices } from './kit.tsx';
-import { keyName, usePlayKey, useStaticPage } from './lesson.ts';
+import { keyName, useFigureEvents, usePlayKey, useStaticPage } from './lesson.ts';
 import { LessonPiano } from './LessonPiano.tsx';
 import { PianoActionDrawing } from './PianoActionDrawing.tsx';
 
@@ -77,7 +77,6 @@ class StepQueue {
 }
 
 export function InsideAction({ copy }: { copy: InsideCopy }) {
-  const { hub } = useInput();
   const { sustain: pedal } = useHubState();
   const play = usePlayKey();
   const staticPage = useStaticPage();
@@ -113,24 +112,20 @@ export function InsideAction({ copy }: { copy: InsideCopy }) {
   }, []);
 
   // Every key from every source, the drawing's own demo included.
-  useEffect(
-    () =>
-      hub.onEvent((event) => {
-        if (event.type === 'on') {
-          const chosen = settings.current.touch;
-          const velocity = chosen === 'key' ? event.velocity / 127 : TOUCH[chosen];
-          press.current = {
-            midi: event.midi,
-            down: true,
-            velocity,
-            until: sim.current.time + keyDownSeconds(velocity) + MIN_HOLD,
-          };
-        } else if (event.type === 'off' && press.current?.midi === event.midi) {
-          press.current = { ...press.current, down: false };
-        }
-      }),
-    [hub],
-  );
+  useFigureEvents((event) => {
+    if (event.type === 'on') {
+      const chosen = settings.current.touch;
+      const velocity = chosen === 'key' ? event.velocity / 127 : TOUCH[chosen];
+      press.current = {
+        midi: event.midi,
+        down: true,
+        velocity,
+        until: sim.current.time + keyDownSeconds(velocity) + MIN_HOLD,
+      };
+    } else if (event.type === 'off' && press.current?.midi === event.midi) {
+      press.current = { ...press.current, down: false };
+    }
+  });
 
   useEffect(() => {
     let frame = 0;
