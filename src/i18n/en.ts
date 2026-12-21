@@ -3190,6 +3190,9 @@ export const en = {
 
   'notFound.title': 'Page not found',
   'notFound.back': 'Go to the start page',
+  'routeError.title': 'This page could not be loaded',
+  'routeError.body': 'Check your connection, or reload the page to get the latest version.',
+  'routeError.reload': 'Reload page',
 
   // In the Apple app (apple/), a key ending in `.app` replaces the key without it (see
   // i18n/shellWording.ts): the app has no browser, tabs, site data or downloads to speak of.
@@ -3209,6 +3212,8 @@ export const en = {
     'This piece is not here. It may have been deleted, or it was imported on another device.',
   'pieces.engineFailed.app':
     'The notation engine could not be loaded. Close dacapo and open it again.',
+  'routeError.body.app': 'Close dacapo and open it again.',
+  'routeError.reload.app': 'Reload',
   'pieces.advice.late.calibrate.app':
     '{ms} ms late throughout: if it felt in time, the delay is the device’s. Calibrate it.',
   'storage.blocked.app':
@@ -3370,7 +3375,8 @@ export const en = {
   'site.piece.licence': 'Licence',
   'site.noScript':
     'dacapo needs JavaScript to run. The lessons and the pieces can be read without it:',
-  'site.card.alt': 'The dacapo wordmark, its tagline, and a treble staff with one whole note',
+  'site.card.alt':
+    'The dacapo wordmark and tagline beside a black grand piano against a vermilion circle, with a white cat in a red bow tie and floating musical notes',
   'site.about':
     'The lessons and the built-in pieces also have pages of their own, which can be read without the app and found by a search engine.',
   'pieces.bar.startFrom': 'Start from {bar}',

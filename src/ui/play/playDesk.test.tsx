@@ -400,7 +400,7 @@ describe('PlayDesk', () => {
     });
     expect(buttonByText('Pause')).toBeTruthy();
 
-    // Open dialog blocks R and Space.
+    // Open ARIA or native dialog blocks R and Space.
     const dialog = document.createElement('div');
     dialog.setAttribute('role', 'dialog');
     host.append(dialog);
@@ -412,6 +412,18 @@ describe('PlayDesk', () => {
     expect(buttonByText('Pause')).toBeTruthy();
 
     dialog.remove();
+    const nativeDialog = document.createElement('dialog');
+    nativeDialog.setAttribute('open', '');
+    host.append(nativeDialog);
+    act(() => {
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }),
+      );
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', code: 'KeyR', bubbles: true }));
+    });
+    expect(buttonByText('Pause')).toBeTruthy();
+
+    nativeDialog.remove();
     act(() => {
       window.dispatchEvent(
         new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true }),

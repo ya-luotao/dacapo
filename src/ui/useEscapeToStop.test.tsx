@@ -133,7 +133,7 @@ describe('useEscapeToStop', () => {
     expect(onStop).not.toHaveBeenCalled();
   });
 
-  it('ignores Escape while a modal dialog is open', () => {
+  it('ignores Escape while a native or ARIA modal dialog is open', () => {
     const onStop = vi.fn();
     render(
       <Harness onStop={onStop}>
@@ -153,7 +153,20 @@ describe('useEscapeToStop', () => {
     dispatchEscape();
     expect(onStop).not.toHaveBeenCalled();
 
-    render(<Harness onStop={onStop} />);
+    render(
+      <Harness onStop={onStop}>
+        <dialog open>Native dialog</dialog>
+      </Harness>,
+    );
+    const nativeEvent = dispatchEscape();
+    expect(onStop).not.toHaveBeenCalled();
+    expect(nativeEvent.defaultPrevented).toBe(false);
+
+    render(
+      <Harness onStop={onStop}>
+        <dialog>Closed dialog</dialog>
+      </Harness>,
+    );
     dispatchEscape();
     expect(onStop).toHaveBeenCalledTimes(1);
   });

@@ -2,6 +2,7 @@ import { useEffect, useState, type PointerEvent } from 'react';
 import { midiToPitch, MIDDLE_C } from '../../core/note.ts';
 import { useT } from '../../i18n/index.ts';
 import { audioContext } from '../../output/audio.ts';
+import { hasOpenDialog } from '../dialog.ts';
 import { EngravedStaff } from '../engraving/EngravedStaff.tsx';
 import { useHubState, useInput } from '../input/context.ts';
 import { useNoteNames } from '../noteNames.ts';
@@ -60,7 +61,7 @@ export function Specimen({ still = false, touch = false }: { still?: boolean; to
     () =>
       hub.onEvent((event) => {
         if (event.type !== 'on' || event.midi < LOW || event.midi > HIGH) return;
-        if (document.querySelector('dialog[open]')) return;
+        if (hasOpenDialog()) return;
         setPreview(({ step, strike }) => {
           if (step !== null && event.midi === QUIZ[step]) {
             return { step: step + 1, last: null, strike: strike + 1 };

@@ -115,7 +115,7 @@ export function InstrumentChip() {
     high: names.midiName(keys.high),
   });
 
-  const canRetry = status.state === 'no-permission' || status.state === 'unsupported';
+  const canRetry = status.state === 'no-permission';
   const close = () => setOpen(false);
 
   return (

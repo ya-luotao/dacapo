@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'wouter';
 import { useT } from '../../i18n/index.ts';
+import { hasOpenDialog } from '../dialog.ts';
 import { useHubState, useInput } from '../input/context.ts';
 import { Piano } from '../piano/Piano.tsx';
 
@@ -26,7 +27,7 @@ export function HomeKeys({ next }: { next: NextStep }) {
   useEffect(
     () =>
       onMidiKey(() => {
-        if (!document.querySelector('dialog[open]')) navigate(next.href);
+        if (!hasOpenDialog()) navigate(next.href);
       }),
     [onMidiKey, navigate, next.href],
   );

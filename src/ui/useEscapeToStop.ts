@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { isTextEntry } from '../input/keyboard.ts';
+import { hasOpenDialog } from './dialog.ts';
 
 function shouldIgnoreTarget(target: EventTarget | null): boolean {
   if (isTextEntry(target)) return true;
@@ -34,7 +35,7 @@ export function useEscapeToStop(onStop: () => void, enabled = true): void {
       ) {
         return;
       }
-      if (document.querySelector('[role="dialog"], [aria-modal="true"]') !== null) return;
+      if (hasOpenDialog()) return;
       if (shouldIgnoreTarget(e.target)) return;
       e.preventDefault();
       latest.current();

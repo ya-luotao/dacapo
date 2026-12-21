@@ -7,6 +7,7 @@ import { readPref, writePref } from '../../lib/localPrefs.ts';
 import { createDemoPlayer } from '../../output/demo.ts';
 import { browserClock } from '../../output/scheduler.ts';
 import { useInput } from '../input/context.ts';
+import { hasOpenDialog } from '../dialog.ts';
 import { useNoteNames } from '../noteNames.ts';
 import { NotesStaff } from '../staff/GrandStaff.tsx';
 import {
@@ -197,7 +198,7 @@ export function PlayDesk({ held, lastChord, onMarkedKeys }: PlayDeskProps) {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (isTextEntry(e.target)) return;
       if (e.target instanceof HTMLElement && e.target.isContentEditable) return;
-      if (document.querySelector('[role="dialog"], [aria-modal="true"]')) return;
+      if (hasOpenDialog()) return;
 
       if (e.code === 'KeyR') {
         e.preventDefault();
