@@ -3119,7 +3119,7 @@ export const zhCN: Dictionary = {
   'about.verovio.copyright': '© Laurent Pugin and others (the Verovio contributors)',
   'about.verovio.licence':
     '许可：GNU Lesser General Public License v3.0 or later（全文见下：COPYING.LESSER、COPYING）',
-  'about.verovio.included': '取自 npm 包 verovio@6.3.0，未经修改（{url}）',
+  'about.verovio.included': '取自 npm 包 verovio@6.4.1，未经修改（{url}）',
   'about.verovio.contains':
     'Verovio 包含 pugixml（MIT）、Hong Jiang 的 JSON 库（MIT）、tuning-library（MIT）、zip_file（MIT）、midifile（BSD-2-Clause）和一个属于公有领域的 CRC 模块；它们的声明见下。',
   'about.verovio.use': '“曲目”页面上的乐谱由 Verovio 刻印。',

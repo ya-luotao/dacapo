@@ -3255,7 +3255,7 @@ export const ko: Dictionary = {
   'about.verovio.copyright': '© Laurent Pugin and others (the Verovio contributors)',
   'about.verovio.licence':
     '라이선스: GNU Lesser General Public License v3.0 or later (전문은 아래: COPYING.LESSER, COPYING)',
-  'about.verovio.included': 'npm 패키지 verovio@6.3.0에서 수정 없이 포함 ({url})',
+  'about.verovio.included': 'npm 패키지 verovio@6.4.1에서 수정 없이 포함 ({url})',
   'about.verovio.contains':
     'Verovio에는 pugixml(MIT), Hong Jiang의 JSON 라이브러리(MIT), tuning-library(MIT), zip_file(MIT), midifile(BSD-2-Clause), 퍼블릭 도메인 CRC 모듈이 들어 있어요. 각각의 고지는 아래에 있어요.',
   'about.verovio.use': '“곡” 페이지의 악보는 Verovio로 조판해요.',

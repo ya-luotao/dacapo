@@ -95,7 +95,7 @@ for drawing.
 
 ## Clarifications (decided in P0–P4)
 
-- **Renderer: Verovio 6.3.0.** It is loaded only on the Pieces routes, and the library prefetches
+- **Renderer: Verovio 6.4.1.** It is loaded only on the Pieces routes, and the library prefetches
   it while idle. Its two npm files ship unmodified as separate assets, with the LGPL and GPL texts
   in `public/licenses/verovio/` (see `THIRD_PARTY_NOTICES.md`). `smuflTextFont` is never set to
   `linked`, so nothing is fetched from verovio.org.
