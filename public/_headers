@@ -3,6 +3,35 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Static media and texts that keep their names from build to build: cached for a week so repeat
+# visits skip revalidation, while updates still clear promptly. The offline worker bypasses this
+# cache on install (cache: 'reload') and on Store everything (cache: 'no-cache'), so offline copies
+# still follow a release (docs/OFFLINE.md). /learn/* is intentionally avoided because /learn/ and
+# /learn/<slug> serve static HTML pages; only the lesson illustrations are matched there.
+/piano/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/incipits/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/icons/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/badges/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/keeptime/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/licenses/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/learn/*.webp
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/learn/*.svg
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
 # The offline worker (docs/OFFLINE.md) keeps its name from build to build: always asked for anew,
 # so a fix to it, or its withdrawal, reaches a browser at its next visit.
 /sw.js
@@ -11,3 +40,5 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

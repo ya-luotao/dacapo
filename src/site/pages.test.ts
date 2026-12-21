@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import appPage from '../../index.html?raw';
 import config from '../../vite.config.ts?raw';
 import embed from '../../apple/scripts/embed-web.sh?raw';
+import headersFile from '../../public/_headers?raw';
 import { RESERVED_USERNAMES, USERNAME_MAX, USERNAME_MIN } from '../core/profile.ts';
 import { LOCALES, type Locale } from '../i18n/locale.ts';
 import { EXTRAS, LESSON_LANGUAGES, LESSONS } from '../learn/lessons.ts';
@@ -299,13 +300,89 @@ describe('what the pages must not disturb', () => {
     for (const file of files) expect(kept(file), file).toBe(false);
     for (const file of [
       'index.html',
+      'favicon.svg',
       'learn/two-hands-ink.webp',
+      'learn/grand-piano.svg',
       'assets/index-AAAA.js',
-      'robots.txt',
     ]) {
       expect(kept(file), file).toBe(true);
     }
-    expect(kept('sw.js')).toBe(false);
-    expect(kept('_headers')).toBe(false);
+    for (const file of [
+      'sw.js',
+      '_headers',
+      'social-card.png',
+      'icons/icon-512.png',
+      'icons/apple-touch-icon.png',
+      'manifest.webmanifest',
+      'robots.txt',
+    ]) {
+      expect(kept(file), file).toBe(false);
+    }
+  });
+
+  it('the Cloudflare _headers file: caches static media without catching any HTML page', () => {
+    const rules: { path: string; headers: Record<string, string> }[] = [];
+    for (const raw of headersFile.split('\n')) {
+      const line = raw.trim();
+      if (!line || line.startsWith('#')) continue;
+      if (line.startsWith('/')) {
+        rules.push({ path: line, headers: {} });
+        continue;
+      }
+      const sep = line.indexOf(':');
+      expect(sep, line).toBeGreaterThan(0);
+      const current = rules.at(-1)!;
+      const name = line.slice(0, sep).trim().toLowerCase();
+      current.headers[name] = line.slice(sep + 1).trim();
+    }
+    // Cloudflare Workers static assets compiles `*` in `_headers` to `.*` (at most one `*`).
+    const toRegex = (pattern: string) => {
+      const parts = pattern.split('*');
+      expect(parts.length, pattern).toBeLessThanOrEqual(2);
+      const escaped = parts.map((p) => p.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'));
+      return new RegExp(`^${escaped.join('.*')}$`);
+    };
+    const headersFor = (pathname: string) => {
+      const out: Record<string, string> = {};
+      for (const rule of rules) {
+        if (!toRegex(rule.path).test(pathname)) continue;
+        for (const [k, v] of Object.entries(rule.headers)) {
+          out[k] = k in out ? `${out[k]}, ${v}` : v;
+        }
+      }
+      return out;
+    };
+
+    // Every site HTML page and the app entry keep Cloudflare's default revalidating Cache-Control.
+    for (const pathname of ['/', '/index.html', ...pages.map((page) => `/${page.path}`)]) {
+      const h = headersFor(pathname);
+      expect(h['cache-control'], pathname).toBeUndefined();
+      expect(h['x-content-type-options'], pathname).toBe('nosniff');
+      expect(h['referrer-policy'], pathname).toBe('strict-origin-when-cross-origin');
+      expect(h['x-frame-options'], pathname).toBe('DENY');
+      expect(h['permissions-policy'], pathname).toContain('camera=()');
+      expect(h['permissions-policy'], pathname).toContain('microphone=()');
+      expect(h['permissions-policy'], pathname).toContain('geolocation=()');
+      expect(h['permissions-policy'], pathname).not.toContain('midi');
+    }
+
+    expect(headersFor('/assets/index-AAAA.js')['cache-control']).toBe(
+      'public, max-age=31536000, immutable',
+    );
+    expect(headersFor('/sw.js')['cache-control']).toBe('no-cache');
+    for (const pathname of [
+      '/piano/A0-mf.mp3',
+      '/incipits/beethoven-fur-elise.svg',
+      '/icons/icon-512.png',
+      '/badges/app-store-en.svg',
+      '/keeptime/icon.webp',
+      '/licenses/dacapo/LICENSE.txt',
+      '/learn/two-hands-ink.webp',
+      '/learn/grand-piano.svg',
+    ]) {
+      expect(headersFor(pathname)['cache-control'], pathname).toBe(
+        'public, max-age=604800, stale-while-revalidate=86400',
+      );
+    }
   });
 });
