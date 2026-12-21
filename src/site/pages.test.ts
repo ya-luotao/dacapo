@@ -223,6 +223,26 @@ describe('the app’s side', () => {
     );
   });
 
+  it('has a concise meta description and valid WebSite + WebApplication JSON-LD', () => {
+    const desc = /<meta\s+name="description"\s+content="([^"]+)"/.exec(appPage)?.[1];
+    expect(desc).toBeDefined();
+    expect(desc!.length).toBeGreaterThanOrEqual(80);
+    expect(desc!.length).toBeLessThanOrEqual(160);
+    const ld = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(appPage)?.[1];
+    expect(ld).toBeDefined();
+    const data = JSON.parse(ld!) as { '@context': string; '@graph': Record<string, unknown>[] };
+    expect(data['@context']).toBe('https://schema.org');
+    const types = data['@graph'].map((node) => node['@type']);
+    expect(types).toEqual(['WebSite', 'WebApplication']);
+    const website = data['@graph'][0]!;
+    const app = data['@graph'][1]!;
+    expect(website.url).toBe('https://playdacapo.com/');
+    expect(website.name).toBe('dacapo');
+    expect(app.url).toBe('https://playdacapo.com/');
+    expect(app.isAccessibleForFree).toBe(true);
+    expect(Array.isArray(app.featureList) && app.featureList.length).toBeGreaterThanOrEqual(10);
+  });
+
   it('opens from a page in the page’s language, and from an English one in the visitor’s', () => {
     expect(appPath('zh-TW', '/learn/staff')).toBe('?lang=zh-TW#/learn/staff');
     expect(appPath('ja', '/start')).toBe('?lang=ja#/start');
@@ -379,6 +399,9 @@ describe('what the pages must not disturb', () => {
       '/licenses/dacapo/LICENSE.txt',
       '/learn/two-hands-ink.webp',
       '/learn/grand-piano.svg',
+      '/pieces/bach-prelude-in-c.svg',
+      '/social-card.png',
+      '/favicon.svg',
     ]) {
       expect(headersFor(pathname)['cache-control'], pathname).toBe(
         'public, max-age=604800, stale-while-revalidate=86400',

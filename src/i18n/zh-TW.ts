@@ -3158,9 +3158,14 @@ export const zhTW: Dictionary = {
   'site.exercise': '這個練習要在 dacapo 裡做。',
   'site.lesson.open': '在 dacapo 裡打開這一課',
   'site.lesson.note': '在 dacapo 裡，圖例會發出聲音，會回應你的鍵盤，練習也會檢查你彈的音。',
+  'site.lesson.terms': '本課涉及的樂理詞條',
+  'site.term.open': '在 dacapo 裡打開這一條',
+  'site.term.note': '在 dacapo 裡可以試聽互動圖例，也可以搜尋整部樂理辭典。',
   'site.piece.practise': '在 dacapo 裡練這首曲子',
   'site.piece.note':
     '在 dacapo 裡，樂譜會等你彈對了才往下走，也可以跟著拍子走，並且記下讓你慢下來的小節。',
+  'site.piece.previous': '上一首',
+  'site.piece.next': '下一首',
   'site.lessons': '課程',
   'site.breadcrumb': '目前位置',
   'site.languages': '本頁的其他語言',
@@ -3189,10 +3194,11 @@ export const zhTW: Dictionary = {
   'site.piece.source': '來源',
   'site.piece.encoder': '編碼',
   'site.piece.licence': '授權',
-  'site.noScript': 'dacapo 需要 JavaScript 才能執行。課程和曲目不需要，可以直接讀：',
+  'site.noScript': 'dacapo 需要 JavaScript 才能執行。課程、樂理辭典和曲目不需要，可以直接讀：',
   'site.card.alt':
     'dacapo 的字標和標語，右側是朱紅圓形背景前的黑色平台鋼琴、坐在琴上繫著紅領結的白貓與飄浮的音符',
-  'site.about': '課程和內建樂曲也各有自己的網頁，不必打開 dacapo 就能讀，搜尋引擎也找得到。',
+  'site.about':
+    '課程、樂理辭典和內建樂曲也各有自己的網頁，不必打開 dacapo 就能讀，搜尋引擎也找得到。',
   'pieces.bar.startFrom': '從{bar}開始',
   'pieces.bar.playFrom': '從{bar}播放',
   'pieces.bar.hint': '點按從這裡開始 · Shift+點按循環',

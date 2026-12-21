@@ -32,7 +32,7 @@ import { LearnPage } from '../ui/learn/LearnPage.tsx';
 import { LessonProvider } from '../ui/learn/kit.tsx';
 import { TermEntry, TermsList } from '../ui/learn/TermEntry.tsx';
 import type { TermTexts } from '../ui/learn/terms/index.ts';
-import { termBySlug, type TermInfo } from '../learn/terms.ts';
+import { termBySlug, TERMS, type TermInfo } from '../learn/terms.ts';
 import { createPieceFormat } from '../ui/pieces/format.ts';
 import { keyName } from '../ui/pieces/keyFormat.ts';
 import { PracticeContext } from '../ui/practice/context.ts';
@@ -45,6 +45,7 @@ import {
   piecePath,
   piecesPath,
   scorePath,
+  termPath,
   termsPath,
 } from './addresses.ts';
 import {
@@ -58,7 +59,13 @@ import {
   type Site,
   type Thing,
 } from './document.ts';
-import { homeAlternates, pageForRoute, type Alternate, type SitePage } from './pages.ts';
+import {
+  homeAlternates,
+  pageForRoute,
+  siteLessons,
+  type Alternate,
+  type SitePage,
+} from './pages.ts';
 import { pageI18n, translator } from './words.ts';
 
 // --- Stand-ins --------------------------------------------------------------------------------
@@ -210,11 +217,12 @@ function Frame({
     {
       path: lessonsPath(page.locale),
       label: t('site.lessons'),
-      active:
-        page.kind === 'lesson' ||
-        page.kind === 'lessons' ||
-        page.kind === 'terms' ||
-        page.kind === 'term',
+      active: page.kind === 'lesson' || page.kind === 'lessons',
+    },
+    {
+      path: termsPath(page.locale),
+      label: t('terms.title'),
+      active: page.kind === 'terms' || page.kind === 'term',
     },
     {
       path: piecesPath(page.locale),
@@ -312,7 +320,9 @@ function renderHome(page: SitePage, site: Site): string {
 }
 
 function renderLessons(page: SitePage, site: Site): string {
-  const t = translator(page.locale);
+  const language = page.locale as LessonLanguage;
+  const t = translator(language);
+  const lessons = siteLessons();
   return finish(
     page,
     site,
@@ -323,8 +333,18 @@ function renderLessons(page: SitePage, site: Site): string {
       name: t('learn.title'),
       url: absolute(at, page.path),
       description: page.description,
-      inLanguage: page.locale,
+      inLanguage: language,
       isPartOf: partOfSite(at),
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: lessons.length,
+        itemListElement: lessons.map((lesson, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: lesson.title[language],
+          url: absolute(at, lessonPath(language, lesson.slug)),
+        })),
+      },
     }),
     <LearnPage />,
   );
@@ -411,6 +431,7 @@ function renderLesson(page: SitePage, site: Site, lesson: LessonInfo): string {
   const headings = headingsOf(body);
   const number = LESSONS.indexOf(lesson) + 1;
   const { previous, next } = neighbours(lesson.slug);
+  const lessonTerms = TERMS.filter((term) => term.lessons.includes(lesson.slug));
   const title = lesson.title[language];
   const lessonLink = (to: LessonInfo) => href(site, lessonPath(language, to.slug));
   const open = (
@@ -481,6 +502,18 @@ function renderLesson(page: SitePage, site: Site, lesson: LessonInfo): string {
 
         <footer className="lesson-end">
           {open}
+          {lessonTerms.length > 0 && (
+            <section className="lesson-terms" aria-labelledby="site-lesson-terms">
+              <h2 id="site-lesson-terms">{t('site.lesson.terms')}</h2>
+              <ul>
+                {lessonTerms.map((term) => (
+                  <li key={term.slug}>
+                    <a href={href(site, termPath(language, term.slug))}>{term.title[language]}</a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <nav className="lesson-pager" aria-label={t('learn.all')}>
             {previous ? (
               <a href={lessonLink(previous)} className="lesson-pager-link">
@@ -526,12 +559,28 @@ function sheetOf(sheets: PieceSheets, id: BuiltInId): PieceSheet {
   return sheet;
 }
 
+/** Built-in pieces in the order the Pieces page lists them: graded pieces, then lead sheets. */
+function orderedPieces(): BuiltInPiece[] {
+  const pieces = BUILT_IN.filter((piece) => !piece.leadSheet);
+  const leadSheets = BUILT_IN.filter((piece) => piece.leadSheet).sort((a, b) => a.level - b.level);
+  const levels = [...new Set(pieces.map((piece) => piece.level))].sort((a, b) => a - b);
+  return [...levels.flatMap((n) => pieces.filter((piece) => piece.level === n)), ...leadSheets];
+}
+
+function pieceNeighbours(id: BuiltInId): { previous?: BuiltInPiece; next?: BuiltInPiece } {
+  const ordered = orderedPieces();
+  const at = ordered.findIndex((piece) => piece.id === id);
+  if (at < 0) return {};
+  return { previous: ordered[at - 1], next: ordered[at + 1] };
+}
+
 function renderPieces(page: SitePage, site: Site): string {
   const t = translator(page.locale);
   const level = createPieceFormat(t, page.locale, []).level;
   const pieces = BUILT_IN.filter((piece) => !piece.leadSheet);
   const leadSheets = BUILT_IN.filter((piece) => piece.leadSheet).sort((a, b) => a.level - b.level);
   const levels = [...new Set(pieces.map((piece) => piece.level))].sort((a, b) => a - b);
+  const ordered = orderedPieces();
   // The library's own list (ui/pieces/Library.tsx), each piece leading to its page.
   const group = (
     id: string,
@@ -576,6 +625,16 @@ function renderPieces(page: SitePage, site: Site): string {
       description: page.description,
       inLanguage: page.locale,
       isPartOf: partOfSite(at),
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: ordered.length,
+        itemListElement: ordered.map((piece, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: t(`library.${piece.id}.title`),
+          url: absolute(at, piecePath(page.locale, piece.id)),
+        })),
+      },
     }),
     <section className="site-pieces">
       <h1>{t('pieces.title')}</h1>
@@ -614,6 +673,8 @@ function renderPiece(page: SitePage, site: Site, piece: BuiltInPiece, sheet: Pie
   const time = sheet.times.join(t('app.listSeparator'));
   const image = href(site, scorePath(piece.id));
   const route = `/pieces/${piece.id}`;
+  const { previous, next } = pieceNeighbours(piece.id);
+  const pieceLink = (to: BuiltInPiece) => href(site, piecePath(page.locale, to.id));
   // A fact of the piece: its name, and what it is. `lang` where the words are the edition's own.
   const fact = (name: string, value: ReactNode, lang?: string) => (
     <div>
@@ -629,13 +690,16 @@ function renderPiece(page: SitePage, site: Site, piece: BuiltInPiece, sheet: Pie
     (at) => ({
       '@type': 'MusicComposition',
       name: title,
+      ...(piece.work !== title ? { alternateName: piece.work } : {}),
       description: page.description,
       url: absolute(at, page.path),
+      inLanguage: page.locale,
       // A tune handed down has no composer to name.
       ...(piece.composer.startsWith('Traditional')
         ? {}
         : { composer: { '@type': 'Person', name: composer } }),
       musicalKey: key,
+      musicCompositionForm: style,
       image: absolute(at, scorePath(piece.id)),
       isAccessibleForFree: true,
       isPartOf: partOfSite(at),
@@ -666,6 +730,8 @@ function renderPiece(page: SitePage, site: Site, piece: BuiltInPiece, sheet: Pie
               alt={t('site.piece.score.alt', { title, bars: sheet.bars, key, time })}
               width={sheet.image.width}
               height={sheet.image.height}
+              decoding="async"
+              fetchPriority="high"
             />
           </div>
           <figcaption>
@@ -694,7 +760,30 @@ function renderPiece(page: SitePage, site: Site, piece: BuiltInPiece, sheet: Pie
         </dl>
       </section>
 
-      <OpenInApp site={site} locale={page.locale} route={route} label={t('site.piece.practise')} />
+      <footer className="lesson-end">
+        <OpenInApp
+          site={site}
+          locale={page.locale}
+          route={route}
+          label={t('site.piece.practise')}
+        />
+        <nav className="lesson-pager" aria-label={t('pieces.title')}>
+          {previous ? (
+            <a href={pieceLink(previous)} className="lesson-pager-link">
+              <span className="eyebrow">{t('site.piece.previous')}</span>
+              <span className="lesson-pager-title">{t(`library.${previous.id}.title`)}</span>
+            </a>
+          ) : (
+            <span />
+          )}
+          {next && (
+            <a href={pieceLink(next)} className="lesson-pager-link is-next">
+              <span className="eyebrow">{t('site.piece.next')}</span>
+              <span className="lesson-pager-title">{t(`library.${next.id}.title`)}</span>
+            </a>
+          )}
+        </nav>
+      </footer>
     </article>,
   );
 }
@@ -716,6 +805,11 @@ function renderTerms(page: SitePage, site: Site): string {
       description: page.description,
       inLanguage: language,
       isPartOf: partOfSite(at),
+      hasDefinedTerm: TERMS.map((term) => ({
+        '@type': 'DefinedTerm',
+        name: term.title[language],
+        url: absolute(at, termPath(language, term.slug)),
+      })),
     }),
     <section className="terms">
       <h1>{t('terms.title')}</h1>
@@ -763,10 +857,20 @@ function renderTerm(page: SitePage, site: Site, term: TermInfo): string {
       url: absolute(at, page.path),
       inLanguage: language,
       inDefinedTermSet: absolute(at, termsPath(language)),
+      isPartOf: partOfSite(at),
     }),
-    <TermEntry term={term} language={language}>
-      {body !== null && <div dangerouslySetInnerHTML={{ __html: body }} />}
-    </TermEntry>,
+    <>
+      <TermEntry term={term} language={language}>
+        {body !== null && <div dangerouslySetInnerHTML={{ __html: body }} />}
+      </TermEntry>
+      <OpenInApp
+        site={site}
+        locale={language}
+        route={`/learn/terms/${term.slug}`}
+        label={t('site.term.open')}
+        note={t('site.term.note')}
+      />
+    </>,
   );
 }
 
@@ -814,6 +918,7 @@ export function renderAppHome(site: Site): string {
         <Landing />
         <p>
           {t('site.noScript')} <a href={href(site, lessonsPath('en'))}>{t('site.lessons')}</a>,{' '}
+          <a href={href(site, termsPath('en'))}>{t('terms.title')}</a>,{' '}
           <a href={href(site, piecesPath('en'))}>{t('pieces.title')}</a>.
         </p>
         <Languages site={site} locale="en" alternates={homeAlternates()} />

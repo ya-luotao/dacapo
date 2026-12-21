@@ -86,11 +86,11 @@
   }
 }
 
-/* Two links, not the app's eight: on a phone they sit together under the brand. */
+/* Three links, not the app's full sidebar: on a phone they sit together under the brand. */
 @media (max-width: 48rem) {
   .header .nav {
     justify-content: flex-start;
-    gap: 0 1.75rem;
+    gap: 0 1.25rem;
   }
 }
 
@@ -359,6 +359,31 @@
   .site-facts dd {
     margin-bottom: 0.75rem;
   }
+}
+
+/* Terms taught in a lesson, linking to the glossary (docs/GLOSSARY.md). */
+.lesson-terms {
+  margin-top: 2.25rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.lesson-terms h2 {
+  margin: 0 0 0.75rem;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.lesson-terms ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
 }
 
 /* The library's list is a page of its own here. */
