@@ -5,11 +5,11 @@ import { Footer } from './Footer.tsx';
 import { useHashRoute } from './hashRoute.ts';
 import { HomePage } from './home/HomePage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
-import { PlayPage } from './pages/PlayPage.tsx';
 import { Sidebar } from './Sidebar.tsx';
 import { StorageNotice } from './StorageNotice.tsx';
 import { useDocumentTitle } from './useDocumentTitle.ts';
 
+const PlayPage = lazy(() => import('./pages/PlayPage.tsx').then((m) => ({ default: m.PlayPage })));
 // Notation (VexFlow and its font) is only downloaded when the Read route is opened.
 const ReadPage = lazy(() => import('./pages/ReadPage.tsx').then((m) => ({ default: m.ReadPage })));
 const EarPage = lazy(() => import('./pages/EarPage.tsx').then((m) => ({ default: m.EarPage })));
