@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { groupOf } from './files.ts';
 
 const ROOT = '/Users/someone/dacapo';
-const VEROVIO = `${ROOT}/node_modules/.pnpm/verovio@6.3.0/node_modules/verovio/dist`;
+const VEROVIO = `${ROOT}/node_modules/.pnpm/verovio@6.4.1/node_modules/verovio/dist`;
 
 describe('groupOf', () => {
   it('the page, the scripts, the stylesheet and the fonts are the app', () => {

@@ -3303,7 +3303,7 @@ export const en = {
   'about.verovio.copyright': '© Laurent Pugin and others (the Verovio contributors)',
   'about.verovio.licence':
     'Licence: GNU Lesser General Public License v3.0 or later (full text below: COPYING.LESSER, COPYING)',
-  'about.verovio.included': 'Included unmodified from the npm package verovio@6.3.0 ({url})',
+  'about.verovio.included': 'Included unmodified from the npm package verovio@6.4.1 ({url})',
   'about.verovio.contains':
     'Verovio contains pugixml (MIT), a JSON library by Hong Jiang (MIT), tuning-library (MIT), zip_file (MIT), midifile (BSD-2-Clause) and a public-domain CRC module; see their notices below.',
   'about.verovio.use': 'Verovio engraves the scores on the Pieces pages.',

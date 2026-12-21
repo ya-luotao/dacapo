@@ -25,7 +25,7 @@ file (a test keeps them equal), Verovio's texts, and the notices of the librarie
 
 ## Software shipped in the app
 
-### Verovio 6.3.0: LGPL-3.0-or-later
+### Verovio 6.4.1: LGPL-3.0-or-later
 
 [Verovio](https://www.verovio.org) draws the score on the Pieces pages. Copyright © Laurent Pugin
 and the Verovio contributors, RISM Digital Center.
@@ -33,30 +33,30 @@ and the Verovio contributors, RISM Digital Center.
 - **Licence:** GNU Lesser General Public License, version 3 or later. The texts ship with the app
   in [`public/licenses/verovio/`](public/licenses/verovio/): `COPYING.LESSER` (LGPL-3.0) and
   `COPYING` (GPL-3.0, which the LGPL builds on). Both are copied from Verovio's repository at the
-  tag `version-6.3.0`.
-- **Source:** <https://github.com/rism-digital/verovio/tree/version-6.3.0>. The npm package we use
-  is [`verovio@6.3.0`](https://www.npmjs.com/package/verovio/v/6.3.0).
+  tag `version-6.4.1`.
+- **Source:** <https://github.com/rism-digital/verovio/tree/version-6.4.1>. The npm package we use
+  is [`verovio@6.4.1`](https://www.npmjs.com/package/verovio/v/6.4.1).
 - **Unmodified, as its own files.** The app loads two files of the npm package by URL, only on the
   Pieces pages. The build copies them byte for byte into `dist/assets/`, with a content hash in the
   name. They are never re-minified or merged into dacapo's own code:
 
   | npm file                                                    | Built as                           | SHA-256                                                            |
   | ----------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------ |
-  | `dist/verovio.mjs` (the toolkit wrapper)                    | `assets/verovio-<hash>.mjs`        | `3db61c94295aeb4983baff06b5e03b2fc0e397fa405fa2461f81427954ec874b` |
-  | `dist/verovio-module.mjs` (the engine, WebAssembly inlined) | `assets/verovio-module-<hash>.mjs` | `cd7c77d0738e9359b9f77956ae398556bf9949f35e4c5b3471ab3198fd660431` |
+  | `dist/verovio.mjs` (the toolkit wrapper)                    | `assets/verovio-<hash>.mjs`        | `0659cecb1f4c70ab47773f51f4bfd30a7c17273a0b8075cb4dc6407974ad1338` |
+  | `dist/verovio-module.mjs` (the engine, WebAssembly inlined) | `assets/verovio-module-<hash>.mjs` | `50939c8976c90992c9e20521424d9128066daa0b219ca86bad1578f2dc6eb013` |
 
-- **Using your own build.** Replace those two files in `dist/assets/` with a build of Verovio 6.3.0
+- **Using your own build.** Replace those two files in `dist/assets/` with a build of Verovio 6.4.1
   (or a compatible modified version), keeping the file names. Or change the `verovio` dependency in
   `package.json` and run `pnpm build`.
 - **Libraries inside the engine.** Verovio contains pugixml (MIT), a JSON library by Hong Jiang
   (MIT), tuning-library (MIT), zip_file (MIT), midifile (BSD-2-Clause) and a public-domain CRC
-  module. Their notices, taken from the tag `version-6.3.0` (midifile's from its own repository,
+  module. Their notices, taken from the tag `version-6.4.1` (midifile's from its own repository,
   since the vendored copy has no licence file), are in
   [`public/licenses/verovio/THIRD-PARTY.txt`](public/licenses/verovio/THIRD-PARTY.txt).
 - **Fonts inside the engine.** The module embeds the music fonts Verovio ships (Leipzig, Bravura,
   Gootville, Petaluma, Leland) and the Liberation text font. All of them are under the SIL Open
   Font License 1.1 (see Verovio's
-  [`fonts/README.md`](https://github.com/rism-digital/verovio/blob/version-6.3.0/fonts/README.md)).
+  [`fonts/README.md`](https://github.com/rism-digital/verovio/blob/version-6.4.1/fonts/README.md)).
   dacapo sets `smuflTextFont` to `embedded`, so no font is fetched from verovio.org.
 
 ### VexFlow 5: MIT

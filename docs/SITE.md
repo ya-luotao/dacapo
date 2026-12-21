@@ -199,7 +199,7 @@ the library's entries and scores, the dictionaries), so they cannot drift from i
   (`pieceKey`, named as the Key control names it) and the time signatures, read from the file;
   and "Fingering: as the source edition prints it" where a note of the file has a finger. A lead
   sheet's page has one more paragraph saying what a lead sheet is.
-- **The scores** are engraved by Verovio 6.3.0 under Node (`src/site/score.ts`), with the app's
+- **The scores** are engraved by Verovio 6.4.1 under Node (`src/site/score.ts`), with the app's
   `layoutOptions` for a page 720 px wide (scale 38, as the app has between 480 and 800), whole,
   as one image: `xmlIdSeed` makes Verovio's ids the same in every build, the ids the app uses
   for its cursor (`data-id`, `data-class`) and the indentation are taken out, and a `<title>`

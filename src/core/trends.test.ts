@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import type { Answer } from './answers.ts';
 import type { EarAnswer } from './earSession.ts';
 import type { ChordSymbolAnswer } from './harmonySession.ts';
-import type { SessionRecord } from './log.ts';
 import type { PieceStep } from './pieceRecords.ts';
 import type { RhythmEarChoiceAnswer, RhythmEarTapAnswer } from './rhythmEar.ts';
 import type { RhythmAnswer } from './rhythmRead.ts';
@@ -645,7 +644,7 @@ describe('observations from the records', () => {
         { ...run('sc:5', 1, [5]), exercise: 'majorArpeggio:C:2:right' },
       ],
     };
-    expect(scaleObservations([session as SessionRecord])).toEqual([
+    expect(scaleObservations([session])).toEqual([
       { at: 100, value: 6, run: 'sc:0' },
       { at: 100, value: 5, run: 'sc:5' },
     ]);

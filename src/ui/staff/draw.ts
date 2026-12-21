@@ -62,6 +62,10 @@ function grandStaff(host: HTMLElement, keySpec?: string) {
 
 /** The drawn SVG, scaled by CSS and hidden from assistive technology (the host labels it). */
 function finish(host: HTMLElement, width = STAFF_WIDTH, height = STAFF_HEIGHT): SVGSVGElement {
+  // VexFlow sets an inline pixel width on the host container in SVGContext.resize(); clear it so
+  // CSS sizes `.grand-staff-svg` and scales the SVG through its viewBox.
+  host.style.removeProperty('width');
+  host.style.removeProperty('height');
   const svg = host.querySelector('svg')!;
   svg.removeAttribute('width');
   svg.removeAttribute('height');
@@ -320,13 +324,7 @@ export function drawMelody(
     if (id) host.querySelector(`[id="vf-${id}"]`)?.classList.add(className);
   }
 
-  const svg = host.querySelector('svg')!;
-  svg.removeAttribute('width');
-  svg.removeAttribute('height');
-  svg.removeAttribute('style');
-  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('focusable', 'false');
+  finish(host, width, height);
   return { width, height };
 }
 

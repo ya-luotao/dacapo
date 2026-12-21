@@ -1,7 +1,7 @@
-Notices of the libraries contained in Verovio 6.3.0
+Notices of the libraries contained in Verovio 6.4.1
 ===================================================
 
-Verovio 6.3.0 (https://github.com/rism-digital/verovio/tree/version-6.3.0) contains the libraries
+Verovio 6.4.1 (https://github.com/rism-digital/verovio/tree/version-6.4.1) contains the libraries
 below. Their notices are reproduced from the files named, at that tag.
 
 ------------------------------------------------------------------------------------------------
@@ -97,7 +97,7 @@ THE SOFTWARE
 ------------------------------------------------------------------------------------------------
 midifile by Craig Stuart Sapp (BSD-2-Clause)
 ------------------------------------------------------------------------------------------------
-Verovio 6.3.0 vendors midifile's headers in include/midi/ (Binasc.h, MidiEvent.h, MidiEventList.h,
+Verovio 6.4.1 vendors midifile's headers in include/midi/ (Binasc.h, MidiEvent.h, MidiEventList.h,
 MidiFile.h, MidiMessage.h) without a LICENSE file, and those headers carry no licence text
 themselves. The notice below is taken from the upstream repository's LICENSE.txt at
 https://raw.githubusercontent.com/craigsapp/midifile/master/LICENSE.txt, which is the file

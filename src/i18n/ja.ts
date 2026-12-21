@@ -3294,7 +3294,7 @@ export const ja: Dictionary = {
   'about.verovio.copyright': '© Laurent Pugin and others (the Verovio contributors)',
   'about.verovio.licence':
     'ライセンス：GNU Lesser General Public License v3.0 or later（全文は下記：COPYING.LESSER、COPYING）',
-  'about.verovio.included': 'npmパッケージverovio@6.3.0から改変せずに収録（{url}）',
+  'about.verovio.included': 'npmパッケージverovio@6.4.1から改変せずに収録（{url}）',
   'about.verovio.contains':
     'Verovioには、pugixml（MIT）、Hong JiangによるJSONライブラリ（MIT）、tuning-library（MIT）、zip_file（MIT）、midifile（BSD-2-Clause）、パブリックドメインのCRCモジュールが含まれています。それぞれの告知は下記のとおりです。',
   'about.verovio.use': '「曲」ページの楽譜はVerovioで浄書しています。',
