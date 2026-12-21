@@ -37,6 +37,7 @@ import { isTechnique } from '../../core/technique.ts';
 import { buildSteps, keyRange, type Hand } from '../../core/score.ts';
 import { useT } from '../../i18n/index.ts';
 import { Coach } from '../Coach.tsx';
+import { hasOpenDialog } from '../dialog.ts';
 import type { MidiStatus } from '../../input/index.ts';
 import { isTextEntry } from '../../input/keyboard.ts';
 import { useHubState, useInput } from '../input/context.ts';
@@ -219,7 +220,7 @@ function Scales({ search }: { search: string }) {
   useLayoutEffect(() => {
     onKeyDown.current = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (document.querySelector('[role="dialog"], [aria-modal="true"]')) return;
+      if (hasOpenDialog()) return;
       if (isEditableTarget(e.target)) return;
 
       const current = transport.current;

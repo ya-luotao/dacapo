@@ -63,6 +63,7 @@ import type { TakeState } from '../../core/takes.ts';
 import { pieceKey, transposedKey, TRANSPOSITIONS } from '../../core/transpose.ts';
 import { useT } from '../../i18n/index.ts';
 import { Coach } from '../Coach.tsx';
+import { hasOpenDialog } from '../dialog.ts';
 import { isTextEntry } from '../../input/keyboard.ts';
 import { readPref, writePref } from '../../lib/localPrefs.ts';
 import { transposed, withLeftHand } from '../../pieces/derive.ts';
@@ -1464,7 +1465,7 @@ export function PieceSession({
         runsOpen ||
         table ||
         options.current?.open ||
-        document.querySelector('[role="dialog"], [aria-modal="true"]') !== null
+        hasOpenDialog()
       )
         return;
       if (e.code === 'Space') {

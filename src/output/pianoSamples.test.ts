@@ -83,7 +83,7 @@ function fakeFiles(failing = new Set<string>()) {
 }
 
 describe('sample bank', () => {
-  it('loads nothing until asked, then every file, the middle layer first', async () => {
+  it('loads nothing until asked, then every file, the middle layer first and outward from middle C', async () => {
     const { bank, fetched } = fakeFiles();
     const changes: string[] = [];
     bank.subscribe(() => changes.push(bank.getStatus()));
@@ -95,9 +95,23 @@ describe('sample bank', () => {
     await flush();
     expect(fetched).toHaveLength(90);
     expect(new Set(fetched).size).toBe(90);
-    expect(fetched[0]).toBe('/dacapo/piano/A0-mf.mp3');
+    // First parallel batch of 6 covers the middle register A3–C5 before the outer octaves.
+    expect(fetched.slice(0, 6)).toEqual([
+      '/dacapo/piano/Ds4-mf.mp3',
+      '/dacapo/piano/Fs4-mf.mp3',
+      '/dacapo/piano/C4-mf.mp3',
+      '/dacapo/piano/A4-mf.mp3',
+      '/dacapo/piano/A3-mf.mp3',
+      '/dacapo/piano/C5-mf.mp3',
+    ]);
+    expect(fetched.slice(28, 30)).toEqual(['/dacapo/piano/A0-mf.mp3', '/dacapo/piano/C8-mf.mp3']);
     expect(fetched.slice(0, 30).every((url) => url.endsWith('-mf.mp3'))).toBe(true);
     expect(fetched.slice(30, 60).every((url) => url.endsWith('-f.mp3'))).toBe(true);
+    expect(fetched.slice(60, 90).every((url) => url.endsWith('-p.mp3'))).toBe(true);
+    // Every layer follows the same outward order from the middle register.
+    const namesOf = (urls: string[]) => urls.map((url) => url.replace(/^.*\/|-.*$/g, ''));
+    expect(namesOf(fetched.slice(30, 60))).toEqual(namesOf(fetched.slice(0, 30)));
+    expect(namesOf(fetched.slice(60, 90))).toEqual(namesOf(fetched.slice(0, 30)));
     expect(changes).toEqual(['loading', 'ready']);
   });
 

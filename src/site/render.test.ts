@@ -154,6 +154,9 @@ describe('every page', () => {
       expect(meta('meta[property="og:site_name"]'), page.path).toBe('dacapo');
       expect(meta('meta[property="og:locale"]'), page.path).toMatch(/^[a-z]{2}_[A-Z]{2}$/);
       expect(meta('meta[property="og:image"]'), page.path).toBe(`${ORIGIN}/social-card.png`);
+      expect(meta('meta[property="og:image:alt"]'), page.path).toBe(
+        translator(page.locale)('site.card.alt'),
+      );
       expect(meta('meta[name="twitter:card"]'), page.path).toBe('summary_large_image');
     }
   });

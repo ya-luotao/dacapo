@@ -96,6 +96,16 @@ export function sampleUrl(base: string, index: number, layer: number): string {
 
 /** Loading order: the middle layer (the demo's) first, then the louder, then the softer. */
 const LOAD_ORDER = [1, 2, 0];
+/**
+ * Samples within a layer, ordered outward from E4 (MIDI 64) so the first parallel batch covers
+ * A3–C5 (the home specimen and beginner range) before the outer registers.
+ */
+const LOAD_CENTER_KEY = 64;
+const SAMPLE_LOAD_ORDER: readonly number[] = PIANO_SAMPLES.map((_, index) => index).sort(
+  (a, b) =>
+    Math.abs(PIANO_SAMPLES[a]!.key - LOAD_CENTER_KEY) -
+      Math.abs(PIANO_SAMPLES[b]!.key - LOAD_CENTER_KEY) || a - b,
+);
 /** Files fetched at once. */
 const PARALLEL = 6;
 
@@ -141,7 +151,7 @@ export function createSampleBank(options: SampleBankOptions): SampleBank {
   async function loadAll() {
     const queue: [number, number][] = [];
     for (const layer of LOAD_ORDER)
-      for (let index = 0; index < PIANO_SAMPLES.length; index++)
+      for (const index of SAMPLE_LOAD_ORDER)
         if (!samples[layer]![index]) queue.push([layer, index]);
     let failed = false;
     const worker = async () => {

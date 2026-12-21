@@ -71,6 +71,8 @@ interface MockInputControl {
   emitNoteOn: (midi: number) => void;
   setMidiStatus: (next: MidiStatus) => void;
   retry: ReturnType<typeof vi.fn>;
+  suspend: ReturnType<typeof vi.fn>;
+  resume: ReturnType<typeof vi.fn>;
 }
 
 function createMockInput({
@@ -88,6 +90,8 @@ function createMockInput({
   const statusListeners = new Set<() => void>();
   const eventListeners = new Set<(event: HubEvent) => void>();
   const retry = vi.fn();
+  const resume = vi.fn();
+  const suspend = vi.fn(() => resume);
 
   const hubState = { held: new Set<number>(), sustained: new Set<number>(), pedal: false };
   const monitorSettings = { mode: 'all', level: 1 };
@@ -125,12 +129,15 @@ function createMockInput({
     keyboard: {
       subscribeOctave: () => () => undefined,
       getOctave: () => 4,
+      suspend,
     },
   } as unknown as InputSystem;
 
   return {
     system,
     retry,
+    suspend,
+    resume,
     emitNoteOn(midi: number) {
       const event: HubEvent = { type: 'on', midi, velocity: 90, time: 0 };
       for (const listener of eventListeners) listener(event);
@@ -356,6 +363,34 @@ describe('InstrumentChip', () => {
     const dialog = el.querySelector('[role="dialog"]')!;
     expect(dialog.textContent).toContain('Connected: Keystep 37');
     expect(dialog.textContent).toContain('Sound: Roland FP-30X');
+    // Opening the instrument popover keeps the computer keyboard active so keys can be tested.
+    expect(mock.suspend).not.toHaveBeenCalled();
+  });
+
+  it('hides retry button when Web MIDI is unsupported', () => {
+    const mock = createMockInput({ status: { state: 'unsupported' } });
+    const loc = memoryLocation({ path: '/' });
+
+    const el = mount(
+      createElement(
+        I18nContext,
+        { value: createI18nValue() },
+        createElement(
+          InputContext,
+          { value: mock.system },
+          createElement(Router, {
+            hook: loc.hook,
+            children: createElement(InstrumentChip),
+          }),
+        ),
+      ),
+    );
+
+    expect(el.querySelector('.instrument-dot.is-denied')).not.toBeNull();
+    act(() => el.querySelector<HTMLButtonElement>('.instrument-chip-toggle')!.click());
+    const dialog = el.querySelector('[role="dialog"]')!;
+    expect(dialog.textContent).toContain('MIDI is not available in this browser');
+    expect(el.querySelector('.instrument-retry')).toBeNull();
   });
 });
 
@@ -646,6 +681,68 @@ describe('QuickJumpData & QuickJump', () => {
     const groupsAfterClear = Array.from(el.querySelectorAll<HTMLElement>('[role="group"]'));
     expect(groupsAfterClear[0]?.getAttribute('aria-label')).toBe('Pages');
     expect(document.activeElement).toBe(el.querySelector('.jump-input'));
+  });
+
+  it('suspends the computer keyboard while open and resumes on close or unmount', () => {
+    const mock = createMockInput();
+    const loc = memoryLocation({ path: '/' });
+
+    function Harness() {
+      const [open, setOpen] = useState(false);
+      return createElement(
+        'div',
+        null,
+        createElement('button', {
+          type: 'button',
+          id: 'toggle',
+          onClick: () => setOpen((v) => !v),
+        }),
+        createElement(QuickJump, { open, onClose: () => setOpen(false) }),
+      );
+    }
+
+    const el = mount(
+      createElement(
+        I18nContext,
+        { value: createI18nValue() },
+        createElement(
+          InputContext,
+          { value: mock.system },
+          createElement(Router, { hook: loc.hook, children: createElement(Harness) }),
+        ),
+      ),
+    );
+
+    const toggle = el.querySelector<HTMLButtonElement>('#toggle')!;
+    expect(mock.suspend).not.toHaveBeenCalled();
+
+    act(() => toggle.click());
+    expect(mock.suspend).toHaveBeenCalledTimes(1);
+    expect(mock.resume).not.toHaveBeenCalled();
+
+    act(() => toggle.click());
+    expect(mock.resume).toHaveBeenCalledTimes(1);
+
+    act(() => toggle.click());
+    expect(mock.suspend).toHaveBeenCalledTimes(2);
+    act(() => root?.unmount());
+    root = null;
+    expect(mock.resume).toHaveBeenCalledTimes(2);
+  });
+
+  it('renders cleanly without InputProvider', () => {
+    const loc = memoryLocation({ path: '/' });
+    const el = mount(
+      createElement(
+        I18nContext,
+        { value: createI18nValue() },
+        createElement(Router, {
+          hook: loc.hook,
+          children: createElement(QuickJump, { open: true, onClose: () => undefined }),
+        }),
+      ),
+    );
+    expect(el.querySelector('[role="dialog"]')).not.toBeNull();
   });
 });
 

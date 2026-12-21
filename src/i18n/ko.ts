@@ -3145,6 +3145,9 @@ export const ko: Dictionary = {
 
   'notFound.title': '페이지를 찾을 수 없어요',
   'notFound.back': '홈으로 가기',
+  'routeError.title': '페이지를 불러오지 못했어요',
+  'routeError.body': '인터넷 연결을 확인하거나 페이지를 새로 고쳐 최신 버전을 열어 보세요.',
+  'routeError.reload': '페이지 새로 고침',
 
   // In the Apple app (apple/), a key ending in `.app` replaces the key without it (see
   // i18n/shellWording.ts).
@@ -3162,6 +3165,8 @@ export const ko: Dictionary = {
     'MuseScore 등에서 내보낸 MusicXML(.musicxml, .xml, 압축된 .mxl)을 가져올 수 있어요. 가져온 곡은 이 기기에만 저장되고, 데이터를 내보낼 때 함께 포함돼요.',
   'pieces.notFound.app': '이 곡을 찾을 수 없어요. 삭제됐거나 다른 기기에서 가져온 곡일 수 있어요.',
   'pieces.engineFailed.app': '악보 엔진을 불러오지 못했어요. dacapo를 닫았다가 다시 여세요.',
+  'routeError.body.app': 'dacapo를 닫았다가 다시 여세요.',
+  'routeError.reload.app': '새로 고침',
   'pieces.advice.late.calibrate.app':
     '전체적으로 {ms}ms 늦어요. 박자에 맞게 쳤다고 느꼈다면 기기의 지연이에요. 보정해 보세요.',
   'storage.blocked.app':
@@ -3322,7 +3327,8 @@ export const ko: Dictionary = {
   'site.piece.licence': '라이선스',
   'site.noScript':
     'dacapo를 실행하려면 JavaScript가 필요합니다. 레슨과 곡 페이지는 JavaScript 없이도 읽을 수 있습니다:',
-  'site.card.alt': 'dacapo 로고와 문구, 온음표 하나가 있는 높은음자리표 오선',
+  'site.card.alt':
+    'dacapo 로고와 문구, 주홍빛 원 앞의 검은 그랜드 피아노와 빨간 나비넥타이를 맨 흰 고양이, 떠다니는 음표',
   'site.about':
     '레슨과 기본 곡은 각각 따로 된 페이지로도 읽을 수 있어요. dacapo를 열지 않아도 볼 수 있고, 검색 엔진에서도 찾을 수 있어요.',
   'pieces.bar.startFrom': '{bar}부터 시작',

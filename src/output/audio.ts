@@ -14,7 +14,8 @@ export function audioContext(): AudioContext | null {
       return null;
     }
   }
-  if (context.state === 'suspended') void context.resume().catch(() => {});
+  const state: AudioContextState | 'interrupted' = context.state;
+  if (state !== 'running' && state !== 'closed') void context.resume().catch(() => {});
   return context;
 }
 

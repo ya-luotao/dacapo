@@ -3179,6 +3179,9 @@ export const ja: Dictionary = {
 
   'notFound.title': 'ページが見つかりません',
   'notFound.back': 'トップページへ戻る',
+  'routeError.title': 'ページを読み込めませんでした',
+  'routeError.body': 'ネットワーク接続を確認するか、ページを再読み込みして最新版を開いてください。',
+  'routeError.reload': 'ページを再読み込み',
 
   // In the Apple app (apple/), a key ending in `.app` replaces the key without it (see
   // i18n/shellWording.ts).
@@ -3199,6 +3202,8 @@ export const ja: Dictionary = {
     'この曲は見つかりません。削除されたか、別の端末でインポートされた可能性があります。',
   'pieces.engineFailed.app':
     '楽譜エンジンを読み込めませんでした。dacapoを閉じて、もう一度開いてください。',
+  'routeError.body.app': 'dacapoを閉じて、もう一度開いてください。',
+  'routeError.reload.app': '再読み込み',
   'pieces.advice.late.calibrate.app':
     '全体に{ms}ミリ秒遅れています。拍に合っていると感じたなら、端末側の遅延です。補正しましょう。',
   'storage.blocked.app':
@@ -3361,7 +3366,8 @@ export const ja: Dictionary = {
   'site.piece.licence': 'ライセンス',
   'site.noScript':
     'dacapo の実行には JavaScript が必要です。レッスンと曲のページは JavaScript なしでも読めます：',
-  'site.card.alt': 'dacapo のロゴとキャッチコピー、全音符が一つあるト音記号の五線',
+  'site.card.alt':
+    'dacapoのロゴとキャッチコピー、朱色の円を背にした黒いグランドピアノと、その上に座る赤い蝶ネクタイの白猫、浮かぶ音符',
   'site.about':
     'レッスンと収録曲には、それぞれ独立したページもあります。dacapoを開かなくても読め、検索エンジンでも見つかります。',
   'pieces.bar.startFrom': '{bar}から始める',
