@@ -84,20 +84,23 @@ export function structuredData(
   thing: Thing,
   crumbs: readonly Crumb[],
 ): Record<string, unknown> {
+  const graph: Thing[] = [thing];
+  // A valid BreadcrumbList requires at least two items (Google Search Central); home pages have
+  // no parent crumb, so omit the breadcrumb graph node there.
+  if (crumbs.length > 1) {
+    graph.push({
+      '@type': 'BreadcrumbList',
+      itemListElement: crumbs.map((crumb, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: crumb.name,
+        item: absolute(site, crumb.path),
+      })),
+    });
+  }
   return {
     '@context': 'https://schema.org',
-    '@graph': [
-      thing,
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: crumbs.map((crumb, i) => ({
-          '@type': 'ListItem',
-          position: i + 1,
-          name: crumb.name,
-          item: absolute(site, crumb.path),
-        })),
-      },
-    ],
+    '@graph': graph,
   };
 }
 
@@ -142,7 +145,7 @@ export function documentOf(
   }
   head.push('<meta name="robots" content="index, follow, max-image-preview:large" />');
   head.push(
-    `<meta property="og:type" content="${page.kind === 'lesson' || page.kind === 'piece' ? 'article' : 'website'}" />`,
+    `<meta property="og:type" content="${page.kind === 'lesson' || page.kind === 'piece' || page.kind === 'term' ? 'article' : 'website'}" />`,
     '<meta property="og:site_name" content="dacapo" />',
     `<meta property="og:title" content="${title}" />`,
     `<meta property="og:description" content="${description}" />`,

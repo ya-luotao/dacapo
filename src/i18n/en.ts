@@ -3342,9 +3342,15 @@ export const en = {
   'site.lesson.open': 'Open this lesson in dacapo',
   'site.lesson.note':
     'In the app the figures sound and answer to your keyboard, and the exercises check what you play.',
+  'site.lesson.terms': 'Terms in this lesson',
+  'site.term.open': 'Open this term in dacapo',
+  'site.term.note':
+    'In the app you can hear the interactive examples and search the whole glossary.',
   'site.piece.practise': 'Practise it in dacapo',
   'site.piece.note':
     'In the app the score waits for the right keys, or keeps time, and remembers the bars that slow you down.',
+  'site.piece.previous': 'Previous piece',
+  'site.piece.next': 'Next piece',
   'site.lessons': 'Lessons',
   'site.breadcrumb': 'You are here',
   'site.languages': 'This page in other languages',
@@ -3374,11 +3380,11 @@ export const en = {
   'site.piece.encoder': 'Encoded by',
   'site.piece.licence': 'Licence',
   'site.noScript':
-    'dacapo needs JavaScript to run. The lessons and the pieces can be read without it:',
+    'dacapo needs JavaScript to run. The lessons, the glossary and the pieces can be read without it:',
   'site.card.alt':
     'The dacapo wordmark and tagline beside a black grand piano against a vermilion circle, with a white cat in a red bow tie and floating musical notes',
   'site.about':
-    'The lessons and the built-in pieces also have pages of their own, which can be read without the app and found by a search engine.',
+    'The lessons, the glossary and the built-in pieces also have pages of their own, which can be read without the app and found by a search engine.',
   'pieces.bar.startFrom': 'Start from {bar}',
   'pieces.bar.playFrom': 'Play from {bar}',
   'pieces.bar.hint': 'Click to start here · Shift-click to loop',

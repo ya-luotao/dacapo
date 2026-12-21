@@ -3294,9 +3294,14 @@ export const ko: Dictionary = {
   'site.lesson.open': '이 레슨을 dacapo에서 열기',
   'site.lesson.note':
     'dacapo 안에서는 그림이 소리를 내고 건반에 반응하며, 연습 문제가 친 음을 확인해 줘요.',
+  'site.lesson.terms': '이 레슨에 나오는 용어',
+  'site.term.open': '이 용어를 dacapo에서 열기',
+  'site.term.note': 'dacapo 안에서는 그림의 예를 들어 보고 용어 사전 전체를 검색할 수 있어요.',
   'site.piece.practise': 'dacapo에서 연습하기',
   'site.piece.note':
     'dacapo 안에서는 악보가 맞는 건반을 기다리거나 박자에 맞춰 나아가고, 느려지는 마디를 기억해 둬요.',
+  'site.piece.previous': '이전 곡',
+  'site.piece.next': '다음 곡',
   'site.lessons': '레슨',
   'site.breadcrumb': '현재 위치',
   'site.languages': '이 페이지의 다른 언어',
@@ -3326,11 +3331,11 @@ export const ko: Dictionary = {
   'site.piece.encoder': '입력',
   'site.piece.licence': '라이선스',
   'site.noScript':
-    'dacapo를 실행하려면 JavaScript가 필요합니다. 레슨과 곡 페이지는 JavaScript 없이도 읽을 수 있습니다:',
+    'dacapo를 실행하려면 JavaScript가 필요합니다. 레슨, 용어 사전, 곡 페이지는 JavaScript 없이도 읽을 수 있습니다:',
   'site.card.alt':
     'dacapo 로고와 문구, 주홍빛 원 앞의 검은 그랜드 피아노와 빨간 나비넥타이를 맨 흰 고양이, 떠다니는 음표',
   'site.about':
-    '레슨과 기본 곡은 각각 따로 된 페이지로도 읽을 수 있어요. dacapo를 열지 않아도 볼 수 있고, 검색 엔진에서도 찾을 수 있어요.',
+    '레슨, 용어 사전, 기본 곡은 각각 따로 된 페이지로도 읽을 수 있어요. dacapo를 열지 않아도 볼 수 있고, 검색 엔진에서도 찾을 수 있어요.',
   'pieces.bar.startFrom': '{bar}부터 시작',
   'pieces.bar.playFrom': '{bar}부터 재생',
   'pieces.bar.hint': '클릭해 여기서 시작 · Shift+클릭으로 반복',

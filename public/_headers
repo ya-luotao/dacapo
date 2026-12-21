@@ -32,6 +32,17 @@
 /learn/*.svg
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 
+# Engraved piece scores on static pages (/pieces/* is avoided because /pieces/ and /pieces/<id>
+# serve HTML), plus the social card and favicon.
+/pieces/*.svg
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/social-card.png
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/favicon.svg
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
 # The offline worker (docs/OFFLINE.md) keeps its name from build to build: always asked for anew,
 # so a fix to it, or its withdrawal, reaches a browser at its next visit.
 /sw.js

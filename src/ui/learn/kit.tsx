@@ -83,7 +83,7 @@ export function Plate({
 /** A note in the margin: a rhyme to remember, a tip, a warning. */
 export function Aside({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <aside className="lesson-aside">
+    <aside className="lesson-aside" aria-label={title}>
       <p className="lesson-aside-title">{title}</p>
       {children}
     </aside>

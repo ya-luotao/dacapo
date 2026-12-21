@@ -104,7 +104,17 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       # Bundling may run in parallel; the final gate also requires typecheck to pass.
-      - run: pnpm build:bundle
+      # Pass SITE_URL so sitemap.xml, llms.txt, canonicals and JSON-LD are exercised on every PR.
+      - run: SITE_URL=https://playdacapo.com pnpm build:bundle
+      - name: Verify generated SEO artefacts
+        shell: bash
+        run: |
+          for file in dist/sitemap.xml dist/llms.txt dist/index.html dist/zh-cn/index.html dist/learn/staff.html dist/learn/terms/circle-of-fifths.html dist/pieces/bach-prelude-in-c.html; do
+            test -s "$file" || { echo "Missing or empty build artefact: $file"; exit 1; }
+          done
+          grep -q 'https://playdacapo.com/learn/staff' dist/sitemap.xml
+          grep -q 'https://playdacapo.com/learn/terms/' dist/llms.txt
+          grep -q 'rel="canonical" href="https://playdacapo.com/pieces/bach-prelude-in-c"' dist/pieces/bach-prelude-in-c.html
 
   # Keep the existing check name. A skipped or cancelled prerequisite is not a pass.
   check:

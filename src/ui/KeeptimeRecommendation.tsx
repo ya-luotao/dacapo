@@ -25,6 +25,7 @@ export function KeeptimeRecommendation() {
         width="80"
         height="80"
         loading="lazy"
+        decoding="async"
       />
       <div className="keeptime-copy">
         <p className="keeptime-byline">{t('keeptime.byline')}</p>
@@ -51,6 +52,7 @@ export function KeeptimeRecommendation() {
           width={BADGE_WIDTH[locale]}
           height="40"
           loading="lazy"
+          decoding="async"
         />
       </a>
     </aside>
