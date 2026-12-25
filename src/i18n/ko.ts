@@ -193,7 +193,7 @@ export const ko: Dictionary = {
   'learn.title': '피아노 기초',
   'learn.intro': '가온다를 찾는 법부터 화음 연주까지, 하나씩 배우고 바로 건반에서 연습해 보세요.',
   'learn.language':
-    '레슨은 현재 영어, 중국어 간체, 중국어 번체로 쓰여 있어요. 여기서는 영어판을 보여 드려요.',
+    '레슨은 현재 영어, 중국어 간체, 중국어 번체, 일본어, 한국어로 쓰여 있어요. 여기서는 영어판을 보여 드려요.',
   'learn.lesson': '레슨 {n}',
   'learn.minutes': '{n}분',
   'learn.planned': '준비 중',

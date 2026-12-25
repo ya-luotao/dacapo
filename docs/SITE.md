@@ -10,8 +10,9 @@ nothing comes from a CDN, no account, and the app itself is unchanged by this.
 Goal: to a search engine dacapo is one page. The app's pages are routes after a `#`
 (`playdacapo.com/#/learn/staff`), which are not addresses of their own, and what they show is
 drawn by scripts; `sitemap.xml` lists the home page and nothing else, truthfully. Yet the site has
-writing worth finding: sixteen lessons in three languages, and forty public-domain pieces
-with their notes, their fingering and where each comes from. Someone who searches for "how to read
+writing worth finding: sixteen lessons and sixty-three glossary terms in five languages, and forty
+public-domain pieces with their notes, their fingering and where each comes from. Someone who
+searches for "how to read
 the bass clef" or "Türk Handstücke easy piano" cannot land on any of it, and a crawler that runs
 no scripts (Baidu, most of the others) sees a title and a description. This gives the lessons and
 the pieces **pages of their own**, written into the build as plain HTML, each with the way into
@@ -24,8 +25,8 @@ the library's entries and scores, the dictionaries), so they cannot drift from i
 
 | Address                                | Page                                                                | Languages                                    |
 | -------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------- |
-| `/learn/`                              | The lessons: the fifteen and Inside the piano, with their summaries | en; `/zh-cn/learn/`, `/zh-tw/learn/`         |
-| `/learn/<slug>`                        | A lesson: its whole text, with its figures as they first appear     | en; `/zh-cn/learn/<slug>`, `/zh-tw/…`        |
+| `/learn/`                              | The lessons: the fifteen and Inside the piano, with their summaries | en; `/zh-cn/…`, `/zh-tw/…`, `/ja/…`, `/ko/…` |
+| `/learn/<slug>`                        | A lesson: its whole text, with its figures as they first appear     | the same five                                |
 | `/pieces/`                             | The library: every built-in piece by grade, the lead sheets after   | en; `/zh-cn/…`, `/zh-tw/…`, `/ja/…`, `/ko/…` |
 | `/pieces/<id>`                         | A piece: what it is, its note and style, its source, and its score  | the same five                                |
 | `/zh-cn/`, `/zh-tw/`, `/ja/`, `/ko/`   | The home page in that language (what a first visit shows)           | each its own                                 |
@@ -33,9 +34,8 @@ the library's entries and scores, the dictionaries), so they cannot drift from i
 
 - **English has no prefix**; the other languages are under their code in lower case. The home
   page in English stays `/`, the app itself.
-- **Lessons exist where their text does**: English, Simplified and Traditional Chinese. Japanese
-  and Korean readers get the English lesson (their `/ja/` and `/ko/` home pages link to
-  `/learn/`), not a page that repeats the English under another address.
+- **Lessons exist in all five languages** (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`), each under its own
+  prefix (`/learn/`, `/zh-cn/learn/`, `/zh-tw/learn/`, `/ja/learn/`, `/ko/learn/`).
 - **A lesson's page** is the lesson as the app shows it when it opens, rendered once: the prose,
   the plates with their figures drawn (a staff, a keyboard, a rhythm line are SVG and need no
   script), the captions, the pictures. What needs a script is adapted without client JS: a
@@ -122,10 +122,11 @@ the library's entries and scores, the dictionaries), so they cannot drift from i
 ## Clarifications (decided during W1/W2)
 
 - **The build** originally (2026-10-02, W1/W2) wrote 215 pages + 31 scores + `sitemap.xml` (247
-  files). With the 63-term glossary in three languages (+192 pages) and `llms.txt`, the site now
-  emits **407 static HTML pages** (4 home pages; 3 lesson hubs and 48 lessons; 3 glossary hubs
-  and 189 term pages; 5 piece hubs and 155 piece pages), 31 engraved SVG scores, `sitemap.xml`
-  and `llms.txt` (440 files total).
+  files). With the 63-term glossary and 16 lessons now written in all five languages, 40 built-in
+  pieces and `llms.txt`, the site emits **614 static HTML pages** (4 home pages; 5 lesson hubs and
+  80 lessons; 5 glossary hubs and 315 term pages; 5 piece hubs and 200 piece pages), 40 engraved
+  SVG scores, `sitemap.xml` (615 URLs including `/`), `llms.txt` and 3 hashed static stylesheets
+  (659 files total).
 - **The build step** (`sitePages` in `vite.config.ts`) runs in `writeBundle`, once the app's
   files are on disk and before the offline worker's list is taken in `closeBundle`. It builds
   `src/site/main.ts` for Node (Vite's SSR build, into `node_modules/.dacapo/site/`, beside the
@@ -193,10 +194,11 @@ the library's entries and scores, the dictionaries), so they cannot drift from i
 - **The Learn page and the home pages are the app's own components** (`LearnPage`, `HomePage`),
   with the same stand-ins: a first visit's home, the specimen at its first note. A link inside
   any page leads to the page that stands for the route when there is one in that language
-  (`/learn`, `/learn/<slug>`, `/pieces`, `/pieces/<id>`), else into the app: so the home page's
-  first row leads to the lessons' pages (the English ones from `/ja/` and `/ko/`), its sixth to
-  the pieces', the others into the app. The list of pieces is drawn by the site, in the
-  library's classes and words: `Library.tsx` shows each piece's progress and is still changing.
+  (`/learn`, `/learn/<slug>`, `/learn/terms`, `/learn/terms/<slug>`, `/pieces`, `/pieces/<id>`),
+  else into the app: so every language's home page links its first row to its own lessons hub,
+  its sixth to its pieces hub, and the others into the app. The list of pieces is drawn by the
+  site, in the library's classes and words: `Library.tsx` shows each piece's progress and is still
+  changing.
 - **A piece's page** has the title, the composer, the note and the style as the library has
   them; its level in the eyebrow; the work, the source (a link to the edition), the encoder and
   the licence in English, as `BUILT_IN` has them, marked `lang="en"`; the written bars, the key
@@ -241,9 +243,9 @@ the library's entries and scores, the dictionaries), so they cannot drift from i
   are named by letter: the page's `t` is pinned to the letters (`src/site/words.ts`), and the
   guard of `ui/noteNames.test.ts` now reads `src/site/` too.
 - **The app's side.** The footer has Lessons, Glossary and Pieces before About, in the reader's
-  language (`/zh-cn/learn/`; the English lessons and glossary for Japanese and Korean); About
-  names the pages, in the web app only; the page's `<noscript>` links all three hubs. In
-  `pnpm dev` there are no static pages and the links lead to the app.
+  language (`/zh-cn/learn/`, `/ja/learn/`, `/ko/learn/`, …); About names the pages, in the web app
+  only; the page's `<noscript>` links all three hubs. In `pnpm dev` there are no static pages and
+  the links lead to the app.
 - **The offline worker.** `groupOf` already left every page but the app's out, and whatever it
   does not name: no rule was added, tests hold every file of the site to it, and `sw.js` of a
   build with the pages is byte for byte that of the same build without them. In Chrome, with
@@ -315,7 +317,7 @@ script. They read every page of the site whole, but at `/`, the most linked addr
   exercise once the lesson mounts.
 - **Lesson ↔ piece cross-links & Keeptime placement**: Static lesson pages link to related
   built-in pieces (`#site-lesson-pieces`), and static piece pages link back to the lessons that
-  prepare for them (`#site-piece-lessons`, marked `lang="en"` from `/ja/` and `/ko/`). Quiet
+  prepare for them (`#site-piece-lessons`, in the same language across all five locales). Quiet
   `KeeptimeRecommendation` blocks also appear on the rhythm lessons (`rhythm`, `rhythm-2`) and
   tempo/metronome glossary pages, and the App Store link carries `?ct=dacapo&mt=8` attribution.
 - **Dedicated hashed static stylesheets**: Shared styles are split out of `src/ui/styles.css` into

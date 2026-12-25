@@ -68,6 +68,12 @@ describe('groupOf', () => {
     expect(
       groupOf('assets/lessons-zh-CN-AAAA.js', [`${ROOT}/src/ui/learn/lessons/pedals.zh-CN.tsx`]),
     ).toBe('languages');
+    expect(
+      groupOf('assets/lessons-ja-AAAA.js', [`${ROOT}/src/ui/learn/lessons/pedals.ja.tsx`]),
+    ).toBe('languages');
+    expect(
+      groupOf('assets/lessons-ko-AAAA.js', [`${ROOT}/src/ui/learn/lessons/pedals.ko.tsx`]),
+    ).toBe('languages');
     expect(groupOf('assets/terms-en-AAAA.js', [`${ROOT}/src/ui/learn/terms/tempo.en.tsx`])).toBe(
       'languages',
     );
@@ -123,6 +129,8 @@ describe('groupOf', () => {
     expect(groupOf('learn/staff.html')).toBeNull();
     expect(groupOf('zh-cn/learn/staff.html')).toBeNull();
     expect(groupOf('zh-tw/index.html')).toBeNull();
+    expect(groupOf('ja/learn/index.html')).toBeNull();
+    expect(groupOf('ko/learn/staff.html')).toBeNull();
     expect(groupOf('ja/learn/terms/index.html')).toBeNull();
     expect(groupOf('ko/learn/terms/tempo.html')).toBeNull();
     expect(groupOf('ja/pieces/bach-prelude-in-c.html')).toBeNull();
@@ -139,6 +147,9 @@ describe('groupOf', () => {
     expect(isDeferredNotation('assets/verovio-CCCC.mjs')).toBe(false);
 
     expect(shouldWarm('assets/lessons-zh-CN-1111.js', 'zh-CN')).toBe(true);
+    expect(shouldWarm('assets/lessons-ja-1111.js', 'ja')).toBe(true);
+    expect(shouldWarm('assets/lessons-ko-1111.js', 'ko')).toBe(true);
+    expect(shouldWarm('assets/lessons-ja-1111.js', 'ko')).toBe(false);
     expect(shouldWarm('assets/lessons-en-1111.js', 'zh-CN')).toBe(false);
     expect(shouldWarm('assets/learn-figures-2222.js', 'zh-CN')).toBe(true);
     expect(shouldWarm('assets/vexflow-3333.js', 'zh-CN')).toBe(true);

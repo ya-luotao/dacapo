@@ -518,7 +518,7 @@ describe('a lesson’s page', () => {
     );
     expect(pieceLinks.length).toBeGreaterThan(0);
     expect(pieceLinks.every((u) => u?.startsWith('/pieces/'))).toBe(true);
-    // And pieces link back to the lessons that prepare for them (with lang="en" on ja/ko).
+    // And pieces link back to the lessons that prepare for them, in the same language.
     const furEliseEn = read(pages.find((p) => p.path === 'pieces/beethoven-fur-elise')!);
     expect(
       all(furEliseEn, '[aria-labelledby="site-piece-lessons"] a').map((a) =>
@@ -529,11 +529,17 @@ describe('a lesson’s page', () => {
     const jaLessonLink = furEliseJa.querySelector<HTMLAnchorElement>(
       '[aria-labelledby="site-piece-lessons"] a',
     )!;
-    expect(jaLessonLink.getAttribute('href')).toMatch(/^\/learn\//);
-    expect(jaLessonLink.getAttribute('lang')).toBe('en');
+    expect(jaLessonLink.getAttribute('href')).toMatch(/^\/ja\/learn\//);
+    expect(jaLessonLink.getAttribute('lang')).toBeNull();
+    const furEliseKo = read(pages.find((p) => p.path === 'ko/pieces/beethoven-fur-elise')!);
+    const koLessonLink = furEliseKo.querySelector<HTMLAnchorElement>(
+      '[aria-labelledby="site-piece-lessons"] a',
+    )!;
+    expect(koLessonLink.getAttribute('href')).toMatch(/^\/ko\/learn\//);
+    expect(koLessonLink.getAttribute('lang')).toBeNull();
   });
 
-  it('gives every glossary term page a way into the app and keeps ja/ko nav & languages intact', () => {
+  it('gives every glossary term and ja/ko lesson page localized navigation, cross-links and 5-language switcher', () => {
     for (const page of pages.filter((p) => p.kind === 'term')) {
       const doc = read(page);
       const open = doc.querySelector<HTMLAnchorElement>('.site-open a')!;
@@ -549,12 +555,27 @@ describe('a lesson’s page', () => {
     expect(all(jaTerms, '.site-languages li')).toHaveLength(5);
     const jaTempo = read(pages.find((p) => p.path === 'ja/learn/terms/tempo')!);
     expect(jaTempo.querySelector('.term-body .plate-number')?.textContent?.trim()).toBe('図');
-    expect(
-      jaTempo.querySelector('.term-links [aria-labelledby="term-lessons"] a')?.getAttribute('lang'),
-    ).toBe('en');
+    const jaTempoLesson = jaTempo.querySelector<HTMLAnchorElement>(
+      '.term-links [aria-labelledby="term-lessons"] a',
+    )!;
+    expect(jaTempoLesson.getAttribute('href')).toMatch(/^\/ja\/learn\//);
+    expect(jaTempoLesson.getAttribute('lang')).toBeNull();
     const koTempo = read(pages.find((p) => p.path === 'ko/learn/terms/tempo')!);
     expect(koTempo.querySelector('.term-body .plate-number')?.textContent?.trim()).toBe('그림');
     expect(all(koTempo, '.site-languages li')).toHaveLength(5);
+    const koTempoLesson = koTempo.querySelector<HTMLAnchorElement>(
+      '.term-links [aria-labelledby="term-lessons"] a',
+    )!;
+    expect(koTempoLesson.getAttribute('href')).toMatch(/^\/ko\/learn\//);
+    expect(koTempoLesson.getAttribute('lang')).toBeNull();
+    expect(
+      read(pages.find((p) => p.path === 'ja/')!).querySelector('.nav a[href="/ja/learn/"]')
+        ?.textContent,
+    ).toBe('レッスン');
+    expect(
+      read(pages.find((p) => p.path === 'ko/')!).querySelector('.nav a[href="/ko/learn/"]')
+        ?.textContent,
+    ).toBe('레슨');
     expect(
       read(pages.find((p) => p.path === 'ja/')!).querySelector('.nav a[href="/ja/learn/terms/"]')
         ?.textContent,
@@ -563,6 +584,22 @@ describe('a lesson’s page', () => {
       read(pages.find((p) => p.path === 'ko/')!).querySelector('.nav a[href="/ko/learn/terms/"]')
         ?.textContent,
     ).toBe('용어 사전');
+    const jaMajor = read(pages.find((p) => p.path === 'ja/learn/major-scale')!);
+    expect(all(jaMajor, '.site-languages li')).toHaveLength(5);
+    expect(
+      all(jaMajor, '[aria-labelledby="site-lesson-terms"] a').map((a) => a.getAttribute('href')),
+    ).toContain('/ja/learn/terms/circle-of-fifths');
+    expect(jaMajor.querySelector('.site-open a')?.getAttribute('href')).toBe(
+      '/?lang=ja#/learn/major-scale',
+    );
+    const koMajor = read(pages.find((p) => p.path === 'ko/learn/major-scale')!);
+    expect(all(koMajor, '.site-languages li')).toHaveLength(5);
+    expect(
+      all(koMajor, '[aria-labelledby="site-lesson-terms"] a').map((a) => a.getAttribute('href')),
+    ).toContain('/ko/learn/terms/circle-of-fifths');
+    expect(koMajor.querySelector('.site-open a')?.getAttribute('href')).toBe(
+      '/?lang=ko#/learn/major-scale',
+    );
   });
 
   it('finds the sections of a text as it is drawn', () => {
@@ -632,9 +669,8 @@ describe('the lists and the home pages', () => {
         .querySelector('.contents-row')
         ?.getAttribute('href');
     expect(first('zh-tw/')).toBe('/zh-tw/learn/');
-    // Japanese and Korean readers get the English lessons.
-    expect(first('ja/')).toBe('/learn/');
-    expect(first('ko/')).toBe('/learn/');
+    expect(first('ja/')).toBe('/ja/learn/');
+    expect(first('ko/')).toBe('/ko/learn/');
   });
 
   it('recommends Keeptime on home, rhythm lessons and tempo terms with ?ct=dacapo&mt=8', () => {
@@ -837,9 +873,11 @@ describe('llms.txt', () => {
   const text = () => byPath.get('llms.txt')!;
   const links = () => [...text().matchAll(/\]\((https:[^)]+)\)/g)].map((match) => match[1]!);
 
-  it('names every English lesson, term and piece by its page, the glossary hub, and every other language’s home and glossary', () => {
+  it('names every English lesson, term and piece by its page, the glossary hub, and every other language’s home, lessons and glossary', () => {
     const named = new Set(links());
     expect(named.has(`${ORIGIN}/learn/terms/`)).toBe(true);
+    expect(named.has(`${ORIGIN}/ja/learn/`)).toBe(true);
+    expect(named.has(`${ORIGIN}/ko/learn/`)).toBe(true);
     expect(named.has(`${ORIGIN}/ja/learn/terms/`)).toBe(true);
     expect(named.has(`${ORIGIN}/ko/learn/terms/`)).toBe(true);
     for (const page of pages) {

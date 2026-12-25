@@ -29,16 +29,18 @@ translation, rewrite it.
   dictionary at hand, and are not part of this.
 - Components read strings with `useT()`; nothing user-facing is hard-coded.
 - The lessons and the glossary are the two long-form texts outside the main dictionaries: each is
-  written whole in English, Simplified Chinese and Traditional Chinese (`src/ui/learn/lessons/`,
-  `src/ui/learn/terms/`, `src/learn/lessons.ts`, `src/learn/terms.ts`; see
-  [LEARN.md](LEARN.md), "Languages", and [GLOSSARY.md](GLOSSARY.md)). Japanese and Korean read
-  the English lessons and glossary for now.
+  written whole in all five languages (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`) under
+  `src/ui/learn/lessons/`, `src/ui/learn/terms/`, `src/learn/lessons.ts` and `src/learn/terms.ts`
+  (see [LEARN.md](LEARN.md), "Languages", and [GLOSSARY.md](GLOSSARY.md)). The zh-TW, ja and ko
+  lessons and glossaries await native review — especially the grand piano action part names in
+  _Inside the piano_.
 
 `pnpm test` checks every dictionary: same keys in the same order, the same placeholders for every
 key, no empty strings, every built-in piece named in every language, 「」 quotes in ja and zh-TW,
-and no Simplified-only characters in zh-TW. It checks the lessons too: every lesson has its text,
-title and summary in the three languages, the figures' words have the same keys and placeholders
-in each, and the zh-TW texts have 「」 quotes and no Simplified-only characters.
+and no Simplified-only characters in zh-TW. It checks the lessons and glossary too: every lesson
+and term has its text, title and summary in all five languages, the figures' words have the same
+keys and placeholders in each, section ids and internal links match across languages, zh-TW and ja
+texts use 「」 quotes, and zh-TW has no Simplified-only characters.
 
 ## Rules for every language
 
@@ -433,112 +435,117 @@ verb phrases for labels and buttons (設定, 開始, もう一度, 補正する)
   for books and collections; `、` for lists; ranges with `〜` (`{from}〜{to}小節`).
 - Counters: 枚 cards, 曲 pieces, 回 runs and wrong notes, 件 records, 小節 bars (`{bar}小節目`).
 
-| English                                                        | ja                                                                 |
-| -------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Read (the feature and its page)                                | 譜読み (not 読譜)                                                  |
-| grand staff / staff                                            | 大譜表 / 譜表                                                      |
-| treble staff / bass staff                                      | ト音記号 / ヘ音記号 (`C4（ト音記号）`)                             |
-| ledger lines / sharps and flats                                | 加線 / シャープとフラット                                          |
-| bar / right, left, both hands                                  | 小節 / 右手・左手・両手                                            |
-| sustain pedal / metronome / count-in                           | ダンパーペダル / メトロノーム / 予備カウント                       |
-| tap tempo / subdivide / tempo trainer                          | タップ / 細分 / テンポトレーナー                                   |
-| time signature / accent / mute                                 | 拍子 / アクセント / ミュート                                       |
-| flashcards / level / mastered                                  | フラッシュカード / レベル / 習得済み                               |
-| grade                                                          | グレード{n} (not 級, which counts down in Japan)                   |
-| wrong note / missed note / extra note                          | ミスタッチ / 弾き逃し / 余分な音                                   |
-| wait mode / rhythm mode                                        | 待機モード / リズムモード                                          |
-| loop / repeat / volta                                          | ループ / くり返し / {n}番カッコ                                    |
-| weak bars / hesitation / steady                                | 苦手な小節 / 迷い / 安定                                           |
-| latency calibration / demo                                     | 遅延の補正 / お手本                                                |
-| built-in piano                                                 | 内蔵ピアノ                                                         |
-| import / export                                                | インポート / エクスポート                                          |
-| Scales (the page) / key (tonic)                                | スケール / 主音                                                    |
-| major / harmonic, melodic minor                                | 長音階 / 和声的短音階・旋律的短音階                                |
-| chromatic / fingering / evenness                               | 半音階 / 運指（指番号） / 粒のそろい                               |
-| arpeggio / contrary motion / focus loop                        | アルペジオ / 反行 / 部分ループ                                     |
-| free tempo / with the click                                    | 自由 / クリックに合わせて                                          |
-| Ear (the page) / question / Hear again                         | 聴音 / 問 / もう一度聴く                                           |
-| interval / chord / triad / seventh chord                       | 音程 / 和音 / 三和音 / 七の和音                                    |
-| minor, major, perfect 2nd … 12th                               | 短・長・完全（短2度、長3度、完全5度）                              |
-| tritone / octave / compound interval                           | 三全音 / 完全8度 / 複音程                                          |
-| up / down / together (an interval)                             | 上行 / 下行 / 和声的（同時）                                       |
-| major, minor, diminished, augmented triad                      | 長三和音・短三和音・減三和音・増三和音                             |
-| dominant, major, minor, half-diminished 7th                    | 属七の和音・長七の和音・短七の和音・半減七の和音                   |
-| root position / 1st, 2nd inversion / root                      | 基本形 / 第1転回形・第2転回形 / 根音                               |
-| broken / block (a chord)                                       | 分散 / 同時                                                        |
-| Echo (the family) / melody / note 3                            | 旋律 / 旋律 / 3音目                                                |
-| step / leap / tonic chord                                      | 順次進行 / 跳躍 / 主和音                                           |
-| chromatic (neighbour, passing) notes                           | 半音階的な音                                                       |
-| played as (a wrong key)                                        | 〜と弾きました                                                     |
-| What to read: notes, intervals (Read)                          | 読むもの：音符・音程                                               |
-| key signature / relative minor                                 | 調号 / 平行調                                                      |
-| diminished, minor, perfect, major, aug.                        | 減・短・完全・長・増（増2度、減5度）                               |
-| quality / number (of an interval)                              | 種類 / 度数（2度〜8度）                                            |
-| natural notes / double sharp, flat                             | 幹音 / ダブルシャープ・ダブルフラット                              |
-| natural sign / 1st inversion (button)                          | ナチュラル / 第1転回                                               |
-| Ear training and theory (Progress)                             | 聴音と楽典カード                                                   |
-| what you answer instead / Other                                | 代わりに何と答えたか / その他                                      |
-| expression / dynamics / balance                                | 表現 / 強弱 / 声部のバランス                                       |
-| crescendo / diminuendo / accent (the sign)                     | クレッシェンド / ディミヌエンド / アクセント                       |
-| melody / accompaniment / your runs                             | 旋律 / 伴奏 / これまでの演奏                                       |
-| articulation / legato / slur                                   | アーティキュレーション / レガート / スラー                         |
-| staccato / staccatissimo / tenuto                              | スタッカート / スタッカーティッシモ / テヌート                     |
-| pedal change / gap / blur (the pedal)                          | 踏みかえ / 途切れ / 濁り                                           |
-| una corda / sostenuto pedal                                    | ウナ・コルダ / ソステヌート・ペダル                                |
-| ornament / trill / mordent / inv. mordent                      | 装飾音 / トリル / モルデント / プラルトリラー                      |
-| turn / acciaccatura / appoggiatura                             | ターン / 短前打音 / 長前打音                                       |
-| Rhythm (Read) / cell / In time (group)                         | リズム / リズム型 / テンポに合わせて                               |
-| tie / triplet / syncopation / 6/8                              | タイ / 3連符 / シンコペーション / 8分の6拍子                       |
-| count (1 trip let) / Show the counts                           | カウント（1 trip let のまま）/ カウントを表示                      |
-| tap / pad / extra tap / click                                  | タップ / パッド / 余分なタップ / クリック音                        |
-| Rhythm (Ear) / Tap it back / Choose it                         | リズム / タップして答える / 選んで答える                           |
-| rhythm dictation / bar                                         | リズムの聴音 / 小節                                                |
-| early, late, missed / rush, drag                               | 早い、遅い、抜けた / 走る、もたる                                  |
-| Sight-reading / fragment / look first                          | 初見（初見演奏）/ 曲（〜曲目）/ 下見                               |
-| Read ahead (off, on, hard) / Wait (mode)                       | 先読み（オフ、オン、ハード）/ 待つ                                 |
-| position (C position) / position shift                         | ポジション（Cポジション）/ ポジション移動                          |
-| right and in time / wrong / extra                              | 正しく拍どおり / 間違い / 余分                                     |
-| Harmony (the page) / Chords (its practice)                     | 和声 / コード                                                      |
-| chord symbol / slash chord / lowest (bass)                     | コードネーム / 分数コード / いちばん下（ベース）                   |
-| lead sheet / round / verse, chorus, refrain                    | リードシート / 輪唱 / ヴァース、コーラス、リフレイン               |
-| left hand: as written / from the chord symbols                 | 楽譜どおり / コードネームから                                      |
-| transposing / key / written key                                | 移調 / 調 / 原調                                                   |
-| sus2, sus4 / 6, add9 / diminished 7th                          | 掛留2度、掛留4度 / 付加六、付加九 / 減七の和音                     |
-| Show the notes (the chord's)                                   | 構成音を表示                                                       |
-| Progressions / roman numeral / Left hand                       | コード進行 / ローマ数字 / 左手（伴奏形）                           |
-| Block chords / Root and fifth / Waltz                          | ブロックコード / 根音と5度 / ワルツ                                |
-| Alberti bass / Arpeggio up / Stride                            | アルベルティ・バス / 上行アルペジオ / ストライド                   |
-| 12-bar blues                                                   | 12小節のブルース                                                   |
-| Cadences / authentic, plagal                                   | 終止形 / 完全終止、変格終止                                        |
-| half, deceptive (cadence)                                      | 半終止、偽終止                                                     |
-| Improvise / backing / Your turn                                | 即興演奏 / 伴奏 / あなたの番                                       |
-| chord tone / scale tone / outside                              | コードトーン / スケール音 / スケール外                             |
-| blues scale / major, minor pentatonic / Dorian                 | ブルース・スケール / メジャー・マイナー・ペンタトニック / ドリアン |
-| call and response / feel: straight, swing                      | コール・アンド・レスポンス / フィール：ストレート、スウィング      |
-| blues shuffle / modal vamp / take (played back)                | ブルース・シャッフル / モーダル・ヴァンプ / テイク                 |
-| technique / five-finger pattern / Hanon No. 3                  | テクニック / 5指の練習 / ハノン第3番                               |
-| block chords / broken chords (the exercises)                   | 和音 / 分散和音                                                    |
-| chord spread / top note (its balance)                          | 和音のずれ / いちばん上の音                                        |
-| group (of a pattern) / note 4 of each group                    | グループ / 各グループの4音目                                       |
-| repeated notes / trill / double notes, thirds                  | 同音連打 / トリル / 重音、3度の重音                                |
-| octaves / scale in octaves / diminished, dominant 7th arpeggio | オクターブ / オクターブの音階 / 減七・属七の和音のアルペジオ       |
-| rate (of a trill) / key up (between repeats)                   | 速さ / 鍵盤が上がっている時間                                      |
-| play back (a run) / compare / as written                       | 演奏を再生 / 聴き比べ / 楽譜どおり                                 |
-| review (a piece) / due for review / take out of review         | 復習 / 復習の時期 / 復習から外す                                   |
-| memory (mode) / prompt / peek / start anywhere                 | 暗譜 / ヒント / のぞく / 途中から始める                            |
-| assignment / teacher / task / checklist / due                  | 課題 / 先生 / 項目 / チェックリスト / 期限                         |
-| set by me / for me / run (of a task) / session (of a level)    | 出した課題 / 取り組む課題 / 回 / 回                                |
-| report / keep (a report)                                       | レポート / 保存                                                    |
-| Tunes (the family) / tune / phrase 3 / the whole tune          | 歌 / 歌 / フレーズ3 / 曲全体                                       |
-| in its key / in another key / learnt (a tune)                  | 原調で / 別の調で / 習得                                           |
-| today's plan / warm up / hard spots / something new            | 今日の練習メニュー / ウォームアップ / 難しい箇所 / 新しいこと      |
-| play through / in hand (a piece) / Where you are               | 通して弾く / 練習中 / 現在地                                       |
-| Start (the page) / starting point / It is heard                | はじめに / スタート地点 / 届いています                             |
-| note names (the setting) / Do Re Mi / middle Do                | 音名 / ド レ ミ ファ ソ ラ シ / 中央ド（`中央{C}`）                |
-| enharmonic / interval inversion / consonance, dissonance       | 異名同音 / 音程の転回 / 協和音程・不協和音程                       |
-| circle of fifths / parallel key / closely related keys         | 五度圏 / 同主調 / 近親調                                           |
-| scale degrees / modulation                                     | 音度（主音・上主音・中音・下属音・属音・下中音・導音）/ 転調       |
-| barline, double, final / repeat sign / hairpin / fermata       | 小節線・複縦線・終止線 / 反復記号 / 松葉記号 / フェルマータ        |
+| English                                                        | ja                                                                       |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Read (the feature and its page)                                | 譜読み (not 読譜)                                                        |
+| grand staff / staff                                            | 大譜表 / 譜表                                                            |
+| treble staff / bass staff                                      | ト音記号 / ヘ音記号 (`C4（ト音記号）`)                                   |
+| ledger lines / sharps and flats                                | 加線 / シャープとフラット                                                |
+| bar / right, left, both hands                                  | 小節 / 右手・左手・両手                                                  |
+| sustain pedal / metronome / count-in                           | ダンパーペダル / メトロノーム / 予備カウント                             |
+| tap tempo / subdivide / tempo trainer                          | タップ / 細分 / テンポトレーナー                                         |
+| time signature / accent / mute                                 | 拍子 / アクセント / ミュート                                             |
+| flashcards / level / mastered                                  | フラッシュカード / レベル / 習得済み                                     |
+| grade                                                          | グレード{n} (not 級, which counts down in Japan)                         |
+| wrong note / missed note / extra note                          | ミスタッチ / 弾き逃し / 余分な音                                         |
+| wait mode / rhythm mode                                        | 待機モード / リズムモード                                                |
+| loop / repeat / volta                                          | ループ / くり返し / {n}番カッコ                                          |
+| weak bars / hesitation / steady                                | 苦手な小節 / 迷い / 安定                                                 |
+| latency calibration / demo                                     | 遅延の補正 / お手本                                                      |
+| built-in piano                                                 | 内蔵ピアノ                                                               |
+| import / export                                                | インポート / エクスポート                                                |
+| Scales (the page) / key (tonic)                                | スケール / 主音                                                          |
+| major / harmonic, melodic minor                                | 長音階 / 和声的短音階・旋律的短音階                                      |
+| chromatic / fingering / evenness                               | 半音階 / 運指（指番号） / 粒のそろい                                     |
+| arpeggio / contrary motion / focus loop                        | アルペジオ / 反行 / 部分ループ                                           |
+| free tempo / with the click                                    | 自由 / クリックに合わせて                                                |
+| Ear (the page) / question / Hear again                         | 聴音 / 問 / もう一度聴く                                                 |
+| interval / chord / triad / seventh chord                       | 音程 / 和音 / 三和音 / 七の和音                                          |
+| minor, major, perfect 2nd … 12th                               | 短・長・完全（短2度、長3度、完全5度）                                    |
+| tritone / octave / compound interval                           | 三全音 / 完全8度 / 複音程                                                |
+| up / down / together (an interval)                             | 上行 / 下行 / 和声的（同時）                                             |
+| major, minor, diminished, augmented triad                      | 長三和音・短三和音・減三和音・増三和音                                   |
+| dominant, major, minor, half-diminished 7th                    | 属七の和音・長七の和音・短七の和音・半減七の和音                         |
+| root position / 1st, 2nd inversion / root                      | 基本形 / 第1転回形・第2転回形 / 根音                                     |
+| broken / block (a chord)                                       | 分散 / 同時                                                              |
+| Echo (the family) / melody / note 3                            | 旋律 / 旋律 / 3音目                                                      |
+| step / leap / tonic chord                                      | 順次進行 / 跳躍 / 主和音                                                 |
+| chromatic (neighbour, passing) notes                           | 半音階的な音                                                             |
+| played as (a wrong key)                                        | 〜と弾きました                                                           |
+| What to read: notes, intervals (Read)                          | 読むもの：音符・音程                                                     |
+| key signature / relative minor                                 | 調号 / 平行調                                                            |
+| diminished, minor, perfect, major, aug.                        | 減・短・完全・長・増（増2度、減5度）                                     |
+| quality / number (of an interval)                              | 種類 / 度数（2度〜8度）                                                  |
+| natural notes / double sharp, flat                             | 幹音 / ダブルシャープ・ダブルフラット                                    |
+| natural sign / 1st inversion (button)                          | ナチュラル / 第1転回                                                     |
+| Ear training and theory (Progress)                             | 聴音と楽典カード                                                         |
+| what you answer instead / Other                                | 代わりに何と答えたか / その他                                            |
+| expression / dynamics / balance                                | 表現 / 強弱 / 声部のバランス                                             |
+| crescendo / diminuendo / accent (the sign)                     | クレッシェンド / ディミヌエンド / アクセント                             |
+| melody / accompaniment / your runs                             | 旋律 / 伴奏 / これまでの演奏                                             |
+| articulation / legato / slur                                   | アーティキュレーション / レガート / スラー                               |
+| staccato / staccatissimo / tenuto                              | スタッカート / スタッカーティッシモ / テヌート                           |
+| pedal change / gap / blur (the pedal)                          | 踏みかえ / 途切れ / 濁り                                                 |
+| una corda / sostenuto pedal                                    | ウナ・コルダ / ソステヌート・ペダル                                      |
+| ornament / trill / mordent / inv. mordent                      | 装飾音 / トリル / モルデント / プラルトリラー                            |
+| turn / acciaccatura / appoggiatura                             | ターン / 短前打音 / 長前打音                                             |
+| Rhythm (Read) / cell / In time (group)                         | リズム / リズム型 / テンポに合わせて                                     |
+| tie / triplet / syncopation / 6/8                              | タイ / 3連符 / シンコペーション / 8分の6拍子                             |
+| count (1 trip let) / Show the counts                           | カウント（1 trip let のまま）/ カウントを表示                            |
+| tap / pad / extra tap / click                                  | タップ / パッド / 余分なタップ / クリック音                              |
+| Rhythm (Ear) / Tap it back / Choose it                         | リズム / タップして答える / 選んで答える                                 |
+| rhythm dictation / bar                                         | リズムの聴音 / 小節                                                      |
+| early, late, missed / rush, drag                               | 早い、遅い、抜けた / 走る、もたる                                        |
+| Sight-reading / fragment / look first                          | 初見（初見演奏）/ 曲（〜曲目）/ 下見                                     |
+| Read ahead (off, on, hard) / Wait (mode)                       | 先読み（オフ、オン、ハード）/ 待つ                                       |
+| position (C position) / position shift                         | ポジション（Cポジション）/ ポジション移動                                |
+| right and in time / wrong / extra                              | 正しく拍どおり / 間違い / 余分                                           |
+| Harmony (the page) / Chords (its practice)                     | 和声 / コード                                                            |
+| chord symbol / slash chord / lowest (bass)                     | コードネーム / 分数コード / いちばん下（ベース）                         |
+| lead sheet / round / verse, chorus, refrain                    | リードシート / 輪唱 / ヴァース、コーラス、リフレイン                     |
+| left hand: as written / from the chord symbols                 | 楽譜どおり / コードネームから                                            |
+| transposing / key / written key                                | 移調 / 調 / 原調                                                         |
+| sus2, sus4 / 6, add9 / diminished 7th                          | 掛留2度、掛留4度 / 付加六、付加九 / 減七の和音                           |
+| Show the notes (the chord's)                                   | 構成音を表示                                                             |
+| Progressions / roman numeral / Left hand                       | コード進行 / ローマ数字 / 左手（伴奏形）                                 |
+| Block chords / Root and fifth / Waltz                          | ブロックコード / 根音と5度 / ワルツ                                      |
+| Alberti bass / Arpeggio up / Stride                            | アルベルティ・バス / 上行アルペジオ / ストライド                         |
+| 12-bar blues                                                   | 12小節のブルース                                                         |
+| Cadences / authentic, plagal                                   | 終止形 / 完全終止、変格終止                                              |
+| half, deceptive (cadence)                                      | 半終止、偽終止                                                           |
+| Improvise / backing / Your turn                                | 即興演奏 / 伴奏 / あなたの番                                             |
+| chord tone / scale tone / outside                              | コードトーン / スケール音 / スケール外                                   |
+| blues scale / major, minor pentatonic / Dorian                 | ブルース・スケール / メジャー・マイナー・ペンタトニック / ドリアン       |
+| call and response / feel: straight, swing                      | コール・アンド・レスポンス / フィール：ストレート、スウィング            |
+| blues shuffle / modal vamp / take (played back)                | ブルース・シャッフル / モーダル・ヴァンプ / テイク                       |
+| technique / five-finger pattern / Hanon No. 3                  | テクニック / 5指の練習 / ハノン第3番                                     |
+| block chords / broken chords (the exercises)                   | 和音 / 分散和音                                                          |
+| chord spread / top note (its balance)                          | 和音のずれ / いちばん上の音                                              |
+| group (of a pattern) / note 4 of each group                    | グループ / 各グループの4音目                                             |
+| repeated notes / trill / double notes, thirds                  | 同音連打 / トリル / 重音、3度の重音                                      |
+| octaves / scale in octaves / diminished, dominant 7th arpeggio | オクターブ / オクターブの音階 / 減七・属七の和音のアルペジオ             |
+| rate (of a trill) / key up (between repeats)                   | 速さ / 鍵盤が上がっている時間                                            |
+| play back (a run) / compare / as written                       | 演奏を再生 / 聴き比べ / 楽譜どおり                                       |
+| review (a piece) / due for review / take out of review         | 復習 / 復習の時期 / 復習から外す                                         |
+| memory (mode) / prompt / peek / start anywhere                 | 暗譜 / ヒント / のぞく / 途中から始める                                  |
+| assignment / teacher / task / checklist / due                  | 課題 / 先生 / 項目 / チェックリスト / 期限                               |
+| set by me / for me / run (of a task) / session (of a level)    | 出した課題 / 取り組む課題 / 回 / 回                                      |
+| report / keep (a report)                                       | レポート / 保存                                                          |
+| Tunes (the family) / tune / phrase 3 / the whole tune          | 歌 / 歌 / フレーズ3 / 曲全体                                             |
+| in its key / in another key / learnt (a tune)                  | 原調で / 別の調で / 習得                                                 |
+| today's plan / warm up / hard spots / something new            | 今日の練習メニュー / ウォームアップ / 難しい箇所 / 新しいこと            |
+| play through / in hand (a piece) / Where you are               | 通して弾く / 練習中 / 現在地                                             |
+| Start (the page) / starting point / It is heard                | はじめに / スタート地点 / 届いています                                   |
+| note names (the setting) / Do Re Mi / middle Do                | 音名 / ド レ ミ ファ ソ ラ シ / 中央ド（`中央{C}`）                      |
+| enharmonic / interval inversion / consonance, dissonance       | 異名同音 / 音程の転回 / 協和音程・不協和音程                             |
+| circle of fifths / parallel key / closely related keys         | 五度圏 / 同主調 / 近親調                                                 |
+| scale degrees / modulation                                     | 音度（主音・上主音・中音・下属音・属音・下中音・導音）/ 転調             |
+| barline, double, final / repeat sign / hairpin / fermata       | 小節線・複縦線・終止線 / 反復記号 / 松葉記号 / フェルマータ              |
+| landmark note / brace / stem / flag / beam                     | 目印の音（ランドマーク）/ 大括弧 / 符幹（ぼう）/ 符尾（はた）/ 連桁      |
+| action / capstan / wippen / jack / let-off button              | アクション / キャプスタン / ウィッペン / ジャック / レットオフボタン     |
+| repetition lever / backcheck / damper / soundboard / bridge    | レペティションレバー / バックチェック / ダンパー / 響板 / 駒（ブリッジ） |
+| Baroque / Classical / Romantic / Impressionism and after       | バロック / 古典派 / ロマン派 / 印象主義以降                              |
+| binary, ternary, rondo form / theme and variations / sonata    | 二部形式・三部形式・ロンド形式 / 主題と変奏 / ソナタ形式                 |
 
 Keys in titles follow Japanese editions: ハ長調, ト長調. Middle C is 中央C (中央ド with do re mi). Scale names on the Scales
 page keep the letters (`D長音階`, `G♯和声的短音階`), not ニ長音階.
@@ -661,6 +668,11 @@ are nouns or short forms (설정, 시작, 다시 하기, 끔/켬). Korean runs l
 | circle of fifths / parallel key / closely related keys         | 5도권 / 같은으뜸음조 / 가까운조                                      |
 | scale degrees / modulation                                     | 음도(으뜸음·버금딸림음·딸림음·이끈음) / 조바꿈                       |
 | barline, double, final / hairpin / fermata                     | 세로줄·겹세로줄·끝세로줄 / 쐐기 기호 / 페르마타(늘임표)              |
+| landmark note / brace / stem / flag / beam                     | 기준 음 / 중괄호 / 기둥 / 꼬리 / 꼬리 묶음                           |
+| action / capstan / wippen / jack / let-off button              | 액션 / 캡스턴 / 위펜 / 잭 / 렛오프 버튼                              |
+| repetition lever / backcheck / damper / soundboard / bridge    | 레피티션 레버 / 백체크 / 댐퍼 / 향판 / 브리지                        |
+| Baroque / Classical / Romantic / Impressionism and after       | 바로크 / 고전주의 / 낭만주의 / 인상주의 이후                         |
+| binary, ternary, rondo form / theme and variations / sonata    | 두도막·세도막·론도 형식 / 주제와 변주 / 소나타 형식                  |
 
 Keys in titles use letters: G장조, C장조, matching the letter names in the app. Composer names
 follow the National Institute of Korean Language: 루트비히 판 베토벤, 요한 제바스티안 바흐.

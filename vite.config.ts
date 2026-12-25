@@ -102,7 +102,9 @@ function offlineWorker(): Plugin {
           made.set(file.fileName, sources);
           if (
             isDeferredNotation(file.fileName) ||
-            /^assets\/(?:lessons-(?:en|zh-CN|zh-TW)|learn-figures)-[^/]+\.js$/.test(file.fileName)
+            /^assets\/(?:lessons-(?:en|zh-CN|zh-TW|ja|ko)|learn-figures)-[^/]+\.js$/.test(
+              file.fileName,
+            )
           ) {
             warmedRoots.push(file.fileName);
           }
@@ -114,7 +116,7 @@ function offlineWorker(): Plugin {
       const closure = new Set<string>(roots);
       const isWarmChunk = (name: string) =>
         isDeferredNotation(name) ||
-        /^assets\/(?:lessons-(?:en|zh-CN|zh-TW)|learn-figures)-[^/]+\.js$/.test(name);
+        /^assets\/(?:lessons-(?:en|zh-CN|zh-TW|ja|ko)|learn-figures)-[^/]+\.js$/.test(name);
       const walk = (seeds: readonly string[]) => {
         const queue = [...seeds];
         while (queue.length > 0) {
@@ -159,7 +161,7 @@ function offlineWorker(): Plugin {
           }
           continue;
         }
-        for (const lang of ['en', 'zh-CN', 'zh-TW'] as const) {
+        for (const lang of ['en', 'zh-CN', 'zh-TW', 'ja', 'ko'] as const) {
           if (!shouldWarm(chunk, lang)) continue;
           for (const dep of deps) {
             if (groupByPath.get(dep) !== 'app' && !shouldWarm(dep, lang)) {
@@ -486,13 +488,13 @@ export default defineConfig({
               includeDependenciesRecursively: false,
             },
             // Lesson texts bundled per lesson language (`lessons-en`, `lessons-zh-CN`,
-            // `lessons-zh-TW`), collapsing 48 tiny chunks into 3 so only the active language is
-            // cached on first visit (1 request).
+            // `lessons-zh-TW`, `lessons-ja`, `lessons-ko`), collapsing 80 tiny chunks into 5 so
+            // only the active language is cached on first visit (1 request).
             {
               debugName: 'lessons',
               name(id) {
                 const match =
-                  /[\\/]src[\\/]ui[\\/]learn[\\/]lessons[\\/][^\\/]+\.(en|zh-CN|zh-TW)\.tsx$/.exec(
+                  /[\\/]src[\\/]ui[\\/]learn[\\/]lessons[\\/][^\\/]+\.(en|zh-CN|zh-TW|ja|ko)\.tsx$/.exec(
                     id,
                   );
                 return match ? `lessons-${match[1]}` : null;

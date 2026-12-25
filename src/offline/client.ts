@@ -36,7 +36,7 @@ export interface OfflineClientOptions {
   loaded: () => Iterable<string>;
   /** Whether "Store everything" was ever chosen on this device. */
   everything: { read: () => boolean; write: () => void };
-  /** Active lesson language to warm in the background (`en`, `zh-CN`, `zh-TW`), or undefined. */
+  /** Active lesson language to warm in the background (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`), or undefined. */
   lessonLanguage?: () => LessonLanguage;
 }
 
@@ -248,7 +248,7 @@ function askWorker(message: OfflineRequest): Promise<unknown> {
 
 function currentLessonLanguage(): LessonLanguage {
   const lang = typeof document === 'undefined' ? '' : document.documentElement.lang;
-  return lang === 'zh-CN' || lang === 'zh-TW' ? lang : 'en';
+  return lang === 'zh-CN' || lang === 'zh-TW' || lang === 'ja' || lang === 'ko' ? lang : 'en';
 }
 
 export const offline = createOfflineClient({

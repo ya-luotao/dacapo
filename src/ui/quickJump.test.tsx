@@ -447,6 +447,12 @@ describe('QuickJumpData & QuickJump', () => {
     expect(
       filterJumpEntries(jaEntries, '同主調').some((e) => e.href === '/learn/terms/parallel-keys'),
     ).toBe(true);
+    expect(
+      filterJumpEntries(jaEntries, '長音階と調号').some((e) => e.href === '/learn/major-scale'),
+    ).toBe(true);
+    expect(filterJumpEntries(jaEntries, 'ピアノの中').some((e) => e.href === '/learn/inside')).toBe(
+      true,
+    );
 
     const koEntries = buildJumpEntries({
       t: createTranslate(),
@@ -459,6 +465,12 @@ describe('QuickJumpData & QuickJump', () => {
     expect(
       filterJumpEntries(koEntries, '전조').some((e) => e.href === '/learn/terms/modulation'),
     ).toBe(true);
+    expect(
+      filterJumpEntries(koEntries, '장음계와 조표').some((e) => e.href === '/learn/major-scale'),
+    ).toBe(true);
+    expect(filterJumpEntries(koEntries, '피아노 안').some((e) => e.href === '/learn/inside')).toBe(
+      true,
+    );
   });
 
   it('filters results, supports ArrowDown/ArrowUp/Enter navigation, and restores focus on Escape', () => {

@@ -538,21 +538,22 @@ describe('a practice names its lesson', () => {
     expect(line()?.querySelector('a')?.getAttribute('href')).toBe('/learn/landmarks');
   });
 
-  it('in the lesson’s language, and says so where the lessons are read in English', async () => {
+  it('in each language’s own lesson title, with no English fallback marker', async () => {
     const store = startStore();
     await loaded(store);
-    mount(store, createElement(LessonLine, { practice: 'scales', known: false }), 'zh-CN');
-    expect(line()?.textContent).toBe('learn.newlearn.new.lesson {"n":6,"title":"大调音阶与调号"}');
-    act(() => root?.unmount());
-    mount(store, createElement(LessonLine, { practice: 'scales', known: false }), 'zh-TW');
-    expect(line()?.textContent).toBe('learn.newlearn.new.lesson {"n":6,"title":"大調音階與調號"}');
-    for (const locale of ['ja', 'ko'] as const) {
-      act(() => root?.unmount());
+    const expected = [
+      ['zh-CN', '', '大调音阶与调号'],
+      ['zh-TW', '', '大調音階與調號'],
+      ['ja', '', '長音階と調号'],
+      ['ko', ' ', '장음계와 조표'],
+    ] as const;
+    for (const [locale, gap, title] of expected) {
       mount(store, createElement(LessonLine, { practice: 'scales', known: false }), locale);
-      expect(line()?.textContent, locale).toContain(
-        'learn.new.lesson {"n":6,"title":"The major scale and key signatures"}',
+      expect(line()?.textContent, locale).toBe(
+        `learn.new${gap}learn.new.lesson {"n":6,"title":"${title}"}`,
       );
-      expect(line()?.textContent?.endsWith('learn.new.english'), locale).toBe(true);
+      expect(line()?.textContent?.includes('learn.new.english'), locale).toBe(false);
+      act(() => root?.unmount());
     }
   });
 });

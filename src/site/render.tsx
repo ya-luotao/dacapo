@@ -468,7 +468,7 @@ function renderHome(page: SitePage, site: Site): string {
 }
 
 function renderLessons(page: SitePage, site: Site): string {
-  const language = page.locale as LessonLanguage;
+  const language = page.locale;
   const t = translator(language);
   const lessons = siteLessons();
   return finish(
@@ -581,7 +581,7 @@ function OpenInApp({
 }
 
 function renderLesson(page: SitePage, site: Site, lesson: LessonInfo): string {
-  const language = page.locale as LessonLanguage;
+  const language = page.locale;
   const t = translator(language);
   const body = lessonBody(site, lesson.slug, language);
   const headings = headingsOf(body);

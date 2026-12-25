@@ -185,7 +185,7 @@ export const zhCN: Dictionary = {
 
   'learn.title': '钢琴入门',
   'learn.intro': '从找到中央 C 到弹出和弦，每次学一点，马上在琴键上试一试。',
-  'learn.language': '课程目前用英文、简体中文和繁体中文编写。',
+  'learn.language': '课程目前提供英文、简体中文、繁体中文、日语和韩语版本。',
   'learn.lesson': '第 {n} 课',
   'learn.minutes': '{n} 分钟',
   'learn.planned': '准备中',

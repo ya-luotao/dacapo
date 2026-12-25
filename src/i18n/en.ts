@@ -196,7 +196,7 @@ export const en = {
   'learn.intro':
     'Find middle C, read your first notes and build up to chords. Try each idea on the keys as you go.',
   'learn.language':
-    'The lessons are written in English, Simplified Chinese and Traditional Chinese; they are shown here in English.',
+    'The lessons are written in English, Simplified Chinese, Traditional Chinese, Japanese and Korean; they are shown here in English.',
   'learn.lesson': 'Lesson {n}',
   'learn.minutes': '{n} min',
   'learn.planned': 'In preparation',

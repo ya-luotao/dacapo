@@ -14,7 +14,7 @@ import { LESSON_WORDS, type LessonCopyKey } from './lesson.ts';
 import { LESSON_TEXTS } from './lessons/index.ts';
 
 /** The languages the lessons are written in, in the order of their names. */
-const WRITTEN = ['en', 'zh-CN', 'zh-TW'];
+const WRITTEN = [...LOCALES].sort();
 
 /** The lessons and extras that are written: the ones that can be opened. */
 const WRITTEN_SLUGS = [...LESSONS, ...EXTRAS].filter((l) => l.ready).map((l) => l.slug);
@@ -54,15 +54,13 @@ describe('the lessons', () => {
     }
   });
 
-  it('are read in each Chinese by its own readers, and in English otherwise', () => {
-    expect(lessonLanguage('zh-CN')).toBe('zh-CN');
-    expect(lessonLanguage('zh-TW')).toBe('zh-TW');
-    for (const locale of ['en', 'ja', 'ko'] as const) {
-      expect(lessonLanguage(locale)).toBe('en');
+  it('are read in each language by its own readers', () => {
+    for (const locale of LOCALES) {
+      expect(lessonLanguage(locale), locale).toBe(locale);
     }
   });
 
-  it('are written in English and in both Chinese: a file, a title and a summary for every slug', () => {
+  it('are written in all five languages: a file, a title and a summary for every slug', () => {
     expect([...LESSON_LANGUAGES].sort()).toEqual(WRITTEN);
     // Every file of the folder is the text of a lesson that can be opened, in one of the
     // languages, and none is missing; a planned lesson has a title and a summary, and no text.
@@ -82,15 +80,41 @@ describe('the lessons', () => {
       expect(lesson.title['zh-TW'], lesson.slug).not.toMatch(SIMPLIFIED);
       expect(lesson.summary['zh-TW'], lesson.slug).not.toMatch(SIMPLIFIED);
       expect(lesson.summary['zh-TW'], lesson.slug).not.toBe(lesson.summary['zh-CN']);
+      // Japanese titles and summaries use 「」 rather than curly English quotes.
+      expect(lesson.title.ja, lesson.slug).not.toMatch(/[“”‘’]/u);
+      expect(lesson.summary.ja, lesson.slug).not.toMatch(/[“”‘’]/u);
     }
   });
 
-  it('have Taiwan’s text in Traditional characters, with 「」 for quotes', () => {
-    const texts = Object.entries(FILES).filter(([path]) => path.endsWith('.zh-TW.tsx'));
-    expect(texts).toHaveLength(WRITTEN_SLUGS.length);
-    for (const [path, text] of texts) {
+  it('have Taiwan’s text in Traditional characters and Japanese with 「」 quotes', () => {
+    const taiwan = Object.entries(FILES).filter(([path]) => path.endsWith('.zh-TW.tsx'));
+    expect(taiwan).toHaveLength(WRITTEN_SLUGS.length);
+    for (const [path, text] of taiwan) {
       expect(text.match(SIMPLIFIED), path).toBeNull();
       expect(text.match(/[“”‘’]/u), path).toBeNull();
+    }
+    const japanese = Object.entries(FILES).filter(([path]) => path.endsWith('.ja.tsx'));
+    expect(japanese).toHaveLength(WRITTEN_SLUGS.length);
+    for (const [path, text] of japanese) {
+      expect(text.match(/[“”‘’]/u), path).toBeNull();
+    }
+  });
+
+  it('keep the same section ids and internal app links across all five languages', () => {
+    const sectionsOf = (source: string) =>
+      [...source.matchAll(/<Section\s+id="([^"]+)"/g)].map((m) => m[1]);
+    const linksOf = (source: string) =>
+      [...source.matchAll(/<Link\s+href="([^"]+)"/g)].map((m) => m[1]);
+    for (const slug of WRITTEN_SLUGS) {
+      const english = FILES[`./lessons/${slug}.en.tsx`]!;
+      const expectedSections = sectionsOf(english);
+      const expectedLinks = linksOf(english);
+      for (const language of LESSON_LANGUAGES) {
+        if (language === 'en') continue;
+        const source = FILES[`./lessons/${slug}.${language}.tsx`]!;
+        expect(sectionsOf(source), `${slug}.${language} sections`).toEqual(expectedSections);
+        expect(linksOf(source), `${slug}.${language} links`).toEqual(expectedLinks);
+      }
     }
   });
 

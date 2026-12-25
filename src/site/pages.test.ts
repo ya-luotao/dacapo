@@ -134,9 +134,11 @@ describe('the pages', () => {
     }
   });
 
-  it('exist in the languages their text does: a lesson in three, a term, piece and home in five', () => {
+  it('exist in all five languages: lessons, terms, pieces and home', () => {
     const codes = (page: SitePage) => page.alternates.map((a) => a.hreflang);
-    expect(codes(at('learn/staff')[0]!)).toEqual(['en', 'zh-CN', 'zh-TW', 'x-default']);
+    expect(codes(at('learn/staff')[0]!)).toEqual([...LOCALES, 'x-default']);
+    expect(codes(at('ja/learn/')[0]!)).toEqual([...LOCALES, 'x-default']);
+    expect(codes(at('ko/learn/inside')[0]!)).toEqual([...LOCALES, 'x-default']);
     expect(codes(at('learn/terms/')[0]!)).toEqual([...LOCALES, 'x-default']);
     expect(codes(at('ja/learn/terms/tempo')[0]!)).toEqual([...LOCALES, 'x-default']);
     expect(codes(at('ko/learn/terms/circle-of-fifths')[0]!)).toEqual([...LOCALES, 'x-default']);
@@ -204,6 +206,8 @@ describe('the sitemap', () => {
       ['en', 'https://playdacapo.com/learn/staff'],
       ['zh-CN', 'https://playdacapo.com/zh-cn/learn/staff'],
       ['zh-TW', 'https://playdacapo.com/zh-tw/learn/staff'],
+      ['ja', 'https://playdacapo.com/ja/learn/staff'],
+      ['ko', 'https://playdacapo.com/ko/learn/staff'],
       ['x-default', 'https://playdacapo.com/learn/staff'],
     ]);
     expect(text).not.toMatch(/lastmod|changefreq|priority|\d{4}-\d{2}-\d{2}/);
@@ -260,9 +264,9 @@ describe('the app’s side', () => {
     expect(pageForRoute('zh-TW', '/pieces/bach-prelude-in-c')).toBe(
       'zh-tw/pieces/bach-prelude-in-c',
     );
-    // Japanese and Korean read the English lessons, and their own glossary and pieces.
-    expect(pageForRoute('ja', '/learn')).toBe('learn/');
-    expect(pageForRoute('ko', '/learn/inside')).toBe('learn/inside');
+    // Japanese and Korean have their own lessons, glossary and pieces.
+    expect(pageForRoute('ja', '/learn')).toBe('ja/learn/');
+    expect(pageForRoute('ko', '/learn/inside')).toBe('ko/learn/inside');
     expect(pageForRoute('ja', '/learn/terms')).toBe('ja/learn/terms/');
     expect(pageForRoute('ko', '/learn/terms/tempo')).toBe('ko/learn/terms/tempo');
     expect(pageForRoute('ja', '/pieces')).toBe('ja/pieces/');
