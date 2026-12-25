@@ -5,21 +5,24 @@ C position (C4-G4 with one reach down to G3) on white keys only, the notes a beg
 learnt in the Read levels; nothing else is changed in the melody. The anticipation in bar 12
 (Beethoven ties the first note of the last phrase over from the fourth beat) is written straight,
 as in most beginner editions. The left hand is ours: single roots of I (C3) and V (G2), one or
-two per bar, and a C major chord to close.
+two per bar, and a C major chord to close. Fingering is ours too: right hand in C position (3 on
+E4, thumb reaching down to G3 in bar 12 and returning to 3 on E4 in bar 13); left hand on G2-C3
+(5 on G2, 2 on C3, shifting to 5-3-1 on the closing C major triad).
 """
 
 MELODY = [
-    'e4/4 e4/4 f4/4 g4/4', 'g4/4 f4/4 e4/4 d4/4', 'c4/4 c4/4 d4/4 e4/4', 'e4/6 d4/2 d4/8',
+    'e4/4!f3 e4/4 f4/4 g4/4', 'g4/4 f4/4 e4/4 d4/4', 'c4/4 c4/4 d4/4 e4/4', 'e4/6 d4/2 d4/8',
     'e4/4 e4/4 f4/4 g4/4', 'g4/4 f4/4 e4/4 d4/4', 'c4/4 c4/4 d4/4 e4/4', 'd4/6 c4/2 c4/8',
-    'd4/4 d4/4 e4/4 c4/4', 'd4/4 e4/2 f4/2 e4/4 c4/4', 'd4/4 e4/2 f4/2 e4/4 d4/4', 'c4/4 d4/4 g3/8',
-    'e4/4 e4/4 f4/4 g4/4', 'g4/4 f4/4 e4/4 d4/4', 'c4/4 c4/4 d4/4 e4/4', 'd4/6 c4/2 c4/8',
+    'd4/4 d4/4 e4/4 c4/4', 'd4/4 e4/2 f4/2 e4/4 c4/4', 'd4/4 e4/2 f4/2 e4/4 d4/4',
+    'c4/4!f1 d4/4!f2 g3/8!f1',
+    'e4/4!f3 e4/4 f4/4 g4/4', 'g4/4 f4/4 e4/4 d4/4', 'c4/4 c4/4 d4/4 e4/4', 'd4/6 c4/2 c4/8',
 ]
 I, V = 'c3', 'g2'
 BASS = [
-    f'{I}/16', f'{V}/16', f'{I}/16', f'{V}/16',
+    f'{I}/16!f2', f'{V}/16!f5', f'{I}/16', f'{V}/16',
     f'{I}/16', f'{V}/16', f'{I}/16', f'{V}/8 {I}/8',
     f'{V}/8 {I}/8', f'{V}/8 {I}/8', f'{V}/16', f'{I}/8 {V}/8',
-    f'{I}/16', f'{V}/16', f'{I}/16', f'{V}/8 [c3,e3,g3]/8',
+    f'{I}/16', f'{V}/16', f'{I}/16', f'{V}/8 [c3,e3,g3]/8!f531',
 ]
 
 measures = [{'voices': [(1, 1, rh), (2, 5, lh)]} for rh, lh in zip(MELODY, BASS)]
@@ -42,6 +45,7 @@ PIECE = {
     'comments': [
         'Our own arrangement: C major (Beethoven: D major) so the right hand stays in the C '
         'position on white keys; the bar-12 anticipation is written straight; the left hand '
-        'plays the roots of I and V. No fingering.',
+        'plays the roots of I and V. Fingering by the dacapo project, as printed in this '
+        'arrangement.',
     ],
 }

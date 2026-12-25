@@ -9,5 +9,107 @@
   "url": "https://musescore.com/user/9836/scores/719631",
   "checkedAgainst": "the Mutopia Project's public-domain edition (piece 5): https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=5",
   "cutAfterMeasure": 34,
-  "removeDirections": ["Krekler"]
+  "removeDirections": ["Krekler"],
+  "fingering": {
+    "edition": "Edition Peters, plate 2635 (Leipzig, 19th century; revised and fingered by Carl Czerny, 1791-1857, and F. A. Roitzsch, 1805-1889)",
+    "sourceUrl": "https://hdl.handle.net/1802/26606",
+    "verifiedBy": "read from the Sibley Music Library scan and proofread blind by a second reader against the same scan (zero discrepancies; Czerny's inserted Schwencke bar is omitted)",
+    "notes": {
+      "0": {
+        "1": { "pitch": "G4", "finger": "1" },
+        "2": { "pitch": "C5", "finger": "2" },
+        "3": { "pitch": "E5", "finger": "4" },
+        "15": { "pitch": "E4", "finger": "1" },
+        "20": { "pitch": "C4", "finger": "3" }
+      },
+      "1": {
+        "1": { "pitch": "A4", "finger": "1" },
+        "2": { "pitch": "D5", "finger": "3" },
+        "3": { "pitch": "F5", "finger": "5" },
+        "15": { "pitch": "D4", "finger": "2" },
+        "20": { "pitch": "C4", "finger": "3" }
+      },
+      "2": {
+        "1": { "pitch": "G4", "finger": "1" },
+        "2": { "pitch": "D5", "finger": "3" },
+        "3": { "pitch": "F5", "finger": "5" },
+        "15": { "pitch": "D4", "finger": "2" }
+      },
+      "3": {
+        "15": { "pitch": "E4", "finger": "1" },
+        "20": { "pitch": "C4", "finger": "3" }
+      },
+      "5": {
+        "1": { "pitch": "F#4", "finger": "1" },
+        "2": { "pitch": "A4", "finger": "2" },
+        "3": { "pitch": "D5", "finger": "5" },
+        "15": { "pitch": "D4", "finger": "1" },
+        "20": { "pitch": "C4", "finger": "2" }
+      },
+      "6": {
+        "1": { "pitch": "G4", "finger": "1" },
+        "2": { "pitch": "D5", "finger": "3" }
+      },
+      "7": {
+        "15": { "pitch": "C4", "finger": "1" },
+        "20": { "pitch": "B3", "finger": "2" }
+      },
+      "9": {
+        "15": { "pitch": "A3", "finger": "2" },
+        "20": { "pitch": "D3", "finger": "5" }
+      },
+      "10": {
+        "15": { "pitch": "B3", "finger": "1" },
+        "20": { "pitch": "G3", "finger": "3" }
+      },
+      "11": {
+        "15": { "pitch": "Bb3", "finger": "1" },
+        "20": { "pitch": "G3", "finger": "2" }
+      },
+      "12": {
+        "15": { "pitch": "A3", "finger": "1" },
+        "20": { "pitch": "F3", "finger": "3" }
+      },
+      "13": {
+        "15": { "pitch": "Ab3", "finger": "1" },
+        "20": { "pitch": "F3", "finger": "2" }
+      },
+      "14": {
+        "15": { "pitch": "G3", "finger": "1" },
+        "20": { "pitch": "E3", "finger": "3" }
+      },
+      "15": {
+        "15": { "pitch": "F3", "finger": "1" },
+        "20": { "pitch": "E3", "finger": "2" }
+      },
+      "17": {
+        "15": { "pitch": "D3", "finger": "2" },
+        "20": { "pitch": "G2", "finger": "5" }
+      },
+      "19": {
+        "1": { "pitch": "Bb3", "finger": "1" },
+        "2": { "pitch": "C4", "finger": "2" },
+        "3": { "pitch": "E4", "finger": "4" }
+      },
+      "21": {
+        "15": { "pitch": "C3", "finger": "1" },
+        "20": { "pitch": "F#2", "finger": "4" }
+      },
+      "32": {
+        "7": { "pitch": "C4", "finger": "4" },
+        "8": { "pitch": "A3", "finger": "2" },
+        "9": { "pitch": "F3", "finger": "1" },
+        "10": { "pitch": "A3", "finger": "4" }
+      },
+      "33": {
+        "6": { "pitch": "B4", "finger": "2" },
+        "7": { "pitch": "D5", "finger": "5" },
+        "8": { "pitch": "B4", "finger": "4" },
+        "9": { "pitch": "G4", "finger": "2" },
+        "10": { "pitch": "B4", "finger": "4" },
+        "11": { "pitch": "D4", "finger": "1" },
+        "12": { "pitch": "F4", "finger": "3" }
+      }
+    }
+  }
 }

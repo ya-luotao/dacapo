@@ -57,17 +57,22 @@ export async function renderSite(sources: SiteSources): Promise<SiteOutput> {
   const sheets = new Map<BuiltInId, PieceSheet>();
   for (const piece of BUILT_IN) {
     const xml = await loadBuiltIn(piece.id);
-    const score = parseMusicXml(sources.parseXml(xml));
+    const doc = sources.parseXml(xml);
+    const score = parseMusicXml(doc);
     rememberLibraryScore(piece.id, score);
     // Named in English, as the file itself is.
     const title = translator('en')(`library.${piece.id}.title`);
     const { svg, width, height } = engrave(engraver, xml, `${title}, ${piece.composer}`);
     files.push({ path: scorePath(piece.id), content: svg });
+    const hasFingering = score.notes.some((note) => note.finger !== null);
+    const ownArrangement =
+      doc.querySelector('score-partwise > identification > creator[type="arranger"]')
+        ?.textContent === 'dacapo project';
     sheets.set(piece.id, {
       bars: score.measures.length,
       key: pieceKey(score),
       times: timesOf(score),
-      fingering: score.notes.some((note) => note.finger !== null),
+      fingering: !hasFingering ? 'none' : ownArrangement ? 'arrangement' : 'edition',
       image: { width, height },
     });
   }

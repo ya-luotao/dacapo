@@ -15,10 +15,13 @@ runs from the repository root.
   the licence (`<rights>`), the encoder (`<encoding><encoder>`) and the source edition with a URL
   (`<source>`); `<work>` has the catalogue number and title. The library's `index.ts` repeats
   them for the app.
-- **No fingering** unless it is a public-domain edition's, read from that edition and checked
-  against it: on the notes where the edition prints it, and nowhere else. The first pieces added
-  with G5a carry theirs (the source file names the edition and its editor); the older pieces have
-  none. Fingering in uploaded files is of unknown origin; `prepare-pdmx.ts` removes all of it.
+- **No fingering** unless it is a public-domain edition's (editor died more than seventy years
+  ago), read from that edition and blind-checked against it, on the notes where the edition prints
+  it and nowhere else (or our own arrangement's, for _Ode to Joy_). Fingering in uploaded PDMX
+  files is of unknown origin, so `prepare-pdmx.ts` always strips every raw `<fingering>` first and
+  only applies an audited `fingering` overlay recorded in `pdmx/<id>.json`. Pieces without an
+  available public-domain fingered scan (_Old French Song_, _Gymnopédie No. 1_) and the lead sheets
+  carry no fingering.
 - **Checked against an oracle.** Where an independent source exists (usually the MIDI file of a
   public-domain Mutopia edition), `verify.ts` must match it note for note. Without one, a second
   reader transcribes the piece blind from the same public-domain scan (pitch, rhythm, fingering
@@ -41,9 +44,9 @@ The edition's markings go into the same token lists, and only those the edition 
 note: `(` and `)` start and end a slur, `~` starts a tie, `!st` `!te` `!ac` `!ma` `!sts` are
 staccato, tenuto, accent, strong accent and staccatissimo, `!fe` a fermata, `!m` `!p` `!tr`
 `!trw`/`!w` `!t` `!it` the ornaments (mordent, inverted mordent, trill, trill with a wavy line
-and its end, turn, inverted turn) with `!^s`-style accidental marks, `!c` a cautionary
-accidental; `!f3` is the edition's finger for the note, on a chord one figure per note in the
-order the chord is written (`[c4,e4,g4]/16!f421`, `_` for a note without one), and `!f4-5` a
+and its end, turn, inverted turn) with `!^s`-style accidental marks, `!c` a cautionary accidental; `!f3` is the edition's finger for the note, on a chord one figure per
+note in the order the chord is written (`[c4,e4,g4]/16!f421`, `_` for a note without one, or
+comma-separated when a chord note has a finger change such as `[g3,b3]/4!f1,4-3`), and `!f4-5` a
 change of finger on the held key; `g:` and `a:` before a note make it a grace note with and
 without a slash. Between
 notes, `@` tokens are directions at that place in the voice, on its staff: `@p` (any dynamic),
@@ -85,12 +88,18 @@ file) and text directions to drop (dedications that are not part of the music).
 
 ```sh
 node --experimental-strip-types scripts/pieces/prepare-pdmx.ts <id> <file.mxl>
+node --experimental-strip-types scripts/pieces/prepare-pdmx.ts --apply-fingering [id ...]
+node --experimental-strip-types scripts/pieces/prepare-pdmx.ts --check
 ```
 
-It checks the input's SHA-256, removes every `<fingering>` (and any `<technical>` or
-`<notations>` left empty), the page credits and the dropped directions, cuts if asked, writes the
-provenance, and checks that the result still parses. The notes are otherwise left exactly as
-exported.
+From a raw `.mxl`, `prepare-pdmx.ts` checks the input's SHA-256, unconditionally strips every raw
+`<fingering>` (and any `<technical>` or `<notations>` left empty), removes the page credits and
+dropped directions, cuts if asked, applies the manifest's audited `fingering` overlay if present
+(verifying every target measure, staff, note index and pitch before inserting `<fingering>`),
+writes the provenance, and checks that the result still parses. `--apply-fingering` re-runs the
+strip + audited-overlay + provenance pipeline directly on the committed `src/pieces/library/<id>.musicxml`
+files without needing the original `mxl.tar.gz`, and `--check` fails if any committed PDMX file
+drifts from its manifest. The notes are otherwise left exactly as exported.
 
 To fetch a file again, stream `mxl.tar.gz` from the Zenodo record and extract the path in the
 JSON file; the SHA-256 must match.

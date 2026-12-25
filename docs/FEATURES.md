@@ -92,7 +92,7 @@ each practice's specification, linked below, has the details and the reasons.
   coloured by how fast you usually find it and marked with how often you missed it lately,
   with the three weakest notes named and a table view.
 - **Pieces, in wait mode and in rhythm.** Thirty-one public-domain works from Initial to about grade 5,
-  ten of them first pieces with their editions’ fingering, eight of them lead sheets: a folk song, hymn or spiritual with chord symbols of our own, its left
+  twenty-one of them with fingering (twenty from public-domain editions, plus our _Ode to Joy_ arrangement), eight of them lead sheets: a folk song, hymn or spiritual with chord symbols of our own, its left
   hand made from the symbols in a pattern you choose (block chords, Alberti bass, a waltz, stride)
   and written on the bass staff;
   plus your own MusicXML (`.musicxml`, `.xml` or `.mxl`, for example from MuseScore). The cursor waits on
