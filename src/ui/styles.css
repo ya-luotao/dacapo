@@ -1,7 +1,22 @@
-/* App-only design tokens (heatmap, year grid, dark-paper practice cards).
+/* App-only design tokens (feedback states, popovers, sustain keys, heatmap, year grid, dark-paper cards).
    Shared tokens live in src/ui/styles/tokens.css; dark-theme rules are mirrored automatically. */
 
 :root {
+  --accent-hover: #a5300e;
+  --warn: #8a5a14;
+  --warn-soft: #fbf1df;
+  --warn-rule: #dcc196;
+  --bad: #a65a00;
+  --ok-soft: #e6f2e8;
+  --bad-soft: #fcefdc;
+  --wash: 0.35;
+  --shadow-pop:
+    0 0 0 1px rgb(var(--shadow-rgb) / 0.14), 0 12px 28px -10px rgb(var(--shadow-rgb) / 0.4);
+  --key-sustained: #ffdfc9;
+  --key-sustained-black: #63331f;
+  --lk-found: #d3e6d0;
+  --lk-found-edge: #316843;
+
   /* Heatmap: one warm hue, pale (fast) to deep (slow); validated as an ordinal ramp. */
   --heat-0: #dca35d;
   --heat-1: #cf8c4c;
@@ -33,6 +48,20 @@
 }
 
 :root[data-theme='dark'] {
+  --accent-hover: #ffac85;
+  --warn: #e5a54b;
+  --warn-soft: #2b1f11;
+  --warn-rule: #5e492e;
+  --bad: #e5a54b;
+  --ok-soft: #1a2a1e;
+  --bad-soft: #2e2210;
+  --wash: 0.2;
+  --shadow-pop: 0 0 0 1px rgb(255 245 230 / 0.12), 0 12px 28px -10px rgb(0 0 0 / 0.7);
+  --key-sustained: #f0cab2;
+  --key-sustained-black: #572c1a;
+  --lk-found: #c4dcc0;
+  --lk-found-edge: #4f8a5f;
+
   /* On dark surfaces the slow end is the bright one: stronger contrast still means slower. */
   --heat-0: #744b20;
   --heat-1: #8a5c34;
@@ -66,7 +95,10 @@
 :root[data-theme='dark'] .read-card,
 :root[data-theme='dark'] .score-frame,
 :root[data-theme='dark'] .improv-stage,
-:root[data-theme='dark'] .hm-view {
+:root[data-theme='dark'] .hm-view,
+:root[data-theme='dark'] .plate-body,
+:root[data-theme='dark'] .specimen-sheet,
+:root[data-theme='dark'] .lesson-picture {
   color-scheme: light;
   --choice: #1b1714;
   --choice-contrast: #ffffff;

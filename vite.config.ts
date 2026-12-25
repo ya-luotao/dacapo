@@ -29,8 +29,8 @@ function darkThemeMirror(): Plugin {
     name: 'dacapo:dark-theme-mirror',
     enforce: 'pre',
     transform(code, id) {
-      const clean = id.split('?', 1)[0]!;
-      if (!clean.endsWith('.css')) return null;
+      const [clean, query] = id.split('?', 2);
+      if (!clean?.endsWith('.css') || query === 'raw') return null;
       const next = mirrorDarkThemeCss(code);
       return next === code ? null : { code: next, map: null };
     },
@@ -552,5 +552,8 @@ export default defineConfig({
   },
   test: {
     include: ['src/**/*.test.{ts,tsx}'],
+    css: {
+      include: /\?raw$/,
+    },
   },
 });
