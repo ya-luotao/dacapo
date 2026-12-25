@@ -9,6 +9,7 @@ import { demoIncludes, performedNotes } from '../../core/playback.ts';
 import { pieceChecksum, pieceFacts } from '../../core/pieceRecords.ts';
 import { buildSteps, TICKS_PER_QUARTER, type Score } from '../../core/score.ts';
 import { builtInPiece } from './index.ts';
+import bachInventionInDMinor from './bach-invention-in-d-minor.musicxml?raw';
 import bachMusetteInD from './bach-musette-in-d.musicxml?raw';
 import bachPreludeInC from './bach-prelude-in-c.musicxml?raw';
 import beethovenFurElise from './beethoven-fur-elise.musicxml?raw';
@@ -18,8 +19,13 @@ import beyerKinderlied from './beyer-kinderlied.musicxml?raw';
 import beyerOp101No66 from './beyer-op101-no66.musicxml?raw';
 import burgmullerArabesque from './burgmuller-arabesque.musicxml?raw';
 import burgmullerCandeur from './burgmuller-candeur.musicxml?raw';
+import burgmullerLaPastorale from './burgmuller-la-pastorale.musicxml?raw';
+import chopinPreludeInA from './chopin-prelude-in-a.musicxml?raw';
 import chopinPreludeInCMinor from './chopin-prelude-in-c-minor.musicxml?raw';
+import chopinPreludeInEMinor from './chopin-prelude-in-e-minor.musicxml?raw';
 import czernyOp599No11 from './czerny-op599-no11.musicxml?raw';
+import griegArietta from './grieg-arietta.musicxml?raw';
+import mendelssohnVenetianBoatSong from './mendelssohn-venetian-boat-song.musicxml?raw';
 import petzoldMinuetInG from './petzold-minuet-in-g.musicxml?raw';
 import petzoldMinuetInGMinor from './petzold-minuet-in-g-minor.musicxml?raw';
 import satieGymnopedie1 from './satie-gymnopedie-1.musicxml?raw';
@@ -30,9 +36,12 @@ import tchaikovskyOldFrenchSong from './tchaikovsky-old-french-song.musicxml?raw
 import fosterOhSusanna from './foster-oh-susanna.musicxml?raw';
 import lyteRowYourBoat from './lyte-row-your-boat.musicxml?raw';
 import pierpontJingleBells from './pierpont-jingle-bells.musicxml?raw';
+import tradAllThroughTheNight from './trad-all-through-the-night.musicxml?raw';
 import tradAmazingGrace from './trad-amazing-grace.musicxml?raw';
 import tradAuldLangSyne from './trad-auld-lang-syne.musicxml?raw';
 import tradFrereJacques from './trad-frere-jacques.musicxml?raw';
+import tradGodRestYeMerry from './trad-god-rest-ye-merry.musicxml?raw';
+import tradGreensleeves from './trad-greensleeves.musicxml?raw';
 import tradSwingLow from './trad-swing-low.musicxml?raw';
 import tradTwinkleTwinkle from './trad-twinkle-twinkle.musicxml?raw';
 import turkAllerAnfang from './turk-aller-anfang.musicxml?raw';
@@ -57,6 +66,12 @@ const FILES: Record<string, string> = {
   'tchaikovsky-morning-prayer': tchaikovskyMorningPrayer,
   'chopin-prelude-in-c-minor': chopinPreludeInCMinor,
   'satie-gymnopedie-1': satieGymnopedie1,
+  'burgmuller-la-pastorale': burgmullerLaPastorale,
+  'chopin-prelude-in-a': chopinPreludeInA,
+  'grieg-arietta': griegArietta,
+  'chopin-prelude-in-e-minor': chopinPreludeInEMinor,
+  'bach-invention-in-d-minor': bachInventionInDMinor,
+  'mendelssohn-venetian-boat-song': mendelssohnVenetianBoatSong,
   'turk-aller-anfang': turkAllerAnfang,
   'czerny-op599-no11': czernyOp599No11,
   'turk-muntere-knabe': turkMuntereKnabe,
@@ -75,6 +90,9 @@ const FILES: Record<string, string> = {
   'foster-oh-susanna': fosterOhSusanna,
   'trad-auld-lang-syne': tradAuldLangSyne,
   'trad-swing-low': tradSwingLow,
+  'trad-god-rest-ye-merry': tradGodRestYeMerry,
+  'trad-greensleeves': tradGreensleeves,
+  'trad-all-through-the-night': tradAllThroughTheNight,
 };
 
 /** The lead sheets (docs/HARMONY.md, "Lead sheets (H3)"): a melody and chord symbols. */
@@ -119,6 +137,12 @@ const LOCKED: Record<string, { notes: number; checksum: string }> = {
   'tchaikovsky-morning-prayer': { notes: 252, checksum: '9e16a928' },
   'chopin-prelude-in-c-minor': { notes: 286, checksum: '842bdcd3' },
   'satie-gymnopedie-1': { notes: 289, checksum: 'db34d100' },
+  'burgmuller-la-pastorale': { notes: 347, checksum: '938ce2ae' },
+  'chopin-prelude-in-a': { notes: 173, checksum: '26427367' },
+  'grieg-arietta': { notes: 266, checksum: '7ba04735' },
+  'chopin-prelude-in-e-minor': { notes: 600, checksum: 'bafb8c8e' },
+  'bach-invention-in-d-minor': { notes: 454, checksum: 'f2dfdb3e' },
+  'mendelssohn-venetian-boat-song': { notes: 620, checksum: '08840668' },
   'turk-aller-anfang': { notes: 35, checksum: '09efdf72' },
   'czerny-op599-no11': { notes: 116, checksum: 'a2c6a2a0' },
   'turk-muntere-knabe': { notes: 42, checksum: '6be48d2b' },
@@ -137,6 +161,9 @@ const LOCKED: Record<string, { notes: number; checksum: string }> = {
   'foster-oh-susanna': { notes: 85, checksum: 'f1e65c83' },
   'trad-auld-lang-syne': { notes: 56, checksum: '1fc67ba5' },
   'trad-swing-low': { notes: 100, checksum: 'ec992a8e' },
+  'trad-god-rest-ye-merry': { notes: 67, checksum: '712044d6' },
+  'trad-greensleeves': { notes: 71, checksum: 'f920cd16' },
+  'trad-all-through-the-night': { notes: 52, checksum: 'f7bfd8d0' },
 };
 
 /** What a piece marks besides its notes, counted: locked like the notes. */
@@ -190,6 +217,18 @@ const MARKINGS: Record<string, string> = {
     'dynamics: ff p pp; hairpins: < <(words); pedal: start×2 change×4 stop×2; slurs: 7; fermatas: 2; articulations: accent×2; ornaments: ; graces: 0',
   'satie-gymnopedie-1':
     'dynamics: pp f pp p; hairpins: <×6 >×6; pedal: ; slurs: 6; fermatas: 0; articulations: ; ornaments: ; graces: 0',
+  'burgmuller-la-pastorale':
+    'dynamics: p p mf p p pp; hairpins: <(words)×2 >×6 >(words); pedal: ; slurs: 21; fermatas: 0; articulations: staccato×7; ornaments: ; graces: 9',
+  'chopin-prelude-in-a':
+    'dynamics: p; hairpins: <; pedal: start×8 stop×8 change×2; slurs: 8; fermatas: 0; articulations: ; ornaments: ; graces: 1',
+  'grieg-arietta':
+    'dynamics: p pp; hairpins: <×8 >×9; pedal: start×5 stop×3; slurs: 52; fermatas: 4; articulations: staccato×6; ornaments: ; graces: 4',
+  'chopin-prelude-in-e-minor':
+    'dynamics: p p f p pp; hairpins: <×5 >×5 >(words); pedal: start×24 stop×24; slurs: 11; fermatas: 4; articulations: accent×2; ornaments: turn; graces: 2',
+  'bach-invention-in-d-minor':
+    'dynamics: ; hairpins: ; pedal: ; slurs: 0; fermatas: 2; articulations: ; ornaments: trill×2; graces: 0',
+  'mendelssohn-venetian-boat-song':
+    'dynamics: p f p sfz sfz p f ff sfz pp sfz p p f p f sfz sfz p pp; hairpins: >×6 >(words)×6 <×5 <(words)×3; pedal: start×8 change×21 stop×7; slurs: 50; fermatas: 2; articulations: accent×4; ornaments: trill×3 inverted-mordent; graces: 4',
   'turk-aller-anfang':
     'dynamics: ; hairpins: ; pedal: ; slurs: 0; fermatas: 0; articulations: ; ornaments: ; graces: 0',
   'czerny-op599-no11':
@@ -226,6 +265,12 @@ const MARKINGS: Record<string, string> = {
     'dynamics: ; hairpins: ; pedal: ; slurs: 0; fermatas: 0; articulations: ; ornaments: ; graces: 0',
   'trad-swing-low':
     'dynamics: ; hairpins: ; pedal: ; slurs: 0; fermatas: 4; articulations: ; ornaments: ; graces: 0',
+  'trad-god-rest-ye-merry':
+    'dynamics: ; hairpins: ; pedal: ; slurs: 5; fermatas: 0; articulations: ; ornaments: ; graces: 0',
+  'trad-greensleeves':
+    'dynamics: ; hairpins: ; pedal: ; slurs: 0; fermatas: 0; articulations: ; ornaments: ; graces: 0',
+  'trad-all-through-the-night':
+    'dynamics: ; hairpins: ; pedal: ; slurs: 9; fermatas: 0; articulations: ; ornaments: ; graces: 0',
 };
 
 /**
@@ -273,6 +318,30 @@ const FINGERING: Record<string, { right: string; left: string }> = {
   'bach-prelude-in-c': {
     right: '1241351351251312442142542413',
     left: '31322312121523121312131215241',
+  },
+  'burgmuller-la-pastorale': {
+    right: '12341325321231212123412231432114132151413212343215121432125212123412215213111231235',
+    left: '5315121352535253432123253412121512',
+  },
+  'chopin-prelude-in-a': {
+    right: '14241323251314141314542413121123132415131525',
+    left: '31431',
+  },
+  'grieg-arietta': {
+    right: '54455433553432433121444553553432433121',
+    left: '22222142412523225434152',
+  },
+  'chopin-prelude-in-e-minor': {
+    right: '43323231354214223543213253212512144212',
+    left: '444444454345211312414',
+  },
+  'bach-invention-in-d-minor': {
+    right: '111421111423151524131341111533321413115215341111433255211',
+    left: '525214144351351133121114135332521421331442152521313',
+  },
+  'mendelssohn-venetian-boat-song': {
+    right: '24243431223343243124144212131313131324132413513132342312112132142153232',
+    left: '32153235532213131432213245532213131455322132532532353513251425532354554451234534545215322',
   },
   'turk-aller-anfang': { right: '153125423125321', left: '12415' },
   'czerny-op599-no11': { right: '1313525423254212353542125421', left: '421531421521421531421521' },
@@ -860,6 +929,9 @@ describe('lead sheets', () => {
       'foster-oh-susanna',
       'trad-auld-lang-syne',
       'trad-swing-low',
+      'trad-god-rest-ye-merry',
+      'trad-greensleeves',
+      'trad-all-through-the-night',
     ]);
   });
 
@@ -1029,5 +1101,111 @@ describe('lead sheets', () => {
         '12 C7, 13 F, 14 B♭, 14.2.25 F, 15.2.5 C7, 16 F, 18 B♭, 18.2.25 F, 20 C7, 21 F, ' +
         '22 B♭, 22.2.25 F, 23.2.5 C7, 24 F',
     );
+  });
+
+  it('God Rest You Merry, Gentlemen: pickup and 19 bars of 4/4 in E minor', () => {
+    const score = parse('trad-god-rest-ye-merry');
+    expect(score.measures).toHaveLength(20);
+    expect(score.measures[0]).toMatchObject({ number: '0', duration: Q });
+    expect(score.measures.at(-1)!.duration).toBe(3 * Q);
+    expect(runs(score)).toBe('0-19');
+    expect(symbols(score)).toBe(
+      '1 Em, 2 Em7, 3 Am7, 4 B7, 5 Em, 6 Em7, 7 Am7, 8 B7, 9 Am, 10 Em7, 11 C, 12 D, 13 G, ' +
+        '14 Am7, 14.4 B7, 15 Em, 16 Am7, 17 Em7, 18 Am7, 18.4 B7, 19 Em',
+    );
+  });
+
+  it('Greensleeves: eighth-note pickup and 16 bars of 6/8 in G minor', () => {
+    const score = parse('trad-greensleeves');
+    expect(score.measures).toHaveLength(17);
+    expect(score.measures[0]).toMatchObject({ number: '0', duration: Q / 2 });
+    expect(score.measures.at(-1)!.duration).toBe((5 * Q) / 2);
+    expect(runs(score)).toBe('0-16');
+    expect(symbols(score)).toBe(
+      '1 Gm, 2 F, 3 E♭maj7, 4 D7, 5 Gm, 6 F, 7 Cm7, 7.4 D7, 8 Gm, 9 B♭, 10 F, 11 E♭maj7, ' +
+        '12 D7, 13 B♭maj7, 14 F, 15 Cm7, 15.4 D7, 16 Gm',
+    );
+  });
+
+  it('All Through the Night: 16 bars of 4/4 in G major with sevenths and slash chords', () => {
+    const score = parse('trad-all-through-the-night');
+    expect(score.measures).toHaveLength(16);
+    expect(runs(score)).toBe('0-15');
+    expect(symbols(score)).toBe(
+      '1 Gmaj7, 1.3 Em7, 2 Am7, 2.3 D7, 3 Cmaj7, 3.3 D7, 4 Gmaj7, 5 G/B, 5.3 Em7, 6 Am7, ' +
+        '6.3 D7, 7 A7, 7.3 D7, 8 G, 9 Cmaj7, 9.3 D7, 10 Em7, 10.3 Cmaj7, 11 Am7, 12 G/D, ' +
+        '12.4 D7, 13 Gmaj7, 13.3 Em7, 14 Am7, 14.3 D7, 15 F♯m7♭5, 15.3 D7, 16 Gmaj7',
+    );
+  });
+});
+
+describe('new intermediate and advanced pieces (B2 stage 2)', () => {
+  it('La Pastorale: 29 bars of 6/8 in G major, bars 3–10 repeated, grace notes', () => {
+    const score = parse('burgmuller-la-pastorale');
+    expect(score.measures).toHaveLength(29);
+    expect(runs(score)).toBe('0-9,2-28');
+    expect(score.warnings).toEqual([]);
+    expect(score.notes.flatMap((n) => n.graces ?? [])).toHaveLength(9);
+  });
+
+  it('Prelude in A major: pickup and 16 bars of 3/4 in 3 sharps with sustain pedal', () => {
+    const score = parse('chopin-prelude-in-a');
+    expect(score.measures).toHaveLength(17);
+    expect(score.measures[0]).toMatchObject({ number: '0', duration: Q });
+    expect(runs(score)).toBe('0-16');
+    expect(score.warnings).toEqual([]);
+    expect(score.markings.pedals.length).toBeGreaterThan(0);
+    // Bar 12: Debussy's bracketed thumb on A#4 and C#5.
+    const bar12 = score.notes.filter((n) => n.measure === 12 && n.hand === 'right');
+    expect(bar12.slice(0, 2).map((n) => [n.midi, n.finger])).toEqual([
+      [70, 1],
+      [73, 1],
+    ]);
+  });
+
+  it('Arietta: 23 bars of 2/4 in E♭ major with cross-staff arpeggios and pedal', () => {
+    const score = parse('grieg-arietta');
+    expect(score.measures).toHaveLength(23);
+    expect(runs(score)).toBe('0-22');
+    expect(score.warnings).toEqual([]);
+    expect(score.markings.pedals.length).toBeGreaterThan(0);
+    expect(score.notes.flatMap((n) => n.graces ?? [])).toHaveLength(4);
+  });
+
+  it('Prelude in E minor: pickup and 25 bars of 2/2 with pedal brackets, turn and triplets', () => {
+    const score = parse('chopin-prelude-in-e-minor');
+    expect(score.measures).toHaveLength(26);
+    expect(score.measures[0]).toMatchObject({ number: '0', duration: Q });
+    expect(runs(score)).toBe('0-25');
+    expect(score.warnings).toEqual([]);
+    expect(score.markings.pedals).toHaveLength(48);
+    expect(score.notes.flatMap((n) => n.ornaments ?? []).map((o) => o.kind)).toEqual(['turn']);
+  });
+
+  it('Invention No. 4 in D minor: 52 bars of 3/8 with sustained trills in both hands', () => {
+    const score = parse('bach-invention-in-d-minor');
+    expect(score.measures).toHaveLength(52);
+    expect(runs(score)).toBe('0-51');
+    expect(score.warnings).toEqual([]);
+    const trills = score.notes.filter((n) => n.ornaments?.some((o) => o.kind === 'trill'));
+    expect(trills.map((n) => [n.hand, n.measure + 1])).toEqual([
+      ['right', 19],
+      ['left', 29],
+    ]);
+  });
+
+  it('Venetian Boat Song: pickup and 55 bars of 6/8 in F♯ minor, bars 21–42 repeated', () => {
+    const score = parse('mendelssohn-venetian-boat-song');
+    expect(score.measures).toHaveLength(56);
+    expect(score.measures[0]).toMatchObject({ number: '0', duration: Q / 2 });
+    expect(runs(score)).toBe('0-42,21-55');
+    expect(score.warnings).toEqual([]);
+    expect(score.markings.pedals).toHaveLength(36);
+    expect(score.notes.flatMap((n) => n.ornaments ?? []).map((o) => o.kind)).toEqual([
+      'trill',
+      'inverted-mordent',
+      'trill',
+      'trill',
+    ]);
   });
 });

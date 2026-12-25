@@ -10,6 +10,7 @@ import {
   parseItem,
   promptMatches,
   type EarLevelId,
+  type TuneId,
 } from '../core/earItems.ts';
 import type { Answer } from '../core/answers.ts';
 import type { AssignmentRecord, SharedPiece } from '../core/assignmentRecords.ts';
@@ -25,7 +26,7 @@ import {
 } from '../core/chordSymbols.ts';
 import { isMelodyKeyOf, judgeEchoAnswer, type MelodyKey } from '../core/earMelody.ts';
 import { cadenceKeyOf } from '../core/cadences.ts';
-import { tuneFits, tuneSemitones } from '../core/tunes.ts';
+import { getTune, tuneFits, tuneKey, tuneSemitones } from '../core/tunes.ts';
 import {
   masteryWindow,
   type EarAnswer,
@@ -554,12 +555,28 @@ function maxPromptKeys(itemKey: unknown): number {
   return family === 'cadence' ? 16 : family === 'tune' ? MAX_TUNE_KEYS : 8;
 }
 
-/** The key a tune is played in: one of the twelve major keys. */
+/** The twelve minor tonics a tune can be transposed into (signatures −5 … 6: D♯, not E♭). */
+const TUNE_MINOR_TONICS = [
+  'Bb',
+  'F',
+  'C',
+  'G',
+  'D',
+  'A',
+  'E',
+  'B',
+  'F#',
+  'C#',
+  'G#',
+  'D#',
+] as const;
+
+/** The key a tune is played in: one of the twelve major or twelve minor keys. */
 const isTuneKey = (v: unknown): v is MelodyKey =>
   isObject(v) &&
   Object.keys(v).length === 2 &&
-  v.scale === 'major' &&
-  (MAJOR_TONICS as readonly unknown[]).includes(v.tonic);
+  ((v.scale === 'major' && (MAJOR_TONICS as readonly unknown[]).includes(v.tonic)) ||
+    (v.scale === 'minor' && (TUNE_MINOR_TONICS as readonly unknown[]).includes(v.tonic)));
 
 /**
  * A melody's key, which every Echo answer and miss keeps (one of its level's), or a cadence's (one
@@ -725,10 +742,17 @@ function validateEarSession(value: Fields): Validation<EarSessionRecord> {
   if (tune) {
     if (s.by !== 'play') return fail('by');
     if (s.length !== masteryWindow(s.level) || s.items > s.length) return fail('length');
-    const { tonic } = s.key!;
+    const expectedScale = tuneKey(getTune(s.level as TuneId), 0).scale;
+    if (s.key!.scale !== expectedScale) return fail('key');
+    const { tonic, scale } = s.key!;
     const ofSession = (m: MissedItem) => {
       const item = parseItem(m.item);
-      return item?.family === 'tune' && item.tune === s.level && m.key?.tonic === tonic;
+      return (
+        item?.family === 'tune' &&
+        item.tune === s.level &&
+        m.key?.tonic === tonic &&
+        m.key?.scale === scale
+      );
     };
     if (!s.missed.every(ofSession)) return fail('missed');
   }

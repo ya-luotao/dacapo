@@ -55,7 +55,7 @@ each practice's specification, linked below, has the details and the reasons.
   the staff with yours over it. **Rhythm** plays a bar after a bar of clicks, in Rhythm's eight
   one-line levels: tap it back in time, or choose it among bars written out that differ from it in
   one cell ([docs/READING.md](READING.md)). **Tunes** plays the melodies of the library's
-  eight lead sheets phrase by phrase, each after the chord of its key and in its own rhythm: play
+  eleven lead sheets phrase by phrase, each after the chord of its key and in its own rhythm: play
   the phrase back, then the whole tune, in its key or in another one drawn for you, which is
   transposing by ear; a wrong note shows the phrase on the staff with yours beside it
   ([docs/HARMONY.md](HARMONY.md)). On the Progress page each kind of question, by ear or on the
@@ -113,8 +113,8 @@ each practice's specification, linked below, has the details and the reasons.
 - **Weakness heatmap.** Every note you have practised, on the grand staff or on the keyboard,
   coloured by how fast you usually find it and marked with how often you missed it lately,
   with the three weakest notes named and a table view.
-- **Pieces, in wait mode and in rhythm.** Thirty-one public-domain works from Initial to about grade 5,
-  twenty-one of them with fingering (twenty from public-domain editions, plus our _Ode to Joy_ arrangement), eight of them lead sheets: a folk song, hymn or spiritual with chord symbols of our own, its left
+- **Pieces, in wait mode and in rhythm.** Forty public-domain works from Initial to about grade 5,
+  twenty-seven of them with fingering (twenty-six from public-domain editions, plus our _Ode to Joy_ arrangement), eleven of them lead sheets: a folk song, carol, hymn or spiritual with chord symbols of our own (including minor keys and seventh chords), its left
   hand made from the symbols in a pattern you choose (block chords, Alberti bass, a waltz, stride)
   and written on the bass staff;
   plus your own MusicXML (`.musicxml`, `.xml` or `.mxl`, for example from MuseScore). The cursor waits on

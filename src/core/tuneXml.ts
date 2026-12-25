@@ -188,7 +188,7 @@ export function tunePhraseXml(
     const attributes =
       measures.length === 0
         ? `<attributes><divisions>${DIVISIONS}</divisions>` +
-          `<key><fifths>${fifths}</fifths><mode>major</mode></key>` +
+          `<key><fifths>${fifths}</fifths><mode>${tune.mode}</mode></key>` +
           `<time><beats>${tune.beats}</beats><beat-type>${tune.beatType}</beat-type></time>` +
           '<clef><sign>G</sign><line>2</line></clef></attributes>'
         : '';

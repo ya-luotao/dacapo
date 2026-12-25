@@ -184,7 +184,8 @@ winner.
   a keyboard with fewer keys ([PERSONAL.md](PERSONAL.md), "The instrument's keys"), whose steps
   passed have an empty list of keys, `notes: []`, which older builds refuse, and whose session
   has the notes played for the player, `given`, and the keyboard it was played on, `keys`,
-  which older builds strip), and the sync state
+  which older builds strip; 23: new tunes played by ear, including minor-key tunes whose key
+  carries `scale: 'minor'`, which older builds skip), and the sync state
   keeps the
   schema its cursor was reached with. When the build's is higher, the next round starts again from
   cursor 0. Pulling a record already stored changes nothing, except where the stored copy differs:

@@ -12,8 +12,10 @@
 import type { TuneId } from './tuneList.ts';
 
 export interface TuneSource {
-  /** The key signature of its major key: sharps (+) or flats (−). */
+  /** The key signature: sharps (+) or flats (−). */
   fifths: number;
+  /** The mode of the key (absent: major). */
+  mode?: 'major' | 'minor';
   /** Its time signature. */
   beats: number;
   beatType: number;
@@ -165,6 +167,56 @@ export const TUNE_SOURCES: Readonly<Record<TuneId, TuneSource>> = {
       `${CARRY_ME} G4/2 | F4/8 |`,
       ...SWING_REFRAIN,
       `${CARRY_ME} G4/2 | F4/6 r/2 |`,
+    ],
+  },
+  // Eight lines of the carol in E minor, each starting from its quarter-note upbeat.
+  'trad-god-rest-ye-merry': {
+    fifths: 1,
+    mode: 'minor',
+    beats: 4,
+    beatType: 4,
+    bpm: 112,
+    phrases: [
+      'E4/4 | E4/4 B4/4 B4/4 A4/4 | G4/4 F#4/4 E4/4',
+      'D4/4 | E4/4 F#4/4 G4/4 A4/4 | B4/12',
+      'E4/4 | E4/4 B4/4 B4/4 A4/4 | G4/4 F#4/4 E4/4',
+      'D4/4 | E4/4 F#4/4 G4/4 A4/4 | B4/8 r/4',
+      'B4/4 | C5/4 A4/4 B4/4 C5/4 | D5/4 E5/4 B4/4',
+      'A4/4 | G4/4 E4/4 F#4/4 G4/4 | A4/8',
+      'G4/4 A4/4 | B4/8 C5/4 B4/4 | B4/4 A4/4 G4/4 F#4/4 | E4/8 G4/2 F#4/2 E4/4 | A4/8',
+      'G4/4 A4/4 | B4/4 C5/4 D5/4 E5/4 | B4/4 A4/4 G4/4 F#4/4 | E4/12 |',
+    ],
+  },
+  // Eight two-bar lines in G minor (6/8, dotted quarter at 64), verse then chorus.
+  'trad-greensleeves': {
+    fifths: -2,
+    mode: 'minor',
+    beats: 6,
+    beatType: 8,
+    bpm: 96,
+    phrases: [
+      'G4/2 | Bb4/4 C5/2 D5/3 Eb5/1 D5/2 | C5/4 A4/2 F4/3 G4/1',
+      'A4/2 | Bb4/4 G4/2 G4/3 F#4/1 G4/2 | A4/6 D4/4',
+      'G4/2 | Bb4/4 C5/2 D5/3 Eb5/1 D5/2 | C5/4 A4/2 F4/3 G4/1',
+      'A4/2 | Bb4/3 A4/1 G4/2 F#4/3 E4/1 F#4/2 | G4/6 G4/6 |',
+      'F5/6 F5/3 Eb5/1 D5/2 | C5/4 A4/2 F4/3 G4/1',
+      'A4/2 | Bb4/4 G4/2 G4/3 F#4/1 G4/2 | A4/4 F#4/2 D4/6 |',
+      'F5/6 F5/3 Eb5/1 D5/2 | C5/4 A4/2 F4/3 G4/1',
+      'A4/2 | Bb4/3 A4/1 G4/2 F#4/3 E4/1 F#4/2 | G4/6 G4/4 |',
+    ],
+  },
+  // AABA ballad in G major: each A line in four bars, the B section in two two-bar lines.
+  'trad-all-through-the-night': {
+    fifths: 1,
+    beats: 4,
+    beatType: 4,
+    bpm: 80,
+    phrases: [
+      'G4/6 F#4/2 E4/4 G4/4 | A4/6 G4/2 F#4/4 D4/4 | E4/8 F#4/6 F#4/2 | G4/12 r/4 |',
+      'G4/6 F#4/2 E4/4 G4/4 | A4/6 G4/2 F#4/4 D4/4 | E4/8 F#4/6 F#4/2 | G4/12 r/4 |',
+      'C5/4 B4/4 C5/4 D5/4 | E5/4 D5/4 C5/4 B4/4 |',
+      'C5/4 B4/4 A4/4 G4/4 | B4/6 A4/2 G4/4 F#4/4 |',
+      'G4/6 F#4/2 E4/4 G4/4 | A4/6 G4/2 F#4/4 D4/4 | E4/8 F#4/6 F#4/2 | G4/12 r/4 |',
     ],
   },
 };

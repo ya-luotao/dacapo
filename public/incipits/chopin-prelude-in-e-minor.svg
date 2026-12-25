@@ -1,0 +1,665 @@
+<svg viewBox="0 0 321 108" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" overflow="visible" id="l19nj5e9">
+<title>chopin-prelude-in-e-minor</title>
+<desc>Engraved by Verovio 6.4.1-fbe8f46</desc>
+<defs>
+<g id="E050-l19nj5e9">
+<path transform="scale(1,-1)" d="M376 415l25 -145c3 -18 3 -18 29 -18c147 0 241 -113 241 -241c0 -113 -67 -198 -168 -238c-14 -6 -15 -5 -13 -17c11 -62 29 -157 29 -214c0 -170 -130 -200 -197 -200c-151 0 -190 98 -190 163c0 62 40 115 107 115c61 0 96 -47 96 -102c0 -58 -36 -85 -67 -94 c-23 -7 -32 -10 -32 -17c0 -13 26 -29 80 -29c59 0 159 18 159 166c0 47 -15 134 -27 201c-2 12 -4 11 -15 9c-20 -4 -46 -6 -69 -6c-245 0 -364 165 -364 339c0 202 153 345 297 464c12 10 11 12 9 24c-7 41 -14 106 -14 164c0 104 24 229 98 311c20 22 51 48 65 48 c11 0 37 -28 52 -50c41 -60 65 -146 65 -233c0 -153 -82 -280 -190 -381c-6 -6 -8 -7 -6 -19zM470 943c-61 0 -133 -96 -133 -252c0 -32 2 -66 6 -92c2 -13 6 -14 13 -8c79 69 174 159 174 270c0 55 -27 82 -60 82zM361 262l-21 128c-2 11 -4 12 -14 4 c-47 -38 -93 -75 -153 -142c-83 -94 -93 -173 -93 -232c0 -139 113 -236 288 -236c20 0 40 2 56 5c15 3 16 3 14 14l-50 298c-2 11 -4 12 -20 8c-61 -17 -100 -60 -100 -117c0 -46 30 -89 72 -107c7 -3 15 -6 15 -13c0 -6 -4 -11 -12 -11c-7 0 -19 3 -27 6 c-68 23 -115 87 -115 177c0 85 57 164 145 194c18 6 18 5 15 24zM430 103l49 -285c2 -12 4 -12 16 -6c56 28 94 79 94 142c0 88 -67 156 -148 163c-12 1 -13 -2 -11 -14z" />
+</g>
+<g id="E262-l19nj5e9">
+<path transform="scale(1,-1)" d="M237 118l-26 -10c-8 -3 -13 -22 -13 -29v-93c0 -12 7 -18 13 -18l26 10c2 1 3 1 5 1c4 0 7 -3 7 -8v-71c0 -6 -5 -14 -12 -17c0 0 -21 -8 -28 -11s-11 -15 -11 -23v-142c0 -6 -6 -11 -17 -11c-7 0 -13 5 -13 11v125c0 6 -5 18 -14 18l-2 -1h-1l-61 -25 c-5 -2 -10 -9 -10 -22v-139c0 -6 -7 -11 -17 -11c-7 0 -13 5 -13 11v123c0 5 -5 16 -12 16c-1 0 -2 0 -3 -1c-9 -3 -23 -9 -24 -9l-2 -1c-6 0 -9 3 -9 9v71c0 6 5 14 12 16c0 0 21 9 27 11c6 3 11 12 11 23v99c0 8 -6 18 -14 18l-1 -1c-8 -4 -23 -10 -24 -10l-2 -1 c-6 0 -9 3 -9 9v71c0 6 5 14 12 16c0 0 20 8 26 11s12 13 12 27v135c0 6 6 11 16 11c7 0 14 -5 14 -11v-120c0 -8 3 -20 12 -20c17 4 51 18 63 25c9 6 12 19 13 29v130c0 6 6 11 16 11c8 0 14 -5 14 -11v-122c0 -8 7 -13 14 -13c5 1 25 9 25 9c2 1 3 1 5 1c4 0 7 -3 7 -8 v-71c0 -6 -5 -14 -12 -17zM168 -45c2 9 4 37 4 64s-2 52 -4 57c-2 4 -8 6 -15 6c-25 0 -71 -21 -73 -38c-2 -8 -3 -43 -3 -74c0 -24 1 -46 3 -50c1 -3 6 -5 12 -5c23 0 70 20 76 40z" />
+</g>
+<g id="E082-l19nj5e9">
+<path transform="scale(1,-1)" d="M421 -91c-16 -155 -93 -159 -136 -159c-89 0 -104 54 -144 54c-59 0 -71 -61 -93 -61c-15 0 -26 21 -26 34l1 3c17 65 56 114 111 149c72 44 147 113 147 204c0 29 -1 96 -90 96c-59 0 -77 -24 -79 -38c0 -20 69 -23 69 -83c0 -25 -9 -88 -70 -88c-36 0 -67 24 -82 55 c-6 15 -9 29 -9 43c0 27 11 52 28 73c49 57 111 63 181 63c93 0 197 -46 197 -152c0 -83 -63 -112 -133 -131c-22 -6 -107 -36 -129 -72c11 4 24 6 37 6c41 0 88 -16 108 -24c10 -5 17 -6 30 -11c7 -2 12 -3 17 -3c21 0 29 19 39 44l1 1c2 7 5 11 13 11c7 0 12 -2 12 -14z " />
+</g>
+<g id="E0A4-l19nj5e9">
+<path transform="scale(1,-1)" d="M97 -125c-54 0 -97 31 -97 83c0 86 88 167 198 167c57 0 97 -32 97 -83c0 -85 -109 -167 -198 -167z" />
+</g>
+<g id="E062-l19nj5e9">
+<path transform="scale(1,-1)" d="M252 262c173 0 279 -116 279 -290c0 -304 -260 -482 -506 -602c-6 -3 -12 -5 -17 -5c-9 0 -13 6 -13 12c0 8 6 13 15 18c233 133 371 289 371 568c0 157 -46 261 -152 261c-102 0 -162 -73 -162 -113c0 -10 3 -18 16 -18s23 7 50 7c49 0 96 -40 96 -104 c0 -62 -43 -106 -106 -106c-81 0 -123 69 -123 149c0 96 78 223 252 223zM629 180c31 0 55 -24 55 -55s-24 -55 -55 -55s-55 24 -55 55s24 55 55 55zM630 -71c31 0 54 -23 54 -54s-23 -54 -54 -54s-54 23 -54 54s23 54 54 54z" />
+</g>
+<g id="E4E5-l19nj5e9">
+<path transform="scale(1,-1)" d="M78 -38l-49 60s-10 10 -10 24c0 8 4 19 14 29c45 47 60 90 60 127c0 72 -57 123 -61 134c-3 6 -4 11 -4 16c0 14 10 21 20 21c6 0 13 -3 18 -8c17 -17 165 -193 165 -193s4 -9 4 -19c0 -5 -1 -10 -4 -15c-26 -41 -62 -89 -66 -147v-3l-1 -7v-3c0 -56 31 -93 69 -139 c11 -12 37 -45 37 -57c0 -3 -2 -4 -5 -4c-2 0 -4 0 -8 1l-1 1c-17 6 -50 17 -79 17c-42 0 -63 -32 -63 -73c0 -9 1 -18 4 -26c2 -9 13 -36 26 -36c8 -7 16 -15 16 -24c0 -2 -1 -4 -2 -7c-1 -4 -8 -6 -15 -6c-8 0 -18 3 -26 9c-73 56 -116 105 -116 155c0 49 34 96 86 96 l8 -3h4c4 -1 12 -3 16 -3c5 0 9 1 11 5c1 1 1 3 1 4c0 2 -4 10 -6 14c-13 21 -27 40 -43 60z" />
+</g>
+<g id="E0A3-l19nj5e9">
+<path transform="scale(1,-1)" d="M97 -125c-55 0 -97 30 -97 83c0 52 47 167 196 167c58 0 99 -32 99 -83c0 -33 -33 -167 -198 -167zM75 -87c48 0 189 88 189 131c0 7 -3 13 -6 19c-7 12 -18 21 -37 21c-47 0 -192 -79 -192 -128c0 -7 3 -14 6 -20c7 -12 19 -23 40 -23z" />
+</g>
+</defs>
+<style type="text/css">#l19nj5e9 g.ending, #l19nj5e9 g.fing, #l19nj5e9 g.reh, #l19nj5e9 g.tempo {font-weight:bold;}#l19nj5e9 g.dir, #l19nj5e9 g.dynam, #l19nj5e9 g.mNum {font-style:italic;}#l19nj5e9 g.label {font-weight:normal;}#l19nj5e9 ellipse, #l19nj5e9 path, #l19nj5e9 polygon, #l19nj5e9 polyline, #l19nj5e9 rect {stroke:currentColor}#l19nj5e9 g.cursor {fill:dodgerblue; color:dodgerblue;}#l19nj5e9 g.cursor.chord {fill:limegreen; color:limegreen;}#l19nj5e9 g.placeholder {visibility:hidden}</style>
+<svg color="black" font-family="Times, serif" viewBox="0 0 10670 3600">
+<g transform="translate(0, 0)">
+<g>
+<title>[selectionScore]</title>
+</g>
+<g>
+<path d="M13 540 L13 3060" stroke-width="27" />
+<g>
+<path d="M-72,3042 C-432,2502 18,1980 -252,1800 C81,1980 -369,2502 -72,3042" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M-72,558 C-369,1098 81,1620 -252,1800 C18,1620 -432,1098 -72,558" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<g>
+<g>
+<text y="297" text-anchor="middle" font-size="0px" />
+</g>
+<g>
+<path d="M0 540 L2671 540" stroke-width="13" />
+<path d="M0 720 L2671 720" stroke-width="13" />
+<path d="M0 900 L2671 900" stroke-width="13" />
+<path d="M0 1080 L2671 1080" stroke-width="13" />
+<path d="M0 1260 L2671 1260" stroke-width="13" />
+<g>
+<use href="#E050-l19nj5e9" transform="translate(120, 1080) scale(0.72, 0.72)" />
+</g>
+<g>
+<g>
+<use href="#E262-l19nj5e9" transform="translate(793, 540) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<use href="#E082-l19nj5e9" transform="translate(1138, 720) scale(0.72, 0.72)" />
+<use href="#E082-l19nj5e9" transform="translate(1138, 1080) scale(0.72, 0.72)" />
+</g>
+<g>
+<g>
+<path d="M1676 1440 L1984 1440" stroke-width="22" />
+</g>
+</g>
+<g>
+<g>
+<polygon points="1918,450 2538,270 2538,360 1918,540" />
+<polygon points="2326,464 2538,405 2538,495 2326,554" />
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(1724, 1530) scale(0.72, 0.72)" />
+</g>
+<g>
+<ellipse cx="2026" cy="1530" rx="36" ry="36" />
+</g>
+<g>
+<path d="M1927 1500 L1927 468" stroke-width="18" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(2326, 900) scale(0.72, 0.72)" />
+</g>
+<g>
+<path d="M2529 870 L2529 288" stroke-width="18" />
+</g>
+</g>
+</g>
+</g>
+</g>
+<g>
+<path d="M0 2340 L2671 2340" stroke-width="13" />
+<path d="M0 2520 L2671 2520" stroke-width="13" />
+<path d="M0 2700 L2671 2700" stroke-width="13" />
+<path d="M0 2880 L2671 2880" stroke-width="13" />
+<path d="M0 3060 L2671 3060" stroke-width="13" />
+<g>
+<use href="#E062-l19nj5e9" transform="translate(120, 2520) scale(0.72, 0.72)" />
+</g>
+<g>
+<g>
+<use href="#E262-l19nj5e9" transform="translate(793, 2520) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<use href="#E082-l19nj5e9" transform="translate(1138, 2520) scale(0.72, 0.72)" />
+<use href="#E082-l19nj5e9" transform="translate(1138, 2880) scale(0.72, 0.72)" />
+</g>
+<g>
+<g>
+<use href="#E4E5-l19nj5e9" transform="translate(1724, 2700) scale(0.72, 0.72)" />
+</g>
+</g>
+</g>
+<g>
+<path d="M1918,337 C4810,-52 7707,-52 10600,337 C7704,7 4813,7 1918,337" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<g>
+<path d="M2658 540 L2658 1260" stroke-width="27" />
+<path d="M2658 2340 L2658 3060" stroke-width="27" />
+<path d="M2658 1260 L2658 2340" stroke-width="27" />
+</g>
+</g>
+<g>
+<g>
+<path d="M2671 540 L6615 540" stroke-width="13" />
+<path d="M2671 720 L6615 720" stroke-width="13" />
+<path d="M2671 900 L6615 900" stroke-width="13" />
+<path d="M2671 1080 L6615 1080" stroke-width="13" />
+<path d="M2671 1260 L6615 1260" stroke-width="13" />
+<g>
+<g>
+<g>
+<use href="#E0A3-l19nj5e9" transform="translate(2861, 900) scale(0.72, 0.72)" />
+</g>
+<g>
+<ellipse cx="3163" cy="810" rx="36" ry="36" />
+</g>
+<g>
+<path d="M2870 930 L2870 1500" stroke-width="18" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(5667, 810) scale(0.72, 0.72)" />
+</g>
+<g>
+<path d="M5676 840 L5676 1440" stroke-width="18" />
+</g>
+</g>
+</g>
+</g>
+<g>
+<path d="M2671 2340 L6615 2340" stroke-width="13" />
+<path d="M2671 2520 L6615 2520" stroke-width="13" />
+<path d="M2671 2700 L6615 2700" stroke-width="13" />
+<path d="M2671 2880 L6615 2880" stroke-width="13" />
+<path d="M2671 3060 L6615 3060" stroke-width="13" />
+<g>
+<g>
+<path d="M2813 2160 L3121 2160" stroke-width="22" />
+</g>
+<g>
+<path d="M3280 2160 L3588 2160" stroke-width="22" />
+</g>
+<g>
+<path d="M3748 2160 L4056 2160" stroke-width="22" />
+</g>
+<g>
+<path d="M4216 2160 L4524 2160" stroke-width="22" />
+</g>
+<g>
+<path d="M4683 2160 L4991 2160" stroke-width="22" />
+</g>
+<g>
+<path d="M5151 2160 L5459 2160" stroke-width="22" />
+</g>
+<g>
+<path d="M5619 2160 L5927 2160" stroke-width="22" />
+</g>
+<g>
+<path d="M6086 2160 L6394 2160" stroke-width="22" />
+</g>
+<g>
+<path d="M2813 1980 L3121 1980" stroke-width="22" />
+</g>
+<g>
+<path d="M3280 1980 L3588 1980" stroke-width="22" />
+</g>
+<g>
+<path d="M3748 1980 L4056 1980" stroke-width="22" />
+</g>
+<g>
+<path d="M4216 1980 L4524 1980" stroke-width="22" />
+</g>
+<g>
+<path d="M4683 1980 L4991 1980" stroke-width="22" />
+</g>
+<g>
+<path d="M5151 1980 L5459 1980" stroke-width="22" />
+</g>
+<g>
+<path d="M5619 1980 L5927 1980" stroke-width="22" />
+</g>
+<g>
+<path d="M6086 1980 L6394 1980" stroke-width="22" />
+</g>
+</g>
+<g>
+<g>
+<polygon points="2861,3060 3346,3060 3346,2970 2861,2970" />
+<g>
+<g>
+<path d="M2870 2010 L2870 3042" stroke-width="18" />
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(2861, 2430) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(2861, 2250) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(2861, 1980) scale(0.72, 0.72)" />
+</g>
+</g>
+</g>
+<g>
+<g>
+<path d="M3337 2010 L3337 3042" stroke-width="18" />
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(3328, 2430) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(3328, 2250) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(3328, 1980) scale(0.72, 0.72)" />
+</g>
+</g>
+</g>
+</g>
+<g>
+<polygon points="3796,3060 4282,3060 4282,2970 3796,2970" />
+<g>
+<g>
+<path d="M3805 2010 L3805 3042" stroke-width="18" />
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(3796, 2430) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(3796, 2250) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(3796, 1980) scale(0.72, 0.72)" />
+</g>
+</g>
+</g>
+<g>
+<g>
+<path d="M4273 2010 L4273 3042" stroke-width="18" />
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(4264, 2430) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(4264, 2250) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(4264, 1980) scale(0.72, 0.72)" />
+</g>
+</g>
+</g>
+</g>
+<g>
+<polygon points="4731,3060 5217,3060 5217,2970 4731,2970" />
+<g>
+<g>
+<path d="M4740 2010 L4740 3042" stroke-width="18" />
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(4731, 2430) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(4731, 2250) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(4731, 1980) scale(0.72, 0.72)" />
+</g>
+</g>
+</g>
+<g>
+<g>
+<path d="M5208 2010 L5208 3042" stroke-width="18" />
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(5199, 2430) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(5199, 2250) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(5199, 1980) scale(0.72, 0.72)" />
+</g>
+</g>
+</g>
+</g>
+<g>
+<polygon points="5667,3060 6152,3060 6152,2970 5667,2970" />
+<g>
+<g>
+<path d="M5676 2010 L5676 3042" stroke-width="18" />
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(5667, 2430) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(5667, 2250) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(5667, 1980) scale(0.72, 0.72)" />
+</g>
+</g>
+</g>
+<g>
+<g>
+<path d="M6143 2010 L6143 3042" stroke-width="18" />
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(6134, 2430) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(6134, 2250) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(6134, 1980) scale(0.72, 0.72)" />
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+<g>
+<path d="M2879,3172 C5448,3531 8019,3561 10598,3260 C8022,3620 5443,3590 2879,3172" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<g>
+<path d="M6602 540 L6602 1260" stroke-width="27" />
+<path d="M6602 2340 L6602 3060" stroke-width="27" />
+<path d="M6602 1260 L6602 2340" stroke-width="27" />
+</g>
+</g>
+<g>
+<g>
+<path d="M6615 540 L10671 540" stroke-width="13" />
+<path d="M6615 720 L10671 720" stroke-width="13" />
+<path d="M6615 900 L10671 900" stroke-width="13" />
+<path d="M6615 1080 L10671 1080" stroke-width="13" />
+<path d="M6615 1260 L10671 1260" stroke-width="13" />
+<g>
+<g>
+<g>
+<use href="#E0A3-l19nj5e9" transform="translate(6805, 900) scale(0.72, 0.72)" />
+</g>
+<g>
+<ellipse cx="7107" cy="810" rx="36" ry="36" />
+</g>
+<g>
+<path d="M6814 930 L6814 1500" stroke-width="18" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(9723, 810) scale(0.72, 0.72)" />
+</g>
+<g>
+<path d="M9732 840 L9732 1440" stroke-width="18" />
+</g>
+</g>
+</g>
+</g>
+<g>
+<path d="M6615 2340 L10671 2340" stroke-width="13" />
+<path d="M6615 2520 L10671 2520" stroke-width="13" />
+<path d="M6615 2700 L10671 2700" stroke-width="13" />
+<path d="M6615 2880 L10671 2880" stroke-width="13" />
+<path d="M6615 3060 L10671 3060" stroke-width="13" />
+<g>
+<g>
+<path d="M6757 2160 L7065 2160" stroke-width="22" />
+</g>
+<g>
+<path d="M7224 2160 L7532 2160" stroke-width="22" />
+</g>
+<g>
+<path d="M7692 2160 L8000 2160" stroke-width="22" />
+</g>
+<g>
+<path d="M8160 2160 L8468 2160" stroke-width="22" />
+</g>
+<g>
+<path d="M8740 2160 L9048 2160" stroke-width="22" />
+</g>
+<g>
+<path d="M9207 2160 L9515 2160" stroke-width="22" />
+</g>
+<g>
+<path d="M9675 2160 L9983 2160" stroke-width="22" />
+</g>
+<g>
+<path d="M10143 2160 L10451 2160" stroke-width="22" />
+</g>
+<g>
+<path d="M6757 1980 L7065 1980" stroke-width="22" />
+</g>
+<g>
+<path d="M7224 1980 L7532 1980" stroke-width="22" />
+</g>
+<g>
+<path d="M7692 1980 L8000 1980" stroke-width="22" />
+</g>
+<g>
+<path d="M8160 1980 L8468 1980" stroke-width="22" />
+</g>
+</g>
+<g>
+<g>
+<polygon points="6805,3105 7290,3105 7290,3015 6805,3015" />
+<g>
+<g>
+<path d="M6814 2010 L6814 3087" stroke-width="18" />
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(6805, 2520) scale(0.72, 0.72)" />
+</g>
+<g />
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(6805, 2340) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(6805, 1980) scale(0.72, 0.72)" />
+</g>
+</g>
+</g>
+<g>
+<g>
+<path d="M7281 2010 L7281 3087" stroke-width="18" />
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(7272, 2520) scale(0.72, 0.72)" />
+</g>
+<g />
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(7272, 2340) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(7272, 1980) scale(0.72, 0.72)" />
+</g>
+</g>
+</g>
+</g>
+<g>
+<polygon points="7740,3105 8226,3105 8226,3015 7740,3015" />
+<g>
+<g>
+<path d="M7749 2010 L7749 3087" stroke-width="18" />
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(7740, 2520) scale(0.72, 0.72)" />
+</g>
+<g />
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(7740, 2340) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(7740, 1980) scale(0.72, 0.72)" />
+</g>
+</g>
+</g>
+<g>
+<g>
+<path d="M8217 2010 L8217 3087" stroke-width="18" />
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(8208, 2520) scale(0.72, 0.72)" />
+</g>
+<g />
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(8208, 2340) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(8208, 1980) scale(0.72, 0.72)" />
+</g>
+</g>
+</g>
+</g>
+<g>
+<polygon points="8788,3105 9273,3105 9273,3015 8788,3015" />
+<g>
+<g>
+<path d="M8797 2100 L8797 3087" stroke-width="18" />
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(8788, 2520) scale(0.72, 0.72)" />
+</g>
+<g />
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(8788, 2340) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(8788, 2070) scale(0.72, 0.72)" />
+</g>
+<g>
+<use href="#E262-l19nj5e9" transform="translate(8538, 2070) scale(0.72, 0.72)" />
+</g>
+</g>
+</g>
+<g>
+<g>
+<path d="M9264 2100 L9264 3087" stroke-width="18" />
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(9255, 2520) scale(0.72, 0.72)" />
+</g>
+<g />
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(9255, 2340) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(9255, 2070) scale(0.72, 0.72)" />
+</g>
+<g />
+</g>
+</g>
+</g>
+<g>
+<polygon points="9723,3105 10209,3105 10209,3015 9723,3015" />
+<g>
+<g>
+<path d="M9732 2100 L9732 3087" stroke-width="18" />
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(9723, 2520) scale(0.72, 0.72)" />
+</g>
+<g />
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(9723, 2340) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(9723, 2070) scale(0.72, 0.72)" />
+</g>
+<g />
+</g>
+</g>
+<g>
+<g>
+<path d="M10200 2100 L10200 3087" stroke-width="18" />
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(10191, 2520) scale(0.72, 0.72)" />
+</g>
+<g />
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(10191, 2340) scale(0.72, 0.72)" />
+</g>
+</g>
+<g>
+<g>
+<use href="#E0A4-l19nj5e9" transform="translate(10191, 2070) scale(0.72, 0.72)" />
+</g>
+<g />
+</g>
+</g>
+</g>
+</g>
+</g>
+<g>
+<path d="M10658 540 L10658 1260" stroke-width="27" />
+<path d="M10658 2340 L10658 3060" stroke-width="27" />
+<path d="M10658 1260 L10658 2340" stroke-width="27" />
+</g>
+</g>
+</g>
+</g>
+</svg>
+</svg>

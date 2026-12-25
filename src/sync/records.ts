@@ -30,11 +30,12 @@ import type { SyncCollection } from '../storage/syncTypes.ts';
  * older builds skip; 22, a piece run on a keyboard with fewer keys (docs/PERSONAL.md, "The
  * instrument's keys"): a step passed, with none of the player's keys (`notes: []`, which older
  * builds refuse), and the notes played for the player on its session (`given`, which they
- * strip).
+ * strip); 23, new tunes played by ear (including minor-key tunes with `scale: 'minor'`, which
+ * older builds skip).
  * Bump it whenever a build learns a collection, a session kind, or records that older builds
  * skipped or stripped.
  */
-export const SYNC_SCHEMA = 22;
+export const SYNC_SCHEMA = 23;
 
 // Records as the sync service carries them (docs/SYNC.md, "What syncs"): the stored record as it
 // is, except a piece, which goes without its MusicXML (sent as a file named by its hash) and

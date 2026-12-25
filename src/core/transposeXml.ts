@@ -9,7 +9,9 @@
 // counterpart in the new one. That is why no sign has to be added or taken away: a note needs a
 // sign in the new key exactly where it needed one before.
 
+import { isSymbolRoot, rootPc, SYMBOL_ROOTS } from './chordSymbols.ts';
 import { LETTERS, type Letter } from './note.ts';
+import type { Root } from './theoryItems.ts';
 import { ACCIDENTALS } from './progressionXml.ts';
 import type { SpelledPitch } from './score.ts';
 import {
@@ -158,6 +160,22 @@ function transposeNote(doc: Document, note: Element, interval: Interval) {
   transposeOrnamentSigns(note, written, interval);
 }
 
+/**
+ * A chord root or bass in the app's symbol spelling: unchanged when already a valid symbol root,
+ * else respelled enharmonically (E♯ → F, C♭ → B, double signs → natural/single) so a transposed
+ * symbol still parses and builds a left hand (e.g. viiø7 transposed into F♯ major).
+ */
+function symbolRoot(root: Root): Root {
+  if (isSymbolRoot(root)) return root;
+  const pc = rootPc(root);
+  const matches = SYMBOL_ROOTS.filter((r) => rootPc(r) === pc);
+  return (
+    matches.find((r) => r.alter === 0) ??
+    matches.find((r) => Math.sign(r.alter) === Math.sign(root.alter)) ??
+    matches[0]!
+  );
+}
+
 function transposeHarmony(doc: Document, harmony: Element, interval: Interval) {
   for (const name of ['root', 'bass']) {
     const el = child(harmony, name);
@@ -165,7 +183,7 @@ function transposeHarmony(doc: Document, harmony: Element, interval: Interval) {
     const step = textOf(child(el, `${name}-step`)).toUpperCase() as Letter;
     const alter = numberOf(child(el, `${name}-alter`), 0);
     if (!LETTERS.includes(step) || !Number.isInteger(alter)) continue;
-    const moved = transposeRoot({ step, alter }, interval);
+    const moved = symbolRoot(transposeRoot({ step, alter }, interval));
     child(el, `${name}-step`)!.textContent = moved.step;
     setAlter(doc, el, `${name}-step`, `${name}-alter`, moved.alter);
   }

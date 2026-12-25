@@ -61,8 +61,9 @@ export interface TuneSpan {
 
 export interface Tune {
   id: TuneId;
-  /** Its key as written: the signature and the tonic of its major key. */
+  /** Its key as written: the signature and mode. */
   fifths: number;
+  mode: 'major' | 'minor';
   beats: number;
   beatType: number;
   /** Quarter notes a minute. */
@@ -163,7 +164,8 @@ export function readTune(id: TuneId): Tune {
     if (upbeat) bar.offset = full - bar.duration;
   });
   const { fifths, beats, beatType, bpm } = source;
-  return { id, fifths, beats, beatType, bpm, notes, marks, bars, phrases };
+  const mode = source.mode ?? 'major';
+  return { id, fifths, mode, beats, beatType, bpm, notes, marks, bars, phrases };
 }
 
 const tunes = new Map<TuneId, Tune>();
@@ -210,8 +212,8 @@ export const tuneFifths = (tune: Pick<Tune, 'fifths'>, semitones: number) =>
   semitones === 0 ? tune.fifths : transposedFifths(tune.fifths, semitones);
 
 /** The key the tune is in when moved by `semitones`, as an answer keeps it. */
-export function tuneKey(tune: Pick<Tune, 'fifths'>, semitones: number): MelodyKey {
-  return { tonic: signatureTonic(tuneFifths(tune, semitones), 'major'), scale: 'major' };
+export function tuneKey(tune: Pick<Tune, 'fifths' | 'mode'>, semitones: number): MelodyKey {
+  return { tonic: signatureTonic(tuneFifths(tune, semitones), tune.mode), scale: tune.mode };
 }
 
 /** A note of the tune as written in the key `semitones` away. */
@@ -220,8 +222,8 @@ export function tunePitch(tune: Pick<Tune, 'fifths'>, pitch: SpelledPitch, semit
 }
 
 /** The pitch class of a tune's written tonic. */
-const tonicPc = (tune: Pick<Tune, 'fifths'>) =>
-  pitchClass(midiOf(tonicPitch(signatureTonic(tune.fifths, 'major'), 4)));
+const tonicPc = (tune: Pick<Tune, 'fifths' | 'mode'>) =>
+  pitchClass(midiOf(tonicPitch(signatureTonic(tune.fifths, tune.mode), 4)));
 
 /**
  * The tonic triad that sets the key, in root position: its root the highest tonic that is not
@@ -230,7 +232,7 @@ const tonicPc = (tune: Pick<Tune, 'fifths'>) =>
 export function tuneChord(tune: Tune, semitones: number): number[] {
   const lowest = Math.min(...tune.notes.map((n) => n.midi));
   const root = lowest - ((((lowest - tonicPc(tune)) % 12) + 12) % 12) + semitones;
-  return [root, root + 4, root + 7];
+  return [root, root + (tune.mode === 'minor' ? 3 : 4), root + 7];
 }
 
 // --- The prompt ------------------------------------------------------------------------------

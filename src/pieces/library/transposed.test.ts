@@ -149,6 +149,12 @@ describe('the library as written', () => {
       'tchaikovsky-morning-prayer': '1 major',
       'chopin-prelude-in-c-minor': '-3 minor',
       'satie-gymnopedie-1': '2 major',
+      'burgmuller-la-pastorale': '1 major',
+      'chopin-prelude-in-a': '3 major',
+      'grieg-arietta': '-3 major',
+      'chopin-prelude-in-e-minor': '1 minor',
+      'bach-invention-in-d-minor': '-1 minor',
+      'mendelssohn-venetian-boat-song': '3 minor',
       'trad-twinkle-twinkle': '1 major',
       'trad-frere-jacques': '-1 major',
       'lyte-row-your-boat': '2 major',
@@ -157,6 +163,9 @@ describe('the library as written', () => {
       'foster-oh-susanna': '1 major',
       'trad-auld-lang-syne': '1 major',
       'trad-swing-low': '-1 major',
+      'trad-god-rest-ye-merry': '1 minor',
+      'trad-greensleeves': '-2 minor',
+      'trad-all-through-the-night': '1 major',
     });
   });
 });

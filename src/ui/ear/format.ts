@@ -8,7 +8,7 @@ import {
   type EarLevelId,
   type Inversion,
 } from '../../core/earItems.ts';
-import { echoMistake, spellInKey, type EchoScale, type MelodyKey } from '../../core/earMelody.ts';
+import { echoMistake, spellInKey, type MelodyKey, type MelodyScale } from '../../core/earMelody.ts';
 import {
   cadenceKeyChords,
   cadenceKeyOf,
@@ -262,9 +262,11 @@ export function useEarFormat() {
           median,
         });
       },
-      /** `D major`, `A minor (harmonic)`: the key of a melody. */
-      key: (tonic: Tonic, scale: EchoScale) =>
-        t(`ear.echo.key.${scale}`, { tonic: tonicName(tonic) }),
+      /** `D major`, `E minor`, `A minor (harmonic)`: the key of a melody or tune. */
+      key: (tonic: Tonic, scale: MelodyScale) =>
+        scale === 'minor'
+          ? t('harmony.key.minor', { tonic: tonicName(tonic) })
+          : t(`ear.echo.key.${scale}`, { tonic: tonicName(tonic) }),
       echoMiss,
       tuneTitle,
       tunePart,

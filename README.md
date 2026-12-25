@@ -32,7 +32,7 @@ practice, open **Ruby** on the home screen to give her a daisy. Pet her to hear 
 - **Read.** One note at a time on a real grand staff, in graded levels; then intervals, key
   signatures, chords, rhythms tapped in time, and short music never seen before to sight-read.
   Every answer is timed, and the next card favours the ones you are slow on.
-- **Pieces.** Thirty-one public-domain works from Initial to about grade 5, or your own
+- **Pieces.** Forty public-domain works from Initial to about grade 5, or your own
   MusicXML. The score waits for the right keys, or moves in time and shows where you rushed;
   loops, one hand at a time, a tempo ladder, memory mode and a review schedule.
 - **Scales and technique.** Every scale and arpeggio with Hanon's fingering, and his exercises as

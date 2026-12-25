@@ -26,6 +26,12 @@ export const BUILT_IN_IDS = [
   'tchaikovsky-morning-prayer',
   'chopin-prelude-in-c-minor',
   'satie-gymnopedie-1',
+  'burgmuller-la-pastorale',
+  'chopin-prelude-in-a',
+  'grieg-arietta',
+  'chopin-prelude-in-e-minor',
+  'bach-invention-in-d-minor',
+  'mendelssohn-venetian-boat-song',
   'trad-twinkle-twinkle',
   'trad-frere-jacques',
   'lyte-row-your-boat',
@@ -34,6 +40,9 @@ export const BUILT_IN_IDS = [
   'foster-oh-susanna',
   'trad-auld-lang-syne',
   'trad-swing-low',
+  'trad-god-rest-ye-merry',
+  'trad-greensleeves',
+  'trad-all-through-the-night',
 ] as const;
 
 export type BuiltInId = (typeof BUILT_IN_IDS)[number];

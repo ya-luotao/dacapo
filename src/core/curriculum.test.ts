@@ -427,6 +427,8 @@ describe('the next piece', () => {
       'burgmuller-arabesque',
       'beethoven-fur-elise',
       'tchaikovsky-morning-prayer',
+      'chopin-prelude-in-a',
+      'grieg-arietta',
     ]);
     expect(nextPiece(library, elise, elise)).toBe('burgmuller-arabesque');
     expect(nextPiece(library, new Set([...elise, 'burgmuller-arabesque']), elise)).toBe(
@@ -453,11 +455,16 @@ describe('the next piece', () => {
     const elise = new Set(['beethoven-fur-elise']);
     // Grade 3 used up: the first of grade 4.
     const three = new Set(written(3));
-    expect(written(4)).toEqual(['chopin-prelude-in-c-minor', 'satie-gymnopedie-1']);
+    expect(written(4)).toEqual([
+      'chopin-prelude-in-c-minor',
+      'satie-gymnopedie-1',
+      'chopin-prelude-in-e-minor',
+      'bach-invention-in-d-minor',
+    ]);
     expect(nextPiece(library, three, elise)).toBe('chopin-prelude-in-c-minor');
     // Grade 4 used up too, with nothing of it finished: grade 5 is two above the grade reached.
     const four = new Set([...three, ...written(4)]);
-    expect(written(5)).toEqual(['bach-prelude-in-c']);
+    expect(written(5)).toEqual(['bach-prelude-in-c', 'mendelssohn-venetian-boat-song']);
     expect(nextPiece(library, four, elise)).toBeNull();
     // A grade 4 piece finished: grade 5 is within reach; above the last grade there is nothing.
     const satie = new Set(['satie-gymnopedie-1']);

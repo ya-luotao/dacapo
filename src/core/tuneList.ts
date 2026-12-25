@@ -12,6 +12,9 @@ export const TUNE_IDS = [
   'foster-oh-susanna',
   'trad-auld-lang-syne',
   'trad-swing-low',
+  'trad-god-rest-ye-merry',
+  'trad-greensleeves',
+  'trad-all-through-the-night',
 ] as const;
 export type TuneId = (typeof TUNE_IDS)[number];
 
@@ -28,6 +31,9 @@ export const TUNE_PHRASES: Readonly<Record<TuneId, number>> = {
   'foster-oh-susanna': 8,
   'trad-auld-lang-syne': 12,
   'trad-swing-low': 12,
+  'trad-god-rest-ye-merry': 8,
+  'trad-greensleeves': 8,
+  'trad-all-through-the-night': 5,
 };
 
 /** A phrase of a tune (1-based, in the order sung), or the whole tune. */

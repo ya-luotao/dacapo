@@ -2136,6 +2136,68 @@ describe('versions', () => {
     expect(await target.merge(file)).toMatchObject({ sessions: 0, answers: 0 });
   });
 
+  it('imports minor-key tunes (including D# minor) and refuses wrong scale on a minor tune', () => {
+    const sample = sampleTuneSession('ts-ref', 0);
+    const gm = tunePrompt('tune:trad-greensleeves:1', 0);
+    const dSharp = tunePrompt('tune:trad-greensleeves:1', -4);
+    expect(dSharp.tune.key).toEqual({ tonic: 'D#', scale: 'minor' });
+    const baseAnswer: EarAnswer = {
+      ...sample.answers[0]!,
+      id: 'gm1',
+      level: 'trad-greensleeves',
+      item: gm.item,
+      prompt: gm.notes,
+      answer: gm.notes,
+      correct: true,
+      key: gm.tune.key,
+    };
+    const dSharpAnswer: EarAnswer = {
+      ...baseAnswer,
+      id: 'gm2',
+      prompt: dSharp.notes,
+      answer: dSharp.notes,
+      key: dSharp.tune.key,
+    };
+    const gmSession = {
+      ...sample.session,
+      id: 'gms1',
+      level: 'trad-greensleeves' as const,
+      items: 9,
+      correct: 9,
+      length: 9,
+      key: gm.tune.key,
+      missed: [],
+    };
+    const file = parsed(
+      fileWith({
+        version: 9,
+        pieces: [],
+        pieceSteps: [],
+        scaleRuns: [],
+        takes: [],
+        assignments: [],
+        lessons: [],
+        sessions: [
+          gmSession,
+          { ...gmSession, id: 'gms-bad-scale', key: { tonic: 'G', scale: 'major' } },
+          { ...gmSession, id: 'gms-eb', key: { tonic: 'Eb', scale: 'minor' } },
+        ],
+        answers: [
+          baseAnswer,
+          dSharpAnswer,
+          { ...baseAnswer, id: 'gm-bad-scale', key: { tonic: 'G', scale: 'major' } },
+        ],
+      }),
+    );
+    expect(file.sessions).toHaveLength(1);
+    expect(file.answers).toHaveLength(2);
+    expect(file.invalid).toEqual([
+      { collection: 'sessions', index: 1, field: 'key', problem: 'invalid' },
+      { collection: 'sessions', index: 2, field: 'key', problem: 'invalid' },
+      { collection: 'answers', index: 2, field: 'key', problem: 'invalid' },
+    ]);
+  });
+
   it('imports improvisations with their takes and refuses broken ones', async () => {
     const { session, takes } = sampleImprovSession('im1', 8, 40);
     expect(takes.length).toBeGreaterThan(1);

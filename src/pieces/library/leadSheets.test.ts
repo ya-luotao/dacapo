@@ -56,6 +56,9 @@ describe('the patterns a lead sheet takes', () => {
       'foster-oh-susanna': duple,
       'trad-auld-lang-syne': duple,
       'trad-swing-low': duple,
+      'trad-god-rest-ye-merry': duple,
+      'trad-greensleeves': triple,
+      'trad-all-through-the-night': duple,
     });
   });
 
@@ -291,5 +294,26 @@ const CHECKSUMS: Record<string, Record<string, string>> = {
     alberti: '1bec04f1',
     arpeggio: '93939f35',
     stride: 'e3ba130c',
+  },
+  'trad-god-rest-ye-merry': {
+    block: 'e28f317a',
+    rootFifth: '17bfbcb6',
+    alberti: '7a919f53',
+    arpeggio: '1b8965c5',
+    stride: '81b9d0c1',
+  },
+  'trad-greensleeves': {
+    block: 'c829765e',
+    rootFifth: '9c39478c',
+    waltz: 'afad2120',
+    alberti: 'd8716d37',
+    arpeggio: 'c1b66499',
+  },
+  'trad-all-through-the-night': {
+    block: '5ad96a89',
+    rootFifth: '7f41de65',
+    alberti: 'd93ccef2',
+    arpeggio: 'd280f534',
+    stride: 'ff4b171c',
   },
 };

@@ -1652,6 +1652,40 @@ export const en = {
     'A slow, still melody over a left hand that swings between a low note and a chord in every bar.',
   'library.satie-gymnopedie-1.style':
     'Impressionism and after · one tune played twice, with two endings',
+  'library.burgmuller-la-pastorale.title': 'La Pastorale, Op. 100 No. 3',
+  'library.burgmuller-la-pastorale.composer': 'Friedrich Burgmüller',
+  'library.burgmuller-la-pastorale.note':
+    'A gentle 6/8 shepherd song in G major with light grace notes, legato phrasing and repeated left-hand chords.',
+  'library.burgmuller-la-pastorale.style':
+    'Romantic · étude in ternary form with a short introduction and coda',
+  'library.chopin-prelude-in-a.title': 'Prelude in A major, Op. 28 No. 7',
+  'library.chopin-prelude-in-a.composer': 'Frédéric Chopin',
+  'library.chopin-prelude-in-a.note':
+    'Sixteen bars in three sharps: a mazurka-like rhythm over pedalled two-bar phrases, rising to a single wide chord in bar 12.',
+  'library.chopin-prelude-in-a.style': 'Romantic · prelude in eight two-bar phrases',
+  'library.grieg-arietta.title': 'Arietta, Op. 12 No. 1',
+  'library.grieg-arietta.composer': 'Edvard Grieg',
+  'library.grieg-arietta.note':
+    'The opening Lyric Piece in E♭ major: a singing melody above soft sixteenth-note arpeggios shared between the hands.',
+  'library.grieg-arietta.style': 'Romantic · lyric piece in two parts, each closing over a low E♭',
+  'library.chopin-prelude-in-e-minor.title': 'Prelude in E minor, Op. 28 No. 4',
+  'library.chopin-prelude-in-e-minor.composer': 'Frédéric Chopin',
+  'library.chopin-prelude-in-e-minor.note':
+    'A descending lament over steadily pulsing left-hand chords, with pedalling, a turn, grace notes and two quiet triplets.',
+  'library.chopin-prelude-in-e-minor.style':
+    'Romantic · prelude in two long periods, building to a climax and fading to three slow chords',
+  'library.bach-invention-in-d-minor.title': 'Invention No. 4 in D minor, BWV 775',
+  'library.bach-invention-in-d-minor.composer': 'Johann Sebastian Bach',
+  'library.bach-invention-in-d-minor.note':
+    'Two independent voices imitate an ascending D-minor motif in 3/8, with long sustained trills in both hands.',
+  'library.bach-invention-in-d-minor.style':
+    'Baroque · two-part invention in continuous counterpoint',
+  'library.mendelssohn-venetian-boat-song.title': 'Venetian Boat Song, Op. 30 No. 6',
+  'library.mendelssohn-venetian-boat-song.composer': 'Felix Mendelssohn',
+  'library.mendelssohn-venetian-boat-song.note':
+    'A swaying 6/8 barcarolle in F♯ minor with sustain pedal, sustained trills, an inverted mordent and singing thirds.',
+  'library.mendelssohn-venetian-boat-song.style':
+    'Romantic · Song Without Words: introduction, three-part song form and coda',
   'library.trad-twinkle-twinkle.title': 'Twinkle, Twinkle, Little Star',
   'library.trad-twinkle-twinkle.composer': 'Traditional (French air)',
   'library.trad-twinkle-twinkle.note':
@@ -1693,6 +1727,22 @@ export const en = {
   'library.trad-swing-low.note':
     'The spiritual’s refrain, its verse and the refrain again, with the syncopated “Coming for to carry me home”.',
   'library.trad-swing-low.style': 'Spiritual · lead sheet: refrain, verse, refrain',
+  'library.trad-god-rest-ye-merry.title': 'God Rest You Merry, Gentlemen',
+  'library.trad-god-rest-ye-merry.composer': 'Traditional (English carol)',
+  'library.trad-god-rest-ye-merry.note':
+    'The traditional carol in E minor from Bramley and Stainer’s 1884 collection, with minor-key triads and seventh chords.',
+  'library.trad-god-rest-ye-merry.style': 'Carol · minor-key lead sheet in 4/4: verse and chorus',
+  'library.trad-greensleeves.title': 'Greensleeves',
+  'library.trad-greensleeves.composer': 'Traditional (English)',
+  'library.trad-greensleeves.note':
+    'The Old English air in 6/8, transposed from E minor to G minor, with minor, dominant and major-seventh chords.',
+  'library.trad-greensleeves.style': 'Folk song · minor-key lead sheet in 6/8: verse and chorus',
+  'library.trad-all-through-the-night.title': 'All Through the Night',
+  'library.trad-all-through-the-night.composer': 'Traditional (Welsh air)',
+  'library.trad-all-through-the-night.note':
+    'The Welsh lullaby in G major from a 1914 print, harmonised with major, minor, dominant and half-diminished sevenths and slash bass.',
+  'library.trad-all-through-the-night.style':
+    'Folk song · seventh-chord lead sheet in 4/4, a a b a',
 
   'pieces.yours': 'Your pieces',
   'pieces.yours.help':

@@ -1572,6 +1572,37 @@ export const zhTW: Dictionary = {
   'library.satie-gymnopedie-1.composer': '薩提',
   'library.satie-gymnopedie-1.note': '緩慢而寧靜的旋律，左手每小節在低音與和弦之間來回擺盪。',
   'library.satie-gymnopedie-1.style': '印象樂派及其後 · 同一段旋律彈兩次，兩次結尾不同',
+  'library.burgmuller-la-pastorale.title': '牧歌，作品 100 之 3',
+  'library.burgmuller-la-pastorale.composer': '布爾格彌勒',
+  'library.burgmuller-la-pastorale.note':
+    'G 大調 6/8 拍的田園小曲，帶有輕盈的倚音、連貫的樂句呼吸與左手重複伴奏和弦。',
+  'library.burgmuller-la-pastorale.style': '浪漫樂派 · 練習曲，帶簡短導奏與尾奏的三段體',
+  'library.chopin-prelude-in-a.title': 'A 大調前奏曲，作品 28 之 7',
+  'library.chopin-prelude-in-a.composer': '蕭邦',
+  'library.chopin-prelude-in-a.note':
+    '三個升記號的十六小節小品：馬祖卡般的節奏配上每兩小節一換的踏板，在第 12 小節推向寬廣和弦。',
+  'library.chopin-prelude-in-a.style': '浪漫樂派 · 前奏曲，八個兩小節樂句',
+  'library.grieg-arietta.title': '小詠嘆調，作品 12 之 1',
+  'library.grieg-arietta.composer': '葛利格',
+  'library.grieg-arietta.note':
+    '《抒情小品》第一集開篇曲，降 E 大調：歌唱般的旋律飄浮在雙手交替的輕柔十六分音符琶音之上。',
+  'library.grieg-arietta.style': '浪漫樂派 · 抒情小品，兩段均落回低音降 E 之上',
+  'library.chopin-prelude-in-e-minor.title': 'E 小調前奏曲，作品 28 之 4',
+  'library.chopin-prelude-in-e-minor.composer': '蕭邦',
+  'library.chopin-prelude-in-e-minor.note':
+    '左手平穩脈動的下行和聲承托哀婉旋律，涵蓋延音踏板、迴音、倚音與兩處安靜的三連音。',
+  'library.chopin-prelude-in-e-minor.style':
+    '浪漫樂派 · 前奏曲，兩大樂段推向高潮後收束於三個緩慢和弦',
+  'library.bach-invention-in-d-minor.title': 'D 小調第 4 號二聲部創意曲，BWV 775',
+  'library.bach-invention-in-d-minor.composer': '巴哈',
+  'library.bach-invention-in-d-minor.note':
+    '兩個獨立聲部在 3/8 拍中輪流模仿上行的 D 小調動機，雙手各有一段綿長的持續顫音。',
+  'library.bach-invention-in-d-minor.style': '巴洛克 · 持續對位的二聲部創意曲',
+  'library.mendelssohn-venetian-boat-song.title': '威尼斯船歌，作品 30 之 6',
+  'library.mendelssohn-venetian-boat-song.composer': '孟德爾頌',
+  'library.mendelssohn-venetian-boat-song.note':
+    '升 F 小調 6/8 拍的搖曳船歌，融匯延音踏板、長顫音、上漣音與歌唱般的三度旋律。',
+  'library.mendelssohn-venetian-boat-song.style': '浪漫樂派 · 無言歌：導奏、三段體與尾奏',
   'library.trad-twinkle-twinkle.title': '小星星',
   'library.trad-twinkle-twinkle.composer': '法國民謠',
   'library.trad-twinkle-twinkle.note':
@@ -1612,6 +1643,21 @@ export const zhTW: Dictionary = {
   'library.trad-swing-low.note':
     '這首靈歌的副歌、主歌，再回到副歌，「Coming for to carry me home」一句帶切分。',
   'library.trad-swing-low.style': '靈歌 · 旋律譜：副歌、主歌、副歌',
+  'library.trad-god-rest-ye-merry.title': '祝君安樂',
+  'library.trad-god-rest-ye-merry.composer': '英國傳統頌歌',
+  'library.trad-god-rest-ye-merry.note':
+    '選自 1884 年布拉姆利與史坦納頌歌集的 E 小調傳統聖誕頌歌，配小調三和弦與七和弦。',
+  'library.trad-god-rest-ye-merry.style': '頌歌 · 4/4 拍小調旋律譜：主歌與副歌',
+  'library.trad-greensleeves.title': '綠袖子',
+  'library.trad-greensleeves.composer': '英格蘭民謠',
+  'library.trad-greensleeves.note':
+    '6/8 拍古老英格蘭曲調，從 E 小調移至 G 小調，搭配小七、屬七與大七和弦記號。',
+  'library.trad-greensleeves.style': '民歌 · 6/8 拍小調旋律譜：主歌與副歌',
+  'library.trad-all-through-the-night.title': '整夜安眠',
+  'library.trad-all-through-the-night.composer': '威爾斯民謠',
+  'library.trad-all-through-the-night.note':
+    '依 1914 年版編入的 G 大調威爾斯搖籃曲，配大七、小七、屬七、半減七和弦與斜線低音。',
+  'library.trad-all-through-the-night.style': '民歌 · 4/4 拍七和弦旋律譜，a a b a',
 
   'pieces.yours': '我的樂曲',
   'pieces.yours.help':

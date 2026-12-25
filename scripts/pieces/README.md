@@ -37,8 +37,10 @@ Commands use `--experimental-strip-types` so they also run on Node 22 (it is a n
 
 `generate.py` (Python 3, standard library only) builds MusicXML from compact token lists, one
 source file per piece in `sources/<id>.py`. The token format is described at the top of
-`musicxml_gen.py`: `c4/4` is a quarter-note C4, `[c3,e3,g3]/8` a half-note chord, `fs5/2` an
-eighth-note F♯5, `r/4` a rest, `s/4` an invisible spacer; durations are in sixteenths.
+`musicxml_gen.py`: `c4/4` is a quarter-note C4, `[c3,e3,g3]/8` a half-note chord (`[d4~,b4]/1` to
+tie one pitch of a chord), `fs5/2` an eighth-note F♯5, `r/4` a rest, `s/4` an invisible spacer;
+durations are in sixteenths (`0.5` for a 32nd-note grace note, and `:3` for a 3:2 triplet note
+in a piece with `'divisions': 12`).
 
 The edition's markings go into the same token lists, and only those the edition prints. On a
 note: `(` and `)` start and end a slur, `~` starts a tie, `!st` `!te` `!ac` `!ma` `!sts` are
@@ -124,8 +126,8 @@ It prints `matched/total`, every difference with its bar, and exits non-zero on 
 `verify-library.sh` runs the check for every built-in piece and lists where to download the
 oracles; they are not in the repository. The lead sheets have no oracle: each melody was read from a scan of
 its source, bar by bar, and proofread blind by a second reader. Nor have the first pieces from
-Türk, Beyer and Czerny (G5a): each was read from a scan of its edition and proofread the same
-way, fingering included.
+Türk, Beyer and Czerny (G5a) or Grieg's _Arietta_: each was read from a scan of its edition and
+proofread the same way, fingering included.
 
 ## Adding a piece
 
