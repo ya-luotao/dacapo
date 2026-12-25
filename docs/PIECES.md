@@ -135,9 +135,12 @@ for drawing.
   public-domain edition fingering recorded in `scripts/pieces/pdmx/*.json`. Each is checked
   against an independent MIDI file where one exists (`scripts/pieces/`), and its notes are locked
   by a checksum test. Together with the ten first pieces added in G5a (Türk, Czerny, Beyer,
-  Schumann's _Melodie_), twenty-one built-in pieces carry fingering (twenty from named
-  public-domain editions proofread blind by a second reader, plus _Ode to Joy_), locked by a test
-  like the notes; _Old French Song_, _Gymnopédie No. 1_ and the lead sheets remain unfingered.
+  Schumann's _Melodie_) and the six grade 2–5 works added in B2 stage 2 (Burgmüller's _La
+  Pastorale_, Chopin's Preludes Op. 28 No. 7 and No. 4, Grieg's _Arietta_, Bach's Invention No. 4
+  and Mendelssohn's _Venetian Boat Song_), twenty-seven built-in pieces carry fingering
+  (twenty-six from named public-domain editions proofread blind by a second reader, plus _Ode to
+  Joy_), locked by a test like the notes; _Old French Song_, _Gymnopédie No. 1_ and the eleven
+  lead sheets remain unfingered.
   Since H3 it also holds lead
   sheets (`leadSheet: true`): our own encodings of a public-domain print of a tune, with chord
   symbols of our own and an empty bass staff, proofread blind against the scan where no oracle
@@ -273,8 +276,8 @@ for drawing.
 - **Fingering on the keyboard.** The parser keeps the first printed finger of a note (not an
   `alternate` or `substitution` one, in any of its `<notations>`; "3-1" starts with 3) as
   `ScoreNote.finger`. With Show keys, a marked key carries its finger in place of the triangle.
-  Twenty-one built-in pieces carry fingering (twenty from named public-domain editions, plus our
-  _Ode to Joy_ arrangement; see Clarifications); _Old French Song_, _Gymnopédie No. 1_ and the
+  Twenty-seven built-in pieces carry fingering (twenty-six from named public-domain editions, plus
+  our _Ode to Joy_ arrangement; see Clarifications); _Old French Song_, _Gymnopédie No. 1_ and the
   lead sheets have none, and an imported piece has whatever its file gives. The checksum leaves
   the finger out, so records made before stay valid.
 - **The screen stays on in a browser too**, through the Screen Wake Lock API where there is one,

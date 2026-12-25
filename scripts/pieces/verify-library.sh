@@ -19,10 +19,17 @@
 #   gymnopedie_1.mid       https://www.mutopiaproject.org/ftp/SatieE/gymnopedie_1/gymnopedie_1.mid
 #   schumann-op68-01-melodie.mid (CC BY-SA 2.5: a check only, never bundled)
 #                          https://www.mutopiaproject.org/ftp/SchumannR/O68/schumann-op68-01-melodie/schumann-op68-01-melodie.mid
+#   25EF-03.mid            https://www.mutopiaproject.org/ftp/BurgmullerJFF/O100/25EF-03/25EF-03.mid
+#   Chop-28-7.mid          https://www.mutopiaproject.org/ftp/ChopinFF/O28/Chop-28-7/Chop-28-7.mid
+#   Chop-28-4.mid          https://www.mutopiaproject.org/ftp/ChopinFF/O28/Chop-28-4/Chop-28-4.mid
+#   bach-invention-04.mid  https://www.mutopiaproject.org/ftp/BachJS/BWV775/bach-invention-04/bach-invention-04.mid
+#   LiederOhneWorte_-_Op30_No6.mid
+#                          https://www.mutopiaproject.org/ftp/Mendelssohn-BartholdyF/O30/LiederOhneWorte_-_Op30_No6/LiederOhneWorte_-_Op30_No6.mid
 # Ode to Joy is our own arrangement and has no oracle. Nor have the lead sheets (trad-*, lyte-*,
 # pierpont-*, foster-*): their melodies were read from scans of songbooks and proofread blind. Nor
-# have the first pieces from Türk, Beyer and Czerny (turk-*, beyer-*, czerny-*): each was read
-# from a scan of its edition and proofread blind by a second reader, fingering included.
+# have the first pieces from Türk, Beyer and Czerny (turk-*, beyer-*, czerny-*) or Grieg's Arietta
+# (grieg-arietta): each was read from a scan of its edition and proofread blind by a second reader,
+# fingering included.
 set -eu
 oracles=${1:?usage: verify-library.sh <oracle dir>}
 lib=src/pieces/library
@@ -48,3 +55,9 @@ verify "$lib/satie-gymnopedie-1.musicxml" "$oracles/gymnopedie_1.mid"
 # This oracle plays the repeat. The file is our reading of the Schuberth edition of 1867; the
 # oracle follows Edition Peters.
 verify "$lib/schumann-melodie.musicxml" "$oracles/schumann-op68-01-melodie.mid" --order play
+verify "$lib/burgmuller-la-pastorale.musicxml" "$oracles/25EF-03.mid"
+verify "$lib/chopin-prelude-in-a.musicxml" "$oracles/Chop-28-7.mid"
+# Eighth-note triplets in bars 12 and 18 need a twelfth-beat grid.
+verify "$lib/chopin-prelude-in-e-minor.musicxml" "$oracles/Chop-28-4.mid" --grid 12
+verify "$lib/bach-invention-in-d-minor.musicxml" "$oracles/bach-invention-04.mid"
+verify "$lib/mendelssohn-venetian-boat-song.musicxml" "$oracles/LiederOhneWorte_-_Op30_No6.mid"

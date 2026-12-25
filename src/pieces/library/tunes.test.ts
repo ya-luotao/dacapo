@@ -59,7 +59,7 @@ describe('the tunes played by ear', () => {
     const score = scoreOf(id);
     const source = TUNE_SOURCES[id];
     expect(normal(source.phrases)).toBe(melodyOf(score));
-    expect(pieceKey(score)).toEqual({ fifths: source.fifths, mode: 'major' });
+    expect(pieceKey(score)).toEqual({ fifths: source.fifths, mode: source.mode ?? 'major' });
     const first = score.measures[0]!;
     expect([first.beats, first.beatType]).toEqual([source.beats, source.beatType]);
     expect(

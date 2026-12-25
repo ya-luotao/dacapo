@@ -1642,6 +1642,37 @@ export const ja: Dictionary = {
   'library.satie-gymnopedie-1.note':
     'ゆっくりと静かな旋律。左手は小節ごとに、低い音と和音のあいだを行き来します。',
   'library.satie-gymnopedie-1.style': '印象派以降 · 同じ旋律を二度、それぞれ違う終わり方で',
+  'library.burgmuller-la-pastorale.title': '牧歌（25の練習曲 Op.100-3）',
+  'library.burgmuller-la-pastorale.composer': 'ブルグミュラー',
+  'library.burgmuller-la-pastorale.note':
+    'ト長調8分の6拍子の穏やかな羊飼いの歌。軽やかな装飾音と歌うフレージング、左手の刻む和音が響きます。',
+  'library.burgmuller-la-pastorale.style': 'ロマン派 · 短い序奏とコーダをもつ三部形式の練習曲',
+  'library.chopin-prelude-in-a.title': '前奏曲 イ長調 Op.28-7',
+  'library.chopin-prelude-in-a.composer': 'ショパン',
+  'library.chopin-prelude-in-a.note':
+    'シャープ3つの16小節。マズルカ風のリズムと2小節ごとのペダルが続き、第12小節で広い和音へ開きます。',
+  'library.chopin-prelude-in-a.style': 'ロマン派 · 2小節のフレーズ8つからなる前奏曲',
+  'library.grieg-arietta.title': 'アリエッタ（抒情小曲集 Op.12-1）',
+  'library.grieg-arietta.composer': 'グリーグ',
+  'library.grieg-arietta.note':
+    '『抒情小曲集』第1集の冒頭曲、変ホ長調。両手で分け合う柔らかな16分音符のアルペジオの上で旋律が歌います。',
+  'library.grieg-arietta.style': 'ロマン派 · 抒情小品、どちらの部分も低い変ホ音で閉じる',
+  'library.chopin-prelude-in-e-minor.title': '前奏曲 ホ短調 Op.28-4',
+  'library.chopin-prelude-in-e-minor.composer': 'ショパン',
+  'library.chopin-prelude-in-e-minor.note':
+    '静かに刻まれる左手の和音の上を嘆きの旋律が下ります。ペダル、ターン、装飾音、2か所の3連符を含みます。',
+  'library.chopin-prelude-in-e-minor.style':
+    'ロマン派 · 2つの長い楽節から頂点へ高まり、3つの遅い和音で消える前奏曲',
+  'library.bach-invention-in-d-minor.title': 'インヴェンション第4番 ニ短調 BWV 775',
+  'library.bach-invention-in-d-minor.composer': 'J.S.バッハ',
+  'library.bach-invention-in-d-minor.note':
+    '8分の3拍子でニ短調の上行動機を2声部が模倣し合い、両手に長く保つトリルが現れます。',
+  'library.bach-invention-in-d-minor.style': 'バロック · 途切れない対位法による2声インヴェンション',
+  'library.mendelssohn-venetian-boat-song.title': 'ヴェネツィアのゴンドラの歌 Op.30-6',
+  'library.mendelssohn-venetian-boat-song.composer': 'メンデルスゾーン',
+  'library.mendelssohn-venetian-boat-song.note':
+    '嬰ヘ短調8分の6拍子の揺れる舟歌。ペダル、長いトリル、プラルトリラー、歌う3度の重音が重なります。',
+  'library.mendelssohn-venetian-boat-song.style': 'ロマン派 · 無言歌：序奏、三部形式とコーダ',
   'library.trad-twinkle-twinkle.title': 'きらきら星',
   'library.trad-twinkle-twinkle.composer': 'フランス民謡',
   'library.trad-twinkle-twinkle.note':
@@ -1684,6 +1715,23 @@ export const ja: Dictionary = {
   'library.trad-swing-low.note':
     '霊歌のリフレイン、ヴァース、そしてもう一度リフレイン。「Coming for to carry me home」はシンコペーションで歌います。',
   'library.trad-swing-low.style': '霊歌 · リードシート：リフレイン、ヴァース、リフレイン',
+  'library.trad-god-rest-ye-merry.title': '世の人忘るな',
+  'library.trad-god-rest-ye-merry.composer': 'イギリスの伝統的なキャロル',
+  'library.trad-god-rest-ye-merry.note':
+    '1884年のブラムリー＆ステイナー曲集によるホ短調のクリスマス・キャロル。短調の三和音とセブンスコードを添えています。',
+  'library.trad-god-rest-ye-merry.style':
+    'キャロル · 4分の4拍子の短調リードシート：ヴァースとコーラス',
+  'library.trad-greensleeves.title': 'グリーンスリーヴス',
+  'library.trad-greensleeves.composer': 'イングランド民謡',
+  'library.trad-greensleeves.note':
+    '8分の6拍子の古謡をホ短調からト短調へ移し、マイナーセブンス、ドミナント、メジャーセブンスを配しています。',
+  'library.trad-greensleeves.style': '民謡 · 8分の6拍子の短調リードシート：ヴァースとコーラス',
+  'library.trad-all-through-the-night.title': 'オール・スルー・ザ・ナイト',
+  'library.trad-all-through-the-night.composer': 'ウェールズ民謡',
+  'library.trad-all-through-the-night.note':
+    '1914年版にもとづくト長調のウェールズの子守歌。各種セブンス、ハーフディミニッシュ、分数コードで彩っています。',
+  'library.trad-all-through-the-night.style':
+    '民謡 · 4分の4拍子のセブンスコード・リードシート、a a b a',
 
   'pieces.yours': 'インポートした曲',
   'pieces.yours.help':

@@ -18,6 +18,9 @@ export const isEchoLevelId = (v: unknown): v is EchoLevelId =>
 /** The scale a melody is in; a minor melody is in the natural or the harmonic form throughout. */
 export type EchoScale = 'major' | 'naturalMinor' | 'harmonicMinor';
 
+/** The scale a stored melody or tune key carries (`minor` for minor-key tunes). */
+export type MelodyScale = EchoScale | 'minor';
+
 export interface EchoKey {
   tonic: Tonic;
   mode: 'major' | 'minor';
@@ -26,7 +29,7 @@ export interface EchoKey {
 /** The key a melody was in, as an answer keeps it: its tonic as `scales.ts` names it, and its scale. */
 export interface MelodyKey {
   tonic: Tonic;
-  scale: EchoScale;
+  scale: MelodyScale;
 }
 
 /** Whether `key` is one a melody of `level` can be in (for stored answers). */
@@ -544,13 +547,14 @@ export function echoMistake(
  * major or A minor) and flats in flat keys.
  */
 export function spellInKey(midi: number, melody: MelodyKey) {
-  const fifths = keySignature(melody.scale, melody.tonic).fifths;
+  const scale: EchoScale = melody.scale === 'minor' ? 'harmonicMinor' : melody.scale;
+  const fifths = keySignature(scale, melody.tonic).fifths;
   const home = tonicPitch(melody.tonic, 4);
   const offset = (((midi - midiOf(home)) % 12) + 12) % 12;
-  const degree = SCALE_SEMITONES[melody.scale].indexOf(offset);
+  const degree = SCALE_SEMITONES[scale].indexOf(offset);
   if (degree >= 0) {
     const octaves = Math.floor((midi - midiOf(home)) / 12);
-    const pitch = scaleDegree(melody.scale, home, degree + 7 * octaves);
+    const pitch = scaleDegree(scale, home, degree + 7 * octaves);
     if (midiOf(pitch) === midi) return pitch;
   }
   const options = spellingsOf(midi).map((p): SpelledPitch => ({

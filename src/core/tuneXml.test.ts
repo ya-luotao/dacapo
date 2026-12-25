@@ -168,6 +168,10 @@ describe('a phrase of a tune as MusicXML', () => {
       'Eb4',
       'Ab4',
     ]);
+    // Minor-key tunes write <mode>minor</mode>.
+    const gm = parse(tunePhraseXml(getTune('trad-greensleeves'), 0, 0));
+    expect(text(gm.documentElement, 'fifths')).toBe('-2');
+    expect(text(gm.documentElement, 'mode')).toBe('minor');
   });
 
   it.each(TUNE_IDS)('%s: every phrase in every key reads back as the keys asked', (id) => {

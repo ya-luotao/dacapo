@@ -1633,6 +1633,37 @@ export const ko: Dictionary = {
   'library.satie-gymnopedie-1.note':
     '느리고 고요한 선율 아래, 왼손이 마디마다 낮은 음과 화음을 오가요.',
   'library.satie-gymnopedie-1.style': '인상주의 이후 · 같은 선율을 두 번, 끝을 다르게',
+  'library.burgmuller-la-pastorale.title': '목가 (La Pastorale), Op. 100 No. 3',
+  'library.burgmuller-la-pastorale.composer': '프리드리히 부르크뮐러',
+  'library.burgmuller-la-pastorale.note':
+    'G장조 8분의 6박자의 목가풍 곡이에요. 가벼운 꾸밈음과 노래하는 프레이징, 왼손의 반복 화음이 어우러져요.',
+  'library.burgmuller-la-pastorale.style': '낭만파 · 짧은 서주와 코다가 있는 세도막 형식 연습곡',
+  'library.chopin-prelude-in-a.title': '전주곡 A장조, Op. 28 No. 7',
+  'library.chopin-prelude-in-a.composer': '프레데리크 쇼팽',
+  'library.chopin-prelude-in-a.note':
+    '올림표 세 개가 붙은 16마디 소품이에요. 마주르카 리듬과 두 마디마다 바꾸는 페달이 12마디의 넓은 화음으로 열려요.',
+  'library.chopin-prelude-in-a.style': '낭만파 · 두 마디 프레이즈 여덟 개로 된 전주곡',
+  'library.grieg-arietta.title': '아리에타 (서정 소품집 Op. 12 No. 1)',
+  'library.grieg-arietta.composer': '에드바르 그리그',
+  'library.grieg-arietta.note':
+    '「서정 소품집」 제1권의 첫 곡, E♭장조예요. 양손이 나누어 치는 부드러운 16분음표 아르페지오 위로 선율이 노래해요.',
+  'library.grieg-arietta.style': '낭만파 · 서정 소품, 두 부분 모두 낮은 E♭ 위에서 마무리',
+  'library.chopin-prelude-in-e-minor.title': '전주곡 E단조, Op. 28 No. 4',
+  'library.chopin-prelude-in-e-minor.composer': '프레데리크 쇼팽',
+  'library.chopin-prelude-in-e-minor.note':
+    '일정하게 울리는 왼손 화음 위로 하행 선율이 흐르는 곡이에요. 페달, 턴, 꾸밈음, 조용한 셋잇단음표 두 곳이 나와요.',
+  'library.chopin-prelude-in-e-minor.style':
+    '낭만파 · 긴 두 악절이 절정으로 치달은 뒤 느린 화음 셋으로 잦아드는 전주곡',
+  'library.bach-invention-in-d-minor.title': '인벤션 제4번 D단조, BWV 775',
+  'library.bach-invention-in-d-minor.composer': '요한 제바스티안 바흐',
+  'library.bach-invention-in-d-minor.note':
+    '8분의 3박자에서 두 성부가 D단조 상행 동기를 번갈아 모방하고, 양손에 길게 이어지는 트릴이 나와요.',
+  'library.bach-invention-in-d-minor.style': '바로크 · 끊이지 않는 대위법의 2성 인벤션',
+  'library.mendelssohn-venetian-boat-song.title': '베네치아의 뱃노래, Op. 30 No. 6',
+  'library.mendelssohn-venetian-boat-song.composer': '펠릭스 멘델스존',
+  'library.mendelssohn-venetian-boat-song.note':
+    'F♯단조 8분의 6박자의 흔들리는 뱃노래예요. 서스테인 페달, 긴 트릴, 윗잔결꾸밈음, 노래하는 3도 화음이 어우러져요.',
+  'library.mendelssohn-venetian-boat-song.style': '낭만파 · 무언가: 서주, 세도막 형식과 코다',
   'library.trad-twinkle-twinkle.title': '반짝반짝 작은 별',
   'library.trad-twinkle-twinkle.composer': '프랑스 민요',
   'library.trad-twinkle-twinkle.note':
@@ -1673,6 +1704,21 @@ export const ko: Dictionary = {
   'library.trad-swing-low.note':
     '영가의 후렴, 절, 그리고 다시 후렴이에요. 「Coming for to carry me home」은 당김음으로 불러요.',
   'library.trad-swing-low.style': '영가 · 리드 시트: 후렴, 절, 후렴',
+  'library.trad-god-rest-ye-merry.title': '즐거운 성탄 (God Rest You Merry, Gentlemen)',
+  'library.trad-god-rest-ye-merry.composer': '영국 전통 캐럴',
+  'library.trad-god-rest-ye-merry.note':
+    '1884년 브램리·스테이너 캐럴집에 실린 E단조 전통 캐럴이에요. 단조 3화음과 7화음 코드 기호를 붙였어요.',
+  'library.trad-god-rest-ye-merry.style': '캐럴 · 4분의 4박자 단조 리드 시트: 절과 후렴',
+  'library.trad-greensleeves.title': '그린슬리브스',
+  'library.trad-greensleeves.composer': '잉글랜드 민요',
+  'library.trad-greensleeves.note':
+    '8분의 6박자 옛 잉글랜드 선율을 E단조에서 G단조로 옮기고, 마이너7·도미넌트7·메이저7 코드를 더했어요.',
+  'library.trad-greensleeves.style': '민요 · 8분의 6박자 단조 리드 시트: 절과 후렴',
+  'library.trad-all-through-the-night.title': '밤새도록 (All Through the Night)',
+  'library.trad-all-through-the-night.composer': '웨일스 민요',
+  'library.trad-all-through-the-night.note':
+    '1914년 악보에 실린 G장조 웨일스 자장가예요. 메이저7·마이너7·도미넌트7·하프디미니시7과 슬래시 베이스로 화음을 입혔어요.',
+  'library.trad-all-through-the-night.style': '민요 · 4분의 4박자 7화음 리드 시트, a a b a',
 
   'pieces.yours': '내 곡',
   'pieces.yours.help':

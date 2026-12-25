@@ -57,7 +57,8 @@ describe('a tune as items and levels', () => {
     ]);
     expect(answerNames(grace)).toEqual([]);
     expect(nextEarLevel('trad-amazing-grace')).toBe('pierpont-jingle-bells');
-    expect(nextEarLevel('trad-swing-low')).toBeNull();
+    expect(nextEarLevel('trad-swing-low')).toBe('trad-god-rest-ye-merry');
+    expect(nextEarLevel('trad-all-through-the-night')).toBeNull();
   });
 
   it('parses an item of a tune and a part it has, nothing else', () => {
@@ -248,6 +249,9 @@ describe('ear items', () => {
       'foster-oh-susanna',
       'trad-auld-lang-syne',
       'trad-swing-low',
+      'trad-god-rest-ye-merry',
+      'trad-greensleeves',
+      'trad-all-through-the-night',
     ]);
     expect(isEarLevelId('trad-swing-low')).toBe(true);
     expect(isEarLevelId('beethoven-fur-elise')).toBe(false);

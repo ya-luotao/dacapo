@@ -10,7 +10,7 @@ nothing comes from a CDN, no account, and the app itself is unchanged by this.
 Goal: to a search engine dacapo is one page. The app's pages are routes after a `#`
 (`playdacapo.com/#/learn/staff`), which are not addresses of their own, and what they show is
 drawn by scripts; `sitemap.xml` lists the home page and nothing else, truthfully. Yet the site has
-writing worth finding: sixteen lessons in three languages, and thirty-one public-domain pieces
+writing worth finding: sixteen lessons in three languages, and forty public-domain pieces
 with their notes, their fingering and where each comes from. Someone who searches for "how to read
 the bass clef" or "Türk Handstücke easy piano" cannot land on any of it, and a crawler that runs
 no scripts (Baidu, most of the others) sees a title and a description. This gives the lessons and

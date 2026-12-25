@@ -1,8 +1,10 @@
 """Builds MusicXML 4.0 (one piano part, two staves) from compact per-measure token lists. Used
 for the built-in pieces the dacapo project encodes itself; see README.md.
 
-Note token: [GRACE]PITCH/DUR[SUFFIXES]. PITCH = c4, fs5, bf3, r (rest), s (invisible spacer),
-[b3,d4] (chord). DUR in sixteenths. GRACE: g: = grace note (eighth, slashed: an acciaccatura),
+Note token: [GRACE]PITCH/DUR[:3][SUFFIXES]. PITCH = c4, fs5, bf3, r (rest), s (invisible spacer),
+[b3,d4] (chord; append ~ to one pitch inside [...] to tie only that note). DUR in sixteenths (or
+0.5 for a 32nd-note grace note). :3 marks a 3:2 triplet note (in a piece with 'divisions': 12).
+GRACE: g: = grace note (eighth, slashed: an acciaccatura),
 a: = grace note without a slash (an appoggiatura, drawn with DUR's note value).
 SUFFIXES, in any order:
   ~        tie start
@@ -52,8 +54,8 @@ import re
 from xml.sax.saxutils import escape
 
 DIV = 4  # divisions per quarter: one sixteenth = 1
-TYPES = {1: ('16th', 0), 2: ('eighth', 0), 3: ('eighth', 1), 4: ('quarter', 0), 6: ('quarter', 1),
-         8: ('half', 0), 12: ('half', 1), 16: ('whole', 0)}
+TYPES = {0.5: ('32nd', 0), 1: ('16th', 0), 2: ('eighth', 0), 3: ('eighth', 1), 4: ('quarter', 0),
+         6: ('quarter', 1), 8: ('half', 0), 12: ('half', 1), 16: ('whole', 0)}
 STEPS = 'CDEFGAB'
 
 
@@ -85,9 +87,13 @@ def parse_token(tok):
     elif tok.startswith('a:'):
         grace, tok = 'plain', tok[2:]
     pitch, rest = tok.split('/')
-    digits = re.match(r'\d+', rest).group(0)
-    dur = int(digits)
-    suffix = rest[len(digits):]
+    m_dur = re.match(r'(\d+(?:\.5)?)(?::(3))?', rest)
+    if not m_dur:
+        raise SystemExit(f'cannot read duration in {tok}')
+    dur_str = m_dur.group(1)
+    dur = float(dur_str) if '.' in dur_str else int(dur_str)
+    tuplet = int(m_dur.group(2)) if m_dur.group(2) else None
+    suffix = rest[m_dur.end():]
     flags = []
     slurs = []
     fingers = None
@@ -112,20 +118,29 @@ def parse_token(tok):
         raise SystemExit(f'cannot read {tok}')
     if pitch == 's':
         return {'grace': False, 'pitches': None, 'dur': dur, 'flags': [], 'spacer': True}
+    tie_starts = set()
     if pitch == 'r':
         pitches = None
     elif pitch.startswith('['):
-        pitches = [parse_pitch(x) for x in pitch[1:-1].split(',')]
+        pitches = []
+        for x in pitch[1:-1].split(','):
+            tied = x.endswith('~')
+            p = parse_pitch(x[:-1] if tied else x)
+            pitches.append(p)
+            if tied:
+                tie_starts.add(p)
     else:
         pitches = [parse_pitch(pitch)]
+    if 'tie' in flags and pitches:
+        tie_starts.update(pitches)
     if fingers is not None:
         if len(fingers) != len(pitches or ()):
             raise SystemExit(f'{tok}: {len(fingers)} fingers for {len(pitches or ())} notes')
         for f in fingers:
             if not re.fullmatch(r'_|[1-5](?:-[1-5])?', f):
                 raise SystemExit(f'{tok}: invalid finger {f}')
-    return {'grace': grace, 'pitches': pitches, 'dur': dur, 'flags': flags, 'slurs': slurs,
-            'fingers': fingers}
+    return {'grace': grace, 'pitches': pitches, 'dur': dur, 'tuplet': tuplet, 'flags': flags,
+            'slurs': slurs, 'fingers': fingers, 'tie_starts': tie_starts}
 
 
 def parse_direction(tok):
@@ -188,17 +203,52 @@ def harmony_xml(e, staff, scale):
     return ''.join(x)
 
 
-def beam_groups(events, group_len):
+def event_divs(e, scale):
+    if e['grace'] or e.get('clef') or e.get('direction') or e.get('harmony'):
+        return 0
+    raw = e['dur'] * scale
+    if e.get('tuplet') == 3:
+        if (raw * 2) % 3 != 0:
+            raise SystemExit(f'triplet duration {e["dur"]} needs divisions divisible by 3')
+        return int(raw * 2 // 3)
+    if raw != int(raw):
+        raise SystemExit(f'duration {e["dur"]} needs more divisions')
+    return int(raw)
+
+
+def mark_tuplets(events):
+    """Marks first/last notes of consecutive :3 triplet groups of 3."""
+    pos = 0
+    group = []
+    for e in events:
+        if e.get('clef') or e.get('direction') or e.get('harmony') or e['grace']:
+            continue
+        if e.get('tuplet') == 3:
+            group.append(e)
+            if len(group) == 3:
+                group[0]['tuplet_edge'] = 'start'
+                group[-1]['tuplet_edge'] = 'stop'
+                group = []
+        else:
+            if group:
+                raise SystemExit('incomplete triplet group')
+        pos += 1
+    if group:
+        raise SystemExit('incomplete triplet group')
+
+
+def beam_groups(events, group_len, scale=1):
     """Beam states per event index: list of (level, state)."""
     beams = {i: [] for i in range(len(events))}
     pos = 0
+    group_divs = group_len * scale
     runs = []
     cur = []
     for i, e in enumerate(events):
         if e.get('clef') or e.get('direction') or e.get('harmony') or e['grace']:
             continue
-        start_group = pos // group_len
-        beamable = e['pitches'] is not None and e['dur'] < 4 and e['dur'] in (1, 2, 3)
+        start_group = pos // group_divs
+        beamable = e['pitches'] is not None and e['dur'] < 4 and e['dur'] in (0.5, 1, 2, 3)
         if cur and (not beamable or cur[0][1] != start_group):
             runs.append(cur)
             cur = []
@@ -207,7 +257,7 @@ def beam_groups(events, group_len):
         elif cur:
             runs.append(cur)
             cur = []
-        pos += e['dur']
+        pos += event_divs(e, scale)
     if cur:
         runs.append(cur)
     for run in runs:
@@ -286,15 +336,18 @@ def note_xml(e, staff, voice, beams, acc, stem, scale=1):
             x.append(f'<pitch><step>{step}</step>' + (f'<alter>{alter}</alter>' if alter else '') +
                      f'<octave>{octave}</octave></pitch>')
         if not e['grace']:
-            x.append(f'<duration>{e["dur"] * scale}</duration>')
+            x.append(f'<duration>{event_divs(e, scale)}</duration>')
         if p in e.get('tie_stops', ()):
             x.append('<tie type="stop"/>')
-        if 'tie' in flags:
+        if p in e.get('tie_starts', ()):
             x.append('<tie type="start"/>')
         x.append(f'<voice>{voice}</voice>')
         if not e.get('whole_rest'):
             x.append(f'<type>{t}</type>')
             x += ['<dot/>'] * dots
+        if e.get('tuplet') == 3:
+            x.append('<time-modification><actual-notes>3</actual-notes>'
+                     '<normal-notes>2</normal-notes></time-modification>')
         if p is not None:
             a = acc.need(staff, *p, force='!c' in flags)
             if a:
@@ -308,9 +361,11 @@ def note_xml(e, staff, voice, beams, acc, stem, scale=1):
         notations = []
         if p in e.get('tie_stops', ()):
             notations.append('<tied type="stop"/>')
-        if 'tie' in flags:
+        if p in e.get('tie_starts', ()):
             notations.append('<tied type="start"/>')
         if n == 0:
+            if e.get('tuplet_edge'):
+                notations.append(f'<tuplet type="{e["tuplet_edge"]}"/>')
             # Stops before starts, so one slur can end and the next begin on the same note.
             for kind in ('stop', 'start'):
                 for k, number in e.get('slurs', []):
@@ -447,11 +502,12 @@ def build(piece):
         total = None
         for vi, (staff, voice, tokens) in enumerate(voices):
             events = voice_events(tokens)
-            length = sum(e['dur'] for e in events if not e['grace'])
+            mark_tuplets(events)
+            length = sum(event_divs(e, scale) for e in events)
             if total is None:
                 total = length
             elif vi > 0:
-                x.append(f'<backup><duration>{total * scale}</duration></backup>')
+                x.append(f'<backup><duration>{total}</duration></backup>')
             if length != total:
                 raise SystemExit(f'measure {mi}: voice {voice} has {length}, expected {total}')
             multi = sum(1 for s, _, _ in voices if s == staff) > 1
@@ -459,7 +515,7 @@ def build(piece):
             if multi:
                 stem = 'up' if voice in (1, 5) else 'down'
             group = piece['beam_group']
-            beams = beam_groups(events, group)
+            beams = beam_groups(events, group, scale)
             for i, e in enumerate(events):
                 if e.get('clef'):
                     sign, line = ('G', 2) if e['clef'] == 'G' else ('F', 4)
@@ -472,7 +528,7 @@ def build(piece):
                         if key in ties_open:
                             e.setdefault('tie_stops', set()).add(p)
                             ties_open.discard(key)
-                        if 'tie' in e['flags']:
+                        if p in e.get('tie_starts', ()):
                             ties_open.add(key)
                 if e.get('direction'):
                     x.append(direction_xml(e, staff, voice, scale, pedal_lines))
@@ -481,11 +537,11 @@ def build(piece):
                     x.append(harmony_xml(e, staff, scale))
                     continue
                 if e.get('spacer'):
-                    x.append(f'<forward><duration>{e["dur"] * scale}</duration><voice>{voice}</voice>'
+                    x.append(f'<forward><duration>{event_divs(e, scale)}</duration><voice>{voice}</voice>'
                              f'<staff>{staff}</staff></forward>')
                     continue
                 notes = [e for e in events if not e.get('direction') and not e.get('harmony')]
-                if e['pitches'] is None and e['dur'] == total and len(notes) == 1 and not m.get('implicit'):
+                if e['pitches'] is None and event_divs(e, scale) == total and len(notes) == 1 and not m.get('implicit'):
                     e['whole_rest'] = True
                 x += note_xml(e, staff, voice, beams[i], acc, stem, scale)
         for bar in m.get('right', []):

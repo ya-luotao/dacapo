@@ -634,7 +634,7 @@ describe('tunes', () => {
     expect(isFamilyLevel('tune', 'trad-swing-low')).toBe(true);
     expect(isFamilyLevel('tune', 'EC1')).toBe(false);
     const levels = familyLevels('tune', answers);
-    expect(levels).toHaveLength(8);
+    expect(levels).toHaveLength(TUNE_IDS.length);
     // The phrase heard again is not counted; of the other four parts three are right.
     expect(levels.find((l) => l.level === 'trad-amazing-grace')).toMatchObject({
       total: 5,

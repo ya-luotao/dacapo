@@ -2,7 +2,7 @@
 
 Status: H1 is built (the Harmony page with Chords: chord symbols to play, five levels, their
 answers and progress), H2 (Progressions, generated scores practised as pieces, and cadences by
-ear on the Ear page), H3 (lead sheets: chord symbols in the parser, eight tunes in the library,
+ear on the Ear page), H3 (lead sheets: chord symbols in the parser, eleven tunes in the library,
 the left hand made from the symbols), H4 (transposing: the Key control of every piece), H5
 (playing by ear: the lead sheets' melodies played back phrase by phrase on the Ear page, in their
 key or another) and H6 (Improvise: backings to play over, feedback, call and response, the take
@@ -470,13 +470,14 @@ written)`). The key is kept per piece in this browser. While a piece is transpos
 
 - **Where.** Tunes is a family of the Ear page, between Cadences and Rhythm: Intervals, Chords,
   Echo, Cadences, Tunes, Rhythm, on Ear, on Progress and among an assignment's level tasks. Its
-  levels are the library's eight lead sheets, in the library's order, each named by its title (a
+  levels are the library's eleven lead sheets, in the library's order, each named by its title (a
   number stands where a level's id does); the suggested one is the first not learnt. There is no
   session length and no way of answering to choose: the one choice is the key.
 - **No MusicXML at run time.** `core/tuneData.ts` holds each melody as it is sung (repeats played,
-  a D.C. written out), one phrase to a line, with its key signature, its meter and the tempo it is
-  played at; `core/tunes.ts` reads it into keys, bars and phrases. A test
-  (`src/pieces/library/tunes.test.ts`) reads the eight library files and holds the table to them
+  a D.C. written out), one phrase to a line, with its key signature, mode (major by default, or
+  minor), meter and the tempo it is played at; `core/tunes.ts` reads it into keys, bars and
+  phrases. A test
+  (`src/pieces/library/tunes.test.ts`) reads the eleven library files and holds the table to them
   note for note (pitch and spelling, length, ties, rests, bars), and its keys to the keys a run of
   the piece presses. So the Ear page, the summaries and the validators of imported and synced
   answers need neither the files nor the parser. Only `core/tuneList.ts` (the ids, how many
@@ -486,12 +487,15 @@ written)`). The key is kept per piece in this browser. While a piece is transpos
   one, 5 to 15 keys. Twinkle 6 of 4 bars; Frère Jacques 5 of 4 bars; Row Your Boat 4 of 2 bars;
   Amazing Grace its 4 lines of 4, 3, 4 and 3 bars; Jingle Bells 8 of 2 bars; Oh! Susanna 8 of 4
   bars (the chorus twice); Auld Lang Syne 12 half lines of 2 bars (the chorus twice); Swing Low 12
-  calls and responses of 2 bars (refrain, verse, refrain). A repeated section's phrases are asked
+  calls and responses of 2 bars (refrain, verse, refrain); God Rest You Merry 8 lines (E minor);
+  Greensleeves 8 two-bar lines (G minor, 6/8); All Through the Night 5 lines (three 4-bar A lines
+  and two 2-bar B lines, G major). A repeated section's phrases are asked
   again where they are sung again, and the whole tune has them.
 - **Tempo.** Each tune at a pace of its own, kept moderate, in quarters a minute: Twinkle 96,
   Frère Jacques 92, Row Your Boat 90 (its dotted quarter at 60), Amazing Grace 84, Jingle Bells
   108 (the print's 132 is for playing it), Oh! Susanna 100, Auld Lang Syne 60, Swing Low 50 (the
-  print writes the song's quarters as eighths).
+  print writes the song's quarters as eighths), God Rest You Merry 112, Greensleeves 96 (dotted
+  quarter at 64), All Through the Night 80.
 - **The prompt.** The tonic triad, block, 900 ms, in root position, its root the highest tonic
   that is not above the tune's lowest note (so the same chord sounds before every phrase, under
   the tune); a beat's rest (a dotted quarter in 6/8); then the phrase in its own rhythm, its

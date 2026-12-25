@@ -186,8 +186,8 @@ describe('a piece’s plan on a keyboard with fewer keys', () => {
       }
     }
     expect(stages).toBeGreaterThan(1000);
-    // No phrase of the library is all the app's on these keyboards.
-    expect(left).toBe(0);
+    // Only Mendelssohn's closing bar (tied F♯5 over F♯2) lies outside the three C3/F3 small keyboards.
+    expect(left).toBe(3);
   });
 
   it('leaves out a phrase with nothing for the player in it', () => {

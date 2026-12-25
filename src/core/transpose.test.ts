@@ -245,6 +245,14 @@ describe('a document transposed', () => {
     expect([text(2), text(-1), text(6), text(-6)]).toEqual(['C/E', 'A/C♯', 'E/G♯', 'E/G♯']);
     const alters = transposeXml(xml, 2).doc.getElementsByTagName('root-alter');
     expect(alters).toHaveLength(0);
+    // A leading-tone chord transposed into F♯ major respells E♯ to F so it stays a valid symbol.
+    const hdim =
+      '<harmony><root><root-step>F</root-step><root-alter>1</root-alter></root>' +
+      '<kind text="m7♭5">half-diminished</kind><staff>1</staff></harmony>';
+    const moved = transposeXml(sheet([hdim + noteXml({ pitch: 'G4' })], 1), -1).score
+      .harmonies![0]!;
+    expect(moved.text).toBe('Fm7♭5');
+    expect(moved.symbol).not.toBeNull();
   });
 
   it('moves the sign printed with an ornament to the note it stands for', () => {

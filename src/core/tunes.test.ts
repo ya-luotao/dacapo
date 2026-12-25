@@ -192,6 +192,14 @@ describe('a tune in another key', () => {
       expect(root).toBeLessThanOrEqual(lowest);
       expect(lowest - root).toBeLessThan(12);
     }
+    // Minor-key tunes use the minor tonic triad and carry scale: 'minor'.
+    const greensleeves = getTune('trad-greensleeves');
+    expect(tuneKey(greensleeves, 0)).toEqual({ tonic: 'G', scale: 'minor' });
+    expect(names(tuneChord(greensleeves, 0))).toBe('G3 A#3 D4');
+    // Eight semitones (or -4) from G minor lands on Eb/D# minor: six sharps -> D# minor.
+    expect(tuneKey(greensleeves, -4)).toEqual({ tonic: 'D#', scale: 'minor' });
+    expect(tuneKey(getTune('trad-god-rest-ye-merry'), 0)).toEqual({ tonic: 'E', scale: 'minor' });
+    expect(names(tuneChord(getTune('trad-god-rest-ye-merry'), 0))).toBe('E3 G3 B3');
   });
 });
 
@@ -316,5 +324,9 @@ describe('stored keys of a tune', () => {
     expect(tuneFits(item, keys, { tonic: 'G', scale: 'major', mode: 'major' })).toBe(false);
     expect(tuneFits(item, keys, undefined)).toBe(false);
     expect(tuneFits(item, keys, ['G', 'major'])).toBe(false);
+    const gmItem = tuneItem('trad-greensleeves', 1);
+    const gmKeys = tuneKeys(getTune('trad-greensleeves'), 1, 0);
+    expect(tuneFits(gmItem, gmKeys, { tonic: 'G', scale: 'minor' })).toBe(true);
+    expect(tuneFits(gmItem, gmKeys, { tonic: 'G', scale: 'major' })).toBe(false);
   });
 });
