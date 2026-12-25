@@ -22,6 +22,7 @@ export const en = {
   'nav.all': 'All practice',
   'nav.menu': 'Menu',
   'nav.close': 'Close menu',
+  'nav.skip': 'Skip to main content',
 
   'home.eyebrow': 'Piano practice with a MIDI keyboard',
   'home.lede':

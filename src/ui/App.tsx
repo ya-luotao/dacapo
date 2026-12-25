@@ -1,5 +1,14 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+} from 'react';
 import { Route, Router, Switch, useLocation } from 'wouter';
+import { useT } from '../i18n/index.ts';
 import { ErrorBoundary, RouteErrorFallback } from './ErrorBoundary.tsx';
 import { Footer } from './Footer.tsx';
 import { useHashRoute } from './hashRoute.ts';
@@ -86,7 +95,9 @@ export function App() {
 
 function Shell() {
   useDocumentTitle();
+  const t = useT();
   const [location] = useLocation();
+  const mainRef = useRef<HTMLElement>(null);
   const [jumpOpen, setJumpOpen] = useState(false);
   const [jumpMounted, setJumpMounted] = useState(false);
 
@@ -98,6 +109,14 @@ function Shell() {
   const resetJumpOnError = useCallback(() => {
     setJumpOpen(false);
     setJumpMounted(false);
+  }, []);
+
+  const skipToMain = useCallback((event: ReactMouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    const main = mainRef.current ?? document.getElementById('main');
+    if (!main) return;
+    main.focus();
+    main.scrollIntoView?.({ block: 'start' });
   }, []);
 
   useEffect(() => {
@@ -115,9 +134,12 @@ function Shell() {
 
   return (
     <div className="shell">
+      <a href="#main" className="skip-link" onClick={skipToMain}>
+        {t('nav.skip')}
+      </a>
       <Sidebar onOpenJump={openJump} />
       <div className="shell-page">
-        <main className="main" id="main">
+        <main className="main" id="main" ref={mainRef} tabIndex={-1}>
           <StorageNotice />
           <ErrorBoundary resetKey={location} fallback={<RouteErrorFallback />}>
             <Suspense fallback={null}>

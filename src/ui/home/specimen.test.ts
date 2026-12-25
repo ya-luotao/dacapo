@@ -12,9 +12,12 @@ import { createPointerInput } from '../../input/pointer.ts';
 import { createMidiOutput } from '../../output/output.ts';
 import { FakePort } from '../../output/testing.ts';
 import { InputContext } from '../input/context.ts';
+import { PracticeContext } from '../practice/context.ts';
+import type { PracticeData, PracticeStore, StorageStatus } from '../practice/store.ts';
 import { HomeKeys } from './HomeKeys.tsx';
 import { PianoCat } from './PianoCat.tsx';
 import * as purr from './purr.ts';
+import { Ruby } from './Ruby.tsx';
 import { Specimen } from './Specimen.tsx';
 
 let root: Root | null = null;
@@ -324,5 +327,119 @@ describe('HomeKeys dialog guard', () => {
 
     strikeMidi(60);
     expect(loc.history).toEqual(['/', '/read']);
+  });
+});
+
+describe('Ruby wardrobe modal guard', () => {
+  it('guards showModal() with !dialog.open so re-renders never throw InvalidStateError', () => {
+    const hub = createInputHub();
+    const pointer = createPointerInput();
+    const port = new FakePort();
+    const output = createMidiOutput({
+      requestAccess: null,
+      builtin: { port },
+      page: null,
+      prefs: { read: () => null, write: vi.fn() },
+    });
+    stopOutput = output.start();
+    const system = { hub, pointer, output } as InputSystem;
+
+    const snapshot: PracticeData = {
+      attempts: [],
+      stats: {},
+      sessions: [],
+      pieces: [],
+      answers: [],
+      reviewOff: [],
+      assignments: [],
+      lessons: [],
+    };
+    const status: StorageStatus = { state: 'saved', loaded: true, read: true, persisted: null };
+    const store = {
+      subscribe: () => () => undefined,
+      getSnapshot: () => snapshot,
+      subscribeStatus: () => () => undefined,
+      getStatus: () => status,
+    } as unknown as PracticeStore;
+
+    const origShowModal = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
+    const origClose = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'close');
+    const showModalSpy = vi.fn(function (this: HTMLDialogElement) {
+      if (this.open) {
+        throw new DOMException(
+          "Failed to execute 'showModal' on 'HTMLDialogElement': The element already has an 'open' attribute.",
+          'InvalidStateError',
+        );
+      }
+      this.setAttribute('open', '');
+    });
+    const closeSpy = vi.fn(function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+      this.dispatchEvent(new Event('close'));
+    });
+    Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+      value: showModalSpy,
+      configurable: true,
+      writable: true,
+    });
+    Object.defineProperty(HTMLDialogElement.prototype, 'close', {
+      value: closeSpy,
+      configurable: true,
+      writable: true,
+    });
+
+    try {
+      const loc = memoryLocation({ path: '/' });
+      document.body.append(host);
+      root = createRoot(host);
+      const renderTree = () =>
+        createElement(I18nProvider, {
+          initial: { locale: 'en', dictionary: en },
+          children: createElement(InputContext, {
+            value: system,
+            children: createElement(PracticeContext, {
+              value: store,
+              children: createElement(Router, {
+                hook: loc.hook,
+                children: createElement(Ruby),
+              }),
+            }),
+          }),
+        });
+
+      act(() => root!.render(renderTree()));
+      const tag = host.querySelector<HTMLButtonElement>('.ruby-tag')!;
+      act(() => tag.click());
+
+      const dialog = document.body.querySelector<HTMLDialogElement>('dialog.ruby-room')!;
+      expect(dialog).not.toBeNull();
+      expect(dialog.open).toBe(true);
+      expect(showModalSpy).toHaveBeenCalledTimes(1);
+
+      // Interacting with outfit buttons re-renders Wardrobe while open; showModal must not re-fire.
+      const outfits = Array.from(dialog.querySelectorAll<HTMLButtonElement>('.ruby-shelf button'));
+      act(() => outfits[1]!.click());
+      act(() => root!.render(renderTree()));
+      expect(showModalSpy).toHaveBeenCalledTimes(1);
+      expect(dialog.open).toBe(true);
+
+      // Closing tears down the modal cleanly.
+      const closeBtn = dialog.querySelector<HTMLButtonElement>('.drawer-close')!;
+      act(() => closeBtn.click());
+      expect(closeSpy).toHaveBeenCalledTimes(1);
+      expect(document.body.querySelector('dialog.ruby-room')).toBeNull();
+    } finally {
+      host.remove();
+      if (origShowModal) {
+        Object.defineProperty(HTMLDialogElement.prototype, 'showModal', origShowModal);
+      } else {
+        delete (HTMLDialogElement.prototype as { showModal?: unknown }).showModal;
+      }
+      if (origClose) {
+        Object.defineProperty(HTMLDialogElement.prototype, 'close', origClose);
+      } else {
+        delete (HTMLDialogElement.prototype as { close?: unknown }).close;
+      }
+    }
   });
 });

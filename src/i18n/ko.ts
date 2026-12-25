@@ -22,6 +22,7 @@ export const ko: Dictionary = {
   'nav.all': '모든 연습',
   'nav.menu': '메뉴',
   'nav.close': '메뉴 닫기',
+  'nav.skip': '본문으로 건너뛰기',
 
   'home.eyebrow': 'MIDI 키보드로 하는 피아노 연습',
   'home.lede':

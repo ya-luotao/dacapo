@@ -6,149 +6,155 @@ which is noted when it changes.
 
 ## Unreleased
 
+### Accessibility and documentation
+
+- **Skip to main content** in the web app (focuses `#main` without disturbing the hash route) and
+  on all 407 static site pages (`#root > a.skip-link` before `<header>`), localised in all five
+  languages.
+- **Quick Jump (`⌘K` / `Ctrl K`) keyboard and ARIA hardening**: `Tab` / `Shift+Tab` focus trap
+  and outside-`focusin` guard while open; valid `combobox` / `listbox` / `group` / `option`
+  semantics (`role="option"` on non-button rows, `Clear` moved outside `role="listbox"`, empty
+  state announced via `role="status"`).
+- **Keyboard-accessible on-screen piano**: roving `tabIndex` (a single tab stop defaulting to
+  middle C or the range centre) with `ArrowLeft` / `ArrowRight` (±1 semitone),
+  `PageDown` / `PageUp` (±1 octave), `Home` / `End` navigation and `Enter` / `Space` activation,
+  without changing pointer, touch or computer-keyboard playing; high-contrast focus ring on black
+  keys.
+- **Dialog guards**: guarded `showModal()` with `!dialog.open` in Ruby's wardrobe dialog and the
+  mobile navigation drawer.
+- **Documentation refreshed**: updated `CHANGELOG.md`, aligned all five `README` editions to the
+  concise structure, updated `docs/FEATURES*.md`, `docs/START.md`, `docs/SITE.md`,
+  `docs/APPLE.md`, `docs/TRANSLATING.md`, and `.github/ISSUE_TEMPLATE/translation.yml` to match
+  the current codebase.
+
+### Static site conversion, lightweight CSS and slim offline precache (#52)
+
+- **Static home conversion & JSON-LD**: non-English static home pages (`/zh-cn/`, `/zh-tw/`,
+  `/ja/`, `/ko/`) and `/`’s `<noscript>` now show static Ruby (linking to `/start`) and a
+  clickable `Specimen` card (linking to `/read`); non-English home pages emit both `WebSite` and
+  `WebApplication` JSON-LD.
+- **Direct exercise links & lesson ↔ piece cross-links**: every `.exercise-line` on the 48 static
+  lesson pages links straight into the app at `?exercise=<n>`, and `LessonPage` scrolls to and
+  focuses that exercise on load. Static lessons link to related pieces (`#site-lesson-pieces`),
+  static pieces link back to preparing lessons (`#site-piece-lessons`), and rhythm/tempo pages
+  carry a quiet Keeptime recommendation with `?ct=dacapo&mt=8`.
+- **Dedicated static stylesheets & dark-theme mirroring**: shared CSS is split into
+  `src/ui/styles/{tokens,base,content,home,figures,print}.css` with single-source
+  `:root[data-theme='dark']` rules mirrored into `@media (prefers-color-scheme: dark)` at build
+  time. Static pages link hashed external stylesheets (`assets/site*.css`, 32–47 kB per page,
+  zero inline `<style>`), cutting blocking CSS by over 85 %.
+- **Slimmer offline precache & smaller learn artwork**: `sw.js` `app` precache trimmed from 286
+  files (~5.4 MB) to ~66 files (~1.75 MB) with background warming of the active language's
+  lessons, figures and VexFlow/Bravura; `public/learn/` illustrations compressed from 2.34 MB to
+  685 kB; static HTML routes served with 1-hour `Cache-Control` + 24-hour `stale-while-revalidate`
+  ([docs/SITE.md](docs/SITE.md), [docs/OFFLINE.md](docs/OFFLINE.md)).
+
+### Contextual glossary, technique/expression loops and Free Play upgrades (#48)
+
+- **Contextual glossary links** across practice UI (`ExpressionPanel`, piece score markings, Read
+  and Harmony summaries) open the matching glossary term directly.
+- **Technique & expression in the practice loop**: technique exercises are included in Today's
+  plan, weekly recaps and trends, and pieces with expression markings gain an optional Expression
+  stage in their piece plan.
+- **Free Play MIDI export & live readout**: `PlayDesk` exports recorded scratch phrases as
+  Standard MIDI Files (`saveMidi`) and displays real-time chord symbols and key velocity alongside
+  played note names.
+
+### Audited public-domain fingering for 11 more built-in pieces (#50)
+
+- Added audited fingering from public-domain editions (and our _Ode to Joy_ arrangement) to 11
+  built-in pieces — Petzold's two minuets, Bach's Musette in D and Prelude in C, Burgmüller's
+  _Arabesque_ and _La Candeur_, Schumann's _Soldiers' March_, Beethoven's _Ode to Joy_ and _Für
+  Elise_, Tchaikovsky's _Morning Prayer_, and Chopin's _Prelude in C minor_ — bringing fingered
+  built-in pieces to 21 of 31.
+
+### Zero-backend sharing: QR codes, templates, deep links and share cards (#49)
+
+- **Assignment QR codes, native share & starter templates**: zero-dependency SVG QR codes in
+  `ShareBox` and printed assignments (`src/core/qr.ts`), `navigator.share()` support where
+  available, and three score-verified starter assignment templates.
+- **Practice deep links & local share cards**: **Copy practice link** across Pieces, Scales,
+  Read, Ear and Harmony; public profile entry hint on Progress; and zero-backend local 16:9 share
+  card image export (weekly recap, year grid, Ruby milestone) in light and dark themes.
+
+### SEO, performance, hardening and refactoring (#41–#47)
+
+- **Hardening (#41, #44)**: lesson demonstrations play through the selected MIDI output; WebKit
+  `interrupted` `AudioContext` resume; unified `hasOpenDialog()` guards across keyboard/MIDI
+  shortcuts; piano sample fetches ordered outward from E4; route-level `ErrorBoundary`; updated
+  `og:image:alt` in all five languages.
+- **Performance & SEO (#45, #46)**: Cloudflare `_headers` caching and security headers, PNG
+  compression, Apple web-bundle trim, lazy `PlayPage`, enriched structured data, internal links,
+  score caching and CI `SITE_URL` guard.
+- **Maintainability & dependencies (#42, #43, #47)**: split `PieceSession.tsx` into focused hooks
+  and UI subcomponents; updated dependencies including Vite 8.4.4, VexFlow 5.12.0, Verovio 6.4.1,
+  ESLint 10, Vitest 5 and Playwright 1.66.
+
+### Ruby the coach and warm paper redesign
+
+- **Warm paper, Fraunces + DM Sans and vermilion**: warm ivory paper (`#fdfaf4`), piano-case dark
+  theme (`#131110`), vermilion accent (`#bd3e16`), amber for wrong answers, dark-theme music kept
+  on ivory sheets, and bundled Fraunces, DM Sans and `dacapo Accidentals` fonts (Source Serif 4
+  and Source Sans 3 removed).
+- **Ruby the white cat**: perched on the home grand piano, unlocks accessories from active
+  practice time (hearts and wardrobe), purrs when petted, and coaches players through lessons
+  (**Practise with Ruby**, **Show me**) and Read (directional guidance and missed-note revisits).
+- **First-visit three-note quiz**: **Quiz me** on the home specimen plays three notes one by one
+  and rings them together as a C major chord.
+- **Sidebar navigation**: replaces the top header bar with a sidebar (and drawer on narrow
+  screens) that gives way during active sessions. A newcomer's sidebar lists five pages (**Today**,
+  **Learn**, **Read**, **Pieces**, **Progress**) with the rest folded under **All practice**;
+  players who said on Start that they play already get every page listed.
+- **Home counts towards the daily goal**: Today's readout shows minutes played against the daily
+  goal (the same goal Progress judges the day by), with the keyboard below to play any key and
+  start the next step.
+- **TestFlight `0.2.0 (1)`–`(3)`**: set the iOS bundle ID (`co.rubycat.dacapo`), shipped Ruby's
+  piano app icon for iOS and web installs, and deferred WebKit startup until UIKit is running.
+
+### Practice flow, Free Play, Quick Jump and mobile landscape (#27–#36)
+
+- **Quick Jump (`⌘K` / `Ctrl K`)**: command palette searching pages, practice modes, built-in and
+  imported pieces, lessons and glossary terms, with recent jump history.
+- **Instrument status chip**: live MIDI/keyboard status, last-played note flash, sound output and
+  retry control in the sidebar/topbar beside the metronome chip.
+- **Guided Today & continuous assignment flows**: return links and next-step flow bars carry you
+  through Today's plan and assignment checklists (`?assignment=<id>`), with query deep links and
+  double-click level/progression launch.
+- **Score, library & scales UX**: interactive score bar picker, quick toggles and `Space`
+  transport on pieces; library search and fits-keyboard filters; searchable glossary with group
+  pills; scales circle-of-fifths/variant steppers, `[`/`]` shortcuts and progress filter.
+- **Free Play desk & Escape to stop**: Play gains a live grand staff and scratch phrase recorder;
+  `Escape` stops active sessions consistently across pages.
+- **Short-landscape mobile layouts (#31, #35, #36)**: compact landscape Read, Ear, Harmony and
+  Theory layouts keep notation and piano legible on phones while preserving desktop laptop layouts.
+- **Keeptime companion recommendation**: quiet recommendation for Keeptime: Metronome on Home,
+  Metronome and READMEs with official localised App Store badges and product page link.
+
 ### A glossary
 
 - **Sixty-three words of theory, each in a few lines with an example to hear**, in four groups:
-  intervals (every one from the minor second to the octave, quality, inversion, consonance);
-  keys (key signatures, the order of sharps and flats, a circle of fifths to play with, relative
-  and parallel keys, scale degrees, transposition, modulation); finding your way in a score
-  (repeats, first and second endings, D.C., D.S., Fine, coda, 8va, with the order the bars are
-  played in); and tempo and expression (the metronome's nine tempo marks on one scale, rit.,
-  accel., a tempo, rubato, the fermata, dynamics, legato and staccato, and the small words such
-  as molto and poco). In English, Simplified and Taiwan's Chinese, under Learn.
+  intervals, keys (with an interactive circle of fifths), finding your way in a score (repeats,
+  endings, D.C., D.S., Fine, coda, 8va), and tempo and expression. In English, Simplified Chinese
+  and Traditional Chinese, under Learn.
 - **Each term has a page of its own on the site** (`/learn/terms/perfect-fifth`, `/zh-cn/…`,
   `/zh-tw/…`) with `DefinedTerm` data, in the sitemap and in `llms.txt`.
 
 ### For readers that run no script
 
-- **`/` has the home page in its HTML**: the build writes the English home (the title, the lede,
-  the practices, the principles and the questions) into the app's `<noscript>`, with links to the
-  lessons, the pieces and the home pages in the other languages. A crawler that reads the page
-  as it comes (most language models' do) found one paragraph there before.
-- **`/llms.txt`**: the site in one plain file for a language model, written by the build beside
-  the sitemap and from the same list: what dacapo is, what there is to practise, the principles
-  and the questions, every lesson and piece with its page, and the other languages.
-- The site's pages say what the social card shows (`og:image:alt`), in their language.
+- **`/` has the home page in its HTML**: the build writes the English home into the app's
+  `<noscript>`, with links to the lessons, the glossary, the pieces and the home pages in the
+  other languages.
+- **`/llms.txt`**: the site in one plain file for language models, written by the build beside
+  the sitemap and from the same list.
 
-### A plainer look
+### Earlier Unreleased improvements
 
-- **The system's own fonts, white or piano black, and one red**: the serif headings, the cream
-  paper and the urtext blue are gone. Text is set in the system's sans in every language;
-  light is white and grey, dark is the black of a piano's case; the one accent is the red of
-  the felt over a piano's keys. Small labels are no longer spaced capitals, and answers no longer
-  rise into place.
-- In English on Linux the text is in the system's Latin face, where a Han font set the whole page
-  and drew the apostrophe a full em wide ("Türk’ s").
-- **Wrong answers are amber**, so red stays the brand's colour and is never a mistake.
-- **In the dark, music is on paper**: the flashcards, scores, lesson figures and the heatmap sit
-  on an ivory sheet in black ink.
-- The wordmark is the whole note beside the name in the same sans. Source Serif 4 and Source
-  Sans 3 are no longer shipped.
-- **A sidebar instead of the bar across the top**: every page is listed, under Practice and
-  Records, with Settings at the foot and the metronome chip below it; nothing hides in a More
-  menu. On a narrow screen a menu button opens the same list in a drawer. While a session runs
-  (a Read session, a scale being played, any piece's page) the navigation makes way, so the
-  music has the whole screen and the staff is drawn larger. The site's pages keep a plain bar.
-- **A newcomer's sidebar is three pages**: Today, Pieces and Progress, with the other eight under
-  "All practice", which opens in place and stays as it was left; a folded page that is open shows
-  in the list. Whoever said on the start page that they play already has every page listed, as
-  before, and whoever practised here before this change finds "All practice" open.
-- **What is chosen is in ink**: a segment, a level, a ticked box. Red is left for the button that
-  starts, and links are underlined in the colour of their text.
-- **Home is today and nothing else**: the day, the streak and what is left of the goal in one
-  line, the minutes as a readout, the plan as a list whose next step carries Start, and the
-  keyboard under it: **play any key to start the next step** (on a MIDI keyboard or the screen's). The contents (now the sidebar),
-  the principles and the questions (now on About) are gone from it.
-- **Home counts towards the daily goal**: the readout beside Today is the minutes played against
-  the daily goal, the one Progress judges the day by, where it was the plan's length (6/20 on Home
-  beside "Daily goal reached" on Progress); the line under the heading says when the goal is
-  reached.
-- **Setups ask less of the eye**: how a level is mastered is folded under one question
-  ("How is a level mastered?") instead of a paragraph under every list; the levels sit in a
-  framed list with their numbers in monospace; the small captions are no longer italic.
-- **Figures read like a display, not a poster**: on Progress and after every session the minutes,
-  streaks and scores are a row of monospace values with their names under them, without the big
-  serif numbers between rules. Where you are is a framed list.
-- **Plainer words** in all five languages: the first visit's lede, the practices' blurbs on the
-  site's home pages, the principles and the questions, each page's opening line and every
-  level's mastery rule are shorter and say one thing each; the rules no longer end on "Move on
-  whenever you like", and sentences no longer hang on dashes.
-- **The lessons' pictures lose their cream paper**: each etching is now one neutral ink on
-  transparent, so it sits on white, or in the dark on the ivory paper of the music
-  (`scripts/learn/ink.py`).
-- **The social card, the icons and the Apple app** follow: white and the felt red on the card, a
-  piano-black icon, white and piano black behind the Apple app's page, its accent the felt red.
-
-### Progress before the first practice
-
-- **The empty Progress page says what it will hold**: under the empty staff and the way in, its
-  four parts (Today, Where you are, Note by note, How you are doing), each with a line, set as
-  the home page's contents in a paler ink.
-- Small labels in Chinese and Japanese keep their full-width punctuation; only large headings
-  set it half-width.
-
-### Read: an answer you can feel
-
-- **The right key strikes the note**: the notehead swells once and settles, done before the next
-  card comes. **A wrong key nudges the sheet** aside and back, again for each other wrong key.
-  Nothing moves for a reader who asks for less motion.
-- **A new card is all there at once**: its note always was, as its time runs from the moment it
-  is painted; now the last answer's green or red wash no longer fades out over it either.
-
-### About: a preface before the licences
-
-- **About says what dacapo is for and how it is made**, as a printed edition's preface: why
-  reading comes first, how it is made (real notation, a printed page, measured then explained,
-  checked note by note), what it leaves out on purpose, thanks, and how to take part. The
-  licences and sources follow, as they were, under a heading of their own. In all five languages.
-
-### The library's incipits, and a quieter page
-
-- **Each built-in piece shows its first bars** in the library, beside its title, as a catalogue
-  prints an incipit: two bars, three after an upbeat, all at one staff size, in the page's ink in
-  either theme. Engraved in advance, so the Pieces page still does not load the engraver; 31
-  files, 155 kB gzipped, stored offline with the lessons' pictures ([docs/PIECES.md](docs/PIECES.md),
-  "Incipits").
-- **The header holds the practices only**, the same on every page: Metronome, Assignments and
-  Settings are in More, and the button to star the project on GitHub is gone (the footer's
-  Source code link stays).
-- **Chinese and Japanese punctuation is set as a typesetter sets it**: a full-width mark gives up
-  its empty half beside another, and large headings use half-width marks ("看谱，找键。" reads as
-  one line).
-- **Read's choices** sit side by side in their two groups, each under a caption, instead of
-  wrapping onto a second row; a level not practised yet no longer says so on every row (a
-  screen reader still hears it); and a newcomer's Next for you, which was the library's first
-  row, is not shown twice.
-- The metronome chip and a few small buttons take the square corners of the rest of the app.
-- The README is shorter, with every practice described in [docs/FEATURES.md](docs/FEATURES.md).
-
-### A lighter start
-
-What a browser downloads before the first page shows, on the built site. Sizes are the scripts
-and the stylesheet, with their size gzipped in brackets; the first paint is Chrome's
-first-contentful-paint on a slow connection (1.6 Mbps, 150 ms latency, the processor slowed
-four times, nothing cached), the median of five loads.
-
-- **A reader of Chinese, Japanese or Korean no longer downloads English too.** English was part
-  of the app's script, "as the fallback", so every other language loaded it and then its own.
-  It is now a file of its own, loaded like the others, when it is the language in use or when
-  another language's dictionary cannot be loaded. In Simplified Chinese: 1139 kB (344 kB) in 23
-  files before, 964 kB (296 kB) in 23 now; the first paint at 2.25 s, from 2.70 s. No language
-  is shown in another first, as before.
-- **English starts as it did**: 962 kB (290 kB), in 23 files where it was 22; the first paint
-  at 2.22 s, where it was 2.21 s. The page asks for the reader's dictionary together with the
-  app's script, from a few lines in its head that decide the language as the app will (the
-  choice kept, else `?lang=`, else the browser's language). Loaded only once the app's script
-  ran, as the other languages were until now, English's first paint was 0.2 s later than in
-  0.2.0 (2.42 s); loaded with it, every language's is 0.2 s earlier than that.
-- **Without a network** the app opens as before. The English dictionary is stored with the app
-  when the offline worker is installed, the reader's own at the first visit, and a language
-  whose dictionary is missing opens in English ([docs/OFFLINE.md](docs/OFFLINE.md)).
-- **Two things the start did not need** now come with the pages that do: the reading of
-  MusicXML with its unzipping (27 kB; the start used one small function of it) and what the
-  library says of each piece (19 kB; the home page only counts the pieces). With them out, the
-  start is 916 kB (275 kB) in English and 918 kB (281 kB) in Simplified Chinese, and the first
-  paint at 2.12 s and 2.15 s: 0.09 s and 0.55 s earlier than in 0.2.0.
+- **Progress before the first practice**: empty Progress explains its four sections; Read answer
+  motion swells right notes and nudges wrong answers (respecting `prefers-reduced-motion`);
+  About opens with a preface before third-party licences; built-in pieces show engraved incipits
+  in the library; CJK punctuation trimming and Linux Latin-first English fallback; on-demand
+  English dictionary and deferred MusicXML/library startup loading
+  ([docs/OFFLINE.md](docs/OFFLINE.md), [docs/TRANSLATING.md](docs/TRANSLATING.md)).
 
 ## 0.2.0 — 2026-10-02
 

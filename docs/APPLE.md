@@ -1,7 +1,10 @@
 # dacapo — Apple apps (iPhone, iPad, Mac)
 
-Status: A1 (the app) is built in [`apple/`](../apple/README.md); A2 (store) is next. The web app
-stays the primary codebase; the Apple apps wrap it.
+Status: A1 (the app) is built in [`apple/`](../apple/README.md); A2 (store) is in progress —
+TestFlight `0.2.0 (1)`–`(3)` builds are underway (`co.rubycat.dacapo`, Ruby iOS app icon,
+deferred WebKit startup until UIKit is running), while the macOS app icon, App Store
+metadata/screenshots and final submission remain. The web app stays the primary codebase; the
+Apple apps wrap it.
 
 ## Approach
 
@@ -29,8 +32,10 @@ in a **WKWebView**, with a small native layer:
   re-linking mechanism provided Verovio is credited in the App Store metadata and in the app's
   About screen, and any modifications are published under the LGPL. We credit it in both places
   and do not modify it.
-- Everything else is compatible: our code (MIT), Bravura and Source fonts (OFL), VexFlow (MIT),
-  PDMX-derived pieces (CC BY 4.0, attributed). The in-app licences screen lists them.
+- Everything else is compatible: our code (MIT), Fraunces, DM Sans, Bravura and dacapo
+  Accidentals fonts (SIL OFL 1.1), VexFlow and Anatomy (MIT), Salamander Grand Piano
+  (CC BY 3.0), Ruby's purr (public domain), and PDMX-derived pieces (CC BY 4.0, attributed). The
+  in-app licences screen lists them all.
 
 ## Distribution
 

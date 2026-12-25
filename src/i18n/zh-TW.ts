@@ -22,6 +22,7 @@ export const zhTW: Dictionary = {
   'nav.all': '全部練習',
   'nav.menu': '選單',
   'nav.close': '關閉選單',
+  'nav.skip': '跳至主要內容',
 
   'home.eyebrow': '用 MIDI 鍵盤練鋼琴',
   'home.lede': '跟著五線譜練鋼琴。用 MIDI 鍵盤或電腦鍵盤彈奏，每彈一個音，立刻就能看到回饋。',

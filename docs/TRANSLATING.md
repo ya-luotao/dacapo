@@ -28,9 +28,11 @@ translation, rewrite it.
   itself. The pages a search engine reads ([SITE.md](SITE.md)) are drawn at build time with every
   dictionary at hand, and are not part of this.
 - Components read strings with `useT()`; nothing user-facing is hard-coded.
-- The lessons are the one text that is not in the dictionaries: each is written whole, in English,
-  Simplified Chinese and Traditional Chinese ([LEARN.md](LEARN.md), "Languages"). The other
-  languages read the English.
+- The lessons and the glossary are the two long-form texts outside the main dictionaries: each is
+  written whole in English, Simplified Chinese and Traditional Chinese (`src/ui/learn/lessons/`,
+  `src/ui/learn/terms/`, `src/learn/lessons.ts`, `src/learn/terms.ts`; see
+  [LEARN.md](LEARN.md), "Languages", and [GLOSSARY.md](GLOSSARY.md)). Japanese and Korean read
+  the English lessons and glossary for now.
 
 `pnpm test` checks every dictionary: same keys in the same order, the same placeholders for every
 key, no empty strings, every built-in piece named in every language, 「」 quotes in ja and zh-TW,
@@ -143,16 +145,19 @@ in each, and the zh-TW texts have 「」 quotes and no Simplified-only character
    its dictionary early; `dictionaryPreload.test.ts` fails while the two disagree.
 3. In `src/i18n/i18n.test.ts`: add the dictionary to `DICTIONARIES`, the loader to `failing()`,
    the endonym to the names test, and the detection cases.
-4. In `src/ui/styles.css`: if the language needs its own fonts, add a `:root:lang(xx)` block with
-   `--font-serif` and `--font-sans` (system fonts only; no web fonts are downloaded). Scripts
-   without Latin case and letter-spacing conventions (Chinese, Japanese, Korean) also join the
-   `:is(:lang(zh), :lang(ja), :lang(ko))` rules.
+4. In `src/ui/styles/tokens.css`: if the language needs its own system fallback fonts, add a
+   `:root:lang(xx)` block setting `--font-sans` (Latin variable fonts Fraunces, DM Sans and
+   `dacapo Accidentals` are bundled locally in `src/ui/fonts/`; nothing is downloaded from a CDN,
+   and CJK scripts rely on system fonts). Scripts without Latin case and letter-spacing
+   conventions (Chinese, Japanese, Korean) also join the `:is(:lang(zh), :lang(ja), :lang(ko))`
+   typography rules in `src/ui/styles/base.css`.
 5. Check the Read session, Pieces practice, Progress and Settings at 1280 × 800 and at 375 px in
    both themes.
 6. The site's pages ([SITE.md](SITE.md)) follow `LOCALES`: the language gets a home page and the
    pieces' pages under its code in lower case (`/xx/`). Add its dictionary to `src/site/words.ts`
    and its Open Graph name to `src/site/document.ts` (both are compile errors until then), its
-   home page to the alternates in `index.html`, its folder to the files
+   home page to the alternates in `index.html`, its static HTML cache rule to `public/_headers`,
+   its App Store badge to `public/badges/app-store-<locale>.svg`, its folder to the files
    `apple/scripts/embed-web.sh` leaves out, and its code to the names nobody can take
    (`RESERVED_USERNAMES` in `src/core/profile.ts`, and the service's list) when it is three
    characters or more; `src/site/pages.test.ts` fails until these are done. Its strings include
@@ -243,14 +248,10 @@ Chinese and Latin letters, digits and placeholders (`第 {n} 张`, `MIDI 键盘`
 | blues scale / major, minor pentatonic / Dorian                 | 布鲁斯音阶 / 大调、小调五声音阶 / 多利亚调式    |
 | call and response / feel: straight, swing                      | 呼应 / 律动：平均八分、摇摆八分                 |
 | blues shuffle / modal vamp / take (played back)                | 布鲁斯 Shuffle / 调式循环 / 录音（回放）        |
-| ---------------------------------------------                  | ----------------------------------------        |
-| ---------------------------------------------                  | ----------------------------------------        |
 | technique / five-finger pattern / Hanon No. 3                  | 技巧练习 / 五指练习 / 哈农第 3 首               |
 | block chords / broken chords (the exercises)                   | 柱式和弦 / 分解和弦                             |
 | chord spread / top note (its balance)                          | 和弦错开 / 最高音                               |
 | group (of a pattern) / note 4 of each group                    | 组 / 每组的第 4 个音                            |
-| -------------------------------------------------------------- | ----------------------------------------        |
-| -------------------------------------------------------------- | ----------------------------------------        |
 | repeated notes / trill / double notes, thirds                  | 同音反复 / 颤音 / 双音、三度双音                |
 | octaves / scale in octaves / diminished, dominant 7th arpeggio | 八度 / 八度音阶 / 减七、属七和弦琶音            |
 | rate (of a trill) / key up (between repeats)                   | 频率 / 抬键时间                                 |
@@ -374,14 +375,10 @@ props and the order as they are in the zh-CN file.
 | blues scale / major, minor pentatonic / Dorian                 | 藍調音階 / 大調、小調五聲音階 / 多利亞調式 | 布鲁斯音阶                      |
 | call and response / feel: straight, swing                      | 呼應 / 律動：平均八分、搖擺八分            | 呼应                            |
 | blues shuffle / modal vamp / take (played back)                | 藍調 Shuffle / 調式循環 / 錄音（回放）     | 布鲁斯 Shuffle                  |
-| ---------------------------------------------                  | ------------------------------------       | --------------------------      |
-| ---------------------------------------------                  | ------------------------------------       | --------------------------      |
 | technique / five-finger pattern / Hanon No. 3                  | 技巧練習 / 五指練習 / 哈農第 3 首          | 技巧练习 / 五指练习             |
 | block chords / broken chords (the exercises)                   | 柱式和弦 / 分解和弦                        |                                 |
 | chord spread / top note (its balance)                          | 和弦錯開 / 最高音                          | 和弦错开                        |
 | group (of a pattern) / note 4 of each group                    | 組 / 每組的第 4 個音                       | 每组的第 4 个音                 |
-| -------------------------------------------------------------- | ------------------------------------       | --------------------------      |
-| -------------------------------------------------------------- | ------------------------------------       | --------------------------      |
 | repeated notes / trill / double notes, thirds                  | 同音反覆 / 顫音 / 雙音、三度雙音           | 同音反复 / 颤音 / 三度双音      |
 | octaves / scale in octaves / diminished, dominant 7th arpeggio | 八度 / 八度音階 / 減七、屬七和弦琶音       | 八度音阶                        |
 | rate (of a trill) / key up (between repeats)                   | 頻率 / 抬鍵時間                            | 频率 / 抬键时间                 |
@@ -519,14 +516,10 @@ verb phrases for labels and buttons (設定, 開始, もう一度, 補正する)
 | blues scale / major, minor pentatonic / Dorian                 | ブルース・スケール / メジャー・マイナー・ペンタトニック / ドリアン |
 | call and response / feel: straight, swing                      | コール・アンド・レスポンス / フィール：ストレート、スウィング      |
 | blues shuffle / modal vamp / take (played back)                | ブルース・シャッフル / モーダル・ヴァンプ / テイク                 |
-| ---------------------------------------------                  | ------------------------------------------------                   |
-| ---------------------------------------------                  | ------------------------------------------------                   |
 | technique / five-finger pattern / Hanon No. 3                  | テクニック / 5指の練習 / ハノン第3番                               |
 | block chords / broken chords (the exercises)                   | 和音 / 分散和音                                                    |
 | chord spread / top note (its balance)                          | 和音のずれ / いちばん上の音                                        |
 | group (of a pattern) / note 4 of each group                    | グループ / 各グループの4音目                                       |
-| -------------------------------------------------------------- | ------------------------------------------------------------       |
-| -------------------------------------------------------------- | ------------------------------------------------------------       |
 | repeated notes / trill / double notes, thirds                  | 同音連打 / トリル / 重音、3度の重音                                |
 | octaves / scale in octaves / diminished, dominant 7th arpeggio | オクターブ / オクターブの音階 / 減七・属七の和音のアルペジオ       |
 | rate (of a trill) / key up (between repeats)                   | 速さ / 鍵盤が上がっている時間                                      |
@@ -641,14 +634,10 @@ are nouns or short forms (설정, 시작, 다시 하기, 끔/켬). Korean runs l
 | blues scale / major, minor pentatonic / Dorian                 | 블루스 스케일 / 메이저·마이너 펜타토닉 / 도리안                      |
 | call and response / feel: straight, swing                      | 콜 앤드 리스폰스 / 필: 스트레이트, 스윙                              |
 | blues shuffle / modal vamp / take (played back)                | 블루스 셔플 / 모달 뱀프 / 테이크                                     |
-| ---------------------------------------------                  | -------------------------------------------------------------------- |
-| ---------------------------------------------                  | -------------------------------------------------------------------- |
 | technique / five-finger pattern / Hanon No. 3                  | 테크닉 / 5손가락 연습 / 하농 3번                                     |
 | block chords / broken chords (the exercises)                   | 동시 화음 / 펼친 화음                                                |
 | chord spread / top note (its balance)                          | 화음 어긋남 / 맨 위 음                                               |
 | group (of a pattern) / note 4 of each group                    | 묶음 / 각 묶음의 4번째 음                                            |
-| -------------------------------------------------------------- | -------------------------------------------------------------------- |
-| -------------------------------------------------------------- | -------------------------------------------------------------------- |
 | repeated notes / trill / double notes, thirds                  | 동음 반복 / 트릴 / 겹음, 3도 겹음                                    |
 | octaves / scale in octaves / diminished, dominant 7th arpeggio | 옥타브 / 옥타브 음계 / 감7·딸림7화음 아르페지오                      |
 | rate (of a trill) / key up (between repeats)                   | 빠르기 / 건반이 올라온 시간                                          |
@@ -679,29 +668,39 @@ settled name for the mark, the gloss starts with it (zh: 行板, 快板 …), th
 Each piece's title, composer and one-sentence note are in every dictionary
 (`library.<id>.title`, `.composer`, `.note`), under the name learners know it by:
 
-| Piece                             | zh-CN                | zh-TW                | ja                                         | ko                     |
-| --------------------------------- | -------------------- | -------------------- | ------------------------------------------ | ---------------------- |
-| Ode to Joy                        | 欢乐颂               | 快樂頌               | 歓喜の歌                                   | 환희의 송가            |
-| Minuet in G major                 | G 大调小步舞曲       | G 大調小步舞曲       | メヌエット ト長調                          | 미뉴에트 G장조         |
-| Arabesque, Op. 100 No. 2          | 阿拉伯风格曲         | 阿拉貝斯克           | アラベスク                                 | 아라베스크             |
-| Soldiers' March, Op. 68 No. 2     | 士兵进行曲           | 士兵進行曲           | 兵士の行進                                 | 병사의 행진            |
-| Für Elise                         | 致爱丽丝             | 給愛麗絲             | エリーゼのために                           | 엘리제를 위하여        |
-| Prelude in C major, BWV 846       | C 大调前奏曲         | C 大調前奏曲         | 前奏曲 ハ長調                              | 전주곡 C장조           |
-| Minuet in G minor                 | G 小调小步舞曲       | G 小調小步舞曲       | メヌエット ト短調                          | 미뉴에트 G단조         |
-| Musette in D major                | D 大调风笛舞曲       | D 大調風笛舞曲       | ミュゼット ニ長調                          | 뮈제트 D장조           |
-| La Candeur, Op. 100 No. 1         | 纯洁                 | 純潔                 | 素直な心                                   | 순수 (La Candeur)      |
-| Old French Song, Op. 39 No. 16    | 古老的法国歌曲       | 古老的法國歌曲       | 古いフランスの歌                           | 옛 프랑스 노래         |
-| Morning Prayer, Op. 39 No. 1      | 晨祷                 | 晨禱                 | 朝の祈り                                   | 아침 기도              |
-| Prelude in C minor, Op. 28 No. 20 | C 小调前奏曲         | C 小調前奏曲         | 前奏曲 ハ短調                              | 전주곡 C단조           |
-| Gymnopédie No. 1                  | 裸体歌舞第 1 号      | 裸體歌舞第 1 號      | ジムノペディ第1番                          | 짐노페디 제1번         |
-| Twinkle, Twinkle, Little Star     | 小星星               | 小星星               | きらきら星                                 | 반짝반짝 작은 별       |
-| Frère Jacques                     | 两只老虎（雅克兄弟） | 兩隻老虎（雅克兄弟） | フレール・ジャック                         | 프레르 자크            |
-| Row, Row, Row Your Boat           | 划船曲               | 划船曲               | こげこげボート                             | 노를 저어라            |
-| Amazing Grace                     | 奇异恩典             | 奇異恩典             | アメイジング・グレイス                     | 어메이징 그레이스      |
-| Jingle Bells                      | 铃儿响叮当           | 鈴兒響叮噹           | ジングル・ベル                             | 징글벨                 |
-| Oh! Susanna                       | 噢！苏珊娜           | 噢！蘇珊娜           | おお、スザンナ                             | 오! 수재너             |
-| Auld Lang Syne                    | 友谊地久天长         | 友誼萬歲             | オールド・ラング・サイン（蛍の光）         | 올드 랭 사인           |
-| Swing Low, Sweet Chariot          | 轻摇，可爱的马车     | 輕搖，可愛的馬車     | スウィング・ロウ、スウィート・チャリオット | 스윙 로, 스위트 채리엇 |
+| Piece                                 | zh-CN                           | zh-TW                        | ja                                         | ko                               |
+| ------------------------------------- | ------------------------------- | ---------------------------- | ------------------------------------------ | -------------------------------- |
+| Every Beginning Is Hard               | 万事开头难                      | 萬事起頭難                   | はじめは何でもむずかしい                   | 모든 시작은 어렵다               |
+| Ode to Joy                            | 欢乐颂                          | 快樂頌                       | 歓喜の歌                                   | 환희의 송가                      |
+| Five-Finger Exercise, Op. 599 No. 11  | 五指练习，作品 599 第 11 首     | 五指練習，作品 599 之 11     | 5指の練習（Op.599-11）                     | 다섯 손가락 연습, Op. 599 No. 11 |
+| The Lively Boy                        | 活泼的男孩                      | 活潑的男孩                   | 元気な少年                                 | 명랑한 소년                      |
+| Child’s Song, Op. 101 No. 24          | 儿歌，作品 101 第 24 首         | 兒歌，作品 101 之 24         | 子供の歌（バイエル Op.101-24）             | 어린이의 노래, Op. 101 No. 24    |
+| Carefree Hans                         | 无忧无虑的汉斯                  | 無憂無慮的漢斯               | 気楽なハンス                               | 걱정 없는 한스                   |
+| I Am So Weak and Ill                  | 我如此虚弱多病                  | 我如此虛弱多病               | わたしは弱り、病んでいる                   | 나는 이토록 지치고 아프네        |
+| To Be Sung at the Cradle              | 摇篮边的歌                      | 搖籃邊的歌                   | ゆりかごのそばで歌う                       | 요람 곁에서 부르는 노래          |
+| Evening Song, Op. 101 No. 58          | 晚歌，作品 101 第 58 首         | 晚歌，作品 101 之 58         | 夕べの歌（バイエル Op.101-58）             | 저녁 노래, Op. 101 No. 58        |
+| Allegretto in C major, Op. 101 No. 66 | C 大调小快板，作品 101 第 66 首 | C 大調小快板，作品 101 之 66 | アレグレット ハ長調（バイエル Op.101-66）  | 알레그레토 C장조, Op. 101 No. 66 |
+| Melody, Op. 68 No. 1                  | 旋律，作品 68 第 1 首           | 旋律，作品 68 之 1           | メロディー（Op.68-1）                      | 멜로디, Op. 68 No. 1             |
+| Minuet in G major                     | G 大调小步舞曲                  | G 大調小步舞曲               | メヌエット ト長調                          | 미뉴에트 G장조                   |
+| Arabesque, Op. 100 No. 2              | 阿拉伯风格曲                    | 阿拉貝斯克                   | アラベスク                                 | 아라베스크                       |
+| Soldiers' March, Op. 68 No. 2         | 士兵进行曲                      | 士兵進行曲                   | 兵士の行進                                 | 병사의 행진                      |
+| Für Elise                             | 致爱丽丝                        | 給愛麗絲                     | エリーゼのために                           | 엘리제를 위하여                  |
+| Prelude in C major, BWV 846           | C 大调前奏曲                    | C 大調前奏曲                 | 前奏曲 ハ長調                              | 전주곡 C장조                     |
+| Minuet in G minor                     | G 小调小步舞曲                  | G 小調小步舞曲               | メヌエット ト短調                          | 미뉴에트 G단조                   |
+| Musette in D major                    | D 大调风笛舞曲                  | D 大調風笛舞曲               | ミュゼット ニ長調                          | 뮈제트 D장조                     |
+| La Candeur, Op. 100 No. 1             | 纯洁                            | 純潔                         | 素直な心                                   | 순수 (La Candeur)                |
+| Old French Song, Op. 39 No. 16        | 古老的法国歌曲                  | 古老的法國歌曲               | 古いフランスの歌                           | 옛 프랑스 노래                   |
+| Morning Prayer, Op. 39 No. 1          | 晨祷                            | 晨禱                         | 朝の祈り                                   | 아침 기도                        |
+| Prelude in C minor, Op. 28 No. 20     | C 小调前奏曲                    | C 小調前奏曲                 | 前奏曲 ハ短調                              | 전주곡 C단조                     |
+| Gymnopédie No. 1                      | 裸体歌舞第 1 号                 | 裸體歌舞第 1 號              | ジムノペディ第1番                          | 짐노페디 제1번                   |
+| Twinkle, Twinkle, Little Star         | 小星星                          | 小星星                       | きらきら星                                 | 반짝반짝 작은 별                 |
+| Frère Jacques                         | 两只老虎（雅克兄弟）            | 兩隻老虎（雅克兄弟）         | フレール・ジャック                         | 프레르 자크                      |
+| Row, Row, Row Your Boat               | 划船曲                          | 划船曲                       | こげこげボート                             | 노를 저어라                      |
+| Amazing Grace                         | 奇异恩典                        | 奇異恩典                     | アメイジング・グレイス                     | 어메이징 그레이스                |
+| Jingle Bells                          | 铃儿响叮当                      | 鈴兒響叮噹                   | ジングル・ベル                             | 징글벨                           |
+| Oh! Susanna                           | 噢！苏珊娜                      | 噢！蘇珊娜                   | おお、スザンナ                             | 오! 수재너                       |
+| Auld Lang Syne                        | 友谊地久天长                    | 友誼萬歲                     | オールド・ラング・サイン（蛍の光）         | 올드 랭 사인                     |
+| Swing Low, Sweet Chariot              | 轻摇，可爱的马车                | 輕搖，可愛的馬車             | スウィング・ロウ、スウィート・チャリオット | 스윙 로, 스위트 채리엇           |
 
 The source and licence lines of a built-in piece stay in English: they are provenance, not UI.
 

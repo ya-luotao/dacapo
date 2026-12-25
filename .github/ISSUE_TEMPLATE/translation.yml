@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you — native speakers make the translations good. [docs/TRANSLATING.md](https://github.com/ya-luotao/dacapo/blob/main/docs/TRANSLATING.md) has each language's glossary and rules (note names, for example, stay letter names C D E in every language). You may quote the strings in their own language; please write the rest in English.
+        Thank you — native speakers make the translations good. [docs/TRANSLATING.md](https://github.com/ya-luotao/dacapo/blob/main/docs/TRANSLATING.md) has each language's glossary and rules (for example, note names default to letter names C D E and support fixed-do Do Re Mi via note placeholders such as `{C4}` and `{C}`). You may quote the strings in their own language; please write the rest in English.
   - type: dropdown
     id: language
     attributes:

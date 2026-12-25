@@ -22,6 +22,7 @@ export const ja: Dictionary = {
   'nav.all': 'すべての練習',
   'nav.menu': 'メニュー',
   'nav.close': 'メニューを閉じる',
+  'nav.skip': 'メインコンテンツへ移動',
 
   'home.eyebrow': 'MIDIキーボードでピアノ練習',
   'home.lede':

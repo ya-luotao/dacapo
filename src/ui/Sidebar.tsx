@@ -207,7 +207,9 @@ function Navigation({ onOpenJump }: { onOpenJump?: () => void }) {
           type="button"
           className="topbar-menu"
           aria-haspopup="dialog"
-          onClick={() => drawer.current?.showModal()}
+          onClick={() => {
+            if (drawer.current && !drawer.current.open) drawer.current.showModal();
+          }}
         >
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <path d="M3 5.5h14M3 10h14M3 14.5h14" />
