@@ -39,6 +39,7 @@ export function DeviationChart({
   const frame = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<{ note: RunNote; x: number } | null>(null);
   const notes = summary.timeline;
+  const bandMs = summary.inTimeMs ?? IN_TIME_MS;
   const span = Math.max(1, notes.at(-1)?.time ?? 1);
   const x = (time: number) => LEFT + (time / span) * (WIDTH - LEFT - RIGHT);
   const points = useMemo(
@@ -77,9 +78,9 @@ export function DeviationChart({
           <rect
             className="deviation-band"
             x={LEFT}
-            y={y(IN_TIME_MS)}
+            y={y(bandMs)}
             width={WIDTH - LEFT - RIGHT}
-            height={y(-IN_TIME_MS) - y(IN_TIME_MS)}
+            height={y(-bandMs) - y(bandMs)}
           />
           {TICKS.map((ms) => (
             <g key={ms} className={ms === 0 ? 'deviation-zero' : 'deviation-grid'}>
@@ -144,7 +145,7 @@ export function DeviationChart({
         )}
       </div>
       <p id={`${id}-desc`} className="help">
-        {t('pieces.rhythm.chart.desc', { ms: IN_TIME_MS })}
+        {t('pieces.rhythm.chart.desc', { ms: bandMs })}
       </p>
       <details className="history-details">
         <summary>{t('pieces.rhythm.table')}</summary>

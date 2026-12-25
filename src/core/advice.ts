@@ -6,6 +6,15 @@
 // (the rule, the values its sentence takes, the action as data) or null out; the UI turns it into
 // words and a button.
 
+import {
+  articulationToLookAt,
+  dynamicsToLookAt,
+  pedalToLookAt,
+  type ArticulationProblem,
+  type ExpressionAnalysis,
+} from './expression.ts';
+import { IMPROV_TEMPOS } from './improv.ts';
+import type { ImprovFigures, ImprovReading } from './improvFigures.ts';
 import { MEMORY_STAGES, promptsByBar, type MemoryStage } from './memory.ts';
 import {
   evenBars,
@@ -91,7 +100,39 @@ export type PieceAdvice =
       action: Extract<AdviceAction, { kind: 'tempo' }>;
     }
   /** Clean and in time at the score's tempo (or beyond): nothing further is advised. */
-  | { rule: 'scoreTempo'; tempo: number; action: null };
+  | { rule: 'scoreTempo'; tempo: number; action: null }
+  /** Calibrated device: sustain pedal marks had blurs, gaps, or were missed. */
+  | {
+      rule: 'expressionPedal';
+      issue: 'blur' | 'gap' | 'missed';
+      count: number;
+      total: number;
+      action: Loop;
+    }
+  /** Calibrated device: marked dynamics, hairpins, or accents did not come through. */
+  | {
+      rule: 'expressionDynamics';
+      off: number;
+      total: number;
+      action: Loop;
+    }
+  /** Calibrated device: melody was covered by or equal to the accompaniment. */
+  | {
+      rule: 'expressionBalance';
+      balanced: number;
+      groups: number;
+      measure: number;
+      action: Loop;
+    }
+  /** Calibrated device: articulation (legato/staccato/tenuto/plain) fell below 80%. */
+  | {
+      rule: 'expressionArticulation';
+      right: number;
+      judged: number;
+      slip: ArticulationProblem;
+      measure: number;
+      action: Loop;
+    };
 
 /** "Notes went missing" takes the tempo down two rungs, "not in time" one. */
 export const MISSED_STEP = 2 * LADDER_STEP;
@@ -106,6 +147,124 @@ export interface WaitStep {
   prompts?: number;
   /** The hand that plays the step when only one does: its wrong notes are that hand's. */
   hand?: Hand | null;
+}
+
+/** Expression subset needed by piece advice rules. */
+export type ExpressionForAdvice = Pick<ExpressionAnalysis, 'dynamics' | 'articulation' | 'pedal'>;
+
+/** Minimum judged items before balance or articulation advice fires. */
+export const EXPRESSION_MIN_JUDGED = 4;
+
+/**
+ * Deterministic expression advice for a calibrated device (docs/ADVICE.md): pedal changes,
+ * dynamic markings, melody balance, then articulation — each naming its figure and looping the
+ * worst bar(s). Always returns null when the device is not calibrated (never guesses).
+ */
+export function expressionAdvice(
+  expression: ExpressionForAdvice | null | undefined,
+  calibration: { touchCalibrated?: boolean; pedalCalibrated?: boolean },
+): PieceAdvice | null {
+  if (!calibration.touchCalibrated || !expression) return null;
+
+  // 1. Pedal changes (only when sustain pedal polarity was also calibrated).
+  if (
+    calibration.pedalCalibrated &&
+    expression.pedal.used &&
+    expression.pedal.judgements.length > 0
+  ) {
+    const off = expression.pedal.judgements.filter((j) => j.verdict !== 'clean');
+    const worst = pedalToLookAt(expression.pedal)[0];
+    if (off.length > 0 && worst) {
+      const sustainProblems = worst.problems
+        .filter(
+          (p): p is { kind: 'sustain'; judgement: (typeof off)[number] } => p.kind === 'sustain',
+        )
+        .map((p) => p.judgement.verdict);
+      const issue: 'blur' | 'gap' | 'missed' = sustainProblems.includes('blur')
+        ? 'blur'
+        : sustainProblems.includes('gap')
+          ? 'gap'
+          : sustainProblems.includes('missed')
+            ? 'missed'
+            : off[0]!.verdict === 'blur'
+              ? 'blur'
+              : off[0]!.verdict === 'gap'
+                ? 'gap'
+                : 'missed';
+      return {
+        rule: 'expressionPedal',
+        issue,
+        count: off.length,
+        total: expression.pedal.judgements.length,
+        action: { kind: 'loop', from: worst.bars.from, to: worst.bars.to },
+      };
+    }
+  }
+
+  // 2. Dynamic contrast (levels, hairpins, accents).
+  if (expression.dynamics.velocityMeasured && expression.dynamics.judgements.length > 0) {
+    const off = expression.dynamics.judgements.filter((j) => j.verdict !== 'right');
+    if (off.length > 0) {
+      const lookAt = dynamicsToLookAt(expression.dynamics).find((place) =>
+        place.problems.some((p) => p.kind === 'marking'),
+      );
+      const bars = lookAt?.bars ?? off[0]!.bars;
+      return {
+        rule: 'expressionDynamics',
+        off: off.length,
+        total: expression.dynamics.judgements.length,
+        action: { kind: 'loop', from: bars.from, to: bars.to },
+      };
+    }
+  }
+
+  // 3. Melody vs accompaniment balance.
+  const { balance } = expression.dynamics;
+  if (
+    expression.dynamics.velocityMeasured &&
+    balance &&
+    balance.groups >= EXPRESSION_MIN_JUDGED &&
+    balance.balanced < IN_TIME_SHARE * balance.groups
+  ) {
+    const under = balance.bars
+      .filter((b) => b.verdict === 'under')
+      .sort((a, b) => a.margin - b.margin || a.measure - b.measure)[0];
+    const equal = balance.bars
+      .filter((b) => b.verdict === 'equal')
+      .sort((a, b) => a.margin - b.margin || a.measure - b.measure)[0];
+    const worstBar = under ?? equal;
+    if (worstBar) {
+      return {
+        rule: 'expressionBalance',
+        balanced: balance.balanced,
+        groups: balance.groups,
+        measure: worstBar.measure,
+        action: { kind: 'loop', from: worstBar.measure, to: worstBar.measure },
+      };
+    }
+  }
+
+  // 4. Articulation (legato, staccato, tenuto, plain cut short).
+  const { articulation } = expression;
+  if (
+    articulation.judged >= EXPRESSION_MIN_JUDGED &&
+    articulation.right < IN_TIME_SHARE * articulation.judged
+  ) {
+    const worst = articulationToLookAt(articulation)[0];
+    if (worst && worst.problems.length > 0) {
+      const top = [...worst.problems].sort((a, b) => b.count - a.count)[0]!;
+      return {
+        rule: 'expressionArticulation',
+        right: articulation.right,
+        judged: articulation.judged,
+        slip: top.verdict,
+        measure: worst.bars.from,
+        action: { kind: 'loop', from: worst.bars.from, to: worst.bars.to },
+      };
+    }
+  }
+
+  return null;
 }
 
 /** A run in wait or memory mode, for its advice. */
@@ -123,6 +282,10 @@ export interface WaitRun {
   whole: boolean;
   /** The ladder's next rung for its hands; null once the score's tempo is reached. */
   next: number | null;
+  /** Optional expression analysis of the run (used only when `touchCalibrated` is true). */
+  expression?: ExpressionForAdvice | null;
+  touchCalibrated?: boolean;
+  pedalCalibrated?: boolean;
 }
 
 /** The hand with more wrong notes, where the steps tell; the right otherwise. */
@@ -201,12 +364,24 @@ export function waitAdvice(run: WaitRun): PieceAdvice | null {
       };
   }
 
-  if (!run.whole || gradeFigures(wrong, run.notes, evenBars(steps)) !== 'better') return null;
+  if (!run.whole) {
+    return wrong * POOR_NOTES <= steps.length
+      ? expressionAdvice(run.expression, {
+          touchCalibrated: run.touchCalibrated,
+          pedalCalibrated: run.pedalCalibrated,
+        })
+      : null;
+  }
+  if (gradeFigures(wrong, run.notes, evenBars(steps)) !== 'better') return null;
   const stage =
     run.stage === null ? undefined : MEMORY_STAGES[MEMORY_STAGES.indexOf(run.stage) + 1];
   if (stage) return { rule: 'toStage', stage, action: { kind: 'stage', stage } };
-  if (run.next === null) return null;
-  return { rule: 'toRhythm', tempo: run.next, action: { kind: 'rhythm', tempo: run.next } };
+  if (run.next !== null)
+    return { rule: 'toRhythm', tempo: run.next, action: { kind: 'rhythm', tempo: run.next } };
+  return expressionAdvice(run.expression, {
+    touchCalibrated: run.touchCalibrated,
+    pedalCalibrated: run.pedalCalibrated,
+  });
 }
 
 /** A run in rhythm mode, for its advice. */
@@ -224,6 +399,10 @@ export interface RhythmRun {
   whole: boolean;
   /** The ladder's next rung with this run counted; null once the score's tempo is reached. */
   next: number | null;
+  /** Optional expression analysis of the run (used only when `touchCalibrated` is true). */
+  expression?: ExpressionForAdvice | null;
+  touchCalibrated?: boolean;
+  pedalCalibrated?: boolean;
 }
 
 /**
@@ -286,11 +465,16 @@ export function rhythmAdvice(run: RhythmRun): PieceAdvice | null {
   if (summary.drift.length === 0 && tendency !== null && Math.abs(tendency) >= TENDENCY_MS)
     return { rule: 'tendency', ms: tendency, action: calibration(tendency, run.calibrated) };
 
-  if (!run.whole || gradeFigures(errors, notes, inTime >= IN_TIME_SHARE * notes) !== 'better')
-    return null;
-  if (run.next !== null)
+  const clean = gradeFigures(errors, notes, inTime >= IN_TIME_SHARE * notes) === 'better';
+  if (!clean) return null;
+  if (run.whole && run.next !== null)
     return { rule: 'nextTempo', tempo, action: { kind: 'tempo', tempo: run.next } };
-  return tempo >= SCORE_TEMPO ? { rule: 'scoreTempo', tempo, action: null } : null;
+  const expr = expressionAdvice(run.expression, {
+    touchCalibrated: run.touchCalibrated,
+    pedalCalibrated: run.pedalCalibrated,
+  });
+  if (expr) return expr;
+  return run.whole && tempo >= SCORE_TEMPO ? { rule: 'scoreTempo', tempo, action: null } : null;
 }
 
 /** What a run did to the piece's review, and in how many days it comes back. */
@@ -325,15 +509,23 @@ export function reviewLine(
  */
 export type ScaleFinding =
   | 'stopped'
-  /** A trill's and repeated notes' own sentences. */
+  /** A trill's and repeated notes' own sentences (specific variants unlock when touch-calibrated). */
   | 'trill'
+  | 'trillDrift'
+  | 'trillUneven'
+  | 'trillEven'
   | 'repeats'
+  | 'repeatsTight'
+  | 'repeatsOk'
   /** The clearest problem place: a crossing late or early, or a note of each group of a pattern. */
   | 'thumbUnder'
   | 'fingerOver'
   | 'pattern'
   /** How the chords were struck. */
   | 'chords'
+  | 'chordsBroken'
+  | 'chordsTogether'
+  | 'chordTopUnder'
   /** Against the click: on it, after it, before it, or too few notes in time to tell. */
   | 'onClick'
   | 'clickLate'
@@ -345,11 +537,16 @@ export type ScaleFinding =
   | 'together'
   /** How the keys were joined, and the pedal. */
   | 'connection'
+  | 'connectionGaps'
+  | 'connectionDetached'
+  | 'connectionLegato'
   | 'pedal'
   /** The tempo moved from the start of the run to its end. */
   | 'faster'
   | 'slower'
-  | 'loudness';
+  | 'loudness'
+  | 'loudnessAccents'
+  | 'loudnessEven';
 
 /** What a scale advice's button does. */
 export type ScaleAction =
@@ -378,6 +575,27 @@ export type ScaleAdvice =
   | { rule: 'eachHand'; action: Extract<ScaleAction, { kind: 'hands' }> }
   /** Before (−) or after (+) the click throughout, in ms: as rhythm mode's tendency. */
   | { rule: 'tendency'; ms: number; action: Extract<ScaleAction, { kind: 'calibrate' }> | null }
+  /** Calibrated trill: one finger lingers after a key. */
+  | { rule: 'trillUneven'; action: Click | null }
+  /** Calibrated trill: slowed down or hurried over the run. */
+  | { rule: 'trillDrift'; bpm: number | null; perBeat: number; action: Click | null }
+  /** Calibrated block chords: chords broke instead of landing together. */
+  | { rule: 'chordsBroken'; action: Click | null }
+  /** Calibrated block chords: the top note sat under the rest of the chord. */
+  | { rule: 'chordTopUnder'; action: Click | null }
+  /** Calibrated repeated notes: key barely rose before being struck again. */
+  | { rule: 'repeatsTight'; action: Click | null }
+  /** Calibrated scale: broken legato (gaps) or detached touch. */
+  | {
+      rule: 'connection';
+      kind: 'gaps' | 'detached';
+      action: Extract<ScaleAction, { kind: 'loop' }> | Click | null;
+    }
+  /** Calibrated scale: unintended accents stood out. */
+  | {
+      rule: 'loudnessAccents';
+      action: Extract<ScaleAction, { kind: 'loop' }> | Click | null;
+    }
   /** Even with the click: the next tempo. */
   | { rule: 'evenClick'; bpm: number; action: Click }
   /** Even at free tempo: next, with the click, at the run's tempo. */
@@ -392,7 +610,7 @@ export const EVEN_STEP_BPM = 8;
 export interface ScaleRun {
   /** The run could be measured (its quality is ok): not too many mistakes. */
   measured: boolean;
-  /** A trill, repeated notes or chords: their verdicts get no advice yet (provisional thresholds). */
+  /** A trill, repeated notes or chords: gated on `touchCalibrated` (provisional without calibration). */
   provisional: boolean;
   /** The verdict's findings, every one, in its order. */
   findings: readonly ScaleFinding[];
@@ -409,6 +627,11 @@ export interface ScaleRun {
   startTempo: number | null;
   /** The latency was calibrated in this browser. */
   calibrated: boolean;
+  /**
+   * The connected MIDI keyboard has completed touch calibration: unlocks trill, chord,
+   * repeated-note, scale loudness and legato advice. False/omitted keeps uncalibrated boundaries.
+   */
+  touchCalibrated?: boolean;
 }
 
 /** Beats a minute for `perSecond` notes a second, `perBeat` to the beat; null when not measured. */
@@ -429,16 +652,18 @@ function clickTempo(bpm: number | null): number | null {
  * whole verdict names a problem, the run was played to its end and, with the click, kept to it.
  */
 export function scaleAdvice(run: ScaleRun): ScaleAdvice | null {
-  if (run.provisional) return null;
+  const touchCalibrated = run.touchCalibrated === true;
+  if (run.provisional && !touchCalibrated) return null;
   const { click, perBeat } = run;
   // The run's tempo in beats a minute: the click's, or what its notes a second come to.
   const played = click ? click.bpm : beats(run.tempo, perBeat);
+  const slowerBpm =
+    played === null ? null : clickTempo(Math.min(CLICK_MAX_BPM, played * SLOWER_SHARE));
+  const slowerClick: Click | null = slowerBpm === null ? null : { kind: 'click', bpm: slowerBpm };
 
   if (!run.measured) {
     // A fifth under the run's tempo, no faster than the click goes; nothing under its slowest.
-    const slower =
-      played === null ? null : clickTempo(Math.min(CLICK_MAX_BPM, played * SLOWER_SHARE));
-    return { rule: 'slower', action: slower === null ? null : { kind: 'click', bpm: slower } };
+    return { rule: 'slower', action: slowerClick };
   }
 
   const advised = (finding: ScaleFinding): ScaleAdvice | null => {
@@ -465,12 +690,42 @@ export function scaleAdvice(run: ScaleRun): ScaleAdvice | null {
           ? null
           : { rule: 'tendency', ms, action: calibration(ms, run.calibrated) };
       }
+      case 'trillUneven':
+        return { rule: 'trillUneven', action: slowerClick };
+      case 'trillDrift': {
+        const bpm = click ? click.bpm : clickTempo(beats(run.startTempo, perBeat));
+        return {
+          rule: 'trillDrift',
+          bpm,
+          perBeat,
+          action: bpm === null ? slowerClick : { kind: 'click', bpm },
+        };
+      }
+      case 'chordsBroken':
+        return { rule: 'chordsBroken', action: slowerClick };
+      case 'chordTopUnder':
+        return { rule: 'chordTopUnder', action: slowerClick };
+      case 'repeatsTight':
+        return { rule: 'repeatsTight', action: slowerClick };
+      case 'connectionGaps':
+        return {
+          rule: 'connection',
+          kind: 'gaps',
+          action: run.place ? { kind: 'loop' } : slowerClick,
+        };
+      case 'connectionDetached':
+        return { rule: 'connection', kind: 'detached', action: slowerClick };
+      case 'loudnessAccents':
+        return {
+          rule: 'loudnessAccents',
+          action: run.place ? { kind: 'loop' } : slowerClick,
+        };
       default:
         return null;
     }
   };
   /** The findings the table has a row for: each names something to work on. */
-  const problem = (finding: ScaleFinding) =>
+  const baseProblem = (finding: ScaleFinding) =>
     finding === 'thumbUnder' ||
     finding === 'fingerOver' ||
     finding === 'pattern' ||
@@ -480,6 +735,17 @@ export function scaleAdvice(run: ScaleRun): ScaleAdvice | null {
     finding === 'apart' ||
     finding === 'clickLate' ||
     finding === 'clickEarly';
+  const calibratedProblem = (finding: ScaleFinding) =>
+    touchCalibrated &&
+    (finding === 'trillUneven' ||
+      finding === 'trillDrift' ||
+      finding === 'chordsBroken' ||
+      finding === 'chordTopUnder' ||
+      finding === 'repeatsTight' ||
+      finding === 'connectionGaps' ||
+      finding === 'connectionDetached' ||
+      finding === 'loudnessAccents');
+  const problem = (finding: ScaleFinding) => baseProblem(finding) || calibratedProblem(finding);
 
   const first = run.findings.slice(0, run.shown).find(problem);
   if (first) return advised(first);
@@ -519,7 +785,11 @@ export type CardAction =
   /** Another family, at the level it suggests: its page is opened on it. */
   | { kind: 'family'; family: LevelFamily; level: string }
   /** A short session of the items listed. */
-  | { kind: 'practise'; items: readonly string[]; length: number };
+  | { kind: 'practise'; items: readonly string[]; length: number }
+  /** Open latency calibration (Read Rhythm, Rhythm Dictation, Sight-reading). */
+  | { kind: 'calibrate' }
+  /** Restart the level at a slower tempo (BPM). */
+  | { kind: 'tempo'; bpm: number };
 
 /** The one sentence a summary of cards says: the rule that applied, its figures, its button. */
 export type CardSentence =
@@ -527,7 +797,10 @@ export type CardSentence =
    * The session took the level from not mastered to mastered: the next level, or after the
    * family's last the family to go on with; nothing to press when there is neither.
    */
-  | { rule: 'mastered'; action: Exclude<CardAction, { kind: 'practise' }> | null }
+  | {
+      rule: 'mastered';
+      action: Extract<CardAction, { kind: 'level' | 'family' }> | null;
+    }
   /** Under `TOO_FAR_SHARE` right, and the level below is not mastered: that one first. */
   | {
       rule: 'tooFar';
@@ -535,6 +808,20 @@ export type CardSentence =
       answers: number;
       below: string;
       action: Extract<CardAction, { kind: 'level' }>;
+    }
+  /** Timed rhythm/sight session consistently early (−) or late (+); late without calibration offers Calibrate. */
+  | {
+      rule: 'tendency';
+      ms: number;
+      action: Extract<CardAction, { kind: 'calibrate' }> | null;
+    }
+  /** Under 80% right in a timed rhythm/dictation/sight session: try a slower tempo first. */
+  | {
+      rule: 'slowerTempo';
+      correct: number;
+      answers: number;
+      bpm: number;
+      action: Extract<CardAction, { kind: 'tempo' }>;
     };
 
 /** The advice after a session of cards. */
@@ -566,10 +853,19 @@ export interface CardSession {
   below: { level: string; mastered: boolean } | null;
   /** The items "Practise these" would take (`practiceItems`); empty where there are none. */
   practise: readonly string[];
+  /** Timed session tendency in ms (early −, late +), when measured. */
+  tendency?: number | null;
+  /** Whether latency calibration exists in this browser. */
+  calibrated?: boolean;
+  /** Session tempo (BPM) and minimum allowed BPM, for slower-tempo advice when under 80% right. */
+  tempo?: { bpm: number; minBpm: number; step?: number } | null;
 }
 
 /** The cards of a "Practise these" session of `items` items. */
 export const practiceLength = (items: number): number => Math.max(PRACTISE_CARDS, 2 * items);
+
+/** Default BPM step when stepping down a timed card session (Read Rhythm, Dictation, Sight). */
+export const CARD_TEMPO_STEP = 10;
 
 /**
  * The one sentence after a session of cards; the first rule that applies:
@@ -577,7 +873,10 @@ export const practiceLength = (items: number): number => Math.max(PRACTISE_CARDS
  * 1. mastered just now: the next level, or after the last the next family;
  * 2. a level too far: under `TOO_FAR_SHARE` of the answers right while the level below is not
  *    mastered: that level first. Said of a session played to its end, or stopped with at least
- *    `TOO_FAR_MIN_ANSWERS` answers.
+ *    `TOO_FAR_MIN_ANSWERS` answers;
+ * 3. consistent timing tendency (Read Rhythm, Rhythm Dictation tap-back, Sight-reading): offer
+ *    latency calibration when late and uncalibrated, otherwise note the early/late shift;
+ * 4. under `IN_TIME_SHARE` (80%) right with a slower tempo available: step down by 10 BPM.
  */
 function cardSentence(session: CardSession): CardSentence | null {
   if (session.mastered && !session.masteredBefore) {
@@ -600,6 +899,26 @@ function cardSentence(session: CardSession): CardSentence | null {
       below: below.level,
       action: { kind: 'level', level: below.level },
     };
+  if (enough && session.tendency != null && Math.abs(session.tendency) >= TENDENCY_MS) {
+    return {
+      rule: 'tendency',
+      ms: session.tendency,
+      action: calibration(session.tendency, session.calibrated === true),
+    };
+  }
+  if (enough && correct < IN_TIME_SHARE * answers && session.tempo) {
+    const step = session.tempo.step ?? CARD_TEMPO_STEP;
+    const lower = Math.max(session.tempo.minBpm, session.tempo.bpm - step);
+    if (lower < session.tempo.bpm) {
+      return {
+        rule: 'slowerTempo',
+        correct,
+        answers,
+        bpm: session.tempo.bpm,
+        action: { kind: 'tempo', bpm: lower },
+      };
+    }
+  }
   return null;
 }
 
@@ -722,4 +1041,156 @@ export function familyAfter(
     );
   const next = left[0]?.f;
   return next ? { family: next.family, level: next.suggested! } : null;
+}
+
+// --- Improvisation (Harmony) ---------------------------------------------------------------------
+
+/** Minimum notes and bars before improvisation advice fires. */
+export const IMPROV_MIN_NOTES = 8;
+export const IMPROV_MIN_BARS = 2;
+/** Outside-scale share above which staying inside the scale is advised. */
+export const IMPROV_MAX_OUTSIDE = 0.25;
+/** Minimum strong-beat notes and chord-tone share before aiming at beats 1 and 3 is advised. */
+export const IMPROV_MIN_STRONG = 4;
+export const IMPROV_MIN_STRONG_CHORD = 0.5;
+/** A single bar with at least this many notes and under this chord-tone share stands out. */
+export const IMPROV_MIN_BAR_NOTES = 4;
+export const IMPROV_WEAK_BAR_SHARE = 0.25;
+export const IMPROV_OVERALL_CHORD_FOR_WEAK_BAR = 0.4;
+/** Minimum bars and silence share before leaving breathing room is advised. */
+export const IMPROV_SPACE_MIN_BARS = 4;
+export const IMPROV_MIN_SILENCE = 0.12;
+/** Minimum melody notes before repeating a short motif is advised. */
+export const IMPROV_MOTIF_MIN_MELODY = 16;
+
+export type ImprovAction =
+  /** Step down one tempo choice in `IMPROV_TEMPOS` and start again. */
+  | { kind: 'slower'; bpm: number }
+  /** Turn on Call and response to practise leaving breathing space. */
+  | { kind: 'call' };
+
+export type ImprovAdvice =
+  /** Call and response: missed one or more calls. */
+  | { rule: 'calls'; answered: number; calls: number; action: null }
+  /** Over a quarter of played notes fell outside the scale. */
+  | {
+      rule: 'outside';
+      outside: number;
+      notes: number;
+      action: Extract<ImprovAction, { kind: 'slower' }> | null;
+    }
+  /** Under half of strong-beat notes (beats 1 & 3) landed on chord tones. */
+  | {
+      rule: 'strongBeats';
+      strongChord: number;
+      strong: number;
+      action: Extract<ImprovAction, { kind: 'slower' }> | null;
+    }
+  /** One bar of the loop had far fewer chord tones than the rest. */
+  | {
+      rule: 'weakBar';
+      /** 0-based bar index inside the loop. */
+      bar: number;
+      chord: number;
+      notes: number;
+      action: Extract<ImprovAction, { kind: 'slower' }> | null;
+    }
+  /** Almost no silence between phrases. */
+  | {
+      rule: 'space';
+      silence: number;
+      action: Extract<ImprovAction, { kind: 'call' }> | null;
+    }
+  /** Long run with zero repeated four-note figures. */
+  | { rule: 'motif'; bars: number; action: null };
+
+export interface ImprovAdviceInput {
+  figures: ImprovFigures;
+  reading: ImprovReading;
+  bpm: number;
+  call: boolean;
+}
+
+/** Previous selectable tempo in `IMPROV_TEMPOS`, or null at/below the slowest. */
+function slowerImprovTempo(bpm: number): number | null {
+  let best: number | null = null;
+  for (const t of IMPROV_TEMPOS) {
+    if (t < bpm) best = t;
+  }
+  return best;
+}
+
+/**
+ * After an improvisation loop (docs/ADVICE.md, "Improvise"): at most one deterministic sentence
+ * resting on the figures already shown in `ImprovFeedback`:
+ *
+ * 1. calls missed in call-and-response mode;
+ * 2. over 25 % of notes outside the scale;
+ * 3. under 50 % chord tones on strong beats (1 and 3);
+ * 4. a single weak bar (< 25 % chord tones while overall >= 40 %);
+ * 5. under 12 % silence across at least 4 bars (too little space between phrases);
+ * 6. zero repeated four-note figures across at least 16 melody notes.
+ */
+export function improvAdvice(input: ImprovAdviceInput): ImprovAdvice | null {
+  const { figures, reading, bpm, call } = input;
+  if (figures.notes < IMPROV_MIN_NOTES || reading.bars < IMPROV_MIN_BARS) return null;
+
+  const lower = slowerImprovTempo(bpm);
+  const slower: Extract<ImprovAction, { kind: 'slower' }> | null =
+    lower === null ? null : { kind: 'slower', bpm: lower };
+
+  if (call && figures.calls >= 2 && figures.answered < figures.calls) {
+    return { rule: 'calls', answered: figures.answered, calls: figures.calls, action: null };
+  }
+
+  if (reading.outside !== null && reading.outside > IMPROV_MAX_OUTSIDE) {
+    return { rule: 'outside', outside: figures.outside, notes: figures.notes, action: slower };
+  }
+
+  if (
+    figures.strong >= IMPROV_MIN_STRONG &&
+    reading.strongChord !== null &&
+    reading.strongChord < IMPROV_MIN_STRONG_CHORD
+  ) {
+    return {
+      rule: 'strongBeats',
+      strongChord: figures.strongChord,
+      strong: figures.strong,
+      action: slower,
+    };
+  }
+
+  if (reading.chord !== null && reading.chord >= IMPROV_OVERALL_CHORD_FOR_WEAK_BAR) {
+    let worst: { bar: number; chord: number; notes: number; share: number } | null = null;
+    figures.byBar.forEach(([chord, notes], bar) => {
+      if (notes < IMPROV_MIN_BAR_NOTES) return;
+      const share = chord / notes;
+      if (share >= IMPROV_WEAK_BAR_SHARE) return;
+      if (!worst || share < worst.share) worst = { bar, chord, notes, share };
+    });
+    if (worst !== null) {
+      const picked = worst as { bar: number; chord: number; notes: number; share: number };
+      return {
+        rule: 'weakBar',
+        bar: picked.bar,
+        chord: picked.chord,
+        notes: picked.notes,
+        action: slower,
+      };
+    }
+  }
+
+  if (
+    reading.silence !== null &&
+    reading.bars >= IMPROV_SPACE_MIN_BARS &&
+    reading.silence < IMPROV_MIN_SILENCE
+  ) {
+    return { rule: 'space', silence: reading.silence, action: call ? null : { kind: 'call' } };
+  }
+
+  if (figures.melody >= IMPROV_MOTIF_MIN_MELODY && figures.repeated === 0) {
+    return { rule: 'motif', bars: Math.round(reading.bars), action: null };
+  }
+
+  return null;
 }

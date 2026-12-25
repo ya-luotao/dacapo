@@ -348,6 +348,8 @@ export const zhTW: Dictionary = {
   'read.advice.mastered': '「{level}」已熟練。',
   'read.advice.next': '接下來：{family}。',
   'read.advice.tooFar': '答對 {percent}，而「{below}」還沒有熟練：先練它。',
+  'read.advice.slowerTempo': '在 ♩ = {bpm} 下答對 {percent}：先降到 ♩ = {lower} 練穩。',
+  'read.advice.againAtBpm': '降到 ♩ = {bpm} 再來',
   'read.noteOnStaff': '{note}（{staff}）',
   'read.seconds': '{value} 秒',
   'read.none': '—',
@@ -1002,6 +1004,17 @@ export const zhTW: Dictionary = {
   'harmony.improv.playBack.none': '這個裝置上沒有這次即興的錄音。',
   'harmony.improv.saveMidi.help': '把你彈的存成 MIDI 檔，伴奏不在裡面。',
   'harmony.improv.again': '再來一次',
+  'harmony.improv.advice.calls':
+    '回應了 {answered}/{calls} 句問答：把提問小節留空，下一小節再接上去。',
+  'harmony.improv.advice.outside': '有 {percent} 的音落在音階外：放慢伴奏，先把音收在音階內。',
+  'harmony.improv.advice.strongBeats':
+    '第 1、3 拍只有 {percent} 是和弦音：換和弦時先瞄準它的和弦音。',
+  'harmony.improv.advice.weakBar':
+    '第 {bar} 小節（{chord}）只有 {percent} 是和弦音：到這一小節時有意識落在它的和弦音上。',
+  'harmony.improv.advice.space': '留白只有 {percent}：樂句之間空出一兩拍，讓呼吸感出來。',
+  'harmony.improv.advice.motif':
+    '{bars} 小節裡沒有重複樂句：試試先彈一個四音小動機，再用變化呼應它。',
+  'harmony.improv.advice.tryCall': '開啟問答模式試試',
   'harmony.improv.change': '換伴奏',
   'harmony.improv.yours': '你的即興',
   'harmony.improv.yours.empty': '還沒有：開始一段伴奏，在上面彈吧。',
@@ -2214,6 +2227,26 @@ export const zhTW: Dictionary = {
   'pieces.advice.early': '整遍都早了 {ms} 毫秒：每個音再晚一點，落在拍點上，而不是拍點之前。',
   'pieces.advice.inTime.next': '速度 {tempo} 彈得乾淨，也在拍子上：下一步，{next}。',
   'pieces.advice.inTime.score': '照樂譜的速度彈得乾淨，也在拍子上。',
+  'pieces.advice.expression.pedal.blur':
+    '{n}/{total} 處踏板換踩混濁（含{bars}）：新音落地後再抬踏板，循環練{bars}。',
+  'pieces.advice.expression.pedal.gap':
+    '{n}/{total} 處踏板換踩斷音（含{bars}）：等新音按下再換踩，循環練{bars}。',
+  'pieces.advice.expression.pedal.missed':
+    '{n}/{total} 處踏板標記漏踩（含{bars}）：帶踏板循環練{bars}。',
+  'pieces.advice.expression.dynamics':
+    '{n}/{total} 處力度標記對比不足（從{bars}起）：循環練{bars}，把強弱拉開。',
+  'pieces.advice.expression.balance':
+    '旋律聲部僅在 {percent} 處突出（{bar}被伴奏蓋過）：循環練{bar}，把伴奏放輕。',
+  'pieces.advice.expression.articulation.broken':
+    '{percent} 的音符合觸鍵標記（{bar}連奏斷開）：循環練{bar}，等下一個音落下再放開。',
+  'pieces.advice.expression.articulation.smudged':
+    '{percent} 的音符合觸鍵標記（{bar}連奏黏連）：循環練{bar}，新音按下就俐落抬指。',
+  'pieces.advice.expression.articulation.long':
+    '{percent} 的音符合觸鍵標記（{bar}斷奏拖長）：循環練{bar}，離鍵再俐落一點。',
+  'pieces.advice.expression.articulation.short':
+    '{percent} 的音符合觸鍵標記（{bar}保持音時值不足）：循環練{bar}，把時值保持滿。',
+  'pieces.advice.expression.articulation.cut-short':
+    '{percent} 的音符合觸鍵標記（{bar}音符提前斷開）：循環練{bar}，把每個音保持到下一個音。',
   'pieces.advice.review.new': '已加入複習，明天複習。',
   'pieces.advice.review.better.one': '已複習：彈得不錯，明天再複習。',
   'pieces.advice.review.better.other': '已複習：彈得不錯，{n} 天後再複習。',
@@ -2560,6 +2593,37 @@ export const zhTW: Dictionary = {
   'calibration.none': '這個瀏覽器還沒校正過：節奏模式以 0 毫秒計算。',
   'calibration.noAudio': '這個瀏覽器無法播放節拍聲（不支援 Web Audio）。',
   'calibration.reset': '清除',
+  'touchCalibration.title': '觸鍵與踏板校正',
+  'touchCalibration.help':
+    '依序彈 5 次輕音（p）、5 次中音（mf）、5 次強音（f），再踩放延音踏板一次。約 15 秒，可依這台琴的手感與踏板極性調整力度門檻，並解鎖表現力與技巧建議。',
+  'touchCalibration.start': '開始觸鍵與踏板校正',
+  'touchCalibration.again': '重新校正',
+  'touchCalibration.step.soft': '第 1/4 步：彈 5 次輕音（p）— {n}/{total}',
+  'touchCalibration.step.medium': '第 2/4 步：彈 5 次中音（mf）— {n}/{total}',
+  'touchCalibration.step.loud': '第 3/4 步：彈 5 次強音（f）— {n}/{total}',
+  'touchCalibration.step.pedal': '第 4/4 步：踩下並放開延音踏板一次',
+  'touchCalibration.step.pedalRelease': '已偵測到踏板踩下 — 請完全放開',
+  'touchCalibration.lastVelocity': '力度 {v}',
+  'touchCalibration.skipPedal': '略過踏板',
+  'touchCalibration.connectMidi': '請先連接 MIDI 鍵盤以測量觸鍵力度和踏板極性。',
+  'touchCalibration.pedal.normal': '正極性踏板',
+  'touchCalibration.pedal.inverted': '反極性踏板',
+  'touchCalibration.pedal.skipped': '已略過踏板',
+  'touchCalibration.saved':
+    '已儲存（p {p} · mf {mf} · f {f} · {pedal}），已為這台琴解鎖表現力與技巧建議。',
+  'touchCalibration.failed.flat':
+    '所有按鍵的力度幾乎相同。請確認電鋼琴未開啟固定力度（Fixed Touch）後再試。',
+  'touchCalibration.failed.order':
+    '輕、中、強三檔力度重疊。請拉開 p → mf → f 的力度差別後重新校正。',
+  'touchCalibration.current': '{device}：p {p} · mf {mf} · f {f} · {pedal}，測量於 {date}。',
+  'touchCalibration.noneDevice': '{device} 尚未校正：校正前不會憑猜測給出表現力與技巧建議。',
+  'touchCalibration.offlineSaved': '上次已校正：{device}（{date}）。連接 MIDI 鍵盤即可重新校正。',
+  'touchCalibration.none': '尚未校正：連接 MIDI 鍵盤即可校正觸鍵力度曲線與延音踏板極性。',
+  'touchCalibration.hint.expression':
+    '為這台鍵盤完成觸鍵與踏板校正，即可依手感調整門檻並解鎖表現力建議。',
+  'touchCalibration.hint.scales':
+    '為這台鍵盤完成觸鍵與踏板校正，即可解鎖音階力度/連奏、顫音、和弦與同音反覆建議。',
+  'touchCalibration.hint.link': '前往設定校正',
   'scales.title': '音階',
   'scales.pick.type': '練習',
   'scales.pick.tonic': '主音',
@@ -2830,6 +2894,20 @@ export const zhTW: Dictionary = {
   'scales.advice.even.click': '♩ = {bpm} 彈得均勻：下一步，♩ = {next}。',
   'scales.advice.even': '彈得均勻。下一步，跟節拍器。',
   'scales.advice.click': '跟節拍器，{tempo}',
+  'scales.advice.trill.uneven': '{key} 後手指停留偏長 {ms} ms：放慢跟節拍器練習，俐落交替離鍵。',
+  'scales.advice.trill.unevenPlain': '顫音兩指不均勻：放慢跟節拍器練習，俐落交替離鍵。',
+  'scales.advice.trill.drift': '顫音速度沒有穩住：放慢跟節拍器練習，保持均勻速率。',
+  'scales.advice.chords.broken': '部分柱式和弦沒有同時落地：放慢速度，各指作為一個整體同時下鍵。',
+  'scales.advice.chords.topUnder': '和弦最高音偏弱被蓋住：重心略向高音指傾斜，把頂音送出來。',
+  'scales.advice.repeats.tight':
+    '{key} 前琴鍵回彈時間僅 {ms} ms：放慢速度，等琴鍵充分抬起再換指下鍵。',
+  'scales.advice.repeats.tightPlain': '同音反覆之間琴鍵幾乎來不及回彈：放慢速度，讓琴鍵充分抬起。',
+  'scales.advice.connection.gaps': '{key} 附近連奏斷開：放慢循環練習，等下一個音按下再離鍵。',
+  'scales.advice.connection.gapsPlain': '音與音之間連奏斷開：放慢速度，等下一個音按下再離鍵。',
+  'scales.advice.connection.detached':
+    '整段觸鍵偏斷開：放慢速度，平穩地把重量從一根手指轉移到下一根。',
+  'scales.advice.loudness.accents': '{keys} 上出現多餘重音：保持手腕平穩，讓每個音用力均勻。',
+  'scales.advice.loudness.accentsPlain': '出現多餘重音：保持手腕平穩，讓每個音用力均勻。',
   'scales.step.prev': '上一個調或練習',
   'scales.step.next': '下一個調或練習',
   'scales.summary.nextKey': '下一個：{name}',

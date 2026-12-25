@@ -93,7 +93,7 @@ export function PieceSheets({
     setCalibrating,
     setLatency,
   } = rhythmState;
-  const { waitExpression, rhythmExpression, advice, played } = feedback;
+  const { waitExpression, rhythmExpression, touchCalibrated, advice, played } = feedback;
   const reviewLine = played?.after.review;
 
   const expressionPanel = (
@@ -110,6 +110,7 @@ export function PieceSheets({
         hands={settings.hands}
         melody={melody}
         aspects={aspects}
+        touchCalibrated={touchCalibrated}
         onMelody={onMelody}
         onLoopBars={onLoopBars}
         footer={
@@ -307,7 +308,7 @@ export function PieceSheets({
       </div>
       {calibration && (
         <CalibrationSheet
-          offer={false}
+          offer={calibration === 'offer'}
           onCalibrate={() => setCalibration('open')}
           onStart={onStartRhythm}
           onRunning={setCalibrating}

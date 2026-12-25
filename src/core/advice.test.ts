@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   cardAdvice,
   EVEN_STEP_BPM,
+  expressionAdvice,
   familyAfter,
+  improvAdvice,
   levelOfItems,
   MISSED_STEP,
   practiceItems,
@@ -19,6 +21,7 @@ import {
   TOO_FAR_SHARE,
   waitAdvice,
   type CardSession,
+  type ExpressionForAdvice,
   type FamilyStanding,
   type RhythmRun,
   type ScaleFinding,
@@ -1163,5 +1166,504 @@ describe('what a session leaves to practise', () => {
     expect(toPractise([], slowest(9000, 8000), null)).toEqual([]);
     expect(toPractise(['c'], slowest(9000, 8000), null)).toEqual(['c']);
     expect(offered([], slowest(9000, 8000), null)).toBeNull();
+  });
+});
+
+// --- B1: calibrated expression, technique, improv, rhythm/dictation/sight advice -----------------
+
+function blankExpression(): ExpressionForAdvice {
+  return {
+    dynamics: {
+      velocityMeasured: true,
+      range: { low: 35, high: 95 },
+      step: 9,
+      accentStep: 13,
+      balanceStep: 6,
+      curve: { right: [], left: [] },
+      bars: [],
+      marked: true,
+      changes: true,
+      marks: { dynamics: [], hairpins: [], accents: [] },
+      judgements: [],
+      balance: null,
+    },
+    articulation: {
+      notes: [],
+      pedalled: 0,
+      judged: 0,
+      right: 0,
+      bars: [],
+      marks: { slurs: [], short: [], held: [] },
+    },
+    pedal: {
+      used: false,
+      lines: { sustain: [], sostenuto: null, unaCorda: null },
+      marks: [],
+      marked: false,
+      judgements: [],
+      corde: [],
+      down: null,
+      bars: [],
+    },
+  };
+}
+
+describe('calibrated expression advice (Pieces)', () => {
+  it('stays strictly silent on uncalibrated devices even with expression faults', () => {
+    const expr = blankExpression();
+    expr.dynamics.judgements.push({
+      kind: 'level',
+      from: 'p',
+      to: 'f',
+      levels: 3,
+      change: 2,
+      needed: 27,
+      verdict: 'too-little',
+      bars: { from: 2, to: 3 },
+      tick: 0,
+      pass: 1,
+      beat: 1,
+    });
+    expect(expressionAdvice(expr, { touchCalibrated: false, pedalCalibrated: false })).toBeNull();
+    expect(
+      rhythmAdvice(
+        rhythm(
+          {},
+          {
+            tempo: 100,
+            next: null,
+            expression: expr,
+            touchCalibrated: false,
+          },
+        ),
+      )?.rule,
+    ).toBe('scoreTempo');
+  });
+
+  it('unlocks pedal, dynamics, balance and articulation advice in priority order when calibrated', () => {
+    const expr = blankExpression();
+    expr.pedal.used = true;
+    expr.pedal.marked = true;
+    expr.pedal.judgements.push({
+      mark: 'change',
+      verdict: 'blur',
+      ms: 340,
+      round: 0,
+      tick: 0,
+      measure: 4,
+      pass: 1,
+      beat: 1,
+      bars: { from: 4, to: 4 },
+    });
+    expr.dynamics.judgements.push({
+      kind: 'level',
+      from: 'p',
+      to: 'f',
+      levels: 3,
+      change: 5,
+      needed: 27,
+      verdict: 'too-little',
+      bars: { from: 1, to: 2 },
+      tick: 0,
+      pass: 1,
+      beat: 1,
+    });
+    // Pedal skipped: skips pedal advice and falls through to dynamics.
+    expect(expressionAdvice(expr, { touchCalibrated: true, pedalCalibrated: false })).toEqual({
+      rule: 'expressionDynamics',
+      off: 1,
+      total: 1,
+      action: { kind: 'loop', from: 1, to: 2 },
+    });
+    // Pedal calibrated: pedal blur takes priority over dynamics.
+    expect(expressionAdvice(expr, { touchCalibrated: true, pedalCalibrated: true })).toEqual({
+      rule: 'expressionPedal',
+      issue: 'blur',
+      count: 1,
+      total: 1,
+      action: { kind: 'loop', from: 4, to: 4 },
+    });
+
+    // Balance advice when dynamics & pedal are clean.
+    const balExpr = blankExpression();
+    balExpr.dynamics.balance = {
+      groups: 10,
+      balanced: 5,
+      margin: -4,
+      bars: [
+        { measure: 0, groups: 5, margin: 8, verdict: 'balanced' },
+        { measure: 2, groups: 5, margin: -12, verdict: 'under' },
+      ],
+    };
+    expect(expressionAdvice(balExpr, { touchCalibrated: true })).toEqual({
+      rule: 'expressionBalance',
+      balanced: 5,
+      groups: 10,
+      measure: 2,
+      action: { kind: 'loop', from: 2, to: 2 },
+    });
+
+    // Articulation advice when dynamics, pedal and balance are clean.
+    const artExpr = blankExpression();
+    artExpr.articulation.judged = 10;
+    artExpr.articulation.right = 6;
+    artExpr.articulation.notes = [0, 1, 2, 3].map((i) => ({
+      played: {
+        note: {} as never,
+        hand: 'right',
+        step: i,
+        round: 0,
+        tick: i * 100,
+        played: 3,
+        measure: 3,
+        on: i * 200,
+        off: i * 200 + 100,
+        velocity: 70,
+        pedalled: false,
+      },
+      touch: 'legato',
+      held: 100,
+      written: null,
+      join: 45,
+      verdict: 'broken',
+    }));
+    expect(expressionAdvice(artExpr, { touchCalibrated: true })).toEqual({
+      rule: 'expressionArticulation',
+      right: 6,
+      judged: 10,
+      slip: 'broken',
+      measure: 3,
+      action: { kind: 'loop', from: 3, to: 3 },
+    });
+  });
+
+  it('surfaces calibrated expression advice on clean 100% rhythm runs and clean looped wait runs', () => {
+    const expr = blankExpression();
+    expr.dynamics.judgements.push({
+      kind: 'hairpin',
+      hairpin: 'crescendo',
+      written: 'wedge',
+      end: 960,
+      hand: 'right',
+      change: 2,
+      needed: 9,
+      verdict: 'too-little',
+      bars: { from: 5, to: 6 },
+      tick: 0,
+      pass: 1,
+      beat: 1,
+    });
+    // Rhythm mode at 100% (next: null) fires expressionDynamics instead of scoreTempo.
+    expect(
+      rhythmAdvice(
+        rhythm(
+          {},
+          {
+            tempo: 100,
+            next: null,
+            expression: expr,
+            touchCalibrated: true,
+          },
+        ),
+      ),
+    ).toEqual({
+      rule: 'expressionDynamics',
+      off: 1,
+      total: 1,
+      action: { kind: 'loop', from: 5, to: 6 },
+    });
+    // Clean looped wait run (whole: false) fires expressionDynamics when calibrated, null when not.
+    const looped = wait({
+      whole: false,
+      steps: steps(2),
+      expression: expr,
+      touchCalibrated: true,
+    });
+    expect(waitAdvice(looped)?.rule).toBe('expressionDynamics');
+    expect(waitAdvice({ ...looped, touchCalibrated: false })).toBeNull();
+  });
+});
+
+describe('calibrated technique advice (Scales)', () => {
+  it('keeps provisional exercises and loudness/connection silent when uncalibrated', () => {
+    expect(
+      scaleAdvice(scale(['trillUneven'], { provisional: true, touchCalibrated: false })),
+    ).toBeNull();
+    expect(
+      scaleAdvice(scale(['chordsBroken'], { provisional: true, touchCalibrated: false })),
+    ).toBeNull();
+    expect(
+      scaleAdvice(scale(['repeatsTight'], { provisional: true, touchCalibrated: false })),
+    ).toBeNull();
+    // Uncalibrated scale with loudnessAccents or connectionGaps passes them over and stays even.
+    expect(
+      scaleAdvice(scale(['connectionGaps', 'loudnessAccents'], { touchCalibrated: false }))?.rule,
+    ).toBe('even');
+  });
+
+  it('unlocks trill, chord, repeated-note, connection and loudness advice when calibrated', () => {
+    expect(
+      scaleAdvice(
+        scale(['trillUneven'], { provisional: true, touchCalibrated: true, tempo: 6, perBeat: 4 }),
+      ),
+    ).toEqual({
+      rule: 'trillUneven',
+      action: { kind: 'click', bpm: 72 },
+    });
+    expect(
+      scaleAdvice(
+        scale(['trillDrift'], {
+          provisional: true,
+          touchCalibrated: true,
+          startTempo: 4,
+          perBeat: 4,
+        }),
+      ),
+    ).toEqual({
+      rule: 'trillDrift',
+      bpm: 60,
+      perBeat: 4,
+      action: { kind: 'click', bpm: 60 },
+    });
+    expect(
+      scaleAdvice(
+        scale(['chordsBroken'], { provisional: true, touchCalibrated: true, tempo: 2, perBeat: 1 }),
+      ),
+    ).toEqual({
+      rule: 'chordsBroken',
+      action: { kind: 'click', bpm: 96 },
+    });
+    expect(
+      scaleAdvice(
+        scale(['chordTopUnder'], {
+          provisional: true,
+          touchCalibrated: true,
+          tempo: 2,
+          perBeat: 1,
+        }),
+      ),
+    ).toEqual({
+      rule: 'chordTopUnder',
+      action: { kind: 'click', bpm: 96 },
+    });
+    expect(
+      scaleAdvice(
+        scale(['repeatsTight'], { provisional: true, touchCalibrated: true, tempo: 6, perBeat: 4 }),
+      ),
+    ).toEqual({
+      rule: 'repeatsTight',
+      action: { kind: 'click', bpm: 72 },
+    });
+    expect(scaleAdvice(scale(['connectionGaps'], { touchCalibrated: true, place: true }))).toEqual({
+      rule: 'connection',
+      kind: 'gaps',
+      action: { kind: 'loop' },
+    });
+    expect(
+      scaleAdvice(scale(['connectionDetached'], { touchCalibrated: true, tempo: 4, perBeat: 2 })),
+    ).toEqual({
+      rule: 'connection',
+      kind: 'detached',
+      action: { kind: 'click', bpm: 96 },
+    });
+    expect(scaleAdvice(scale(['loudnessAccents'], { touchCalibrated: true, place: true }))).toEqual(
+      {
+        rule: 'loudnessAccents',
+        action: { kind: 'loop' },
+      },
+    );
+    // Clean calibrated trill graduates to even.
+    expect(
+      scaleAdvice(scale(['trillEven'], { provisional: true, touchCalibrated: true }))?.rule,
+    ).toBe('even');
+  });
+});
+
+describe('improvAdvice', () => {
+  const baseFigures = () => ({
+    ms: 16_000,
+    notes: 24,
+    chord: 14,
+    scale: 8,
+    outside: 2,
+    strong: 8,
+    strongChord: 6,
+    low: 60,
+    high: 72,
+    playerMs: 16_000,
+    soundMs: 11_000,
+    melody: 24,
+    repeated: 8,
+    calls: 0,
+    answered: 0,
+    byBar: [
+      [4, 6],
+      [4, 6],
+      [3, 6],
+      [3, 6],
+    ] as [number, number][],
+  });
+  const baseReading = () => ({
+    strongChord: 0.75,
+    chord: 14 / 24,
+    scale: 8 / 24,
+    outside: 2 / 24,
+    notesPerBar: 3,
+    silence: 0.31,
+    repeated: 8 / 24,
+    bars: 8,
+  });
+
+  it('returns null when too few notes/bars or when playing is well-balanced', () => {
+    expect(
+      improvAdvice({ figures: baseFigures(), reading: baseReading(), bpm: 80, call: false }),
+    ).toBeNull();
+    expect(
+      improvAdvice({
+        figures: { ...baseFigures(), notes: 4 },
+        reading: { ...baseReading(), outside: 0.8 },
+        bpm: 80,
+        call: false,
+      }),
+    ).toBeNull();
+  });
+
+  it('fires calls, outside, strongBeats, weakBar, space and motif in fixed order', () => {
+    expect(
+      improvAdvice({
+        figures: { ...baseFigures(), calls: 4, answered: 2 },
+        reading: baseReading(),
+        bpm: 80,
+        call: true,
+      }),
+    ).toEqual({ rule: 'calls', answered: 2, calls: 4, action: null });
+
+    expect(
+      improvAdvice({
+        figures: { ...baseFigures(), outside: 8 },
+        reading: { ...baseReading(), outside: 8 / 24 },
+        bpm: 80,
+        call: false,
+      }),
+    ).toEqual({ rule: 'outside', outside: 8, notes: 24, action: { kind: 'slower', bpm: 72 } });
+
+    expect(
+      improvAdvice({
+        figures: { ...baseFigures(), strong: 8, strongChord: 2 },
+        reading: { ...baseReading(), strongChord: 0.25 },
+        bpm: 60,
+        call: false,
+      }),
+    ).toEqual({ rule: 'strongBeats', strongChord: 2, strong: 8, action: null });
+
+    expect(
+      improvAdvice({
+        figures: {
+          ...baseFigures(),
+          byBar: [
+            [5, 6],
+            [0, 5],
+            [4, 6],
+            [5, 7],
+          ],
+        },
+        reading: baseReading(),
+        bpm: 96,
+        call: false,
+      }),
+    ).toEqual({ rule: 'weakBar', bar: 1, chord: 0, notes: 5, action: { kind: 'slower', bpm: 80 } });
+
+    expect(
+      improvAdvice({
+        figures: baseFigures(),
+        reading: { ...baseReading(), silence: 0.05 },
+        bpm: 80,
+        call: false,
+      }),
+    ).toEqual({ rule: 'space', silence: 0.05, action: { kind: 'call' } });
+
+    expect(
+      improvAdvice({
+        figures: { ...baseFigures(), melody: 20, repeated: 0 },
+        reading: { ...baseReading(), repeated: 0 },
+        bpm: 80,
+        call: false,
+      }),
+    ).toEqual({ rule: 'motif', bars: 8, action: null });
+  });
+});
+
+describe('timed card advice (Read Rhythm, Rhythm Dictation, Sight-reading)', () => {
+  it('offers latency calibration when consistently late and uncalibrated, or plain shift when calibrated', () => {
+    expect(
+      cardAdvice(cards({ answers: 16, correct: 14, tendency: 28, calibrated: false }))?.say,
+    ).toEqual({
+      rule: 'tendency',
+      ms: 28,
+      action: { kind: 'calibrate' },
+    });
+    expect(
+      cardAdvice(cards({ answers: 16, correct: 14, tendency: 28, calibrated: true }))?.say,
+    ).toEqual({
+      rule: 'tendency',
+      ms: 28,
+      action: null,
+    });
+    expect(
+      cardAdvice(cards({ answers: 16, correct: 14, tendency: -22, calibrated: false }))?.say,
+    ).toEqual({
+      rule: 'tendency',
+      ms: -22,
+      action: null,
+    });
+  });
+
+  it('advises stepping down 10 BPM when under 80% right and not already at minimum BPM', () => {
+    expect(
+      cardAdvice(
+        cards({
+          answers: 20,
+          correct: 14,
+          tempo: { bpm: 80, minBpm: 40 },
+        }),
+      )?.say,
+    ).toEqual({
+      rule: 'slowerTempo',
+      correct: 14,
+      answers: 20,
+      bpm: 80,
+      action: { kind: 'tempo', bpm: 70 },
+    });
+    // At minimum BPM, nothing slower to advise.
+    expect(
+      cardAdvice(
+        cards({
+          answers: 20,
+          correct: 14,
+          tempo: { bpm: 40, minBpm: 40 },
+        }),
+      ),
+    ).toBeNull();
+  });
+
+  it('fires tooFar before tendency and slowerTempo (covering Sight-reading first-run notes)', () => {
+    expect(
+      cardAdvice(
+        cards({
+          answers: 32,
+          correct: 12,
+          below: { level: 'F1', mastered: false },
+          tendency: 35,
+          calibrated: false,
+          tempo: { bpm: 72, minBpm: 40 },
+        }),
+      )?.say,
+    ).toEqual({
+      rule: 'tooFar',
+      correct: 12,
+      answers: 32,
+      below: 'F1',
+      action: { kind: 'level', level: 'F1' },
+    });
   });
 });

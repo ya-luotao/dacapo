@@ -117,6 +117,11 @@ function mountWithProviders(
       onInterrupt: () => () => undefined,
     },
     onMidiKey: () => () => undefined,
+    onMidiEvent: () => () => undefined,
+    lastMidiSustain: () => null,
+    sustainDepth: () => 0,
+    getLastNoteSource: () => null,
+    onNoteSource: () => () => undefined,
     pointer: {},
   } as unknown as InputSystem;
 
@@ -571,20 +576,29 @@ describe('ScalesPage origin links and keyboard shortcuts', () => {
     expect(buttonSpace.defaultPrevented).toBe(false);
     expect(host!.querySelector('.scale-session.is-playing')).toBeNull();
 
-    // Space on the stage/page toggles the clicked run on, then off.
-    const stageSpace = new KeyboardEvent('keydown', {
+    // First start in an uncalibrated browser offers latency calibration once; skipping starts the run.
+    const firstSpace = new KeyboardEvent('keydown', {
       code: 'Space',
       key: ' ',
       bubbles: true,
       cancelable: true,
     });
     act(() => {
-      document.body.dispatchEvent(stageSpace);
+      document.body.dispatchEvent(firstSpace);
     });
-    expect(stageSpace.defaultPrevented).toBe(true);
+    expect(firstSpace.defaultPrevented).toBe(true);
+    await vi.waitFor(() => expect(host!.querySelector('.calibration-sheet')).not.toBeNull());
+    const skipBtn = [...host!.querySelectorAll('.calibration-sheet button')].find((b) =>
+      b.textContent?.includes('Start without calibrating'),
+    ) as HTMLButtonElement | undefined;
+    expect(skipBtn).toBeDefined();
+    act(() => {
+      skipBtn!.click();
+    });
     await vi.waitFor(() => expect(host!.querySelector('.scale-session.is-playing')).not.toBeNull());
     expect(host!.querySelector('.piece-go')!.textContent).toContain('Stop');
 
+    // Stop, then verify Space on subsequent starts goes straight into the run without re-offering.
     const stopSpace = new KeyboardEvent('keydown', {
       code: 'Space',
       key: ' ',
@@ -597,5 +611,18 @@ describe('ScalesPage origin links and keyboard shortcuts', () => {
     expect(stopSpace.defaultPrevented).toBe(true);
     await vi.waitFor(() => expect(host!.querySelector('.scale-session.is-playing')).toBeNull());
     expect(host!.querySelector('.piece-go')!.textContent).toContain('Start');
+
+    const secondSpace = new KeyboardEvent('keydown', {
+      code: 'Space',
+      key: ' ',
+      bubbles: true,
+      cancelable: true,
+    });
+    act(() => {
+      document.body.dispatchEvent(secondSpace);
+    });
+    expect(secondSpace.defaultPrevented).toBe(true);
+    await vi.waitFor(() => expect(host!.querySelector('.scale-session.is-playing')).not.toBeNull());
+    expect(host!.querySelector('.calibration-sheet')).toBeNull();
   });
 });

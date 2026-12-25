@@ -10,9 +10,11 @@ import type { Scheduler } from '../../output/scheduler.ts';
 import { ACCOMPANIMENT_LEVELS, readAccompanimentLevel } from '../output/prefs.ts';
 import { idleRhythm, rhythmReducer } from './rhythm.ts';
 import {
+  markLatencyCalibrationOffered,
   readClickMode,
   readClickVolume,
   readLatency,
+  shouldOfferLatencyCalibration,
   writeClickMode,
   writeClickVolume,
 } from './rhythmPrefs.ts';
@@ -34,7 +36,7 @@ export function useRhythmSession({
   output,
   blockMetronome,
   takeOpenRef,
-  pedalsRef,
+  readPedals,
 }: {
   rhythmMode: boolean;
   scoreState: PieceScoreState;
@@ -46,14 +48,14 @@ export function useRhythmSession({
   output: { scheduler: Scheduler; onInterrupt: MidiOutput['onInterrupt'] };
   blockMetronome: () => () => void;
   takeOpenRef: RefObject<boolean>;
-  pedalsRef: RefObject<PedalPositions>;
+  readPedals: () => PedalPositions;
 }) {
   const { score, order, steps, hands, repeats, loop, startBar, transpose, keyboard } = scoreState;
   const [clickMode, setClickModeState] = useState(readClickMode);
   const [volume, setVolumeState] = useState(readClickVolume);
   const [latency, setLatency] = useState(readLatency);
-  /** Manual latency calibration sheet opened from Options or post-run advice. */
-  const [calibration, setCalibration] = useState<'open' | null>(null);
+  /** Latency calibration sheet: one-time first-run offer, or opened manually/from advice. */
+  const [calibration, setCalibration] = useState<'offer' | 'open' | null>(null);
   const [calibrating, setCalibrating] = useState(false);
 
   const { player: rhythmPlayer, snapshot: beat } = useRhythmPlayer(
@@ -145,7 +147,7 @@ export function useRhythmSession({
       epochOrigin: Date.now() - performance.now() + origin,
       origin,
       latency: offset,
-      pedals: pedalsRef.current,
+      pedals: readPedals(),
     });
     afterStart();
   }
@@ -153,6 +155,11 @@ export function useRhythmSession({
   function toggleRhythm(beforeStart: () => void, afterStart: () => void) {
     if (rhythmPlayer.getSnapshot().state !== 'stopped') {
       rhythmPlayer.stop();
+      return;
+    }
+    if (shouldOfferLatencyCalibration()) {
+      markLatencyCalibrationOffered();
+      setCalibration('offer');
       return;
     }
     startRhythm(beforeStart, afterStart);

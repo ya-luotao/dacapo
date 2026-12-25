@@ -7,7 +7,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import { sessionMastery, toPractise } from '../../core/advice.ts';
+import { sessionMastery, toPractise, type ImprovAction } from '../../core/advice.ts';
 import { isChordSymbolAnswer } from '../../core/answers.ts';
 import {
   HARMONY_LEVEL_IDS,
@@ -28,7 +28,6 @@ import {
 import { openingLevel } from '../../core/levelChoice.ts';
 import { practiceLevelItems } from '../../core/practiceLevels.ts';
 import { DEFAULT_SESSION_LENGTH, type SessionLength } from '../../core/session.ts';
-import { PEDALS_UP, type PedalPositions } from '../../core/takes.ts';
 import { noteWeight } from '../../core/weakness.ts';
 import { useT } from '../../i18n/index.ts';
 import { isBuiltin } from '../../output/output.ts';
@@ -83,7 +82,7 @@ function Harmony({ search }: { search: string }) {
   const practice = usePracticeStore();
   const { answers } = usePractice();
   const { loaded } = useStorageStatus();
-  const { hub, output } = useInput();
+  const { hub, output, sustainDepth } = useInput();
   const metronome = useMetronome();
   const [controller] = useState(() => createHarmonyController({ practice }));
   const session = useSyncExternalStore(controller.subscribe, controller.getState);
@@ -101,8 +100,8 @@ function Harmony({ search }: { search: string }) {
   const [improvPrefs, setImprovPrefs] = useState(readImprovPrefs);
   const sound = useOutputSound();
   const { selected } = useOutputState();
-  /** The pedals' positions, for a take that starts with one down. */
-  const pedals = useRef<PedalPositions>(PEDALS_UP);
+  /** The pedals' positions, for a take that starts with one down (64 is null until seen). */
+  const pedals = useRef<{ 64: number | null; 66: number; 67: number }>({ 64: null, 66: 0, 67: 0 });
   useKeepAwake(session?.phase === 'running' || improvView.phase === 'running', KEEP_AWAKE_IDLE_MS);
 
   const progress = useMemo(() => {
@@ -150,14 +149,22 @@ function Harmony({ search }: { search: string }) {
     channel: selected && !isBuiltin(selected) ? improvPrefs.channel : 0,
   };
 
-  function startImprov() {
+  function startImprov(override?: Partial<typeof improvPrefs>) {
+    const nextPrefs = override ? { ...improvPrefs, ...override } : improvPrefs;
+    const sustain = pedals.current[64] ?? sustainDepth?.() ?? 0;
     improv.start({
-      spec: prefsSpec(improvPrefs),
-      click: improvPrefs.click,
+      spec: prefsSpec(nextPrefs),
+      click: nextPrefs.click,
       ...improvSound,
       latency: readLatency()?.offset ?? 0,
-      pedals: pedals.current,
+      pedals: { 64: sustain, 66: pedals.current[66], 67: pedals.current[67] },
     });
+  }
+
+  function takeImprovAdvice(action: ImprovAction) {
+    const patch = action.kind === 'slower' ? { bpm: action.bpm } : { call: true };
+    changeImprovPrefs(patch);
+    startImprov(patch);
   }
 
   useEffect(() => () => controller.dispose(), [controller]);
@@ -174,6 +181,8 @@ function Harmony({ search }: { search: string }) {
         } else if (event.type === 'pedal') {
           pedals.current = { ...pedals.current, [event.controller]: event.value };
           improv.pedal(event.controller, event.value, event.time);
+        } else if (event.type === 'sustain' && !event.down && (pedals.current[64] ?? 0) >= 64) {
+          pedals.current = { ...pedals.current, 64: 0 };
         }
       }),
     [hub, controller, improv],
@@ -275,8 +284,9 @@ function Harmony({ search }: { search: string }) {
           view={improvView}
           controller={improv}
           sound={improvSound}
-          onAgain={startImprov}
+          onAgain={() => startImprov()}
           onChange={improv.close}
+          onAdvice={takeImprovAdvice}
         />
       ) : summary ? (
         <ChordsSummary

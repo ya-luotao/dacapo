@@ -29,9 +29,9 @@ function beatOf(n: Pick<CellNote, 'type' | 'dot' | 'rest' | 'tie' | 'triplet'>):
 }
 
 /** How a note was tapped, as Rhythm on Read inks it: in time, early, late or missed. */
-function timingTone(deviation: number | null): Tone {
+function timingTone(deviation: number | null, limitMs?: number): Tone {
   if (deviation === null) return 'bad';
-  if (inTime(deviation)) return 'good';
+  if (inTime(deviation, limitMs)) return 'good';
   return deviation < 0 ? 'accent' : 'warn';
 }
 
@@ -60,14 +60,15 @@ export function BarFigure({
   const beats = useMemo(() => notes.map(beatOf), [notes]);
   const ink = useMemo(() => {
     if (!tapped) return null;
-    const byTick = new Map(tapped.onsets.map((o) => [o.tick, o.deviation]));
+    const byTick = new Map(tapped.onsets.map((o) => [o.tick, o]));
     const tones = notes.map((n): Tone | undefined => {
       if (n.rest || n.tied) return undefined;
-      return timingTone(byTick.get(n.tick) ?? null);
+      const hit = byTick.get(n.tick);
+      return timingTone(hit?.deviation ?? null, hit?.limitMs);
     });
     const marks = [
       ...tapped.onsets.flatMap((o) => {
-        const tone = timingTone(o.deviation);
+        const tone = timingTone(o.deviation, o.limitMs);
         if (tone === 'good') return [];
         const text =
           o.deviation === null

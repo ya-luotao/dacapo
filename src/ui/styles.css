@@ -9392,6 +9392,18 @@ select.is-compact {
   margin-top: 1.5rem;
 }
 
+.expression-calibration-hint,
+.scale-calibration-hint {
+  margin: 0.5rem 0 0;
+}
+
+.expression-calibration-hint a,
+.scale-calibration-hint a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 @media (max-width: 47.99rem) {
   .rhythm-summary .figures {
     grid-template-columns: repeat(2, minmax(0, 1fr));

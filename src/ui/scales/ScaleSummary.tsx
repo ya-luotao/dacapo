@@ -1,3 +1,4 @@
+import { Link } from 'wouter';
 import { scaleAdvice, type ScaleAction, type ScaleFinding } from '../../core/advice.ts';
 import type { HandAnalysis, PlayedNote, ProblemPlace, RunAnalysis } from '../../core/evenness.ts';
 import { repeatFigures, type RepeatFigures } from '../../core/repeatedNotes.ts';
@@ -21,6 +22,8 @@ const MAX_SENTENCES = 3;
 const MAX_NAMED_GAPS = 4;
 /** Pairs apart this often are the way the hands were played, not a place. */
 const APART_OFTEN = 0.25;
+/** Repeated notes: key-up shorter than this (ms) means the key barely rose before restrike. */
+const REPEATS_TIGHT_MS = 25;
 
 export type NamesByHand = Readonly<Record<Hand, readonly string[]>>;
 
@@ -36,6 +39,8 @@ export interface ScaleAdvise {
   perBeat: number;
   /** The latency was calibrated in this browser. */
   calibrated: boolean;
+  /** The connected MIDI keyboard has completed touch calibration. */
+  touchCalibrated?: boolean;
   /** The same exercise with the click at a tempo. */
   onClick: (bpm: number) => void;
   /** The same exercise with one hand. */
@@ -214,12 +219,15 @@ export function ScaleSummary({
   // Most telling first; at most three are shown. Each with what it says, for the advice.
   const findings: { kind: ScaleFinding; text: string }[] = [];
   const say = (kind: ScaleFinding, text: string) => findings.push({ kind, text });
+  let unevenTrill: { key: string; ms: number } | null = null;
+  let tightRepeat: { key: string; ms: number } | null = null;
+  let accentedKeys: string | null = null;
   if (end === 'stopped') say('stopped', t('scales.result.stopped'));
   for (const { hand, figures } of trills) {
     const keys = trillKeys(hand);
     if (figures.drift && figures.startRate !== null && figures.endRate !== null)
       say(
-        'trill',
+        'trillDrift',
         forHand(
           hand.hand,
           t(figures.drift === 'slows' ? 'scales.trill.slows' : 'scales.trill.hurries', {
@@ -228,9 +236,15 @@ export function ScaleSummary({
           }),
         ),
       );
-    if (figures.afterLower !== null && figures.afterUpper !== null)
+    if (figures.afterLower !== null && figures.afterUpper !== null) {
+      if (figures.lingers && !unevenTrill) {
+        unevenTrill = {
+          key: figures.lingers === 'upper' ? keys.upper : keys.lower,
+          ms: Math.round(Math.abs(figures.afterUpper - figures.afterLower)),
+        };
+      }
       say(
-        'trill',
+        figures.lingers ? 'trillUneven' : 'trillEven',
         forHand(
           hand.hand,
           figures.lingers
@@ -246,27 +260,33 @@ export function ScaleSummary({
               }),
         ),
       );
+    }
   }
   for (const { hand, figures } of repeats) {
-    if (figures.up !== null && figures.shortest)
+    if (figures.up !== null && figures.shortest) {
+      const tight = figures.shortest.ms < REPEATS_TIGHT_MS;
+      const key = names[hand.hand][figures.shortest.index] ?? '';
+      if (tight && !tightRepeat) tightRepeat = { key, ms: Math.round(figures.shortest.ms) };
       say(
-        'repeats',
+        tight ? 'repeatsTight' : 'repeatsOk',
         forHand(
           hand.hand,
           t('scales.repeats.upFor', {
             ms: Math.round(figures.up),
             least: Math.round(figures.shortest.ms),
-            key: names[hand.hand][figures.shortest.index] ?? '',
+            key,
           }),
         ),
       );
+    }
   }
   if (analysis.problem)
     say(analysis.problem.crossing ?? 'pattern', problemSentence(analysis.problem));
   // Chords: whether they were struck together is what the exercise is for.
   for (const hand of hands) {
     const sentence = chordSentence(hand);
-    if (sentence) say('chords', sentence);
+    if (sentence)
+      say((hand.chords?.broken.length ?? 0) > 0 ? 'chordsBroken' : 'chordsTogether', sentence);
   }
   // With the click, whether the notes sat on it: what the click is there for.
   const tendency = click?.summary.tendency ?? null;
@@ -318,7 +338,17 @@ export function ScaleSummary({
   }
   for (const hand of hands) {
     const sentence = connectionSentence(hand);
-    if (sentence) say('connection', sentence);
+    const c = hand.connection;
+    if (sentence && c && c.medianOverlap !== null) {
+      const kindOfConnection: ScaleFinding = pedal
+        ? 'connection'
+        : c.medianOverlap < 0
+          ? 'connectionDetached'
+          : c.gaps.length > 0
+            ? 'connectionGaps'
+            : 'connectionLegato';
+      say(kindOfConnection, sentence);
+    }
   }
   if (pedal && hands.some((h) => h.connection)) say('pedal', t('scales.result.pedal'));
   if (start !== null && finish !== null && Math.abs(moved) >= DRIFT_SHARE)
@@ -335,14 +365,22 @@ export function ScaleSummary({
       if (!hand.loudness) continue;
       const balance = balanceSentence(hand);
       if (balance) {
-        say('loudness', balance);
+        const c = hand.chords!;
+        say(
+          c.medianBalance !== null && c.balanceStep !== null && c.medianBalance <= -c.balanceStep
+            ? 'chordTopUnder'
+            : 'loudnessEven',
+          balance,
+        );
         continue;
       }
+      const hasAccents = hand.loudness.accents.length > 0;
+      if (hasAccents && !accentedKeys) accentedKeys = someKeys(hand.hand, hand.loudness.accents);
       say(
-        'loudness',
+        hasAccents ? 'loudnessAccents' : 'loudnessEven',
         forHand(
           hand.hand,
-          hand.loudness.accents.length > 0
+          hasAccents
             ? t('scales.result.accents', { keys: keysOf(hand.hand, hand.loudness.accents) })
             : t('scales.result.evenLoudness'),
         ),
@@ -374,6 +412,7 @@ export function ScaleSummary({
 
   // What to work on next (docs/ADVICE.md): the advice for the first sentence shown that names
   // something to work on, with the button that does it.
+  const touchCalibrated = advise?.touchCalibrated === true;
   const advice = advise
     ? scaleAdvice({
         measured,
@@ -386,6 +425,7 @@ export function ScaleSummary({
         tempo,
         startTempo: start,
         calibrated: advise.calibrated,
+        touchCalibrated,
       })
     : null;
   const place = weakest ? (names[weakest.hand][weakest.index] ?? '') : '';
@@ -411,6 +451,32 @@ export function ScaleSummary({
           ? t('pieces.advice.late.calibrate', { ms: off })
           : t(advice.ms > 0 ? 'pieces.advice.late' : 'pieces.advice.early', { ms: off });
       }
+      case 'trillUneven':
+        return unevenTrill
+          ? t('scales.advice.trill.uneven', unevenTrill)
+          : t('scales.advice.trill.unevenPlain');
+      case 'trillDrift':
+        return advice.bpm !== null
+          ? t('scales.advice.startTempo', { bpm: advice.bpm, n: advice.perBeat })
+          : t('scales.advice.trill.drift');
+      case 'chordsBroken':
+        return t('scales.advice.chords.broken');
+      case 'chordTopUnder':
+        return t('scales.advice.chords.topUnder');
+      case 'repeatsTight':
+        return tightRepeat
+          ? t('scales.advice.repeats.tight', tightRepeat)
+          : t('scales.advice.repeats.tightPlain');
+      case 'connection':
+        return advice.kind === 'gaps'
+          ? place
+            ? t('scales.advice.connection.gaps', { key: place })
+            : t('scales.advice.connection.gapsPlain')
+          : t('scales.advice.connection.detached');
+      case 'loudnessAccents':
+        return accentedKeys
+          ? t('scales.advice.loudness.accents', { keys: accentedKeys })
+          : t('scales.advice.loudness.accentsPlain');
       case 'evenClick':
         return t('scales.advice.even.click', { bpm: advice.bpm, next: advice.action.bpm });
       case 'even':
@@ -601,7 +667,7 @@ export function ScaleSummary({
             </dd>
           </div>
           <div>
-            <dt>{t('pieces.rhythm.inTime', { ms: IN_TIME_MS })}</dt>
+            <dt>{t('pieces.rhythm.inTime', { ms: clicked.inTimeMs ?? IN_TIME_MS })}</dt>
             <dd>
               {clicked.notes === 0
                 ? '–'
@@ -629,6 +695,22 @@ export function ScaleSummary({
           .join(gap)}
       </p>
       {said}
+      {advise &&
+        !touchCalibrated &&
+        analysis.velocityMeasured &&
+        (kind !== null ||
+          chordRun ||
+          findings.some(
+            (f) =>
+              f.kind === 'loudnessAccents' ||
+              f.kind === 'connectionGaps' ||
+              f.kind === 'connectionDetached',
+          )) && (
+          <p className="help scale-calibration-hint">
+            {t('touchCalibration.hint.scales')}{' '}
+            <Link href="/settings">{t('touchCalibration.hint.link')}</Link>
+          </p>
+        )}
       {weakest && onLoop && !looping && (
         <p className="scale-loop-offer">
           <button type="button" className="button is-compact" onClick={() => onLoop(weakest)}>

@@ -6,7 +6,12 @@ import { useT } from '../../i18n/index.ts';
 import { SessionTrail } from '../Coach.tsx';
 import { useInput } from '../input/context.ts';
 import { CalibrationSheet, TimingMark } from '../pieces/RhythmParts.tsx';
-import { readLatency, type Latency } from '../pieces/rhythmPrefs.ts';
+import {
+  markLatencyCalibrationOffered,
+  readLatency,
+  shouldOfferLatencyCalibration,
+  type Latency,
+} from '../pieces/rhythmPrefs.ts';
 import { useReadFormat } from '../read/format.ts';
 import { CountDots, TapPads } from '../read/RhythmPads.tsx';
 import { useRhythmFormat } from '../read/rhythmFormat.ts';
@@ -62,7 +67,13 @@ export function RhythmEarSession({ view, controller }: RhythmEarSessionProps) {
   const answer = session.answers.at(-1);
   const [latency, setLatency] = useState<Latency | null>(readLatency);
   const [calibrating, setCalibrating] = useState(false);
-  const [calibrationOpen, setCalibrationOpen] = useState(false);
+  const [calibration, setCalibration] = useState<'offer' | 'open' | null>(() => {
+    if (tapBack && shouldOfferLatencyCalibration()) {
+      markLatencyCalibrationOffered();
+      return 'offer';
+    }
+    return null;
+  });
 
   // The count heard, for the dots and for what to do now.
   const perBar = timeSignature(meter)[0];
@@ -80,7 +91,7 @@ export function RhythmEarSession({ view, controller }: RhythmEarSessionProps) {
 
   // Moving focus off the Start button means Enter or Space cannot trigger a control by accident.
   useEffect(() => region.current?.focus({ preventScroll: true }), []);
-  useEscapeToStop(controller.stop, !calibrationOpen);
+  useEscapeToStop(controller.stop, calibration === null);
 
   // Space hears again, Enter goes on after an answer, 1–4 choose a bar.
   const latest = useRef(view);
@@ -309,7 +320,7 @@ export function RhythmEarSession({ view, controller }: RhythmEarSessionProps) {
             type="button"
             className="button is-compact"
             disabled={sounding}
-            onClick={() => setCalibrationOpen(true)}
+            onClick={() => setCalibration('open')}
           >
             {t('pieces.latency.calibrate')}
           </button>
@@ -317,16 +328,16 @@ export function RhythmEarSession({ view, controller }: RhythmEarSessionProps) {
         </p>
       )}
 
-      {calibrationOpen && (
+      {calibration && (
         <CalibrationSheet
-          offer={false}
-          onCalibrate={() => setCalibrationOpen(true)}
+          offer={calibration === 'offer'}
+          onCalibrate={() => setCalibration('open')}
           onStart={() => {
-            if (!calibrating) setCalibrationOpen(false);
+            if (!calibrating) setCalibration(null);
           }}
           onRunning={setCalibrating}
           onChange={setLatency}
-          onClose={() => setCalibrationOpen(false)}
+          onClose={() => setCalibration(null)}
         />
       )}
     </section>
@@ -369,10 +380,10 @@ function TapResult({
       {wrong.length > 0 && (
         <ul className="visually-hidden">
           {wrong.map((c) => {
-            const timings = c.deviations.flatMap((d) =>
+            const timings = c.deviations.flatMap((d, i) =>
               d === null
                 ? [t('rhythm.timing.missed')]
-                : inTime(d)
+                : inTime(d, c.limits?.[i])
                   ? []
                   : [
                       t(d < 0 ? 'pieces.timing.early' : 'pieces.timing.late', {

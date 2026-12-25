@@ -8,7 +8,7 @@ import { activeTime } from './activity.ts';
 import { performanceOrder } from './repeats.ts';
 import { rhythmPlan, type RhythmPlan, type StepTiming } from './rhythm.ts';
 import { inTime, wholeMs } from './rhythmRead.ts';
-import { TENDENCY_TRIM } from './rhythmRun.ts';
+import { IN_TIME_MS, inTimeWindow, TENDENCY_TRIM } from './rhythmRun.ts';
 import { trimmedMean } from './robust.ts';
 import { TICKS_PER_QUARTER, type Measure, type Score, type Step } from './score.ts';
 import { median } from './session.ts';
@@ -167,9 +167,18 @@ export function judgeTimeRun(
   const ink = new Map<string, NoteInk>();
   const deviations: number[] = [];
   const settled = new Map(timings.map((t) => [t.step, t]));
+  const ordered = [...timings].sort((a, b) => a.due - b.due);
+  const stepLimit = new Map<number, number>();
+  ordered.forEach((t, i) => {
+    const prevGap = i > 0 ? t.due - ordered[i - 1]!.due : Infinity;
+    const nextGap =
+      t.slot > 0 ? t.slot : i + 1 < ordered.length ? ordered[i + 1]!.due - t.due : Infinity;
+    stepLimit.set(t.step, inTimeWindow(Math.min(prevGap, nextGap)));
+  });
   for (const step of steps) {
     const bar = perBar[step.measure]!;
     const timing = settled.get(step.index);
+    const limitMs = stepLimit.get(step.index) ?? IN_TIME_MS;
     const played = step.midis.map((midi) => {
       const raw = timing?.notes.find((n) => n.midi === midi)?.deviation;
       return { midi, deviation: raw === undefined || raw === null ? null : wholeMs(raw) };
@@ -184,13 +193,13 @@ export function judgeTimeRun(
     for (const p of played) {
       if (p.deviation === null) continue;
       deviations.push(p.deviation);
-      if (inTime(p.deviation)) bar.inTime++;
+      if (inTime(p.deviation, limitMs)) bar.inTime++;
       else if (p.deviation < 0) bar.early++;
       else bar.late++;
     }
     for (const id of step.noteIds) {
       const deviation = played.find((p) => p.midi === keyOf.get(id))?.deviation ?? null;
-      ink.set(id, inkOf(deviation));
+      ink.set(id, inkOf(deviation, limitMs));
     }
   }
   inkTies(score, ink);
@@ -214,9 +223,9 @@ export function judgeTimeRun(
   };
 }
 
-function inkOf(deviation: number | null): NoteInk {
+function inkOf(deviation: number | null, limitMs = IN_TIME_MS): NoteInk {
   if (deviation === null) return 'missed';
-  if (inTime(deviation)) return 'in';
+  if (inTime(deviation, limitMs)) return 'in';
   return deviation < 0 ? 'early' : 'late';
 }
 

@@ -362,6 +362,9 @@ export const ko: Dictionary = {
   'read.advice.next': '다음: {family}.',
   'read.advice.tooFar':
     '정답률 {percent}, 그리고 {below} 레벨은 아직 마스터하지 않았어요. 그 레벨부터 하세요.',
+  'read.advice.slowerTempo':
+    '♩ = {bpm}에서 정답률 {percent}였어요. 먼저 ♩ = {lower}로 낮춰 안정시켜 보세요.',
+  'read.advice.againAtBpm': '♩ = {bpm}로 다시 하기',
   'read.noteOnStaff': '{note} ({staff})',
   'read.seconds': '{value}초',
   'read.none': '—',
@@ -1034,6 +1037,19 @@ export const ko: Dictionary = {
   'harmony.improv.playBack.none': '이 즉흥 연주의 테이크가 이 기기에 없어요.',
   'harmony.improv.saveMidi.help': '친 내용을 MIDI 파일로 저장해요. 반주는 들어 있지 않아요.',
   'harmony.improv.again': '다시 하기',
+  'harmony.improv.advice.calls':
+    '콜 {calls}회 중 {answered}회에 응답했어요. 콜 마디는 비워 두고 다음 마디에 이어서 쳐 보세요.',
+  'harmony.improv.advice.outside':
+    '스케일 밖 음이 {percent}였어요. 템포를 늦추고 스케일 안의 음에 집중해 보세요.',
+  'harmony.improv.advice.strongBeats':
+    '1·3박의 코드톤이 {percent}였어요. 코드가 바뀔 때 코드톤을 겨냥해 보세요.',
+  'harmony.improv.advice.weakBar':
+    '{bar}마디({chord})의 코드톤이 {percent}였어요. 이 마디가 올 때 코드톤을 의식해 보세요.',
+  'harmony.improv.advice.space':
+    '여백이 {percent}뿐이에요. 프레이즈 사이에 한두 박 쉬며 숨을 고르세요.',
+  'harmony.improv.advice.motif':
+    '{bars}마디 동안 반복된 프레이즈가 없어요. 짧은 4음 모티프를 만들어 변주해 보세요.',
+  'harmony.improv.advice.tryCall': '콜 앤 리스폰스 해 보기',
   'harmony.improv.change': '반주 바꾸기',
   'harmony.improv.yours': '내 즉흥 연주',
   'harmony.improv.yours.empty': '아직 없어요. 반주를 시작하고 그 위에서 쳐 보세요.',
@@ -2304,6 +2320,26 @@ export const ko: Dictionary = {
     '전체적으로 {ms}ms 빨라요. 클릭 앞이 아니라 클릭에 맞게, 음마다 조금 더 늦게 치세요.',
   'pieces.advice.inTime.next': '{tempo}에서 틀린 음 없이 박자에 맞게 쳤어요. 다음은 {next}.',
   'pieces.advice.inTime.score': '악보의 빠르기에서 틀린 음 없이 박자에 맞게 쳤어요.',
+  'pieces.advice.expression.pedal.blur':
+    '페달 표기 {total}곳 중 {n}곳이 흐려졌어요({bars} 포함). 새 음을 누른 직후에 갈아 밟으며 {bars}을 반복하세요.',
+  'pieces.advice.expression.pedal.gap':
+    '페달 표기 {total}곳 중 {n}곳에서 소리가 끊겼어요({bars} 포함). 다음 음이 닿을 때까지 유지하며 {bars}을 반복하세요.',
+  'pieces.advice.expression.pedal.missed':
+    '페달 표기 {total}곳 중 {n}곳을 놓쳤어요({bars} 포함). 페달과 함께 {bars}을 반복하세요.',
+  'pieces.advice.expression.dynamics':
+    '강약 표기 {total}곳 중 {n}곳의 대비가 부족했어요({bars}부터). {bars}을 반복하며 강약 폭을 넓혀 보세요.',
+  'pieces.advice.expression.balance':
+    '멜로디가 돋보인 구간이 {percent}였어요({bar}에서 반주에 묻힘). {bar}을 반복하며 반주를 더 가볍게 쳐 보세요.',
+  'pieces.advice.expression.articulation.broken':
+    '아티큘레이션 일치율 {percent}({bar}에서 레가토 끊김). {bar}을 반복하며 다음 음까지 이어 주세요.',
+  'pieces.advice.expression.articulation.smudged':
+    '아티큘레이션 일치율 {percent}({bar}에서 레가토 겹침). {bar}을 반복하며 다음 음과 동시에 손을 떼세요.',
+  'pieces.advice.expression.articulation.long':
+    '아티큘레이션 일치율 {percent}({bar} 스타카토가 길어짐). {bar}을 반복하며 더 짧고 깔끔하게 떼세요.',
+  'pieces.advice.expression.articulation.short':
+    '아티큘레이션 일치율 {percent}({bar} 테누토 길이 부족). {bar}을 반복하며 음 길이를 끝까지 유지하세요.',
+  'pieces.advice.expression.articulation.cut-short':
+    '아티큘레이션 일치율 {percent}({bar}에서 음이 일찍 끊김). {bar}을 반복하며 다음 음까지 충분히 유지하세요.',
   'pieces.advice.review.new': '이제 복습에 들어갔어요. 내일 다시 나와요.',
   'pieces.advice.review.better.one': '복습했어요. 잘 쳐서 내일 다시 나와요.',
   'pieces.advice.review.better.other': '복습했어요. 잘 쳐서 {n}일 뒤에 다시 나와요.',
@@ -2671,6 +2707,40 @@ export const ko: Dictionary = {
   'calibration.none': '이 브라우저에서는 아직 보정하지 않았어요. 리듬 모드는 0ms로 계산해요.',
   'calibration.noAudio': '이 브라우저는 클릭을 재생할 수 없어요(Web Audio 미지원).',
   'calibration.reset': '지우기',
+  'touchCalibration.title': '터치와 페달 보정',
+  'touchCalibration.help':
+    '여리게(p) 5번, 보통(mf) 5번, 세게(f) 5번 치고 서스테인 페달을 한 번 밟았다 떼세요. 약 15초면 이 건반의 터치 감도와 페달 극성에 맞춰 강약·표현력·테크닉 조언이 열립니다.',
+  'touchCalibration.start': '터치와 페달 보정하기',
+  'touchCalibration.again': '다시 보정하기',
+  'touchCalibration.step.soft': '1/4단계: 여리게(p) 5번 치세요 — {n}/{total}',
+  'touchCalibration.step.medium': '2/4단계: 보통 세기(mf) 5번 치세요 — {n}/{total}',
+  'touchCalibration.step.loud': '3/4단계: 세게(f) 5번 치세요 — {n}/{total}',
+  'touchCalibration.step.pedal': '4/4단계: 서스테인 페달을 한 번 밟았다 떼세요',
+  'touchCalibration.step.pedalRelease': '페달이 감지됐어요 — 완전히 떼세요',
+  'touchCalibration.lastVelocity': '세기 {v}',
+  'touchCalibration.skipPedal': '페달 건너뛰기',
+  'touchCalibration.connectMidi': '터치 세기와 페달 극성을 측정하려면 MIDI 건반을 연결하세요.',
+  'touchCalibration.pedal.normal': '일반 극성 페달',
+  'touchCalibration.pedal.inverted': '반전 극성 페달',
+  'touchCalibration.pedal.skipped': '페달 건너뜀',
+  'touchCalibration.saved':
+    '저장했어요(p {p} · mf {mf} · f {f} · {pedal}). 이 건반에서 표현력과 테크닉 조언이 열렸어요.',
+  'touchCalibration.failed.flat':
+    '모든 음의 세기가 거의 같았어요. 건반이 고정 터치(Fixed Touch)로 되어 있지 않은지 확인하고 다시 시도하세요.',
+  'touchCalibration.failed.order':
+    'p·mf·f 세기 구간이 겹쳤어요. 여림→보통→셈의 차이를 더 분명하게 두고 다시 시도하세요.',
+  'touchCalibration.current': '{device}: p {p} · mf {mf} · f {f} · {pedal} ({date} 측정).',
+  'touchCalibration.noneDevice':
+    '{device}은(는) 아직 보정되지 않았어요. 보정 전에는 추측성 표현력·테크닉 조언을 하지 않아요.',
+  'touchCalibration.offlineSaved':
+    '마지막 보정: {device} ({date}). 다시 보정하려면 MIDI 건반을 연결하세요.',
+  'touchCalibration.none':
+    '아직 보정되지 않았어요. MIDI 건반을 연결해 터치 세기와 페달 극성을 보정할 수 있어요.',
+  'touchCalibration.hint.expression':
+    '이 건반의 터치와 페달을 보정하면 기준이 맞춰지고 표현력 조언이 열려요.',
+  'touchCalibration.hint.scales':
+    '이 건반의 터치와 페달을 보정하면 강약·레가토·트릴·화음 조언이 열려요.',
+  'touchCalibration.hint.link': '설정에서 보정하기',
   'scales.title': '스케일',
   'scales.pick.type': '종류',
   'scales.pick.tonic': '으뜸음',
@@ -2958,6 +3028,30 @@ export const ko: Dictionary = {
   'scales.advice.even.click': '♩ = {bpm}에서 고르게 쳤어요. 다음은 ♩ = {next}.',
   'scales.advice.even': '고르게 쳤어요. 다음은 클릭에 맞춰서요.',
   'scales.advice.click': '클릭 {tempo}',
+  'scales.advice.trill.uneven':
+    '{key} 뒤에서 손가락이 {ms} ms 더 머물러요. 느린 클릭에 맞춰 한 음씩 깔끔하게 떼세요.',
+  'scales.advice.trill.unevenPlain':
+    '트릴의 두 손가락이 고르지 않아요. 느린 클릭에 맞춰 한 음씩 깔끔하게 떼세요.',
+  'scales.advice.trill.drift':
+    '트릴 속도가 일정하게 유지되지 않았어요. 느린 클릭으로 고른 속도를 잡아 보세요.',
+  'scales.advice.chords.broken':
+    '화음이 동시에 떨어지지 않고 벌어졌어요. 속도를 낮추고 모든 손가락을 한 번에 내리세요.',
+  'scales.advice.chords.topUnder':
+    '화음의 가장 위 음이 묻혔어요. 위쪽 손가락에 무게를 살짝 실어 멜로디를 살려 보세요.',
+  'scales.advice.repeats.tight':
+    '{key} 앞에서 건반이 올라온 시간이 {ms} ms뿐이에요. 속도를 낮추고 건반이 충분히 복원되게 두세요.',
+  'scales.advice.repeats.tightPlain':
+    '연타 사이에 건반이 충분히 올라오지 못했어요. 속도를 낮춰 건반이 복원될 여유를 주세요.',
+  'scales.advice.connection.gaps':
+    '{key} 부근에서 레가토가 끊겨요. 천천히 반복하며 다음 음이 닿을 때까지 유지하세요.',
+  'scales.advice.connection.gapsPlain':
+    '음 사이에서 레가토가 끊겨요. 속도를 낮추고 다음 음이 닿을 때까지 유지하세요.',
+  'scales.advice.connection.detached':
+    '전체적으로 음이 끊어져 들려요. 느린 템포에서 손가락에서 손가락으로 무게를 부드럽게 옮기세요.',
+  'scales.advice.loudness.accents':
+    '{keys}에 의도치 않은 강세가 들어갔어요. 손목을 안정시키고 모든 음에 고른 무게를 실으세요.',
+  'scales.advice.loudness.accentsPlain':
+    '의도치 않은 강세가 들어갔어요. 손목을 안정시키고 모든 음에 고른 무게를 실으세요.',
   'scales.step.prev': '이전 조 또는 연습',
   'scales.step.next': '다음 조 또는 연습',
   'scales.summary.nextKey': '다음: {name}',

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { pedalDepth, type PedalCalibration } from '../core/touchCalibration.ts';
 import { createInputHub, type HubEvent, type InputHub } from './hub.ts';
 import {
   createWebMidiInput,
@@ -534,5 +535,74 @@ describe('StrictMode-style remounts', () => {
     await flush();
     expect(errors).toHaveBeenCalledTimes(1);
     expect(String(errors.mock.calls[0]?.[0])).toContain('second listener');
+  });
+
+  it('normalizes calibrated sustain CC 64 for the hub while delivering raw CC 64 to subscribeRaw', async () => {
+    const { access, request, resolve } = deferredAccess();
+    const a = new FakeInput('a', 'InvertedBoard');
+    access.inputs.set('a', a);
+    const invertedCal: PedalCalibration = { rest: 127, pressed: 0, inverted: true, threshold: 63 };
+    let calibrated = false;
+    const hub = track(createInputHub());
+    const midi = createWebMidiInput(
+      request,
+      () => false,
+      (_name, value) => (calibrated ? pedalDepth(value, invertedCal) : value),
+    );
+    const events: HubEvent[] = [];
+    const raw: Array<{ event: unknown; device: string }> = [];
+    hub.onEvent((e) => events.push(e));
+    midi.subscribeRaw((event, device) => raw.push({ event, device }));
+    hub.add(midi);
+    resolve();
+    await flush();
+
+    // Before calibration: resting 127 looks down under default polarity.
+    a.send([0xb0, 64, 127]);
+    expect(hub.getState().sustain).toBe(true);
+    expect(midi.sustainDepth()).toBe(127);
+
+    // After calibrating inverted polarity, refreshSustain releases the stuck sustain immediately
+    // and emits normalized CC 64 = 0 to the hub.
+    calibrated = true;
+    midi.refreshSustain();
+    expect(hub.getState().sustain).toBe(false);
+    expect(midi.sustainDepth()).toBe(0);
+    expect(events.findLast((e) => e.type === 'pedal')).toMatchObject({ controller: 64, value: 0 });
+
+    // Pressing inverted pedal (raw 0) emits normalized 127 to hub (takes & MIDI export stay standard)
+    // while subscribeRaw keeps raw 0 for calibration.
+    a.send([0xb0, 64, 0]);
+    expect(hub.getState().sustain).toBe(true);
+    expect(midi.sustainDepth()).toBe(127);
+    expect(events.findLast((e) => e.type === 'pedal')).toMatchObject({
+      controller: 64,
+      value: 127,
+    });
+    expect(raw.at(-1)).toMatchObject({
+      device: 'InvertedBoard',
+      event: { type: 'pedal', controller: 64, value: 0 },
+    });
+
+    // Releasing (raw 127) disengages sustain and emits normalized 0 to hub, raw 127 to subscribeRaw.
+    a.send([0xb0, 64, 127]);
+    expect(hub.getState().sustain).toBe(false);
+    expect(midi.sustainDepth()).toBe(0);
+    expect(events.findLast((e) => e.type === 'pedal')).toMatchObject({ controller: 64, value: 0 });
+    expect(midi.deviceName('a')).toBe('InvertedBoard');
+    expect(midi.lastSustainFor('InvertedBoard')).toBe(127);
+    expect(midi.lastSustainFor('OtherBoard')).toBeNull();
+
+    // Holding sustain down followed by CC 123 (all notes off) or CC 120 (all sound off) clears
+    // cached sustain state so sustainDepth() and refreshSustain() never resurrect a stale pedal.
+    a.send([0xb0, 64, 0]);
+    expect(hub.getState().sustain).toBe(true);
+    expect(midi.sustainDepth()).toBe(127);
+    a.send([0xb0, 123, 0]);
+    expect(hub.getState().sustain).toBe(false);
+    expect(midi.sustainDepth()).toBe(0);
+    expect(midi.lastSustainFor('InvertedBoard')).toBeNull();
+    midi.refreshSustain();
+    expect(hub.getState().sustain).toBe(false);
   });
 });

@@ -12,7 +12,7 @@ import {
 } from 'react';
 import { Link } from 'wouter';
 import { KNOWN_SCALE_RUNS } from '../../core/curriculum.ts';
-import { analyzeRun, type RunAnalysis } from '../../core/evenness.ts';
+import { analyzeRun } from '../../core/evenness.ts';
 import { parseMusicXml } from '../../core/musicxml.ts';
 import { summarizeRhythm } from '../../core/rhythmRun.ts';
 import {
@@ -41,7 +41,7 @@ import { CopyPracticeLink } from '../CopyPracticeLink.tsx';
 import { hasOpenDialog } from '../dialog.ts';
 import type { MidiStatus } from '../../input/index.ts';
 import { isTextEntry } from '../../input/keyboard.ts';
-import { useHubState, useInput } from '../input/context.ts';
+import { useHubState, useInput, useMidiStatus } from '../input/context.ts';
 import { InputNotice } from '../input/InputNotice.tsx';
 import { LessonLine } from '../learn/LessonLine.tsx';
 import { useMetronome, useMetronomeState } from '../metronome/context.ts';
@@ -54,7 +54,18 @@ import { Piano } from '../piano/Piano.tsx';
 import { keyboardRange, whiteKeys } from '../piano/range.ts';
 import { CalibrationSheet, TimingMark } from '../pieces/RhythmParts.tsx';
 import type { LastNote } from '../pieces/rhythm.ts';
-import { readLatency, type Latency } from '../pieces/rhythmPrefs.ts';
+import {
+  markLatencyCalibrationOffered,
+  readLatency,
+  shouldOfferLatencyCalibration,
+  type Latency,
+} from '../pieces/rhythmPrefs.ts';
+import {
+  mergeRunSource,
+  touchCalibrationForRun,
+  useTouchStore,
+  type RunSourceState,
+} from '../touchCalibration.ts';
 import { useRhythmPlayer } from '../pieces/useRhythmPlayer.ts';
 import { KEEP_AWAKE_IDLE_MS, useKeepAwake } from '../useKeepAwake.ts';
 import { FocusBar, FocusEnter } from '../focus/FocusBar.tsx';
@@ -428,7 +439,9 @@ function ScaleSession({
   const title = useExerciseTitle();
   const focus = useFocusState();
   const [guide, setGuideState] = useState(() => readPref(GUIDE_PREF) !== '0');
-  const { hub, pointer, midi, output } = useInput();
+  const { hub, pointer, midi, output, getLastNoteSource } = useInput();
+  const midiStatus = useMidiStatus();
+  const touchStore = useTouchStore();
   const store = usePracticeStore();
   const { held, sustained } = useHubState();
   const metronome = useMetronome();
@@ -511,8 +524,23 @@ function ScaleSession({
   const clicking = beat.state !== 'stopped';
   const [last, setLast] = useState<LastNote | null>(null);
   const [latency, setLatency] = useState<Latency | null>(readLatency);
-  const [calibration, setCalibration] = useState<'open' | null>(null);
+  const [calibration, setCalibration] = useState<'offer' | 'open' | null>(null);
   const [calibrating, setCalibrating] = useState(false);
+  const [runSource, setRunSource] = useState<{
+    startedAt: number | null;
+    source: RunSourceState;
+  }>({ startedAt: null, source: { kind: 'none' } });
+  const activeStartRef = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    activeStartRef.current = run.phase === 'waiting' ? null : run.startedAt;
+  }, [run.phase, run.startedAt]);
+  const touchCalibration = touchCalibrationForRun(
+    run.startedAt !== null && runSource.startedAt === run.startedAt
+      ? runSource.source
+      : { kind: 'none' },
+    midiStatus,
+    touchStore,
+  );
   useEffect(() => onClicking(clicking), [clicking, onClicking]);
   useEffect(() => () => onClicking(false), [onClicking]);
 
@@ -521,9 +549,25 @@ function ScaleSession({
 
   // Keys go to the run; with the click, only those rhythm mode takes as the run's (not the
   // count-in's, not after the last beat), each also timed for the quiet mark.
-  const keysTo = useRef({ click: click !== null, calibrating });
-  useEffect(() => {
-    keysTo.current = { click: click !== null, calibrating };
+  const firstMidis = useMemo(
+    () => new Set((run.steps[0]?.notes ?? []).map((n) => run.expected[n]!.midi)),
+    [run.steps, run.expected],
+  );
+  const keysTo = useRef({
+    click: click !== null,
+    calibrating,
+    phase: run.phase,
+    hasGrid: run.grid !== null,
+    firstMidis,
+  });
+  useLayoutEffect(() => {
+    keysTo.current = {
+      click: click !== null,
+      calibrating,
+      phase: run.phase,
+      hasGrid: run.grid !== null,
+      firstMidis,
+    };
   });
   useEffect(
     () =>
@@ -543,11 +587,40 @@ function ScaleSession({
                   : { kind: 'extra' },
               );
           }
-          dispatch({ ...event, type: 'on', at: Date.now() });
+          const at = Date.now();
+          const incoming = getLastNoteSource?.() ?? null;
+          // Mirror `sessionStep`: a done free-tempo run automatically starts the next repetition
+          // when a first-scale key is played, while all other post-run keys are ignored.
+          const autoRestart =
+            keysTo.current.phase === 'done' &&
+            !keysTo.current.hasGrid &&
+            keysTo.current.firstMidis.has(event.midi);
+          if (incoming && (keysTo.current.phase !== 'done' || autoRestart)) {
+            if (autoRestart || activeStartRef.current === null) {
+              if (keysTo.current.firstMidis.has(event.midi)) {
+                activeStartRef.current = at;
+                keysTo.current.phase = 'playing';
+                setRunSource({
+                  startedAt: at,
+                  source: mergeRunSource({ kind: 'none' }, incoming),
+                });
+              }
+            } else {
+              const startedAt = activeStartRef.current;
+              setRunSource((prev) => {
+                const base = prev.startedAt === startedAt ? prev.source : { kind: 'none' as const };
+                const next = mergeRunSource(base, incoming);
+                return prev.startedAt === startedAt && prev.source === next
+                  ? prev
+                  : { startedAt, source: next };
+              });
+            }
+          }
+          dispatch({ ...event, type: 'on', at });
         } else if (event.type === 'off')
           dispatch({ type: 'off', midi: event.midi, time: event.time });
       }),
-    [hub, rhythm],
+    [hub, rhythm, getLastNoteSource],
   );
   const playing = run.phase === 'playing';
   useEffect(() => {
@@ -580,6 +653,11 @@ function ScaleSession({
   function onStart() {
     if (rhythm.getSnapshot().state !== 'stopped') {
       rhythm.stop();
+      return;
+    }
+    if (shouldOfferLatencyCalibration()) {
+      markLatencyCalibrationOffered();
+      setCalibration('offer');
       return;
     }
     startClicked();
@@ -624,7 +702,11 @@ function ScaleSession({
     return () => clearTimeout(id);
   }, [startNow, onStartNow, click]);
 
-  const analysis = useMemo(() => (run.phase === 'done' ? analyze(run) : null), [run]);
+  const analysis = useMemo(
+    () =>
+      run.phase === 'done' ? analyzeRun({ ...runInput(run), calibration: touchCalibration }) : null,
+    [run, touchCalibration],
+  );
   const ok = analysis?.quality === 'ok';
   // With the click, the run against it, recomputed from its keys as its record would give it.
   const clickResult = useMemo((): ClickResult | null => {
@@ -883,7 +965,7 @@ function ScaleSession({
 
       {calibration && (
         <CalibrationSheet
-          offer={false}
+          offer={calibration === 'offer'}
           onCalibrate={() => setCalibration('open')}
           onStart={startClicked}
           onRunning={setCalibrating}
@@ -902,6 +984,7 @@ function ScaleSession({
           advise={{
             perBeat: gridPerBeat,
             calibrated: latency !== null,
+            touchCalibrated: touchCalibration !== null,
             onClick: onClickAt,
             onHands,
             onCalibrate: () => setCalibration('open'),
@@ -920,10 +1003,6 @@ function ScaleSession({
       {import.meta.env.DEV && run.phase === 'done' && <SaveRun exercise={exercise} run={run} />}
     </div>
   );
-}
-
-function analyze(run: ScaleRunState): RunAnalysis {
-  return analyzeRun(runInput(run));
 }
 
 /**

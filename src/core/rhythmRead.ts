@@ -7,11 +7,16 @@
 import { activeTime } from './activity.ts';
 import type { PlayResult, RhythmPlan, StepTiming } from './rhythm.ts';
 import {
+  beatTicksOf,
+  cellBeats,
   cellOnsets,
+  fitsMeter,
+  getRhythmLevel,
   parseRhythmItem,
   RHYTHM_LEVELS,
   type RhythmLevel,
   type RhythmLevelId,
+  type RhythmMeter,
 } from './rhythmCells.ts';
 import {
   drawExercise,
@@ -25,7 +30,7 @@ import {
   type Onset,
   type RhythmExercise,
 } from './rhythmExercise.ts';
-import { IN_TIME_MS, TENDENCY_TRIM } from './rhythmRun.ts';
+import { IN_TIME_MS, inTimeWindow, TENDENCY_TRIM } from './rhythmRun.ts';
 import type { Rng } from './random.ts';
 import { trimmedMean } from './robust.ts';
 import { median } from './session.ts';
@@ -66,13 +71,15 @@ export const isRhythmFamily = (v: unknown): v is 'rhythm' => v === 'rhythm';
 /** Whole milliseconds, never −0. */
 export const wholeMs = (ms: number): number => Math.round(ms) || 0;
 
-/** Whether a deviation is in time. Judged on whole ms, as stored. */
-export const inTime = (deviation: number | null): deviation is number =>
-  deviation !== null && Math.abs(deviation) <= IN_TIME_MS;
+/** Whether a deviation is in time (within `limitMs`, default `IN_TIME_MS`). Judged on whole ms, as stored. */
+export const inTime = (deviation: number | null, limitMs = IN_TIME_MS): deviation is number =>
+  deviation !== null && Math.abs(deviation) <= limitMs;
 
 export interface OnsetTiming extends Onset {
   /** Whole ms early (−) or late (+); null when missed. */
   deviation: number | null;
+  /** Effective in-time window in ms for this onset (converges on fast subdivisions). */
+  limitMs?: number;
 }
 
 /** A tap on a line, in ms on the run's clock (from the first downbeat), the latency taken off. */
@@ -94,6 +101,8 @@ export interface CellTiming {
   item: string;
   prompt: number[][];
   deviations: (number | null)[][];
+  /** Effective in-time window (ms) per onset in `deviations` (converges on fast subdivisions). */
+  limits?: number[][];
   extras: number;
   correct: boolean;
 }
@@ -148,20 +157,34 @@ export function judgeRhythmRun(
     const step = steps[t.step];
     if (step) byTick.set(step.tick, t);
   }
-  const onsets = exerciseOnsets(exercise).map((o): OnsetTiming => {
-    const raw = byTick.get(o.tick)?.notes.find((n) => n.midi === LINE_KEYS[o.line])?.deviation;
-    return { ...o, deviation: raw === undefined || raw === null ? null : wholeMs(raw) };
-  });
   const perTick = msPerTick(exercise.meter, bpm);
+  const rawOnsets = exerciseOnsets(exercise);
+  const byLineTicks = new Map<number, number[]>();
+  for (const o of rawOnsets) {
+    const list = byLineTicks.get(o.line) ?? [];
+    list.push(o.tick);
+    byLineTicks.set(o.line, list);
+  }
+  const onsets = rawOnsets.map((o): OnsetTiming => {
+    const raw = byTick.get(o.tick)?.notes.find((n) => n.midi === LINE_KEYS[o.line])?.deviation;
+    const ticks = byLineTicks.get(o.line)!;
+    const at = ticks.indexOf(o.tick);
+    const prevGap = at > 0 ? (o.tick - ticks[at - 1]!) * perTick : Infinity;
+    const nextGap = at + 1 < ticks.length ? (ticks[at + 1]! - o.tick) * perTick : Infinity;
+    const limitMs = inTimeWindow(Math.min(prevGap, nextGap));
+    return { ...o, deviation: raw === undefined || raw === null ? null : wholeMs(raw), limitMs };
+  });
   const extras = extraTaps.map(({ line, time }): ExtraTap => {
     const tick = time / perTick;
     return { line, time, tick, cell: cellAt(exercise, tick) };
   });
   const cells = exercise.cells.map((c, index): CellTiming => {
     const prompt = cellOnsets(c.key, exercise.meter);
-    const deviations = prompt.map((_, line) =>
-      onsets.filter((o) => o.cell === index && o.line === line).map((o) => o.deviation),
+    const lineOnsets = prompt.map((_, line) =>
+      onsets.filter((o) => o.cell === index && o.line === line),
     );
+    const deviations = lineOnsets.map((list) => list.map((o) => o.deviation));
+    const limits = lineOnsets.map((list) => list.map((o) => o.limitMs ?? IN_TIME_MS));
     const extra = extras.filter((e) => e.cell === index).length;
     return {
       cell: index,
@@ -169,8 +192,9 @@ export function judgeRhythmRun(
       item: c.item,
       prompt,
       deviations,
+      limits,
       extras: extra,
-      correct: judgeCell(deviations, extra),
+      correct: judgeCell(deviations, extra, limits),
     };
   });
   const played = cells.flatMap((c) => c.deviations.flat()).filter((d) => d !== null);
@@ -185,8 +209,66 @@ export function judgeRhythmRun(
 }
 
 /** A cell is right when every onset is in time and nothing extra fell in it. */
-export function judgeCell(deviations: readonly (readonly (number | null)[])[], extras: number) {
-  return extras === 0 && deviations.every((line) => line.every(inTime));
+export function judgeCell(
+  deviations: readonly (readonly (number | null)[])[],
+  extras: number,
+  limits?: readonly (readonly number[])[],
+) {
+  return (
+    extras === 0 &&
+    deviations.every((line, l) => line.every((d, i) => inTime(d, limits?.[l]?.[i] ?? IN_TIME_MS)))
+  );
+}
+
+/**
+ * Tightest possible adaptive in-time limits (ms) for each onset of `cell` in `level`/`meter`
+ * at `bpm`, accounting for the shortest trailing interval any preceding cell in `level` can place
+ * before this cell's first onset and a following note on beat 0 after its last onset.
+ */
+export function cellMinLimits(
+  level: RhythmLevelId,
+  cell: string,
+  meter: RhythmMeter,
+  bpm: number,
+): number[][] {
+  const beat = beatTicksOf(meter);
+  const perTick = msPerTick(meter, bpm);
+  const onsets = cellOnsets(cell, meter);
+  const cellTicks = cellBeats(cell) * beat;
+  const levelCells = getRhythmLevel(level).cells.filter((c) => fitsMeter(c, meter));
+  return onsets.map((line, l) => {
+    let minTailTicks = Infinity;
+    for (const c of levelCells) {
+      const cLine = cellOnsets(c, meter)[l];
+      if (!cLine || cLine.length === 0) continue;
+      const tail = cellBeats(c) * beat - Math.round(cLine.at(-1)! * beat);
+      if (tail < minTailTicks) minTailTicks = tail;
+    }
+    const ticks = line.map((b) => Math.round(b * beat));
+    return ticks.map((tick, i) => {
+      const prevTicks = i > 0 ? tick - ticks[i - 1]! : tick + minTailTicks;
+      const nextTicks = i + 1 < ticks.length ? ticks[i + 1]! - tick : cellTicks - tick;
+      return inTimeWindow(Math.min(prevTicks, nextTicks) * perTick);
+    });
+  });
+}
+
+/**
+ * Whether a stored cell answer's `correct` flag is consistent with its `deviations` and `extras`,
+ * accepting both legacy fixed-50 ms records and adaptive fast-subdivision grading while still
+ * rejecting corrupted or forged correctness flags during backup import and sync.
+ */
+export function validCellCorrect(
+  level: RhythmLevelId,
+  cell: string,
+  meter: RhythmMeter,
+  bpm: number,
+  deviations: readonly (readonly (number | null)[])[],
+  extras: number,
+  correct: boolean,
+): boolean {
+  if (correct) return judgeCell(deviations, extras);
+  return !judgeCell(deviations, extras, cellMinLimits(level, cell, meter, bpm));
 }
 
 export interface RunContext {

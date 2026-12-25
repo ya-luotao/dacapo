@@ -6,7 +6,12 @@ import { openingLevel } from '../../core/levelChoice.ts';
 import { getLevel, LEVEL_IDS, nextLevel, type LevelId } from '../../core/levels.ts';
 import { levelProgress, MASTERY_MEDIAN_MS, suggestedLevel } from '../../core/mastery.ts';
 import { practiceLevelItems } from '../../core/practiceLevels.ts';
-import { nextRhythmLevel, RHYTHM_LEVEL_IDS, type RhythmLevelId } from '../../core/rhythmCells.ts';
+import {
+  nextRhythmLevel,
+  RHYTHM_LEVEL_IDS,
+  RHYTHM_MIN_BPM,
+  type RhythmLevelId,
+} from '../../core/rhythmCells.ts';
 import { RHYTHM_TARGET_MS } from '../../core/rhythmExercise.ts';
 import {
   RHYTHM_SESSION_LENGTHS,
@@ -19,6 +24,8 @@ import {
 import { DEFAULT_SESSION_LENGTH, summarize, type SessionLength } from '../../core/session.ts';
 import { nextSightLevel, SIGHT_LEVEL_IDS, type SightLevelId } from '../../core/sightLevels.ts';
 import {
+  firstTimeRun,
+  SIGHT_MIN_BPM,
   sightLevelProgress,
   suggestedSightLevel,
   summarizeSightSession,
@@ -55,7 +62,12 @@ import { InputNotice } from '../input/InputNotice.tsx';
 import { LessonLine } from '../learn/LessonLine.tsx';
 import { PracticeMeter } from '../PracticeMeter.tsx';
 import { CalibrationSheet } from '../pieces/RhythmParts.tsx';
-import { readLatency, type Latency } from '../pieces/rhythmPrefs.ts';
+import {
+  markLatencyCalibrationOffered,
+  readLatency,
+  shouldOfferLatencyCalibration,
+  type Latency,
+} from '../pieces/rhythmPrefs.ts';
 import { usePractice, usePracticeStore, useStorageStatus } from '../practice/context.ts';
 import { createReadController } from '../read/controller.ts';
 import {
@@ -214,8 +226,12 @@ function Read({ search }: { search: string }) {
     );
   const [sightPrefs, setSightPrefs] = useState(readSightPrefs);
   // The latency is read afresh when the setup shows (a session may have calibrated meanwhile).
-  const [, setLatency] = useState<Latency | null>(null);
-  const [calibrating, setCalibrating] = useState(false);
+  const [latency, setLatency] = useState<Latency | null>(readLatency);
+  const [calibration, setCalibration] = useState<{
+    target: 'rhythm' | 'sight';
+    mode: 'offer' | 'open';
+    level: RhythmLevelId | SightLevelId;
+  } | null>(null);
 
   const family = choice === 'notes' || choice === 'rhythm' || choice === 'sight' ? null : choice;
   const theoryLevel = family
@@ -338,9 +354,23 @@ function Read({ search }: { search: string }) {
     });
   }
 
-  function startRhythm(next: RhythmLevelId) {
+  function startRhythm(next: RhythmLevelId, bpmOverride?: number) {
+    setCalibration(null);
     setRhythmPicked(next);
-    rhythm.start({ level: next, bpm: tempoOf(rhythmPrefs, next), length: rhythmPrefs.length });
+    rhythm.start({
+      level: next,
+      bpm: bpmOverride ?? tempoOf(rhythmPrefs, next),
+      length: rhythmPrefs.length,
+    });
+  }
+
+  function requestRhythm(next: RhythmLevelId) {
+    if (shouldOfferLatencyCalibration()) {
+      markLatencyCalibrationOffered();
+      setCalibration({ target: 'rhythm', mode: 'offer', level: next });
+      return;
+    }
+    startRhythm(next);
   }
 
   function changeSightPrefs(patch: Partial<SightPrefs>) {
@@ -352,10 +382,20 @@ function Read({ search }: { search: string }) {
   }
 
   function startSight(next: SightLevelId) {
+    setCalibration(null);
     // From the click: the click track can sound when a run starts after the look by itself.
     sharedClickTrack();
     setSightPicked(next);
     sight.start({ level: next, length: sightPrefs.length });
+  }
+
+  function requestSight(next: SightLevelId) {
+    if (sightPrefs.play === 'time' && shouldOfferLatencyCalibration()) {
+      markLatencyCalibrationOffered();
+      setCalibration({ target: 'sight', mode: 'offer', level: next });
+      return;
+    }
+    startSight(next);
   }
 
   function onHint(next: boolean) {
@@ -492,26 +532,41 @@ function Read({ search }: { search: string }) {
           rhythmSummary.level,
           rhythmSummary.missed.slice(0, MISSED_SHOWN).map((m) => m.item),
         )?.items,
+        tendency: rhythmSummary.tendency,
+        calibrated: latency !== null || readLatency() !== null,
+        tempo: { bpm: rhythmSummary.bpm, minBpm: RHYTHM_MIN_BPM },
         familyAfter: after,
       })
     : null;
-  // A fragment is played, not answered: its level can be mastered just now, and no more is said.
-  const sightAdvice = sightSummary
-    ? sessionAdvice({
-        family: 'sight',
-        level: sightSummary.level,
-        ...sessionMastery(
-          sessions.filter((s) => s.kind === 'sight'),
-          (s) => s.id === sightSummary.id,
-          (of) => sightLevelProgress(of, sightSummary.level).mastered,
-        ),
-        isMastered: (id) => sightProgress.get(id as SightLevelId)?.mastered === true,
-        answers: 0,
-        correct: 0,
-        complete: sightSummary.fragments.length >= sightSummary.length,
-        familyAfter: after,
-      })
-    : null;
+  const sightAdvice = useMemo(() => {
+    if (!sightSummary) return null;
+    const timedRuns = sightSummary.fragments.flatMap((f) => {
+      const first = firstTimeRun(f);
+      return first ? [first] : [];
+    });
+    const sightNotes = timedRuns.reduce((n, r) => n + r.notes, 0);
+    const sightInTime = timedRuns.reduce((n, r) => n + r.inTime, 0);
+    const devs = timedRuns.flatMap((r) => (r.tendency === null ? [] : [r.tendency]));
+    const sightTendency = devs.length === 0 ? null : devs.reduce((a, b) => a + b, 0) / devs.length;
+    const sightBpm = timedRuns.at(-1)?.bpm ?? null;
+    return sessionAdvice({
+      family: 'sight',
+      level: sightSummary.level,
+      ...sessionMastery(
+        sessions.filter((s) => s.kind === 'sight'),
+        (s) => s.id === sightSummary.id,
+        (of) => sightLevelProgress(of, sightSummary.level).mastered,
+      ),
+      isMastered: (id) => sightProgress.get(id as SightLevelId)?.mastered === true,
+      answers: sightNotes,
+      correct: sightInTime,
+      complete: sightSummary.fragments.length >= sightSummary.length,
+      tendency: sightTendency,
+      calibrated: latency !== null || readLatency() !== null,
+      tempo: sightBpm !== null ? { bpm: sightBpm, minBpm: SIGHT_MIN_BPM } : null,
+      familyAfter: after,
+    });
+  }, [sightSummary, sessions, sightProgress, latency, after]);
 
   function onTheoryHint(next: boolean) {
     setHint(next);
@@ -615,51 +670,99 @@ function Read({ search }: { search: string }) {
           }
         />
       ) : rhythmSummary ? (
-        <RhythmSummary
-          summary={rhythmSummary}
-          progress={rhythmProgress.get(rhythmSummary.level)!}
-          onAgain={() => startRhythm(rhythmSummary.level)}
-          onNextLevel={() => {
-            const next = nextRhythmLevel(rhythmSummary.level) ?? rhythmSummary.level;
-            keepLevel('rhythm', next);
-            startRhythm(next);
-          }}
-          onChooseLevel={rhythm.close}
-          advice={rhythmAdvice}
-          onAdvice={(action) =>
-            takeAdvice(
-              action,
-              (id) => {
-                keepLevel('rhythm', id);
-                startRhythm(id as RhythmLevelId);
-              },
-              (items) => startRhythmItems(rhythmSummary.level, items),
-            )
-          }
-        />
+        <>
+          <RhythmSummary
+            summary={rhythmSummary}
+            progress={rhythmProgress.get(rhythmSummary.level)!}
+            onAgain={() => startRhythm(rhythmSummary.level)}
+            onNextLevel={() => {
+              const next = nextRhythmLevel(rhythmSummary.level) ?? rhythmSummary.level;
+              keepLevel('rhythm', next);
+              startRhythm(next);
+            }}
+            onChooseLevel={rhythm.close}
+            advice={rhythmAdvice}
+            onAdvice={(action) =>
+              takeAdvice(
+                action,
+                (id) => {
+                  keepLevel('rhythm', id);
+                  startRhythm(id as RhythmLevelId);
+                },
+                (items) => startRhythmItems(rhythmSummary.level, items),
+                {
+                  onCalibrate: () =>
+                    setCalibration({
+                      target: 'rhythm',
+                      mode: 'open',
+                      level: rhythmSummary.level,
+                    }),
+                  onTempo: (bpm) => {
+                    changeRhythmPrefs(withTempo(rhythmPrefs, rhythmSummary.level, bpm));
+                    startRhythm(rhythmSummary.level, bpm);
+                  },
+                },
+              )
+            }
+          />
+          {calibration && calibration.target === 'rhythm' && (
+            <CalibrationSheet
+              offer={calibration.mode === 'offer'}
+              onCalibrate={() => setCalibration((c) => (c ? { ...c, mode: 'open' } : null))}
+              onStart={() => startRhythm(calibration.level as RhythmLevelId)}
+              onRunning={() => undefined}
+              onChange={setLatency}
+              onClose={() => setCalibration(null)}
+            />
+          )}
+        </>
       ) : sightSummary ? (
-        <SightSummary
-          summary={sightSummary}
-          progress={sightProgress.get(sightSummary.level)!}
-          onAgain={() => startSight(sightSummary.level)}
-          onNextLevel={() => {
-            const next = nextSightLevel(sightSummary.level) ?? sightSummary.level;
-            keepLevel('sight', next);
-            startSight(next);
-          }}
-          onChooseLevel={sight.close}
-          advice={sightAdvice}
-          onAdvice={(action) =>
-            takeAdvice(
-              action,
-              (id) => {
-                keepLevel('sight', id);
-                startSight(id as SightLevelId);
-              },
-              () => undefined,
-            )
-          }
-        />
+        <>
+          <SightSummary
+            summary={sightSummary}
+            progress={sightProgress.get(sightSummary.level)!}
+            onAgain={() => startSight(sightSummary.level)}
+            onNextLevel={() => {
+              const next = nextSightLevel(sightSummary.level) ?? sightSummary.level;
+              keepLevel('sight', next);
+              startSight(next);
+            }}
+            onChooseLevel={sight.close}
+            advice={sightAdvice}
+            onAdvice={(action) =>
+              takeAdvice(
+                action,
+                (id) => {
+                  keepLevel('sight', id);
+                  startSight(id as SightLevelId);
+                },
+                () => undefined,
+                {
+                  onCalibrate: () =>
+                    setCalibration({
+                      target: 'sight',
+                      mode: 'open',
+                      level: sightSummary.level,
+                    }),
+                  onTempo: (bpm) => {
+                    changeSightPrefs(withSightTempo(sightPrefs, sightSummary.level, bpm));
+                    startSight(sightSummary.level);
+                  },
+                },
+              )
+            }
+          />
+          {calibration && calibration.target === 'sight' && (
+            <CalibrationSheet
+              offer={calibration.mode === 'offer'}
+              onCalibrate={() => setCalibration((c) => (c ? { ...c, mode: 'open' } : null))}
+              onStart={() => startSight(calibration.level as SightLevelId)}
+              onRunning={() => undefined}
+              onChange={setLatency}
+              onClose={() => setCalibration(null)}
+            />
+          )}
+        </>
       ) : theorySummary ? (
         <TheorySummary
           summary={theorySummary}
@@ -706,20 +809,19 @@ function Read({ search }: { search: string }) {
                 }}
                 onTempo={(bpm) => changeRhythmPrefs(withTempo(rhythmPrefs, rhythmLevel, bpm))}
                 onPrefs={changeRhythmPrefs}
-                onCalibrate={() => setCalibrating(true)}
-                onStart={(next) => startRhythm(next ?? rhythmLevel)}
+                onCalibrate={() =>
+                  setCalibration({ target: 'rhythm', mode: 'open', level: rhythmLevel })
+                }
+                onStart={(next) => requestRhythm(next ?? rhythmLevel)}
               />
-              {calibrating && (
+              {calibration && calibration.target === 'rhythm' && (
                 <CalibrationSheet
-                  offer={false}
-                  onCalibrate={() => undefined}
-                  onStart={() => {
-                    setCalibrating(false);
-                    startRhythm(rhythmLevel);
-                  }}
+                  offer={calibration.mode === 'offer'}
+                  onCalibrate={() => setCalibration((c) => (c ? { ...c, mode: 'open' } : null))}
+                  onStart={() => startRhythm(calibration.level as RhythmLevelId)}
                   onRunning={() => undefined}
                   onChange={setLatency}
-                  onClose={() => setCalibrating(false)}
+                  onClose={() => setCalibration(null)}
                 />
               )}
             </>
@@ -737,20 +839,19 @@ function Read({ search }: { search: string }) {
                 }}
                 onTempo={(bpm) => changeSightPrefs(withSightTempo(sightPrefs, sightLevel, bpm))}
                 onPrefs={changeSightPrefs}
-                onCalibrate={() => setCalibrating(true)}
-                onStart={(next) => startSight(next ?? sightLevel)}
+                onCalibrate={() =>
+                  setCalibration({ target: 'sight', mode: 'open', level: sightLevel })
+                }
+                onStart={(next) => requestSight(next ?? sightLevel)}
               />
-              {calibrating && (
+              {calibration && calibration.target === 'sight' && (
                 <CalibrationSheet
-                  offer={false}
-                  onCalibrate={() => undefined}
-                  onStart={() => {
-                    setCalibrating(false);
-                    startSight(sightLevel);
-                  }}
+                  offer={calibration.mode === 'offer'}
+                  onCalibrate={() => setCalibration((c) => (c ? { ...c, mode: 'open' } : null))}
+                  onStart={() => startSight(calibration.level as SightLevelId)}
                   onRunning={() => undefined}
                   onChange={setLatency}
-                  onClose={() => setCalibrating(false)}
+                  onClose={() => setCalibration(null)}
                 />
               )}
             </>

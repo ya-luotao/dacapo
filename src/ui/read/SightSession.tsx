@@ -37,7 +37,13 @@ import type { Engraving } from '../notation/verovio.ts';
 import { useOutputState } from '../output/context.ts';
 import { CalibrationSheet, TimingMark } from '../pieces/RhythmParts.tsx';
 import type { LastNote } from '../pieces/rhythm.ts';
-import { readClickVolume, readLatency, type Latency } from '../pieces/rhythmPrefs.ts';
+import {
+  markLatencyCalibrationOffered,
+  readClickVolume,
+  readLatency,
+  shouldOfferLatencyCalibration,
+  type Latency,
+} from '../pieces/rhythmPrefs.ts';
 import { sharedClickTrack, useRhythmPlayer } from '../pieces/useRhythmPlayer.ts';
 import { useEscapeToStop } from '../useEscapeToStop.ts';
 import { useReadFormat } from './format.ts';
@@ -69,7 +75,13 @@ export function SightSession({ session, controller, prefs, bpm }: SightSessionPr
   const t = useT();
   const format = useSightFormat();
   const inTime = prefs.play === 'time';
-  const [calibration, setCalibration] = useState<'open' | null>(null);
+  const [calibration, setCalibration] = useState<'offer' | 'open' | null>(() => {
+    if (inTime && shouldOfferLatencyCalibration()) {
+      markLatencyCalibrationOffered();
+      return 'offer';
+    }
+    return null;
+  });
   const [calibrating, setCalibrating] = useState(false);
   const [latency, setLatency] = useState<Latency | null>(readLatency);
 
@@ -124,7 +136,7 @@ export function SightSession({ session, controller, prefs, bpm }: SightSessionPr
 
       {calibration && (
         <CalibrationSheet
-          offer={false}
+          offer={calibration === 'offer'}
           onCalibrate={() => setCalibration('open')}
           onStart={() => setCalibration(null)}
           onRunning={setCalibrating}

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { pedalDepth, type PedalCalibration } from './touchCalibration.ts';
 import {
   ACCENT_STEP_MIN,
   analyzeExpression,
@@ -1016,5 +1017,94 @@ describe('ornaments', () => {
     // (the last note may breathe).
     expect(a.articulation.notes.map((n) => n.played.note.midi)).toEqual([60, 67]);
     expect(run(piano(twoHands(1), 1), []).ornaments).toEqual({ inScore: false, judgements: [] });
+  });
+});
+
+describe('touch and inverted-polarity pedal calibration', () => {
+  it('uses calibrated velocity anchors instead of provisional run-relative dynamic steps', () => {
+    // Two passages marked p (bar 0) and f (bar 1), played with a small +10 shift (60 -> 70).
+    const s = piano(
+      [0, 1, 2, 3, 4, 5, 6, 7].map((i) => note(Math.floor(i / 4), i * Q, Q, 60 + (i % 4), 'right')),
+      2,
+    );
+    dynamic(s, 0, 0, 'p');
+    dynamic(s, 1, 4 * Q, 'f');
+    const events = take(s, 'right', { velocity: (_n, tick) => (tick < 4 * Q ? 60 : 70) });
+    // Calibrated keyboard (p 35, mf 65, f 95 -> step 9, so p->f = 3 levels needs 27): +10 is too-little!
+    const cal = analyzeExpression({
+      score: s,
+      hands: 'right',
+      repeats: 'play',
+      loop: null,
+      mode: 'wait',
+      events,
+      calibration: {
+        velocity: { p: 35, mf: 65, f: 95 },
+        pedal: null,
+        device: 'MP11SE',
+        at: 1,
+      },
+    });
+    expect(cal.dynamics.step).toBe(9);
+    expect(cal.dynamics.judgements[0]).toMatchObject({
+      kind: 'level',
+      needed: 27,
+      verdict: 'too-little',
+    });
+  });
+
+  it('analyzes normalized inverted-polarity sustain pedals cleanly for pedal and articulation without re-inverting', () => {
+    const s = piano(
+      [0, 1, 2, 3].map((i) => note(0, i * Q, Q, 60 + i, 'right')),
+      1,
+    );
+    s.markings.pedals.push(
+      { part: 0, staff: 1, tick: 0, measure: 0, pedal: 'sustain', type: 'start', line: true },
+      { part: 0, staff: 1, tick: 2 * Q, measure: 0, pedal: 'sustain', type: 'change', line: true },
+      { part: 0, staff: 1, tick: 3 * Q, measure: 0, pedal: 'sustain', type: 'stop', line: true },
+    );
+    const keys = take(s, 'right', { velocity: jitter });
+    const inverted: PedalCalibration = { rest: 127, pressed: 0, inverted: true, threshold: 63 };
+    // Raw CC 64 from an inverted pedal (0 = down, 127 = up) is normalized by `pedalDepth` at Web
+    // MIDI input before entering a take, so stored takes stay standard MIDI 0–127.
+    const events: TakeEvent[] = [
+      ...keys,
+      [0, 64, pedalDepth(0, inverted)],
+      [1050, 64, pedalDepth(127, inverted)],
+      [1150, 64, pedalDepth(0, inverted)],
+      [1550, 64, pedalDepth(127, inverted)],
+    ].sort((a, b) => a[0]! - b[0]!);
+
+    const a = analyzeExpression({
+      score: s,
+      hands: 'right',
+      repeats: 'play',
+      loop: null,
+      mode: 'wait',
+      events,
+      calibration: {
+        velocity: { p: 30, mf: 64, f: 96 },
+        pedal: inverted,
+        device: 'Inverted',
+        at: 1,
+      },
+    });
+    expect(a.pedal.used).toBe(true);
+    expect(a.pedal.judgements.map((j) => j.verdict)).toEqual(['clean', 'clean', 'clean']);
+    expect(a.pedal.lines.sustain[0]!.value).toBe(127);
+    expect(a.pedal.lines.sustain.at(-1)!.value).toBe(0);
+    expect(a.articulation.pedalled).toBeGreaterThan(0);
+
+    // Analyzing the same stored take later with no keyboard calibration yields identical pedal results.
+    const offline = analyzeExpression({
+      score: s,
+      hands: 'right',
+      repeats: 'play',
+      loop: null,
+      mode: 'wait',
+      events,
+    });
+    expect(offline.pedal.judgements.map((j) => j.verdict)).toEqual(['clean', 'clean', 'clean']);
+    expect(offline.pedal.lines.sustain[0]!.value).toBe(127);
   });
 });

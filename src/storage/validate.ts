@@ -106,7 +106,7 @@ import {
   rhythmItemInLevel,
   type RhythmLevelId,
 } from '../core/rhythmCells.ts';
-import { isRhythmFamily, judgeCell, type RhythmAnswer } from '../core/rhythmRead.ts';
+import { isRhythmFamily, validCellCorrect, type RhythmAnswer } from '../core/rhythmRead.ts';
 import {
   barSound,
   differingCell,
@@ -1340,7 +1340,10 @@ function validateRhythmAnswer(value: Fields): Validation<RhythmAnswer> {
   )
     return fail('prompt');
   if (!sameShape(onsets, a.answer.deviations)) return fail('answer');
-  if (judgeCell(a.answer.deviations, a.answer.extras) !== a.correct) return fail('correct');
+  if (
+    !validCellCorrect(a.level, cell, meter, a.bpm, a.answer.deviations, a.answer.extras, a.correct)
+  )
+    return fail('correct');
   return {
     ok: true,
     value: {
@@ -1768,7 +1771,8 @@ function validateRhythmEarAnswer(value: Fields): Validation<RhythmEarAnswer> {
       return fail('answer');
     const deviations = answer.deviations as (number | null)[];
     const extras = answer.extras as number[];
-    if (judgeCell([deviations], extras.length) !== tap.correct) return fail('correct');
+    if (!validCellCorrect(a.level, cell, meter, a.bpm, [deviations], extras.length, tap.correct))
+      return fail('correct');
     return {
       ok: true,
       value: {

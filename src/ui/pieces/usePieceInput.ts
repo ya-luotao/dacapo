@@ -9,6 +9,13 @@ import { rhythmTakeDone, type RhythmAction, type RhythmRunState } from './rhythm
 import { takeDone, type Run, type RunAction } from './run.ts';
 import type { RhythmPlayer } from './useRhythmPlayer.ts';
 
+/** Live pedal state tracked between runs (64 stays null until a CC 64 event is observed). */
+export interface LivePedals {
+  64: number | null;
+  66: number;
+  67: number;
+}
+
 /**
  * Routes MIDI / computer-keyboard hub events to either wait/memory mode or rhythm mode,
  * keeping key-ups and pedal events flowing into the open take without re-rendering the page.
@@ -26,6 +33,7 @@ export function usePieceMidiInput({
   dispatchRhythm,
   takeOpenRef,
   pedalsRef,
+  readPedals,
 }: {
   hub: InputHub;
   player: DemoPlayer;
@@ -38,11 +46,12 @@ export function usePieceMidiInput({
   dispatch: Dispatch<RunAction>;
   dispatchRhythm: Dispatch<RhythmAction>;
   takeOpenRef: RefObject<boolean>;
-  pedalsRef: RefObject<PedalPositions>;
+  pedalsRef: RefObject<LivePedals>;
+  readPedals: () => PedalPositions;
 }) {
-  const keysTo = useRef({ rhythmMode, calibrating, playingBack });
+  const keysTo = useRef({ rhythmMode, calibrating, playingBack, readPedals });
   useLayoutEffect(() => {
-    keysTo.current = { rhythmMode, calibrating, playingBack };
+    keysTo.current = { rhythmMode, calibrating, playingBack, readPedals };
     takeOpenRef.current = rhythmMode
       ? rhythm.take !== null && !rhythmTakeDone(rhythm)
       : run.take !== null && !takeDone(run);
@@ -53,6 +62,8 @@ export function usePieceMidiInput({
       hub.onEvent((event) => {
         if (event.type === 'pedal')
           pedalsRef.current = { ...pedalsRef.current, [event.controller]: event.value };
+        else if (event.type === 'sustain' && !event.down && (pedalsRef.current[64] ?? 0) >= 64)
+          pedalsRef.current = { ...pedalsRef.current, 64: 0 };
         if (event.type === 'sustain' || keysTo.current.calibrating) return;
         if (event.type !== 'on') {
           if (!takeOpenRef.current) return;
@@ -85,7 +96,7 @@ export function usePieceMidiInput({
           velocity: event.velocity,
           time: event.time,
           at: Date.now(),
-          pedals: pedalsRef.current,
+          pedals: keysTo.current.readPedals(),
         });
       }),
     [hub, player, rhythmPlayer, dispatch, dispatchRhythm, takeOpenRef, pedalsRef],

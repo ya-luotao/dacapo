@@ -33,6 +33,12 @@ import {
   type Step,
 } from './score.ts';
 import { TAKE_OFF, TAKE_ON, type TakeEvent, type TakePedal } from './takes.ts';
+import {
+  calibratedAccentStep,
+  calibratedBalanceStep,
+  calibratedDynamicStep,
+  type TouchCalibration,
+} from './touchCalibration.ts';
 import type { BarLoop } from './wait.ts';
 
 // --- Constants ------------------------------------------------------------------------------------
@@ -119,6 +125,12 @@ export interface ExpressionInput {
    * instrument's keys"): the notes beyond it were the app's, and nothing is judged of them.
    */
   keys?: KeyRange | null;
+  /**
+   * Per-device touch velocity calibration, when calibrated on this keyboard. Replaces provisional
+   * dynamic/accent/balance steps; sustain CC 64 is already normalized to standard MIDI 0–127 at
+   * Web MIDI input so recorded takes remain self-contained across keyboards and MIDI exports.
+   */
+  calibration?: TouchCalibration | null;
 }
 
 // --- Output ---------------------------------------------------------------------------------------
@@ -1033,10 +1045,9 @@ function stepPeaks(notes: readonly PlayedNote[]) {
 function judgeAccents(
   ctx: Context,
   accents: readonly Accent[],
-  range: Loudness | null,
+  needed: number,
   rounds: readonly number[],
 ): AccentJudgement[] {
-  const needed = stepOf(range, ACCENT_STEP, ACCENT_STEP_MIN);
   const peaks = stepPeaks(ctx.notes);
   const accented = new Set(accents.map((a) => `${a.step}:${a.hand}`));
   const out: AccentJudgement[] = [];
@@ -1162,6 +1173,7 @@ function judgeLevels(
   accents: readonly Accent[],
   range: Loudness | null,
   step: number,
+  calibratedSpan: number | null = null,
 ): LevelJudgement[] {
   const { score } = ctx;
   const parts = new Set(score.notes.filter((n) => ctx.practised(n.hand)).map((n) => n.part));
@@ -1188,7 +1200,7 @@ function judgeLevels(
     .filter((m, k) => k === inForce || (m.at > ctx.from && m.at <= ctx.to))
     .map((m) => m.level);
   const span = Math.max(...levelsMarked) - Math.min(...levelsMarked);
-  const width = range ? range.high - range.low : 0;
+  const width = Math.max(range ? range.high - range.low : 0, calibratedSpan ?? 0);
   for (let k = 1; k < marks.length; k++) {
     const a = marks[k - 1]!;
     const b = marks[k]!;
@@ -2089,6 +2101,7 @@ export function ornamentsToLookAt(o: OrnamentsAnalysis): LookAt<OrnamentJudgemen
 
 export function analyzeExpression(input: ExpressionInput): ExpressionAnalysis {
   const { score, hands, repeats, loop, mode, events } = input;
+  const velCal = input.calibration?.velocity ?? null;
   const { order, steps, first, last } = runSteps(score, hands, repeats, loop, input.keys);
   const clock = mode === 'rhythm' ? runClock(score, order, loop, input.scale ?? 1) : null;
   const notes = playedNotes(score, steps, events, clock, input.latency ?? 0);
@@ -2113,7 +2126,16 @@ export function analyzeExpression(input: ExpressionInput): ExpressionAnalysis {
     byId: new Map(score.notes.map((n) => [n.id, n])),
   };
   const slots = beatSlots(ctx);
-  const step = stepOf(range, DYNAMIC_STEP, DYNAMIC_STEP_MIN);
+  const step = velCal
+    ? calibratedDynamicStep(velCal)
+    : stepOf(range, DYNAMIC_STEP, DYNAMIC_STEP_MIN);
+  const accentStep = velCal
+    ? calibratedAccentStep(velCal)
+    : stepOf(range, ACCENT_STEP, ACCENT_STEP_MIN);
+  const balanceStep = velCal
+    ? calibratedBalanceStep(velCal)
+    : stepOf(range, BALANCE_STEP, BALANCE_STEP_MIN);
+  const calibratedSpan = velCal ? velCal.f - velCal.p : null;
   const accents = accentsOf(ctx);
   const hairpins = hairpinsOf(ctx);
   const parts = new Set(score.notes.filter((n) => ctx.practised(n.hand)).map((n) => n.part));
@@ -2153,12 +2175,12 @@ export function analyzeExpression(input: ExpressionInput): ExpressionAnalysis {
   const marked = changes || marks.dynamics.some((d) => d.tick <= ctx.to);
   const judgements: DynamicsJudgement[] = range
     ? [
-        ...judgeLevels(ctx, hairpins, accents, range, step),
+        ...judgeLevels(ctx, hairpins, accents, range, step, calibratedSpan),
         ...judgeHairpins(ctx, hairpins, accents, step),
-        ...judgeAccents(ctx, accents, range, rounds),
+        ...judgeAccents(ctx, accents, accentStep, rounds),
       ].sort((a, b) => a.tick - b.tick)
     : [];
-  const balanceStep = stepOf(range, BALANCE_STEP, BALANCE_STEP_MIN);
+  const times = runTimes(notes, clock, input.latency ?? 0);
   return {
     version: ANALYSIS_VERSION,
     mode,
@@ -2166,19 +2188,13 @@ export function analyzeExpression(input: ExpressionInput): ExpressionAnalysis {
     rounds: Math.max(1, rounds.length),
     slots,
     articulation: analyzeArticulation(ctx, clock, slots),
-    pedal: analyzePedal(ctx, events, notes, slots, runTimes(notes, clock, input.latency ?? 0)),
-    ornaments: analyzeOrnaments(
-      ctx,
-      events,
-      notes,
-      clock,
-      runTimes(notes, clock, input.latency ?? 0),
-    ),
+    pedal: analyzePedal(ctx, events, notes, slots, times),
+    ornaments: analyzeOrnaments(ctx, events, notes, clock, times),
     dynamics: {
       velocityMeasured: measured,
       range,
       step,
-      accentStep: stepOf(range, ACCENT_STEP, ACCENT_STEP_MIN),
+      accentStep,
       balanceStep,
       curve: range ? loudnessCurve(slots, notes) : { right: [], left: [] },
       bars: range ? barLoudness(slots, notes) : [],

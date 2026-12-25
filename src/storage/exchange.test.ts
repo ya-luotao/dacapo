@@ -1794,11 +1794,48 @@ describe('versions', () => {
           { ...eighths!, id: 'y8', bpm: 200 },
           { ...eighths!, id: 'y9', answer: { deviations: [[8, 20]], extras: -1 } },
           { ...eighths!, id: 'y10', item: 'rhythm:c:qe:6/8', level: 'R8' },
+          // Fast-subdivision adaptive grading at 160 BPM (33 ms window on sixteenths):
+          // 45 ms marked false (new adaptive) and true (legacy 50 ms) are both accepted,
+          // while 20 ms marked false is rejected.
+          {
+            ...q!,
+            id: 'fast-new',
+            level: 'R5',
+            item: 'rhythm:ssss:4/4',
+            prompt: [[0, 0.25, 0.5, 0.75]],
+            answer: { deviations: [[45, 0, 0, 0]], extras: 0 },
+            correct: false,
+            bpm: 160,
+          },
+          {
+            ...q!,
+            id: 'fast-legacy',
+            level: 'R5',
+            item: 'rhythm:ssss:4/4',
+            prompt: [[0, 0.25, 0.5, 0.75]],
+            answer: { deviations: [[45, 0, 0, 0]], extras: 0 },
+            correct: true,
+            bpm: 160,
+          },
+          {
+            ...q!,
+            id: 'fast-bad',
+            level: 'R5',
+            item: 'rhythm:ssss:4/4',
+            prompt: [[0, 0.25, 0.5, 0.75]],
+            answer: { deviations: [[20, 0, 0, 0]], extras: 0 },
+            correct: false,
+            bpm: 160,
+          },
         ],
       }),
     );
     expect(file.sessions).toEqual([session]);
-    expect(file.answers).toEqual(answers);
+    expect(file.answers.slice(0, answers.length)).toEqual(answers);
+    expect(file.answers.slice(answers.length).map((a) => a.id)).toEqual([
+      'fast-new',
+      'fast-legacy',
+    ]);
     expect(file.invalid).toEqual([
       { collection: 'sessions', index: 1, field: 'missed', problem: 'invalid' },
       { collection: 'sessions', index: 2, field: 'missed', problem: 'invalid' },
@@ -1814,6 +1851,7 @@ describe('versions', () => {
       { collection: 'answers', index: 15, field: 'bpm', problem: 'invalid' },
       { collection: 'answers', index: 16, field: 'answer', problem: 'invalid' },
       { collection: 'answers', index: 17, field: 'prompt', problem: 'invalid' },
+      { collection: 'answers', index: 20, field: 'correct', problem: 'invalid' },
     ]);
   });
 
@@ -1917,11 +1955,34 @@ describe('versions', () => {
           { ...choice, id: 'y7', correct: true },
           { ...choice, id: 'y8', prompt: ['q', 'q', 'h'] },
           { ...choice, id: 'y9', by: 'tap' },
+          // Fast-subdivision tap-back at 160 BPM (33 ms window on sixteenths):
+          {
+            ...quarter!,
+            id: 'ear-fast-new',
+            level: 'R5',
+            item: 'rhythmEar:ssss:4/4',
+            prompt: [0, 0.25, 0.5, 0.75],
+            answer: { deviations: [45, 0, 0, 0], extras: [] },
+            correct: false,
+            bpm: 160,
+          },
+          {
+            ...quarter!,
+            id: 'ear-fast-bad',
+            level: 'R5',
+            item: 'rhythmEar:ssss:4/4',
+            prompt: [0, 0.25, 0.5, 0.75],
+            answer: { deviations: [20, 0, 0, 0], extras: [] },
+            correct: false,
+            bpm: 160,
+          },
         ],
       }),
     );
     expect(file.sessions).toEqual([tapped.session, chosen.session]);
-    expect(file.answers).toEqual([...tapped.answers, ...chosen.answers]);
+    const expectedBase = [...tapped.answers, ...chosen.answers];
+    expect(file.answers.slice(0, expectedBase.length)).toEqual(expectedBase);
+    expect(file.answers.slice(expectedBase.length).map((a) => a.id)).toEqual(['ear-fast-new']);
     expect(file.invalid).toEqual([
       { collection: 'sessions', index: 2, field: 'level', problem: 'invalid' },
       { collection: 'sessions', index: 3, field: 'questionsRight', problem: 'invalid' },
@@ -1936,6 +1997,7 @@ describe('versions', () => {
       { collection: 'answers', index: 12, field: 'correct', problem: 'invalid' },
       { collection: 'answers', index: 13, field: 'prompt', problem: 'invalid' },
       { collection: 'answers', index: 14, field: 'by', problem: 'invalid' },
+      { collection: 'answers', index: 16, field: 'correct', problem: 'invalid' },
     ]);
   });
 
