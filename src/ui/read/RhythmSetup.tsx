@@ -16,6 +16,8 @@ import { useRhythmFormat } from './rhythmFormat.ts';
 import { TempoField } from './TempoField.tsx';
 import { NotYet } from '../NotYet.tsx';
 import { LevelRule } from '../LevelRule.tsx';
+import { CopyPracticeLink } from '../CopyPracticeLink.tsx';
+import { levelStartPath } from '../startParams.ts';
 
 interface RhythmSetupProps {
   level: RhythmLevelId;
@@ -141,6 +143,7 @@ export function RhythmSetup(props: RhythmSetupProps) {
         <button type="submit" className="button button-primary read-start">
           {t('read.start')}
         </button>
+        <CopyPracticeLink path={levelStartPath('read', { family: 'rhythm', level: props.level })} />
       </div>
     </form>
   );

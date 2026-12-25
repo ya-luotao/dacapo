@@ -12,6 +12,8 @@ import { Segmented } from '../Segmented.tsx';
 import { useHarmonyFormat } from './format.ts';
 import { NotYet } from '../NotYet.tsx';
 import { LevelRule } from '../LevelRule.tsx';
+import { CopyPracticeLink } from '../CopyPracticeLink.tsx';
+import { levelStartPath } from '../startParams.ts';
 
 interface ChordsSetupProps {
   level: HarmonyLevelId;
@@ -96,6 +98,9 @@ export function ChordsSetup(props: ChordsSetupProps) {
         <button type="submit" className="button button-primary read-start">
           {t('read.start')}
         </button>
+        <CopyPracticeLink
+          path={levelStartPath('harmony', { family: 'chordSymbol', level: props.level })}
+        />
       </div>
     </form>
   );

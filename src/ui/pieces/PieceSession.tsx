@@ -13,6 +13,7 @@ import { baseTempo } from '../../core/playback.ts';
 import { PEDALS_UP, type PedalPositions } from '../../core/takes.ts';
 import { useT } from '../../i18n/index.ts';
 import { readPref, writePref } from '../../lib/localPrefs.ts';
+import { CopyPracticeLink } from '../CopyPracticeLink.tsx';
 import { FocusBar, FocusEnter } from '../focus/FocusBar.tsx';
 import { useFocusState } from '../focus/focus.ts';
 import { useRouteSearch } from '../hashRoute.ts';
@@ -22,7 +23,12 @@ import { MetronomeChip } from '../metronome/MetronomeChip.tsx';
 import type { ScoreStatus } from '../notation/ScoreView.tsx';
 import { useOutputState } from '../output/context.ts';
 import { Piano } from '../piano/Piano.tsx';
-import { isTodayOrigin, parseAssignmentOrigin, type PieceStart } from '../startParams.ts';
+import {
+  isTodayOrigin,
+  parseAssignmentOrigin,
+  pieceStartPath,
+  type PieceStart,
+} from '../startParams.ts';
 import { KEEP_AWAKE_IDLE_MS, useKeepAwake } from '../useKeepAwake.ts';
 import {
   EXPRESSION_ASPECTS,
@@ -569,6 +575,17 @@ export function PieceSession({
             {piece.composer && <span className="piece-composer">{piece.composer}</span>}
           </h1>
           <div className="piece-head-tools">
+            {piece.builtIn && (
+              <CopyPracticeLink
+                compact
+                path={pieceStartPath(piece.id, {
+                  bars: scoreState.loop,
+                  hands: scoreState.hands,
+                  mode,
+                  tempo,
+                })}
+              />
+            )}
             <MetronomeChip />
             <FocusEnter />
           </div>

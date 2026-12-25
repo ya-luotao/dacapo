@@ -3,6 +3,7 @@ import { isHandSelection, type PracticeMode } from '../core/pieceRecords.ts';
 import type { ClickSettings } from '../core/scaleClick.ts';
 import type { HandSelection } from '../core/score.ts';
 import type { BarLoop } from '../core/wait.ts';
+import { appUrl } from '../lib/links.ts';
 
 // A practice page opened with its settings (docs/ASSIGNMENTS.md, "The checklist": a task's button
 // starts it as the task says). The settings ride after a `?` in the route (ui/hashRoute.ts):
@@ -139,6 +140,11 @@ export function parseLevelStart(search: string): LevelStart | null {
     .filter((item) => item.length > 0)
     .slice(0, MAX_START_ITEMS);
   return items.length > 0 ? { family, level, items } : { family, level };
+}
+
+/** Full shareable URL (`https://…#/<route>?…`) for a practice route returned by `startParams.ts`. */
+export function practiceShareUrl(path: string, base: string = appUrl()): string {
+  return `${base}#${path.startsWith('/') ? path : `/${path}`}`;
 }
 
 /** The route of a piece's page, opened as it was left. */

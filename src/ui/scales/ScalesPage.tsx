@@ -37,6 +37,7 @@ import { isTechnique } from '../../core/technique.ts';
 import { buildSteps, keyRange, type Hand } from '../../core/score.ts';
 import { useT } from '../../i18n/index.ts';
 import { Coach } from '../Coach.tsx';
+import { CopyPracticeLink } from '../CopyPracticeLink.tsx';
 import { hasOpenDialog } from '../dialog.ts';
 import type { MidiStatus } from '../../input/index.ts';
 import { isTextEntry } from '../../input/keyboard.ts';
@@ -71,7 +72,12 @@ import {
   type ClickPrefs,
 } from './prefs.ts';
 import { useRouteSearch } from '../hashRoute.ts';
-import { isTodayOrigin, parseAssignmentOrigin, parseScaleStart } from '../startParams.ts';
+import {
+  isTodayOrigin,
+  parseAssignmentOrigin,
+  parseScaleStart,
+  scaleStartPath,
+} from '../startParams.ts';
 import { adjacentExercise } from './stepExercise.ts';
 import { scaleRunRecord, useScaleRecorder, type SessionSlot } from './record.ts';
 import {
@@ -798,6 +804,12 @@ function ScaleSession({
                 {t('scales.stop')}
               </button>
             )
+          )}
+          {!focus.on && (
+            <CopyPracticeLink
+              compact
+              path={scaleStartPath({ exercise: exerciseKey(exercise), click })}
+            />
           )}
           {!focus.on && <FocusEnter />}
         </div>
