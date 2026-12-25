@@ -50,17 +50,18 @@ export function GrandPiano({ copy }: { copy: GrandPianoCopy }) {
     if (staticPage) return;
     let gone = false;
     void fetch(SRC)
-      .then((response) => response.text())
+      .then((response) => (response.ok ? response.text() : null))
       .then((text) => {
         const el = holder.current;
-        if (gone || !el) return;
+        if (gone || !el || !text) return;
         el.innerHTML = text;
         const svg = el.querySelector('svg');
         if (!svg) return;
         svg.setAttribute('aria-label', copy.label);
         live.current = new GrandPianoLive(svg, setReading);
         live.current.setSpeed(Number(speed), false);
-      });
+      })
+      .catch(() => undefined);
     return () => {
       gone = true;
       live.current?.destroy();

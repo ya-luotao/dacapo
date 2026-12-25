@@ -3012,6 +3012,9 @@ export const zhCN: Dictionary = {
 
   'notFound.title': '页面不存在',
   'notFound.back': '返回首页',
+  'routeError.title': '页面加载失败',
+  'routeError.body': '请检查网络连接，或刷新页面获取最新版本。',
+  'routeError.reload': '刷新页面',
 
   // In the Apple app (apple/), a key ending in `.app` replaces the key without it (see
   // i18n/shellWording.ts).
@@ -3028,6 +3031,8 @@ export const zhCN: Dictionary = {
     '导入 MusicXML 文件（.musicxml、.xml 或压缩的 .mxl），例如从 MuseScore 导出的文件。导入的曲目只保存在这台设备上，导出数据时也会一并导出。',
   'pieces.notFound.app': '找不到这首曲子。它可能已被删除，或者是在另一台设备上导入的。',
   'pieces.engineFailed.app': '记谱引擎加载失败。请关闭 dacapo 再重新打开。',
+  'routeError.body.app': '请关闭 dacapo 再重新打开。',
+  'routeError.reload.app': '刷新',
   'pieces.advice.late.calibrate.app':
     '整遍都晚 {ms} 毫秒：如果你觉得自己是踩在拍子上的，那是设备的延迟，校准一下。',
   'storage.blocked.app':
@@ -3152,9 +3157,14 @@ export const zhCN: Dictionary = {
   'site.exercise': '这个练习要在 dacapo 里做。',
   'site.lesson.open': '在 dacapo 里打开这一课',
   'site.lesson.note': '在 dacapo 里，图例会发声，会回应你的键盘，练习也会检查你弹的音。',
+  'site.lesson.terms': '本课涉及的乐理词条',
+  'site.term.open': '在 dacapo 里打开这一条',
+  'site.term.note': '在 dacapo 里可以试听互动图例，也可以搜索整部乐理词典。',
   'site.piece.practise': '在 dacapo 里练这首曲子',
   'site.piece.note':
     '在 dacapo 里，乐谱会等你弹对了再往下走，也可以跟着拍子走，并且记下让你慢下来的小节。',
+  'site.piece.previous': '上一首',
+  'site.piece.next': '下一首',
   'site.lessons': '课程',
   'site.breadcrumb': '当前位置',
   'site.languages': '本页的其他语言',
@@ -3183,9 +3193,11 @@ export const zhCN: Dictionary = {
   'site.piece.source': '来源',
   'site.piece.encoder': '编码',
   'site.piece.licence': '许可',
-  'site.noScript': 'dacapo 需要 JavaScript 才能运行。课程和曲目不需要，可以直接读：',
-  'site.card.alt': 'dacapo 的字标和标语，下面是一行高音谱表，上面有一个全音符',
-  'site.about': '课程和内置曲目也各有自己的网页，不打开 dacapo 也能读，搜索引擎也找得到。',
+  'site.noScript': 'dacapo 需要 JavaScript 才能运行。课程、乐理词典和曲目不需要，可以直接读：',
+  'site.card.alt':
+    'dacapo 的字标和标语，右侧是朱红圆形背景前的黑色三角钢琴、坐在琴上系红领结的白猫与飘浮的音符',
+  'site.about':
+    '课程、乐理词典和内置曲目也各有自己的网页，不打开 dacapo 也能读，搜索引擎也找得到。',
   'pieces.bar.startFrom': '从{bar}开始',
   'pieces.bar.playFrom': '从{bar}播放',
   'pieces.bar.hint': '点击从这里开始 · Shift+点击循环',

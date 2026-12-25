@@ -520,6 +520,15 @@ describe('ScalesPage origin links and keyboard shortcuts', () => {
     expect(host!.querySelector('.scale-title')!.textContent).toBe('C major');
     dialogEl.remove();
 
+    const nativeDialogEl = document.createElement('dialog');
+    nativeDialogEl.setAttribute('open', '');
+    document.body.appendChild(nativeDialogEl);
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ']', bubbles: true }));
+    });
+    expect(host!.querySelector('.scale-title')!.textContent).toBe('C major');
+    nativeDialogEl.remove();
+
     // Start a free-tempo run by playing the first note (C4 = midi 60), verify [ ignored, then KeyR stops it.
     emitInput({ type: 'on', midi: 60, velocity: 80, time: performance.now() });
     await vi.waitFor(() => expect(host!.querySelector('.scale-session.is-playing')).not.toBeNull());

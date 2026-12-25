@@ -2,6 +2,8 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Router } from 'wouter';
+import { memoryLocation } from 'wouter/memory-location';
 import { en } from '../../i18n/en.ts';
 import { I18nProvider } from '../../i18n/index.ts';
 import { createInputHub } from '../../input/hub.ts';
@@ -10,6 +12,7 @@ import { createPointerInput } from '../../input/pointer.ts';
 import { createMidiOutput } from '../../output/output.ts';
 import { FakePort } from '../../output/testing.ts';
 import { InputContext } from '../input/context.ts';
+import { HomeKeys } from './HomeKeys.tsx';
 import { PianoCat } from './PianoCat.tsx';
 import * as purr from './purr.ts';
 import { Specimen } from './Specimen.tsx';
@@ -20,6 +23,12 @@ let stopOutput: () => void;
 
 beforeEach(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  if (!('scrollTo' in Element.prototype)) {
+    Object.defineProperty(Element.prototype, 'scrollTo', {
+      value: () => undefined,
+      configurable: true,
+    });
+  }
   host = document.createElement('div');
 });
 
@@ -229,5 +238,91 @@ describe('Home Specimen keyboard interaction', () => {
     });
     expect(release).toHaveBeenCalledTimes(1);
     expect(host.querySelector('.specimen')?.getAttribute('data-played')).toBeNull();
+  });
+
+  it('ignores notes while either a native <dialog open> or a [role="dialog"] is open', () => {
+    const { play } = mount();
+    expect(host.querySelector('.specimen-name')?.textContent).toBe('E4');
+
+    const ariaDialog = document.createElement('div');
+    ariaDialog.setAttribute('role', 'dialog');
+    document.body.append(ariaDialog);
+    play(67);
+    expect(host.querySelector('.specimen-name')?.textContent).toBe('E4');
+    ariaDialog.remove();
+
+    const nativeDialog = document.createElement('dialog');
+    nativeDialog.setAttribute('open', '');
+    document.body.append(nativeDialog);
+    play(67);
+    expect(host.querySelector('.specimen-name')?.textContent).toBe('E4');
+    nativeDialog.remove();
+
+    play(67);
+    expect(host.querySelector('.specimen-name')?.textContent).toBe('G4');
+  });
+});
+
+describe('HomeKeys dialog guard', () => {
+  it('ignores MIDI keys while a native <dialog open> or [role="dialog"] is open', () => {
+    const midiListeners = new Set<(midi: number) => void>();
+    const hub = createInputHub();
+    const pointer = createPointerInput();
+    const port = new FakePort();
+    const output = createMidiOutput({
+      requestAccess: null,
+      builtin: { port },
+      page: null,
+      prefs: { read: () => null, write: vi.fn() },
+    });
+    stopOutput = output.start();
+    const system = {
+      hub,
+      pointer,
+      output,
+      onMidiKey(listener: (midi: number) => void) {
+        midiListeners.add(listener);
+        return () => void midiListeners.delete(listener);
+      },
+    } as unknown as InputSystem;
+    const loc = memoryLocation({ path: '/', record: true });
+
+    root = createRoot(host);
+    act(() =>
+      root!.render(
+        createElement(I18nProvider, {
+          initial: { locale: 'en', dictionary: en },
+          children: createElement(InputContext, {
+            value: system,
+            children: createElement(Router, {
+              hook: loc.hook,
+              children: createElement(HomeKeys, { next: { href: '/read', name: 'Read' } }),
+            }),
+          }),
+        }),
+      ),
+    );
+
+    const strikeMidi = (midi: number) =>
+      act(() => {
+        for (const listener of midiListeners) listener(midi);
+      });
+
+    const ariaDialog = document.createElement('div');
+    ariaDialog.setAttribute('role', 'dialog');
+    document.body.append(ariaDialog);
+    strikeMidi(60);
+    expect(loc.history).toEqual(['/']);
+    ariaDialog.remove();
+
+    const nativeDialog = document.createElement('dialog');
+    nativeDialog.setAttribute('open', '');
+    document.body.append(nativeDialog);
+    strikeMidi(60);
+    expect(loc.history).toEqual(['/']);
+    nativeDialog.remove();
+
+    strikeMidi(60);
+    expect(loc.history).toEqual(['/', '/read']);
   });
 });

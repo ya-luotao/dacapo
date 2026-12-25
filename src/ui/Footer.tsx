@@ -2,7 +2,7 @@ import { Link } from 'wouter';
 import { useI18n } from '../i18n/index.ts';
 import { PRIVACY_URL, REPO_URL } from '../lib/links.ts';
 import { currentShell } from '../lib/shell.ts';
-import { lessonsPath, piecesPath } from '../site/addresses.ts';
+import { lessonsPath, piecesPath, termsPath } from '../site/addresses.ts';
 import { BrandMark } from './BrandMark.tsx';
 import { useFocusActive } from './focus/focus.ts';
 
@@ -28,6 +28,9 @@ export function Footer() {
         <ul className="footer-links">
           <li>
             <a href={`${import.meta.env.BASE_URL}${lessonsPath(locale)}`}>{t('site.lessons')}</a>
+          </li>
+          <li>
+            <a href={`${import.meta.env.BASE_URL}${termsPath(locale)}`}>{t('terms.title')}</a>
           </li>
           <li>
             <a href={`${import.meta.env.BASE_URL}${piecesPath(locale)}`}>{t('pieces.title')}</a>

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { LESSONS } from '../learn/lessons.ts';
+import { TERMS } from '../learn/terms.ts';
 import { BUILT_IN } from '../pieces/library/index.ts';
 import themeSource from '../ui/theme.ts?raw';
 import { appPath, scorePath } from './addresses.ts';
@@ -148,12 +149,20 @@ describe('every page', () => {
         page.path,
       ).toEqual(page.alternates.map((a) => [a.hreflang, `${ORIGIN}/${a.path}`]));
       expect(meta('meta[name="robots"]'), page.path).toContain('index');
+      expect(meta('meta[property="og:type"]'), page.path).toBe(
+        page.kind === 'lesson' || page.kind === 'piece' || page.kind === 'term'
+          ? 'article'
+          : 'website',
+      );
       expect(meta('meta[property="og:title"]'), page.path).toBe(page.title);
       expect(meta('meta[property="og:description"]'), page.path).toBe(page.description);
       expect(meta('meta[property="og:url"]'), page.path).toBe(`${ORIGIN}/${page.path}`);
       expect(meta('meta[property="og:site_name"]'), page.path).toBe('dacapo');
       expect(meta('meta[property="og:locale"]'), page.path).toMatch(/^[a-z]{2}_[A-Z]{2}$/);
       expect(meta('meta[property="og:image"]'), page.path).toBe(`${ORIGIN}/social-card.png`);
+      expect(meta('meta[property="og:image:alt"]'), page.path).toBe(
+        translator(page.locale)('site.card.alt'),
+      );
       expect(meta('meta[name="twitter:card"]'), page.path).toBe('summary_large_image');
     }
   });
@@ -176,31 +185,55 @@ describe('every page', () => {
         '@graph': Record<string, unknown>[];
       };
       expect(data['@context']).toBe('https://schema.org');
-      const [thing, trail] = data['@graph'] as [Record<string, unknown>, Record<string, unknown>];
-      expect(data['@graph']).toHaveLength(2);
+      const [thing, trail] = data['@graph'] as [
+        Record<string, unknown>,
+        Record<string, unknown> | undefined,
+      ];
+      // Home pages have no parent breadcrumb (Google requires at least 2 ListItems).
+      expect(data['@graph'], page.path).toHaveLength(page.kind === 'home' ? 1 : 2);
       expect(thing['@type'], page.path).toBe(KIND[page.kind]);
       expect(thing.url, page.path).toBe(`${ORIGIN}/${page.path}`);
       expect(typeof thing.name === 'string' && thing.name.length > 0, page.path).toBe(true);
       expect(thing.description, page.path).toBe(page.description);
+      expect(thing.inLanguage, page.path).toBe(page.locale);
+      if (page.kind === 'lessons' || page.kind === 'pieces') {
+        const list = thing.mainEntity as {
+          '@type': string;
+          numberOfItems: number;
+          itemListElement: { '@type': string; position: number; name: string; url: string }[];
+        };
+        expect(list['@type'], page.path).toBe('ItemList');
+        expect(list.itemListElement.length, page.path).toBe(list.numberOfItems);
+        expect(list.numberOfItems, page.path).toBeGreaterThan(10);
+      }
       if (page.kind === 'lesson') {
-        expect(thing.inLanguage).toBe(page.locale);
         expect(thing.timeRequired, page.path).toMatch(/^PT\d+M$/);
         expect(thing.isAccessibleForFree).toBe(true);
+      }
+      if (page.kind === 'terms') {
+        const defined = thing.hasDefinedTerm as { '@type': string; name: string; url: string }[];
+        expect(defined, page.path).toHaveLength(TERMS.length);
       }
       if (page.kind === 'term') {
         expect(thing.inDefinedTermSet, page.path).toBe(
           `${ORIGIN}/${page.path.slice(0, page.path.lastIndexOf('/') + 1)}`,
         );
+        expect(thing.isPartOf, page.path).toBeDefined();
       }
       if (page.kind === 'piece') {
         expect(thing.image, page.path).toBe(`${ORIGIN}/${scorePath(page.id!)}`);
         expect(typeof thing.musicalKey, page.path).toBe('string');
+        expect(typeof thing.musicCompositionForm, page.path).toBe('string');
         const composer = thing.composer as { '@type': string; name: string } | undefined;
         if (page.id!.startsWith('trad-')) expect(composer, page.path).toBeUndefined();
         else expect(composer?.name.length, page.path).toBeGreaterThan(0);
       }
-      expect(trail['@type']).toBe('BreadcrumbList');
-      const items = trail.itemListElement as {
+      if (page.kind === 'home') {
+        expect(trail, page.path).toBeUndefined();
+        continue;
+      }
+      expect(trail!['@type']).toBe('BreadcrumbList');
+      const items = trail!.itemListElement as {
         '@type': string;
         position: number;
         name: string;
@@ -216,7 +249,7 @@ describe('every page', () => {
         expect(item.name.length, page.path).toBeGreaterThan(0);
         expect(item.item.startsWith(`${ORIGIN}/`), page.path).toBe(true);
       }
-      const depth = { home: 1, lessons: 2, pieces: 2, lesson: 3, terms: 3, piece: 3, term: 4 };
+      const depth = { lessons: 2, pieces: 2, lesson: 3, terms: 3, piece: 3, term: 4 };
       expect(items.length, page.path).toBe(depth[page.kind]);
     }
   });
@@ -430,6 +463,23 @@ describe('a lesson’s page', () => {
       '/zh-cn/',
       '/zh-cn/learn/',
     ]);
+    // Lessons link back to the glossary terms they teach.
+    const majorScale = read(lessons.find((page) => page.path === 'learn/major-scale')!);
+    const termLinks = all(majorScale, '.lesson-terms a').map((a) => a.getAttribute('href'));
+    expect(termLinks).toContain('/learn/terms/circle-of-fifths');
+    expect(termLinks).toContain('/learn/terms/key-signature');
+  });
+
+  it('gives every glossary term page a way into the app', () => {
+    for (const page of pages.filter((p) => p.kind === 'term')) {
+      const doc = read(page);
+      const open = doc.querySelector<HTMLAnchorElement>('.site-open a')!;
+      expect(open, page.path).not.toBeNull();
+      expect(open.textContent, page.path).toBe(translator(page.locale)('site.term.open'));
+      expect(open.getAttribute('href'), page.path).toBe(
+        `/${appPath(page.locale, `/learn/terms/${page.id!}`)}`,
+      );
+    }
   });
 
   it('finds the sections of a text as it is drawn', () => {
@@ -568,12 +618,16 @@ describe('a piece’s page', () => {
       const img = doc.querySelector<HTMLImageElement>('.site-score img')!;
       expect(img.getAttribute('src'), page.path).toBe(`/${scorePath(page.id!)}`);
       expect(img.alt, page.path).toContain(doc.querySelector('h1')!.textContent);
+      expect(img.getAttribute('decoding'), page.path).toBe('async');
+      expect(img.getAttribute('fetchpriority'), page.path).toBe('high');
       const open = all(doc, '.site-open a');
       expect(open, page.path).toHaveLength(2);
       for (const a of open) {
         expect(a.getAttribute('href')).toBe(`/${appPath(page.locale, `/pieces/${page.id!}`)}`);
         expect(a.textContent).toBe(translator(page.locale)('site.piece.practise'));
       }
+      // Every piece connects to at least one neighbour in grade order.
+      expect(all(doc, '.lesson-pager a').length, page.path).toBeGreaterThanOrEqual(1);
     }
   });
 
@@ -633,6 +687,7 @@ describe('the app’s page', () => {
   it('links the lessons, the pieces and the home in every other language', () => {
     const links = all<HTMLAnchorElement>(home(), 'a').map((a) => a.getAttribute('href'));
     expect(links).toContain('/learn/');
+    expect(links).toContain('/learn/terms/');
     expect(links).toContain('/pieces/');
     expect(links).toContain('https://rubycat.co/products/keeptime/');
     for (const path of ['/zh-cn/', '/zh-tw/', '/ja/', '/ko/']) expect(links).toContain(path);
@@ -665,10 +720,13 @@ describe('llms.txt', () => {
   const text = () => byPath.get('llms.txt')!;
   const links = () => [...text().matchAll(/\]\((https:[^)]+)\)/g)].map((match) => match[1]!);
 
-  it('names every English lesson and piece by its page, and every other language’s home', () => {
+  it('names every English lesson, term and piece by its page, the glossary hub, and every other language’s home', () => {
     const named = new Set(links());
+    expect(named.has(`${ORIGIN}/learn/terms/`)).toBe(true);
     for (const page of pages) {
-      const english = page.locale === 'en' && (page.kind === 'lesson' || page.kind === 'piece');
+      const english =
+        page.locale === 'en' &&
+        (page.kind === 'lesson' || page.kind === 'term' || page.kind === 'piece');
       if (english || page.kind === 'home')
         expect(named.has(`${ORIGIN}/${page.path}`), page.path).toBe(true);
     }

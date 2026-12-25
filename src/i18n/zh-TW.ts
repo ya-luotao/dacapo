@@ -3013,6 +3013,9 @@ export const zhTW: Dictionary = {
 
   'notFound.title': '找不到頁面',
   'notFound.back': '回到首頁',
+  'routeError.title': '無法載入頁面',
+  'routeError.body': '請檢查網路連線，或重新整理頁面以取得最新版本。',
+  'routeError.reload': '重新整理頁面',
 
   // In the Apple app (apple/), a key ending in `.app` replaces the key without it (see
   // i18n/shellWording.ts).
@@ -3029,6 +3032,8 @@ export const zhTW: Dictionary = {
     '匯入 MusicXML 檔案（.musicxml、.xml 或壓縮的 .mxl），例如從 MuseScore 匯出的檔案。匯入的樂曲只儲存在這台裝置上，匯出資料時也會一併匯出。',
   'pieces.notFound.app': '找不到這首樂曲。它可能已被刪除，或是在另一台裝置上匯入的。',
   'pieces.engineFailed.app': '無法載入記譜引擎。請關閉 dacapo 再重新開啟。',
+  'routeError.body.app': '請關閉 dacapo 再重新開啟。',
+  'routeError.reload.app': '重新整理',
   'pieces.advice.late.calibrate.app':
     '整遍都晚了 {ms} 毫秒：如果你覺得自己有對到拍子，那是裝置的延遲，校正一下。',
   'storage.blocked.app':
@@ -3153,9 +3158,14 @@ export const zhTW: Dictionary = {
   'site.exercise': '這個練習要在 dacapo 裡做。',
   'site.lesson.open': '在 dacapo 裡打開這一課',
   'site.lesson.note': '在 dacapo 裡，圖例會發出聲音，會回應你的鍵盤，練習也會檢查你彈的音。',
+  'site.lesson.terms': '本課涉及的樂理詞條',
+  'site.term.open': '在 dacapo 裡打開這一條',
+  'site.term.note': '在 dacapo 裡可以試聽互動圖例，也可以搜尋整部樂理辭典。',
   'site.piece.practise': '在 dacapo 裡練這首曲子',
   'site.piece.note':
     '在 dacapo 裡，樂譜會等你彈對了才往下走，也可以跟著拍子走，並且記下讓你慢下來的小節。',
+  'site.piece.previous': '上一首',
+  'site.piece.next': '下一首',
   'site.lessons': '課程',
   'site.breadcrumb': '目前位置',
   'site.languages': '本頁的其他語言',
@@ -3184,9 +3194,11 @@ export const zhTW: Dictionary = {
   'site.piece.source': '來源',
   'site.piece.encoder': '編碼',
   'site.piece.licence': '授權',
-  'site.noScript': 'dacapo 需要 JavaScript 才能執行。課程和曲目不需要，可以直接讀：',
-  'site.card.alt': 'dacapo 的字標和標語，下面是一行高音譜表，上面有一個全音符',
-  'site.about': '課程和內建樂曲也各有自己的網頁，不必打開 dacapo 就能讀，搜尋引擎也找得到。',
+  'site.noScript': 'dacapo 需要 JavaScript 才能執行。課程、樂理辭典和曲目不需要，可以直接讀：',
+  'site.card.alt':
+    'dacapo 的字標和標語，右側是朱紅圓形背景前的黑色平台鋼琴、坐在琴上繫著紅領結的白貓與飄浮的音符',
+  'site.about':
+    '課程、樂理辭典和內建樂曲也各有自己的網頁，不必打開 dacapo 就能讀，搜尋引擎也找得到。',
   'pieces.bar.startFrom': '從{bar}開始',
   'pieces.bar.playFrom': '從{bar}播放',
   'pieces.bar.hint': '點按從這裡開始 · Shift+點按循環',

@@ -23,6 +23,7 @@ import {
   type JumpEntry,
   type JumpGroup,
 } from './QuickJumpData.ts';
+import { InputContext } from './input/context.ts';
 import { PracticeContext } from './practice/context.ts';
 
 export interface QuickJumpProps {
@@ -49,6 +50,7 @@ function useCustomPieces(): readonly StoredPiece[] {
 export function QuickJump({ open, onClose }: QuickJumpProps) {
   const { t, locale } = useI18n();
   const [, setLocation] = useLocation();
+  const input = useContext(InputContext);
   const customPieces = useCustomPieces();
 
   const [query, setQuery] = useState('');
@@ -125,6 +127,11 @@ export function QuickJump({ open, onClose }: QuickJumpProps) {
     }
     wasOpenRef.current = open;
   }, [open, restorePreviousFocus]);
+
+  useEffect(() => {
+    if (!open) return;
+    return input?.keyboard.suspend();
+  }, [open, input]);
 
   useEffect(() => {
     if (!open || safeActiveIndex < 0) return;

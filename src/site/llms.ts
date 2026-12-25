@@ -6,7 +6,7 @@
 import { DEFAULT_GOAL_MINUTES } from '../core/goal.ts';
 import { LOCALE_NAMES, LOCALES } from '../i18n/locale.ts';
 import { lessonBySlug } from '../learn/lessons.ts';
-import { termBySlug } from '../learn/terms.ts';
+import { termBySlug, TERMS } from '../learn/terms.ts';
 import { builtInPiece } from '../pieces/library/index.ts';
 import { PRINCIPLES, QUESTIONS } from '../ui/home/questions.ts';
 import { createPieceFormat } from '../ui/pieces/format.ts';
@@ -29,9 +29,9 @@ export function llmsText(pages: readonly SitePage[], url: (path: string) => stri
   const lines: string[] = [
     '# dacapo',
     '',
-    `> A piano practice app that runs in the browser. ${t('home.lede')}`,
+    `> A piano practice app that runs in the browser, with Ruby the white cat as coach. ${t('home.lede')}`,
     '',
-    `${t('home.facts')}. ${link('Open the app', '')}.`,
+    `${t('home.facts')}. ${link('Open the app', '')} · ${link('Free play', appPath('en', '/play'))} · ${link('Teacher assignments', appPath('en', '/assignments'))}.`,
     '',
     '## What there is to practise',
     '',
@@ -59,6 +59,7 @@ export function llmsText(pages: readonly SitePage[], url: (path: string) => stri
     '',
     '## Glossary',
     '',
+    `- ${link(t('terms.title'), termsPath('en'))}: ${t('terms.intro')} (${t('terms.count', { n: TERMS.length })})`,
     ...english('term').map((page) => {
       const term = termBySlug(page.id ?? '');
       if (!term) throw new Error(`No term for the page ${page.path}.`);
