@@ -74,15 +74,15 @@ export function useRhythmFormat() {
       cellResult: (c: CellTiming, exercise: RhythmExercise) => {
         const placed = exercise.cells[c.cell]!;
         const bar = barTicksOf(exercise.meter);
-        const timings = c.deviations
-          .flat()
-          .flatMap((d) =>
+        const timings = c.deviations.flatMap((line, l) =>
+          line.flatMap((d, i) =>
             d === null
               ? [t('rhythm.timing.missed')]
-              : inTime(d)
+              : inTime(d, c.limits?.[l]?.[i])
                 ? []
                 : [t(d < 0 ? 'pieces.timing.early' : 'pieces.timing.late', { ms: Math.abs(d) })],
-          );
+          ),
+        );
         if (c.extras > 0)
           timings.push(
             c.extras === 1

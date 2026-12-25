@@ -43,12 +43,16 @@ export interface InputSystem {
    */
   onMidiKey: (listener: (midi: number) => void) => () => void;
   /**
-   * Raw MIDI input events alone (notes with velocity, raw CC 64 pedal values), unmerged with the
-   * computer keyboard or on-screen keys: used by touch & pedal calibration in Settings.
+   * Raw MIDI input events alone (notes with velocity, raw CC 64 pedal values) alongside their
+   * originating trimmed device name, unmerged with the computer keyboard or on-screen keys:
+   * used by touch & pedal calibration in Settings.
    */
-  onMidiEvent: (listener: (event: InputEvent) => void) => () => void;
-  /** Last raw CC 64 value received from a MIDI keyboard, or null if none yet. */
-  lastMidiSustain: () => number | null;
+  onMidiEvent: (listener: (event: InputEvent, device: string) => void) => () => void;
+  /**
+   * Last raw CC 64 value received from a connected MIDI keyboard (scoped to `device` when given),
+   * or null if none yet.
+   */
+  lastMidiSustain: (device?: string) => number | null;
   /** Starts every source. Returns a function that stops them all; start again afterwards is fine. */
   start: () => () => void;
 }
@@ -77,7 +81,7 @@ export function createInputSystem(): InputSystem {
   const keyboard = createKeyboardInput();
   const pointer = createPointerInput();
   const midiKeys = new Set<(midi: number) => void>();
-  const midiEvents = new Set<(event: InputEvent) => void>();
+  const midiEvents = new Set<(event: InputEvent, device: string) => void>();
   let lastSustain: number | null = null;
   const midiHeard: NoteInput = {
     id: midi.id,
@@ -86,7 +90,8 @@ export function createInputSystem(): InputSystem {
         if (event.type === 'pedal' && event.controller === 64) lastSustain = event.value;
         emit(event, port);
         if (event.type === 'on') for (const listener of [...midiKeys]) listener(event.midi);
-        for (const listener of [...midiEvents]) listener(event);
+        const device = port ? (midi.deviceName(port) ?? '') : '';
+        for (const listener of [...midiEvents]) listener(event, device);
       }),
   };
   // Tapped once: each start adds the same sources again.
@@ -112,7 +117,7 @@ export function createInputSystem(): InputSystem {
       midiEvents.add(listener);
       return () => void midiEvents.delete(listener);
     },
-    lastMidiSustain: () => lastSustain,
+    lastMidiSustain: (device) => (device !== undefined ? midi.lastSustainFor(device) : lastSustain),
     start() {
       const stops = sources.map((source) => hub.add(source));
       const stopOutput = output.start();

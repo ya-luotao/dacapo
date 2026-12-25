@@ -570,5 +570,8 @@ describe('StrictMode-style remounts', () => {
     // Releasing (value 127) disengages sustain.
     a.send([0xb0, 64, 127]);
     expect(hub.getState().sustain).toBe(false);
+    expect(midi.deviceName('a')).toBe('InvertedBoard');
+    expect(midi.lastSustainFor('InvertedBoard')).toBe(127);
+    expect(midi.lastSustainFor('OtherBoard')).toBeNull();
   });
 });

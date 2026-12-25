@@ -443,14 +443,17 @@ function inkMarks(
     // A tie's continuation belongs to the onset before it.
     const onset = byLine[line]!.findLast((o) => o.tick <= note.onset);
     if (!onset || (!note.tieStop && onset.tick !== note.onset)) continue;
-    out.set(note.id, `is-rhythm-${timingClass(onset.deviation)}`);
+    out.set(note.id, `is-rhythm-${timingClass(onset.deviation, onset.limitMs)}`);
   }
   return out;
 }
 
-function timingClass(deviation: number | null): 'in' | 'early' | 'late' | 'missed' {
+function timingClass(
+  deviation: number | null,
+  limitMs?: number,
+): 'in' | 'early' | 'late' | 'missed' {
   if (deviation === null) return 'missed';
-  if (inTime(deviation)) return 'in';
+  if (inTime(deviation, limitMs)) return 'in';
   return deviation < 0 ? 'early' : 'late';
 }
 
@@ -497,7 +500,7 @@ function LineOverlay({
         />
       )}
       {result?.onsets.map((o) => {
-        const kind = timingClass(o.deviation);
+        const kind = timingClass(o.deviation, o.limitMs);
         if (kind === 'in') return null;
         const bar = g.barOf(o.tick);
         const text =

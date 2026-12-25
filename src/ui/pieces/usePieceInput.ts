@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, type Dispatch, type RefObject } from 'react';
 import type { PedalPositions, TakeInput } from '../../core/takes.ts';
+import type { PedalCalibration } from '../../core/touchCalibration.ts';
 import type { BarLoop } from '../../core/wait.ts';
 import type { InputHub } from '../../input/hub.ts';
 import { isTextEntry } from '../../input/keyboard.ts';
@@ -8,6 +9,13 @@ import { hasOpenDialog } from '../dialog.ts';
 import { rhythmTakeDone, type RhythmAction, type RhythmRunState } from './rhythm.ts';
 import { takeDone, type Run, type RunAction } from './run.ts';
 import type { RhythmPlayer } from './useRhythmPlayer.ts';
+
+/** Live pedal state tracked between runs (64 stays null until a CC 64 event is observed). */
+export interface LivePedals {
+  64: number | null;
+  66: number;
+  67: number;
+}
 
 /**
  * Routes MIDI / computer-keyboard hub events to either wait/memory mode or rhythm mode,
@@ -26,6 +34,8 @@ export function usePieceMidiInput({
   dispatchRhythm,
   takeOpenRef,
   pedalsRef,
+  readPedals,
+  pedalCalibration,
 }: {
   hub: InputHub;
   player: DemoPlayer;
@@ -38,11 +48,13 @@ export function usePieceMidiInput({
   dispatch: Dispatch<RunAction>;
   dispatchRhythm: Dispatch<RhythmAction>;
   takeOpenRef: RefObject<boolean>;
-  pedalsRef: RefObject<PedalPositions>;
+  pedalsRef: RefObject<LivePedals>;
+  readPedals: () => PedalPositions;
+  pedalCalibration: PedalCalibration | null;
 }) {
-  const keysTo = useRef({ rhythmMode, calibrating, playingBack });
+  const keysTo = useRef({ rhythmMode, calibrating, playingBack, readPedals, pedalCalibration });
   useLayoutEffect(() => {
-    keysTo.current = { rhythmMode, calibrating, playingBack };
+    keysTo.current = { rhythmMode, calibrating, playingBack, readPedals, pedalCalibration };
     takeOpenRef.current = rhythmMode
       ? rhythm.take !== null && !rhythmTakeDone(rhythm)
       : run.take !== null && !takeDone(run);
@@ -85,7 +97,8 @@ export function usePieceMidiInput({
           velocity: event.velocity,
           time: event.time,
           at: Date.now(),
-          pedals: pedalsRef.current,
+          pedals: keysTo.current.readPedals(),
+          pedal: keysTo.current.pedalCalibration,
         });
       }),
     [hub, player, rhythmPlayer, dispatch, dispatchRhythm, takeOpenRef, pedalsRef],

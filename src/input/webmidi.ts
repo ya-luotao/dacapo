@@ -83,6 +83,10 @@ export interface WebMidiInput extends NoteInput {
   retry: () => void;
   /** Re-evaluates each connected port's last CC 64 value (e.g. after pedal polarity changes). */
   refreshSustain: () => void;
+  /** Trimmed MIDI device name for a currently attached port id, or null. */
+  deviceName: (portId: string) => string | null;
+  /** Last raw CC 64 value received from a connected port with this device name, or null. */
+  lastSustainFor: (deviceName: string) => number | null;
 }
 
 export type RequestMidiAccess = () => Promise<MIDIAccess>;
@@ -270,6 +274,18 @@ export function createWebMidiInput(
         const deviceName = entry.input.name?.trim() ?? '';
         emit({ type: 'sustain', down: isSustainDown(deviceName, value), time }, id);
       }
+    },
+    deviceName(portId) {
+      const entry = attached.get(portId);
+      return entry ? (entry.input.name?.trim() ?? '') : null;
+    },
+    lastSustainFor(name) {
+      const target = name.trim();
+      for (const [id, value] of lastSustain) {
+        const entry = attached.get(id);
+        if (entry && (entry.input.name?.trim() ?? '') === target) return value;
+      }
+      return null;
     },
   };
 }

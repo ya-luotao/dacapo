@@ -10,7 +10,7 @@ import type { TrillStart } from '../../core/ornaments.ts';
 import type { StageStart } from '../../core/piecePlan.ts';
 import type { PracticeMode } from '../../core/pieceRecords.ts';
 import { baseTempo } from '../../core/playback.ts';
-import { PEDALS_UP, type PedalPositions } from '../../core/takes.ts';
+import type { PedalPositions } from '../../core/takes.ts';
 import { useT } from '../../i18n/index.ts';
 import { readPref, writePref } from '../../lib/localPrefs.ts';
 import { CopyPracticeLink } from '../CopyPracticeLink.tsx';
@@ -30,6 +30,7 @@ import {
   type PieceStart,
 } from '../startParams.ts';
 import { KEEP_AWAKE_IDLE_MS, useKeepAwake } from '../useKeepAwake.ts';
+import { useActiveTouchCalibration } from '../touchCalibration.ts';
 import {
   EXPRESSION_ASPECTS,
   readExpressionAspects,
@@ -55,7 +56,7 @@ import {
 import { usePianoHighlight } from './usePianoHighlight.ts';
 import type { OpenPiece } from './usePiece.ts';
 import { usePieceFeedback } from './usePieceFeedback.ts';
-import { usePieceMidiInput, usePieceShortcuts } from './usePieceInput.ts';
+import { usePieceMidiInput, usePieceShortcuts, type LivePedals } from './usePieceInput.ts';
 import { usePiecePlan } from './usePiecePlan.ts';
 import { usePiecePlayback } from './usePiecePlayback.ts';
 import { usePieceScore } from './usePieceScore.ts';
@@ -103,13 +104,26 @@ export function PieceSession({
   /** "Your runs", laid over the score. */
   const [runsOpen, setRunsOpen] = useState(false);
 
-  const { hub, pointer, output } = useInput();
+  const { hub, pointer, output, lastMidiSustain } = useInput();
+  const touchCalibration = useActiveTouchCalibration();
   const hasOutput = useOutputState().selected !== null;
   const { held, sustained } = useHubState();
   const region = useRef<HTMLElement>(null);
   const options = useRef<HTMLDetailsElement>(null);
   const takeOpenRef = useRef(false);
-  const pedalsRef = useRef<PedalPositions>(PEDALS_UP);
+  const pedalsRef = useRef<LivePedals>({ 64: null, 66: 0, 67: 0 });
+  useEffect(() => {
+    pedalsRef.current = { ...pedalsRef.current, 64: null };
+  }, [touchCalibration?.device]);
+  const readPedals = (): PedalPositions => ({
+    64:
+      pedalsRef.current[64] ??
+      lastMidiSustain(touchCalibration?.device) ??
+      touchCalibration?.pedal?.rest ??
+      0,
+    66: pedalsRef.current[66],
+    67: pedalsRef.current[67],
+  });
   const id = useId();
   const focus = useFocusState();
   // In focus mode the controls fold away until asked for.
@@ -158,7 +172,8 @@ export function PieceSession({
     output,
     blockMetronome: () => metronome.block('rhythm'),
     takeOpenRef,
-    pedalsRef,
+    readPedals,
+    pedalCalibration: touchCalibration?.pedal ?? null,
   });
   const planState = usePiecePlan({
     pieceId: piece.id,
@@ -234,6 +249,8 @@ export function PieceSession({
     dispatchRhythm: rhythmState.dispatchRhythm,
     takeOpenRef,
     pedalsRef,
+    readPedals,
+    pedalCalibration: touchCalibration?.pedal ?? null,
   });
 
   const beforeStartRhythm = () => {

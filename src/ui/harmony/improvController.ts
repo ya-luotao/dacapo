@@ -345,7 +345,7 @@ export function createImprovController(options: ImprovControllerOptions): Improv
         latency: start.latency,
         pedal: start.pedal ?? null,
         startedAt,
-        take: startTake(origin, epochOf(origin), start.pedals, start.latency),
+        take: startTake(origin, epochOf(origin), start.pedals, start.latency, start.pedal),
         sent: 0,
         chunks: 0,
         closed: false,

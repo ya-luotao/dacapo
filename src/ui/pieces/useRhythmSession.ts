@@ -4,6 +4,7 @@ import { demoPlan, type playedForPlayer } from '../../core/playback.ts';
 import { rhythmPlan } from '../../core/rhythm.ts';
 import { summarizeRhythm } from '../../core/rhythmRun.ts';
 import type { PedalPositions } from '../../core/takes.ts';
+import type { PedalCalibration } from '../../core/touchCalibration.ts';
 import type { MidiOutput } from '../../output/output.ts';
 import type { ClickMode } from '../../output/rhythm.ts';
 import type { Scheduler } from '../../output/scheduler.ts';
@@ -36,7 +37,8 @@ export function useRhythmSession({
   output,
   blockMetronome,
   takeOpenRef,
-  pedalsRef,
+  readPedals,
+  pedalCalibration,
 }: {
   rhythmMode: boolean;
   scoreState: PieceScoreState;
@@ -48,7 +50,8 @@ export function useRhythmSession({
   output: { scheduler: Scheduler; onInterrupt: MidiOutput['onInterrupt'] };
   blockMetronome: () => () => void;
   takeOpenRef: RefObject<boolean>;
-  pedalsRef: RefObject<PedalPositions>;
+  readPedals: () => PedalPositions;
+  pedalCalibration: PedalCalibration | null;
 }) {
   const { score, order, steps, hands, repeats, loop, startBar, transpose, keyboard } = scoreState;
   const [clickMode, setClickModeState] = useState(readClickMode);
@@ -147,7 +150,8 @@ export function useRhythmSession({
       epochOrigin: Date.now() - performance.now() + origin,
       origin,
       latency: offset,
-      pedals: pedalsRef.current,
+      pedals: readPedals(),
+      pedal: pedalCalibration,
     });
     afterStart();
   }

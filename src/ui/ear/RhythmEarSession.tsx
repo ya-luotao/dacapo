@@ -380,10 +380,10 @@ function TapResult({
       {wrong.length > 0 && (
         <ul className="visually-hidden">
           {wrong.map((c) => {
-            const timings = c.deviations.flatMap((d) =>
+            const timings = c.deviations.flatMap((d, i) =>
               d === null
                 ? [t('rhythm.timing.missed')]
-                : inTime(d)
+                : inTime(d, c.limits?.[i])
                   ? []
                   : [
                       t(d < 0 ? 'pieces.timing.early' : 'pieces.timing.late', {

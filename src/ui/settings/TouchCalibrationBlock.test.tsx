@@ -10,33 +10,47 @@ import { InputContext } from '../input/context.ts';
 import { forgetTouchStore, readTouchStore } from '../touchCalibration.ts';
 import { TouchCalibrationBlock } from './TouchCalibrationBlock.tsx';
 
-function createMockInput(deviceName: string) {
+function createMockInput(devices: string | readonly string[]) {
+  const names = typeof devices === 'string' ? [devices] : [...devices];
   const hub = createInputHub();
-  const midiStatus: MidiStatus = { state: 'connected', names: [deviceName] };
-  const midiListeners = new Set<(event: InputEvent) => void>();
-  let lastSustain: number | null = null;
+  let midiStatus: MidiStatus =
+    names.length > 0 ? { state: 'connected', names } : { state: 'no-device' };
+  const statusListeners = new Set<() => void>();
+  const midiListeners = new Set<(event: InputEvent, device: string) => void>();
+  const lastSustain = new Map<string, number>();
   const system = {
     hub,
     midi: {
       id: 'webmidi',
       start: () => () => undefined,
       getStatus: () => midiStatus,
-      subscribeStatus: () => () => undefined,
+      subscribeStatus(onChange: () => void) {
+        statusListeners.add(onChange);
+        return () => void statusListeners.delete(onChange);
+      },
       retry: () => undefined,
       refreshSustain: () => undefined,
+      deviceName: () => names[0] ?? null,
+      lastSustainFor: (name: string) => lastSustain.get(name) ?? null,
     },
-    onMidiEvent(listener: (event: InputEvent) => void) {
+    onMidiEvent(listener: (event: InputEvent, device: string) => void) {
       midiListeners.add(listener);
       return () => void midiListeners.delete(listener);
     },
-    lastMidiSustain: () => lastSustain,
+    lastMidiSustain: (device?: string) =>
+      device !== undefined ? (lastSustain.get(device) ?? null) : null,
   } as unknown as InputSystem;
 
   return {
     system,
-    emitMidi(event: InputEvent) {
-      if (event.type === 'pedal' && event.controller === 64) lastSustain = event.value;
-      for (const listener of [...midiListeners]) listener(event);
+    emitMidi(event: InputEvent, device = names[0] ?? '') {
+      if (event.type === 'pedal' && event.controller === 64) lastSustain.set(device, event.value);
+      for (const listener of [...midiListeners]) listener(event, device);
+    },
+    setDevices(next: readonly string[]) {
+      midiStatus =
+        next.length > 0 ? { state: 'connected', names: [...next] } : { state: 'no-device' };
+      for (const listener of [...statusListeners]) listener();
     },
   };
 }
@@ -164,5 +178,67 @@ describe('TouchCalibrationBlock', () => {
     const saved = readTouchStore().devices['Mini 49'];
     expect(saved?.velocity).toEqual({ p: 28, mf: 60, f: 96 });
     expect(saved?.pedal).toBeNull();
+  });
+
+  it('binds calibration to the originating MIDI device and ignores other connected ports', async () => {
+    const mock = createMockInput(['Primary Board', 'Secondary Board']);
+    const el = mount(mock.system);
+
+    const startBtn = [...el.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Calibrate touch & pedal'),
+    )!;
+    act(() => startBtn.click());
+
+    // Play on the second keyboard while stray notes arrive from the primary keyboard.
+    act(() => {
+      for (const v of [22, 24, 26, 25, 23]) {
+        mock.emitMidi({ type: 'on', midi: 60, velocity: v, time: 10 }, 'Secondary Board');
+        mock.emitMidi({ type: 'on', midi: 62, velocity: 120, time: 11 }, 'Primary Board');
+      }
+      for (const v of [58, 60, 62, 61, 59]) {
+        mock.emitMidi({ type: 'on', midi: 60, velocity: v, time: 20 }, 'Secondary Board');
+      }
+      for (const v of [96, 98, 100, 97, 99]) {
+        mock.emitMidi({ type: 'on', midi: 60, velocity: v, time: 30 }, 'Secondary Board');
+      }
+    });
+    expect(el.textContent).toContain('Step 4 of 4');
+
+    // Stray normal pedal on Primary Board is ignored; inverted pedal on Secondary Board is saved.
+    act(() => {
+      mock.emitMidi({ type: 'pedal', controller: 64, value: 127, time: 35 }, 'Primary Board');
+      mock.emitMidi({ type: 'pedal', controller: 64, value: 0, time: 36 }, 'Primary Board');
+      mock.emitMidi({ type: 'pedal', controller: 64, value: 0, time: 40 }, 'Secondary Board');
+      mock.emitMidi({ type: 'pedal', controller: 64, value: 127, time: 50 }, 'Secondary Board');
+    });
+
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 260));
+    });
+
+    const store = readTouchStore();
+    expect(store.devices['Primary Board']).toBeUndefined();
+    expect(store.devices['Secondary Board']?.velocity).toEqual({ p: 24, mf: 60, f: 98 });
+    expect(store.devices['Secondary Board']?.pedal?.inverted).toBe(true);
+  });
+
+  it('cancels calibration if the bound MIDI keyboard disconnects mid-flow', () => {
+    const mock = createMockInput(['Primary Board', 'Secondary Board']);
+    const el = mount(mock.system);
+
+    const startBtn = [...el.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Calibrate touch & pedal'),
+    )!;
+    act(() => startBtn.click());
+    act(() => {
+      mock.emitMidi({ type: 'on', midi: 60, velocity: 25, time: 10 }, 'Secondary Board');
+    });
+    expect(el.textContent).toContain('Step 1 of 4');
+
+    act(() => {
+      mock.setDevices(['Primary Board']);
+    });
+    expect(el.textContent).not.toContain('Step 1 of 4');
+    expect(readTouchStore().devices['Secondary Board']).toBeUndefined();
   });
 });

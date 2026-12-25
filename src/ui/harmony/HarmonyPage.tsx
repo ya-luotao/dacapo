@@ -28,7 +28,6 @@ import {
 import { openingLevel } from '../../core/levelChoice.ts';
 import { practiceLevelItems } from '../../core/practiceLevels.ts';
 import { DEFAULT_SESSION_LENGTH, type SessionLength } from '../../core/session.ts';
-import { PEDALS_UP, type PedalPositions } from '../../core/takes.ts';
 import { noteWeight } from '../../core/weakness.ts';
 import { useT } from '../../i18n/index.ts';
 import { isBuiltin } from '../../output/output.ts';
@@ -84,7 +83,7 @@ function Harmony({ search }: { search: string }) {
   const practice = usePracticeStore();
   const { answers } = usePractice();
   const { loaded } = useStorageStatus();
-  const { hub, output } = useInput();
+  const { hub, output, lastMidiSustain } = useInput();
   const metronome = useMetronome();
   const [controller] = useState(() => createHarmonyController({ practice }));
   const session = useSyncExternalStore(controller.subscribe, controller.getState);
@@ -102,8 +101,8 @@ function Harmony({ search }: { search: string }) {
   const [improvPrefs, setImprovPrefs] = useState(readImprovPrefs);
   const sound = useOutputSound();
   const { selected } = useOutputState();
-  /** The pedals' positions, for a take that starts with one down. */
-  const pedals = useRef<PedalPositions>(PEDALS_UP);
+  /** The pedals' positions, for a take that starts with one down (64 is null until seen). */
+  const pedals = useRef<{ 64: number | null; 66: number; 67: number }>({ 64: null, 66: 0, 67: 0 });
   useKeepAwake(session?.phase === 'running' || improvView.phase === 'running', KEEP_AWAKE_IDLE_MS);
 
   const progress = useMemo(() => {
@@ -146,6 +145,9 @@ function Harmony({ search }: { search: string }) {
   }
 
   const touchCalibration = useActiveTouchCalibration();
+  useEffect(() => {
+    pedals.current = { ...pedals.current, 64: null };
+  }, [touchCalibration?.device]);
 
   /** The level the backing plays at (Settings) and the channel it goes on (a MIDI port's). */
   const improvSound = {
@@ -156,12 +158,17 @@ function Harmony({ search }: { search: string }) {
 
   function startImprov(override?: Partial<typeof improvPrefs>) {
     const nextPrefs = override ? { ...improvPrefs, ...override } : improvPrefs;
+    const sustain =
+      pedals.current[64] ??
+      lastMidiSustain(touchCalibration?.device) ??
+      touchCalibration?.pedal?.rest ??
+      0;
     improv.start({
       spec: prefsSpec(nextPrefs),
       click: nextPrefs.click,
       ...improvSound,
       latency: readLatency()?.offset ?? 0,
-      pedals: pedals.current,
+      pedals: { 64: sustain, 66: pedals.current[66], 67: pedals.current[67] },
     });
   }
 

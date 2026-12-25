@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import {
   calibratePedal,
   calibrateVelocity,
@@ -25,6 +25,8 @@ type WizardState =
   | { kind: 'idle' }
   | {
       kind: 'velocity';
+      /** Originating MIDI device name, bound on the first note-on so multi-port setups never mix. */
+      device: string | null;
       stage: VelocityStage;
       soft: number[];
       medium: number[];
@@ -33,6 +35,7 @@ type WizardState =
     }
   | {
       kind: 'pedal';
+      device: string;
       velocity: VelocityCalibration;
       initial: number | null;
       samples: number[];
@@ -52,7 +55,7 @@ const PEDAL_SETTLE_MS = 220;
 export function TouchCalibrationBlock() {
   const { t, locale } = useI18n();
   const id = useId();
-  const { onMidiEvent, lastMidiSustain } = useInput();
+  const { midi, onMidiEvent, lastMidiSustain } = useInput();
   const midiStatus = useMidiStatus();
   const store = useTouchStore();
   const connected = midiStatus.state === 'connected';
@@ -61,18 +64,17 @@ export function TouchCalibrationBlock() {
   const lastSaved = !connected && store.last !== null ? (store.devices[store.last] ?? null) : null;
 
   const [state, setState] = useState<WizardState>({ kind: 'idle' });
-  const deviceRef = useRef(device);
-  useEffect(() => {
-    deviceRef.current = device;
-  });
-
   const active = state.kind === 'velocity' || state.kind === 'pedal';
 
-  function finishCalibration(velocity: VelocityCalibration, pedal: PedalCalibration | null) {
+  function finishCalibration(
+    targetDevice: string,
+    velocity: VelocityCalibration,
+    pedal: PedalCalibration | null,
+  ) {
     const calibration: TouchCalibration = {
       velocity,
       pedal,
-      device: deviceRef.current ?? '',
+      device: targetDevice.trim(),
       at: Date.now(),
     };
     writeTouchCalibration(calibration);
@@ -81,33 +83,49 @@ export function TouchCalibrationBlock() {
 
   useEffect(() => {
     if (!active) return;
-    return onMidiEvent((event) => {
+    return onMidiEvent((event, eventDevice) => {
+      const source = eventDevice.trim();
       if (event.type === 'on') {
         setState((now) => {
           if (now.kind !== 'velocity') return now;
+          if (now.device !== null && now.device !== source) return now;
+          const target = now.device ?? source;
           const nextList = [...now[now.stage], event.velocity];
           if (nextList.length < TOUCH_CALIBRATION_STROKES) {
-            return { ...now, [now.stage]: nextList, lastVelocity: event.velocity };
+            return { ...now, device: target, [now.stage]: nextList, lastVelocity: event.velocity };
           }
           if (now.stage === 'soft') {
-            return { ...now, stage: 'medium', soft: nextList, lastVelocity: event.velocity };
+            return {
+              ...now,
+              device: target,
+              stage: 'medium',
+              soft: nextList,
+              lastVelocity: event.velocity,
+            };
           }
           if (now.stage === 'medium') {
-            return { ...now, stage: 'loud', medium: nextList, lastVelocity: event.velocity };
+            return {
+              ...now,
+              device: target,
+              stage: 'loud',
+              medium: nextList,
+              lastVelocity: event.velocity,
+            };
           }
           const result = calibrateVelocity(now.soft, now.medium, nextList);
           if (!result.ok) return { kind: 'failed', result };
           return {
             kind: 'pedal',
+            device: target,
             velocity: result.velocity,
-            initial: lastMidiSustain(),
+            initial: lastMidiSustain(target),
             samples: [],
             phase: 'waiting',
           };
         });
       } else if (event.type === 'pedal' && event.controller === 64) {
         setState((now) => {
-          if (now.kind !== 'pedal') return now;
+          if (now.kind !== 'pedal' || now.device !== source) return now;
           const samples = [...now.samples, event.value];
           const phase = pedalStepPhase(samples, now.initial);
           return { ...now, samples, phase };
@@ -116,6 +134,20 @@ export function TouchCalibrationBlock() {
     });
   }, [active, onMidiEvent, lastMidiSustain]);
 
+  // If the bound keyboard disconnects mid-calibration, cancel cleanly rather than saving stale data.
+  useEffect(() => {
+    if (!active) return;
+    return midi.subscribeStatus(() => {
+      const next = midi.getStatus();
+      setState((now) => {
+        if ((now.kind !== 'velocity' && now.kind !== 'pedal') || now.device === null) return now;
+        if (next.state === 'connected' && next.names.some((n) => n.trim() === now.device))
+          return now;
+        return { kind: 'idle' };
+      });
+    });
+  }, [active, midi]);
+
   // Once the sustain pedal returns to rest, wait briefly for any trailing continuous CC values,
   // then finalize polarity & threshold automatically.
   const settledPedal = state.kind === 'pedal' && state.phase === 'released' ? state : null;
@@ -123,7 +155,11 @@ export function TouchCalibrationBlock() {
     if (!settledPedal) return;
     const timer = setTimeout(() => {
       const result = calibratePedal(settledPedal.samples, settledPedal.initial);
-      finishCalibration(settledPedal.velocity, result.ok ? result.pedal : null);
+      finishCalibration(
+        settledPedal.device,
+        settledPedal.velocity,
+        result.ok ? result.pedal : null,
+      );
     }, PEDAL_SETTLE_MS);
     return () => clearTimeout(timer);
   }, [settledPedal]);
@@ -131,6 +167,7 @@ export function TouchCalibrationBlock() {
   function start() {
     setState({
       kind: 'velocity',
+      device: null,
       stage: 'soft',
       soft: [],
       medium: [],
@@ -141,7 +178,7 @@ export function TouchCalibrationBlock() {
 
   function skipPedal() {
     if (state.kind !== 'pedal') return;
-    finishCalibration(state.velocity, null);
+    finishCalibration(state.device, state.velocity, null);
   }
 
   function forget() {

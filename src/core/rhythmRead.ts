@@ -96,6 +96,8 @@ export interface CellTiming {
   item: string;
   prompt: number[][];
   deviations: (number | null)[][];
+  /** Effective in-time window (ms) per onset in `deviations` (converges on fast subdivisions). */
+  limits?: number[][];
   extras: number;
   correct: boolean;
 }
@@ -185,6 +187,7 @@ export function judgeRhythmRun(
       item: c.item,
       prompt,
       deviations,
+      limits,
       extras: extra,
       correct: judgeCell(deviations, extra, limits),
     };

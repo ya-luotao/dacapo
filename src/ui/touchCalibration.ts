@@ -123,8 +123,15 @@ export function activeTouchCalibration(
   store: StoredTouchCalibrations = readTouchStore(),
 ): TouchCalibration | null {
   if (status.state !== 'connected') return null;
-  for (const name of status.names) {
-    const key = name.trim();
+  const connected = status.names.map((n) => n.trim());
+  if (
+    store.last !== null &&
+    connected.includes(store.last) &&
+    Object.prototype.hasOwnProperty.call(store.devices, store.last)
+  ) {
+    return store.devices[store.last]!;
+  }
+  for (const key of connected) {
     if (Object.prototype.hasOwnProperty.call(store.devices, key)) return store.devices[key]!;
   }
   return null;

@@ -160,7 +160,10 @@ describe('adaptive in-time window on fast subdivisions', () => {
         extra: 0,
       }));
     // 45 ms off on 160 BPM sixteenths fails the converged 33 ms window (passes at 60 BPM = 250 ms gap!).
-    expect(judgeRhythmRun(exercise, 160, timingsFor(45), []).cells[0]!.correct).toBe(false);
+    const fastRead = judgeRhythmRun(exercise, 160, timingsFor(45), []);
+    expect(fastRead.cells[0]!.correct).toBe(false);
+    expect(fastRead.cells[0]!.limits).toEqual([[33, 33, 33, 33]]);
+    expect(fastRead.onsets[0]!.limitMs).toBe(33);
     expect(judgeRhythmRun(exercise, 160, timingsFor(30), []).cells[0]!.correct).toBe(true);
     expect(judgeRhythmRun(exercise, 60, timingsFor(45), []).cells[0]!.correct).toBe(true);
 
@@ -178,7 +181,10 @@ describe('adaptive in-time window on fast subdivisions', () => {
         notes: [{ midi: 64, deviation: dev }],
         extra: 0,
       }));
-    expect(judgeTaps(bar, '4/4', 160, tapTimings(45), []).cells[0]!.correct).toBe(false);
+    const fastTap = judgeTaps(bar, '4/4', 160, tapTimings(45), []);
+    expect(fastTap.cells[0]!.correct).toBe(false);
+    expect(fastTap.cells[0]!.limits).toEqual([33, 33, 33, 33]);
+    expect(fastTap.onsets[0]!.limitMs).toBe(33);
     expect(judgeTaps(bar, '4/4', 160, tapTimings(30), []).cells[0]!.correct).toBe(true);
 
     // `rhythmEarTendency` computes trimmed mean over tap-back deviations and ignores choice answers.

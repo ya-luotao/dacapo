@@ -444,12 +444,14 @@ export interface TappedCell {
   deviations: (number | null)[];
   /** Taps too many in the cell's span, whole ms from its start (before the first: negative). */
   extras: number[];
+  /** Effective in-time window (ms) per onset in `deviations` (converges on fast subdivisions). */
+  limits?: number[];
   correct: boolean;
 }
 
 export interface TappedBar {
   /** Every onset of the bar, in time order. */
-  onsets: { tick: number; deviation: number | null }[];
+  onsets: { tick: number; deviation: number | null; limitMs?: number }[];
   /** Every tap too many, in ticks from the bar's downbeat, and the cell it counts for. */
   extras: { tick: number; cell: number }[];
   cells: TappedCell[];
@@ -512,6 +514,7 @@ export function judgeTaps(
       key,
       prompt,
       deviations,
+      limits,
       extras: own,
       correct: judgeCell([deviations], own.length, [limits]),
     };
