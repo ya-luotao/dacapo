@@ -186,10 +186,12 @@ export interface LessonContextValue {
   setActive: (id: string | null) => void;
   /**
    * The lesson is drawn once, for a page without scripts (docs/SITE.md): its figures as they
-   * first appear, without the buttons and choices that nothing would answer, and a line in place
-   * of each exercise.
+   * first appear, without the buttons and choices that nothing would answer, and a direct link
+   * into the app in place of each exercise.
    */
   staticPage?: boolean;
+  /** Returns the app link for the next exercise on a static lesson page. */
+  staticExerciseHref?: () => string;
 }
 
 export const LessonContext = createContext<LessonContextValue>({
@@ -209,6 +211,11 @@ export function useLessonLanguage(): LessonLanguage {
 /** Whether the lesson is drawn for a page without scripts: a figure then leaves its controls out. */
 export function useStaticPage(): boolean {
   return useContext(LessonContext).staticPage === true;
+}
+
+/** Returns the app link factory for exercises on a static lesson page, if present. */
+export function useStaticExerciseHref(): (() => string) | undefined {
+  return useContext(LessonContext).staticExerciseHref;
 }
 
 /** The words the figures use, in the lesson's language. */

@@ -1,58 +1,7 @@
-/* Warm paper, piano ink and vermilion. Keep amber for errors and green for correct notes. */
+/* App-only design tokens (heatmap, year grid, dark-paper practice cards).
+   Shared tokens live in src/ui/styles/tokens.css; dark-theme rules are mirrored automatically. */
 
 :root {
-  color-scheme: light;
-  --bg: #fdfaf4;
-  --surface: #ffffff;
-  --sunk: #f5f1e9;
-  --text: #241f1a;
-  --text-muted: #696259;
-  --border: #e5dfd5;
-  --control: #92897e;
-  --accent: #bd3e16;
-  --accent-hover: #a5300e;
-  --accent-contrast: #ffffff;
-  --accent-soft: #ffe6d7;
-  --vermilion: #ed501c;
-  --choice: #2e2822;
-  --choice-contrast: #ffffff;
-  --choice-soft: #fff0e5;
-  --action: #cc4215;
-  --action-hover: #b33811;
-  --action-contrast: #ffffff;
-  --focus: #bd3e16;
-  --ok: #2e7d43;
-  --warn: #8a5a14;
-  --warn-soft: #fbf1df;
-  --warn-rule: #dcc196;
-  --bad: #a65a00;
-  --ok-soft: #e6f2e8;
-  --bad-soft: #fcefdc;
-  --wash: 0.35;
-  --shadow-rgb: 68 44 17;
-  --shadow-sheet:
-    0 0 0 1px rgb(var(--shadow-rgb) / 0.07), 0 1px 2px rgb(var(--shadow-rgb) / 0.06),
-    0 18px 40px -22px rgb(var(--shadow-rgb) / 0.3);
-  --shadow-pop:
-    0 0 0 1px rgb(var(--shadow-rgb) / 0.14), 0 12px 28px -10px rgb(var(--shadow-rgb) / 0.4);
-
-  --felt: #bd3e16;
-  --key-white-top: #ffffff;
-  --key-white: #fbfbfa;
-  --key-white-front: #ececea;
-  --key-white-edge: #c7c7c4;
-  --key-black: #1d1d1f;
-  --key-black-top: #2c2c2e;
-  --key-black-slope: #3a3a3c;
-  --key-black-edge: #0b0b0c;
-  --key-label: #6e6e73;
-  --key-held: #cf4317;
-  --key-held-black: #df592b;
-  --key-sustained: #ffdfc9;
-  --key-sustained-black: #63331f;
-  --key-target: #bd3e16;
-  --key-target-black: #ff9c77;
-
   /* Heatmap: one warm hue, pale (fast) to deep (slow); validated as an ordinal ramp. */
   --heat-0: #dca35d;
   --heat-1: #cf8c4c;
@@ -68,7 +17,6 @@
   --heat-key-white: #ffffff;
   --heat-key-white-edge: #c7c7c4;
   --heat-key-label: #6e6e73;
-  /* A count printed on a heat colour: the ink or the paper, whichever keeps 4.5:1. */
   --heat-on-0: #1d1d1f;
   --heat-on-1: #1d1d1f;
   --heat-on-2: #1d1d1f;
@@ -76,212 +24,15 @@
   --heat-on-4: #fefcf8;
   --heat-on-5: #fefcf8;
   --heat-on-6: #fefcf8;
-  /* Year grid: one blue hue, pale (a little practice) to deep (a lot); validated as an ordinal ramp. */
   --year-0: #ececea;
   --year-1: #f0b9b2;
   --year-2: #d9776b;
   --year-3: #b5473d;
   --year-4: #7d2620;
-  /* Weak bars: the tint behind a bar is its heat colour mixed into the paper (ink stays ≥ 9:1). */
   --bar-wash: 22%;
-
-  --font-serif: 'dacapo Accidentals', Fraunces, var(--font-sans);
-  --font-sans:
-    'dacapo Accidentals', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
-    'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', system-ui,
-    sans-serif;
-  /* Figures read off like an instrument's display: the day's minutes, the tempo, the plan's steps. */
-  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --radius-sm: 9px;
-  --radius: 14px;
-  --panel-shadow:
-    0 2px 3px rgb(var(--shadow-rgb) / 0.03), 0 6px 22px rgb(var(--shadow-rgb) / 0.035);
-  --dur-fast: 120ms;
-  --dur: 180ms;
-  --gutter: clamp(16px, 3.5vw, 40px);
-  /* Safe areas (index.html sets viewport-fit=cover): the notch and rounded corners of a phone in
-     landscape, the status bar and the home indicator. Zero in a desktop browser. */
-  --safe-top: env(safe-area-inset-top, 0px);
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --gutter-left: max(var(--gutter), env(safe-area-inset-left, 0px));
-  --gutter-right: max(var(--gutter), env(safe-area-inset-right, 0px));
-  --content-width: 72rem;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Keep Latin fallbacks before Han fonts for titles and names outside the Latin subset. */
-:root:lang(en) {
-  --font-sans:
-    'dacapo Accidentals', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui,
-    'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei',
-    sans-serif;
-}
-
-/* The same Han character is drawn differently in Japan, Korea, Taiwan and mainland China. */
-:root:lang(zh-TW) {
-  --font-sans:
-    'dacapo Accidentals', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang TC',
-    'Noto Sans CJK TC', 'Source Han Sans TC', 'Microsoft JhengHei', system-ui, sans-serif;
-}
-
-:root:lang(ja) {
-  --font-sans:
-    'dacapo Accidentals', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans',
-    'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'YuGothic', 'Noto Sans CJK JP', 'Noto Sans JP',
-    'Meiryo', system-ui, sans-serif;
-}
-
-:root:lang(ko) {
-  --font-sans:
-    'dacapo Accidentals', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI',
-    'Apple SD Gothic Neo', 'Noto Sans CJK KR', 'Noto Sans KR', 'Source Han Sans K', 'Malgun Gothic',
-    system-ui, sans-serif;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    color-scheme: dark;
-    --bg: #131110;
-    --surface: #1c1916;
-    --sunk: #0e0c0b;
-    --text: #ece5d8;
-    --text-muted: #a79d90;
-    --border: #2c2824;
-    --control: #6d655c;
-    --accent: #ff9263;
-    --accent-hover: #ffac85;
-    --vermilion: #ff8652;
-    --art-filter: drop-shadow(0 0 1px #ffe7bd) drop-shadow(0 0 10px #ffb16930);
-    --accent-contrast: #131110;
-    --accent-soft: #46271b;
-    /* What is chosen (a segment, a level, a box ticked): ink, so red is left for the actions. */
-    --choice: #ece5d8;
-    --choice-contrast: #131110;
-    --choice-soft: #2a2622;
-    /* A filled action (Start, Save): the felt itself, in both themes. */
-    --action: #c53e15;
-    --action-hover: #ad340d;
-    --action-contrast: #fbf6ee;
-    --focus: #e06a5e;
-    --ok: #7fc48a;
-    --warn: #e5a54b;
-    --warn-soft: #2b1f11;
-    --warn-rule: #5e492e;
-    --bad: #e5a54b;
-    --ok-soft: #1a2a1e;
-    --bad-soft: #2e2210;
-    --wash: 0.2;
-    --shadow-rgb: 0 0 0;
-    --shadow-sheet:
-      0 0 0 1px rgb(255 245 230 / 0.06), 0 1px 2px rgb(0 0 0 / 0.3),
-      0 18px 40px -20px rgb(0 0 0 / 0.7);
-    --shadow-pop: 0 0 0 1px rgb(255 245 230 / 0.12), 0 12px 28px -10px rgb(0 0 0 / 0.7);
-
-    /* The instrument stays ivory and ebony, dimmed for the dark. */
-    --felt: #8e2a23;
-    --key-white-top: #f3eee4;
-    --key-white: #efe9dd;
-    --key-white-front: #d8d0c2;
-    --key-white-edge: #877f75;
-    --key-black: #0b0a09;
-    --key-black-top: #171513;
-    --key-black-slope: #2a2523;
-    --key-black-edge: #000000;
-    --key-label: #4a433d;
-    --key-held: #b5473d;
-    --key-held-black: #d0675c;
-    --key-sustained: #d9b3ae;
-    --key-sustained-black: #4a2421;
-    --key-target: #a8342b;
-    --key-target-black: #e08a80;
-
-    /* On dark surfaces the slow end is the bright one: stronger contrast still means slower. */
-    --heat-0: #744b20;
-    --heat-1: #8a5c34;
-    --heat-2: #a16c48;
-    --heat-3: #b97e5c;
-    --heat-4: #d19072;
-    --heat-5: #e9a289;
-    --heat-6: #ffb5a1;
-    --heat-ink: #ece5d8;
-    --heat-none: #a79d90;
-    --heat-error: #d1c9be;
-    --heat-track: #2c2824;
-    /* The heatmap keyboard is a chart: its white keys stay dark, so the scale reads as on the staff. */
-    --heat-key-white: #24201d;
-    --heat-key-white-edge: #3a352f;
-    --heat-key-label: #a79d90;
-    --heat-on-0: #ece5d8;
-    --heat-on-1: #ece5d8;
-    --heat-on-2: #000000;
-    --heat-on-3: #000000;
-    --heat-on-4: #000000;
-    --heat-on-5: #000000;
-    --heat-on-6: #000000;
-    --year-0: #24211e;
-    --year-1: #5a2622;
-    --year-2: #8e3a31;
-    --year-3: #c25a4d;
-    --year-4: #ec8f82;
-  }
 }
 
 :root[data-theme='dark'] {
-  color-scheme: dark;
-  --bg: #131110;
-  --surface: #1c1916;
-  --sunk: #0e0c0b;
-  --text: #ece5d8;
-  --text-muted: #a79d90;
-  --border: #2c2824;
-  --control: #6d655c;
-  --accent: #ff9263;
-  --accent-hover: #ffac85;
-  --vermilion: #ff8652;
-  --art-filter: drop-shadow(0 0 1px #ffe7bd) drop-shadow(0 0 10px #ffb16930);
-  --accent-contrast: #131110;
-  --accent-soft: #46271b;
-  /* What is chosen (a segment, a level, a box ticked): ink, so red is left for the actions. */
-  --choice: #ece5d8;
-  --choice-contrast: #131110;
-  --choice-soft: #2a2622;
-  /* A filled action (Start, Save): the felt itself, in both themes. */
-  --action: #c53e15;
-  --action-hover: #ad340d;
-  --action-contrast: #fbf6ee;
-  --focus: #e06a5e;
-  --ok: #7fc48a;
-  --warn: #e5a54b;
-  --warn-soft: #2b1f11;
-  --warn-rule: #5e492e;
-  --bad: #e5a54b;
-  --ok-soft: #1a2a1e;
-  --bad-soft: #2e2210;
-  --wash: 0.2;
-  --shadow-rgb: 0 0 0;
-  --shadow-sheet:
-    0 0 0 1px rgb(255 245 230 / 0.06), 0 1px 2px rgb(0 0 0 / 0.3),
-    0 18px 40px -20px rgb(0 0 0 / 0.7);
-  --shadow-pop: 0 0 0 1px rgb(255 245 230 / 0.12), 0 12px 28px -10px rgb(0 0 0 / 0.7);
-
-  /* The instrument stays ivory and ebony, dimmed for the dark. */
-  --felt: #8e2a23;
-  --key-white-top: #f3eee4;
-  --key-white: #efe9dd;
-  --key-white-front: #d8d0c2;
-  --key-white-edge: #877f75;
-  --key-black: #0b0a09;
-  --key-black-top: #171513;
-  --key-black-slope: #2a2523;
-  --key-black-edge: #000000;
-  --key-label: #4a433d;
-  --key-held: #b5473d;
-  --key-held-black: #d0675c;
-  --key-sustained: #d9b3ae;
-  --key-sustained-black: #4a2421;
-  --key-target: #a8342b;
-  --key-target-black: #e08a80;
-
   /* On dark surfaces the slow end is the bright one: stronger contrast still means slower. */
   --heat-0: #744b20;
   --heat-1: #8a5c34;
@@ -294,7 +45,6 @@
   --heat-none: #a79d90;
   --heat-error: #d1c9be;
   --heat-track: #2c2824;
-  /* The heatmap keyboard is a chart: its white keys stay dark, so the scale reads as on the staff. */
   --heat-key-white: #24201d;
   --heat-key-white-edge: #3a352f;
   --heat-key-label: #a79d90;
@@ -312,100 +62,11 @@
   --year-4: #ec8f82;
 }
 
-/* In the dark, music stays on paper: an ivory sheet in the light theme's ink, on the piano's black.
-   Everything on it (the answer's wash, the heatmap's ramp, a figure's keys) takes the light values. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .read-card,
-  :root:not([data-theme='light']) .score-frame,
-  :root:not([data-theme='light']) .improv-stage,
-  :root:not([data-theme='light']) .hm-view,
-  :root:not([data-theme='light']) .plate-body,
-  :root:not([data-theme='light']) .specimen-sheet,
-  :root:not([data-theme='light']) .lesson-picture {
-    color-scheme: light;
-    --choice: #1b1714;
-    --choice-contrast: #ffffff;
-    --choice-soft: #e6e0d4;
-    --bg: #f1ece2;
-    --surface: #f1ece2;
-    --sunk: #e6e0d4;
-    --text: #1b1714;
-    --text-muted: #5f5850;
-    --border: #d6cfc2;
-    --control: #8e8e93;
-    --accent: #a8342b;
-    --accent-hover: #8e2a23;
-    --accent-contrast: #ffffff;
-    --accent-soft: #f8e9e7;
-    --focus: #a8342b;
-    --ok: #2e7d43;
-    --warn: #8a5a14;
-    --warn-soft: #fbf1df;
-    --warn-rule: #dcc196;
-    --bad: #a65a00;
-    --ok-soft: #e6f2e8;
-    --bad-soft: #fcefdc;
-    --wash: 0.35;
-    --shadow-rgb: 0 0 0;
-    --shadow-sheet:
-      0 0 0 1px rgb(var(--shadow-rgb) / 0.07), 0 1px 2px rgb(var(--shadow-rgb) / 0.06),
-      0 18px 40px -22px rgb(var(--shadow-rgb) / 0.3);
-    --shadow-pop:
-      0 0 0 1px rgb(var(--shadow-rgb) / 0.14), 0 12px 28px -10px rgb(var(--shadow-rgb) / 0.4);
-    --felt: #8e2a23;
-    --key-white-top: #ffffff;
-    --key-white: #fbfbfa;
-    --key-white-front: #ececea;
-    --key-white-edge: #c7c7c4;
-    --key-black: #1d1d1f;
-    --key-black-top: #2c2c2e;
-    --key-black-slope: #3a3a3c;
-    --key-black-edge: #0b0b0c;
-    --key-label: #6e6e73;
-    --key-held: #b5473d;
-    --key-held-black: #d0675c;
-    --key-sustained: #f1d9d6;
-    --key-sustained-black: #5a2a26;
-    --key-target: #a8342b;
-    --key-target-black: #e08a80;
-    --heat-0: #dca35d;
-    --heat-1: #cf8c4c;
-    --heat-2: #bd753b;
-    --heat-3: #ab5d2a;
-    --heat-4: #97451a;
-    --heat-5: #832c0c;
-    --heat-6: #6f1002;
-    --heat-ink: #1d1d1f;
-    --heat-none: #6e6e73;
-    --heat-error: #3a3a3c;
-    --heat-track: #e3dccf;
-    --heat-key-white: #f8f4ec;
-    --heat-key-white-edge: #c7c7c4;
-    --heat-key-label: #6e6e73;
-    --heat-on-0: #1d1d1f;
-    --heat-on-1: #1d1d1f;
-    --heat-on-2: #1d1d1f;
-    --heat-on-3: #fefcf8;
-    --heat-on-4: #fefcf8;
-    --heat-on-5: #fefcf8;
-    --heat-on-6: #fefcf8;
-    --year-0: #ececea;
-    --year-1: #f0b9b2;
-    --year-2: #d9776b;
-    --year-3: #b5473d;
-    --year-4: #7d2620;
-    --bar-wash: 22%;
-    color: var(--text);
-  }
-}
-
+/* Interactive practice sheets stay on ivory paper in dark mode, mirroring the light tokens. */
 :root[data-theme='dark'] .read-card,
 :root[data-theme='dark'] .score-frame,
 :root[data-theme='dark'] .improv-stage,
-:root[data-theme='dark'] .hm-view,
-:root[data-theme='dark'] .plate-body,
-:root[data-theme='dark'] .specimen-sheet,
-:root[data-theme='dark'] .lesson-picture {
+:root[data-theme='dark'] .hm-view {
   color-scheme: light;
   --choice: #1b1714;
   --choice-contrast: #ffffff;
@@ -417,11 +78,11 @@
   --text-muted: #5f5850;
   --border: #d6cfc2;
   --control: #8e8e93;
-  --accent: #a8342b;
-  --accent-hover: #8e2a23;
+  --accent: #bd3e16;
+  --accent-hover: #a5300e;
   --accent-contrast: #ffffff;
-  --accent-soft: #f8e9e7;
-  --focus: #a8342b;
+  --accent-soft: #ffe6d7;
+  --focus: #bd3e16;
   --ok: #2e7d43;
   --warn: #8a5a14;
   --warn-soft: #fbf1df;
@@ -436,7 +97,7 @@
     0 18px 40px -22px rgb(var(--shadow-rgb) / 0.3);
   --shadow-pop:
     0 0 0 1px rgb(var(--shadow-rgb) / 0.14), 0 12px 28px -10px rgb(var(--shadow-rgb) / 0.4);
-  --felt: #8e2a23;
+  --felt: #bd3e16;
   --key-white-top: #ffffff;
   --key-white: #fbfbfa;
   --key-white-front: #ececea;
@@ -446,12 +107,12 @@
   --key-black-slope: #3a3a3c;
   --key-black-edge: #0b0b0c;
   --key-label: #6e6e73;
-  --key-held: #b5473d;
-  --key-held-black: #d0675c;
-  --key-sustained: #f1d9d6;
-  --key-sustained-black: #5a2a26;
-  --key-target: #a8342b;
-  --key-target-black: #e08a80;
+  --key-held: #cf4317;
+  --key-held-black: #df592b;
+  --key-sustained: #ffdfc9;
+  --key-sustained-black: #63331f;
+  --key-target: #bd3e16;
+  --key-target-black: #ff9c77;
   --heat-0: #dca35d;
   --heat-1: #cf8c4c;
   --heat-2: #bd753b;
@@ -482,102 +143,8 @@
   color: var(--text);
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html {
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-  /* Anchors and focused fields stop below the bar a narrow screen holds at the top. */
-  scroll-padding-top: 5rem;
-}
-
-::selection {
-  background: var(--accent-soft);
-  color: var(--text);
-}
-
-body {
-  margin: 0;
-  min-height: 100dvh;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-sans);
-  font-size: 1rem;
-  line-height: 1.55;
-  font-synthesis-style: none;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
-}
-
-body:is(:lang(zh), :lang(ja), :lang(ko)) {
-  line-height: 1.75;
-}
-
-/* Chinese and Japanese punctuation, as a typesetter sets it: a full-width mark beside another,
-   or at the start of a line, gives up its empty half ("。」" not "。 」"). */
-body:is(:lang(zh), :lang(ja)) {
-  text-spacing-trim: space-first;
-}
-
-/* In headings set large, every mark is half-width, so "看谱，找键。" reads as one line, not two
-   halves with a gap. */
-:is(h1, h2, h3, .home-title):not(.eyebrow):is(:lang(zh), :lang(ja)) {
-  font-feature-settings: 'halt';
-}
-
-/* Japanese headings break between phrases where the browser can find them. */
-:is(h1, h2, h3):lang(ja) {
-  word-break: auto-phrase;
-}
-
-/* Korean wraps between words, not inside them. */
-body:lang(ko) {
-  word-break: keep-all;
-  overflow-wrap: break-word;
-}
-
-a {
-  color: inherit;
-  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
-  text-underline-offset: 0.18em;
-  text-decoration-thickness: 1px;
-}
-
-:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
-}
-
-h1 {
-  margin: 0 0 0.75rem;
-  font-family: var(--font-serif);
-  font-size: clamp(2rem, 1.5rem + 1.4vw, 2.875rem);
-  font-weight: 580;
-  line-height: 1.2;
-  letter-spacing: -0.04em;
-  text-wrap: balance;
-}
-
-h1:is(:lang(zh), :lang(ja), :lang(ko)) {
-  font-weight: 600;
-  letter-spacing: 0;
-  line-height: 1.3;
-}
-
-.muted {
-  color: var(--text-muted);
-}
-
-/* A field's name, and the small heading of a group: plain words, set a little smaller. */
 .field > label,
-.field > legend,
-.eyebrow {
+.field > legend {
   display: block;
   margin-bottom: 0.5rem;
   padding: 0;
@@ -587,14 +154,12 @@ h1:is(:lang(zh), :lang(ja), :lang(ko)) {
   line-height: 1.4;
 }
 
-/* The shell: the sidebar beside the page on a wide screen; on a narrow one a bar above it. */
 .shell {
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
 }
 
-/* The same width as the sidebar's in Sidebar.tsx. */
 @media (min-width: 60rem) {
   .shell {
     flex-direction: row;
@@ -608,7 +173,6 @@ h1:is(:lang(zh), :lang(ja), :lang(ko)) {
   min-width: 0;
 }
 
-/* While a session runs the navigation makes way, so practising has the whole screen. */
 .shell:has(.read-session, .scale-session.is-playing, .piece-session) :is(.sidebar, .topbar) {
   display: none;
 }
@@ -637,6 +201,7 @@ h1:is(:lang(zh), :lang(ja), :lang(ko)) {
   .topbar:has(.met-chip) .brand-mark {
     font-size: 0;
   }
+
   .topbar:has(.met-chip) .ruby {
     width: 1.75rem;
     height: 1.75rem;
@@ -687,17 +252,6 @@ h1:is(:lang(zh), :lang(ja), :lang(ko)) {
     color var(--dur-fast);
 }
 
-.nav-icon {
-  flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-
 .side-link.is-active {
   background: var(--accent-soft);
   color: var(--accent);
@@ -710,7 +264,6 @@ h1:is(:lang(zh), :lang(ja), :lang(ko)) {
   }
 }
 
-/* A newcomer's "All practice": a row like the links, with the pages it folds under it. */
 .side-toggle {
   width: 100%;
   margin-top: 3px;
@@ -758,7 +311,6 @@ h1:is(:lang(zh), :lang(ja), :lang(ko)) {
   display: none;
 }
 
-/* At the foot of the sidebar the metronome's panel opens upwards. */
 .side-end .met-chip-panel {
   top: auto;
   right: auto;
@@ -860,49 +412,11 @@ h1:is(:lang(zh), :lang(ja), :lang(ko)) {
   margin-inline-end: -0.375rem;
 }
 
-/* On a wide screen nothing is held over the page: anchors stop near the top. */
-@media (min-width: 60rem) {
-  html {
-    scroll-padding-top: 1.5rem;
-  }
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.brand-mark,
-.footer-mark {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.27em;
-  font-family: Fraunces, serif;
-  font-size: 1.6rem;
-  font-weight: 730;
-  letter-spacing: -0.055em;
-  line-height: 1;
-}
-
 .sidebar .brand-mark {
   font-size: 2rem;
 }
 
-.ruby {
-  flex: none;
-  width: 1.25em;
-  height: 1.25em;
-  background: url('/favicon.svg') center / contain no-repeat;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .brand:is(:focus-visible, :hover) .ruby {
-    animation: ruby-hello 540ms ease-in-out;
-  }
-
   .drawer[open] {
     animation: drawer-in 260ms var(--ease-out);
   }
@@ -926,56 +440,14 @@ h1:is(:lang(zh), :lang(ja), :lang(ko)) {
   }
 }
 
-@keyframes ruby-hello {
-  32% {
-    transform: translateY(-3px) rotate(26deg);
-  }
-  68% {
-    transform: rotate(-6deg);
-  }
-}
-
-@keyframes drawer-in {
-  from {
-    transform: translateX(-100%);
-  }
-}
-
-/* Content */
-
-/* The page is a column, so the footer stays at the foot of a short page. */
-#root {
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-}
-
-.main {
-  flex: 1 0 auto;
-  width: 100%;
-  max-width: var(--content-width);
-  margin: 0 auto;
-  padding: 2.75rem var(--gutter-right) calc(4.5rem + var(--safe-bottom)) var(--gutter-left);
-}
-
 .page {
   max-width: 40rem;
 }
-
-/* Forms */
 
 .field {
   margin: 2.25rem 0 0;
   padding: 0;
   border: 0;
-}
-
-.help {
-  max-width: 38rem;
-  margin: 0.5rem 0 0;
-  color: var(--text-muted);
-  font-size: 0.9375rem;
-  text-wrap: pretty;
 }
 
 select {
@@ -1052,7 +524,6 @@ select {
   outline-offset: -4px;
 }
 
-/* A choice not open for this setting (four octaves in contrary motion, say). */
 .segmented input:disabled {
   cursor: not-allowed;
 }
@@ -1084,7 +555,6 @@ select {
   margin-top: 0;
 }
 
-/* Checkboxes and radios are drawn as ink on paper; forced-colors mode keeps the native ones. */
 .check input,
 .level input {
   display: grid;
@@ -1132,18 +602,6 @@ select {
   }
 }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-
 .button-link {
   padding: 0;
   border: 0;
@@ -1157,21 +615,6 @@ select {
   cursor: pointer;
 }
 
-kbd {
-  display: inline-block;
-  min-width: 1.6em;
-  padding: 0 0.35em;
-  border: 1px solid var(--control);
-  border-bottom-width: 2px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text);
-  font: 600 0.875em / 1.5 var(--font-sans);
-  text-align: center;
-}
-
-/* Play */
-
 .play-head {
   display: flex;
   flex-wrap: wrap;
@@ -1184,7 +627,6 @@ kbd {
   margin: 0;
 }
 
-/* The device line reads like a note in the margin: an icon and a word, no box. */
 .device-status {
   display: inline-flex;
   align-items: center;
@@ -1233,8 +675,6 @@ kbd {
   font-size: 0.875rem;
 }
 
-/* What is playing when no MIDI keyboard is (docs/START.md): one line on a practice page, in the
-   margin's voice like the device line, with the button that dismisses it. */
 .input-notice {
   display: flex;
   align-items: center;
@@ -1251,7 +691,6 @@ kbd {
   text-wrap: pretty;
 }
 
-/* The button keeps to the line's height, so the line is one line. */
 .input-notice .button-icon {
   flex: none;
   width: 2rem;
@@ -1267,19 +706,16 @@ kbd {
   }
 }
 
-/* On Scales the line heads the page, above the picker. */
 .scales > .input-notice {
   margin: 0 0 0.75rem;
 }
 
-/* On a piece's page it is one of the notes beside the status, set as they are. */
 .piece-notes .input-notice {
   margin: 0;
   font-size: inherit;
   line-height: inherit;
 }
 
-/* Play: a keyboard with fewer keys is drawn no wider than its keys want, in the middle. */
 .play-keys.is-fewer {
   max-width: calc(var(--play-whites, 52) * 2.5rem);
   margin-inline: auto;
@@ -1457,82 +893,6 @@ kbd {
   color: inherit;
 }
 
-/* Piano: ivory and ebony keys under a strip of felt. */
-
-.piano-scroller {
-  --white-min: 18px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  padding-top: 5px;
-  border-radius: 4px;
-  background: var(--felt);
-  box-shadow:
-    0 0 0 1px rgb(var(--shadow-rgb) / 0.12),
-    0 16px 30px -20px rgb(var(--shadow-rgb) / 0.55);
-  scrollbar-width: thin;
-}
-
-@media (pointer: coarse) {
-  .piano-scroller {
-    --white-min: 30px;
-  }
-}
-
-.piano {
-  position: relative;
-  min-width: calc(var(--whites, 52) * var(--white-min));
-  min-height: 7rem;
-  max-height: 14rem;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
-
-.key {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-  font: inherit;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.key-white {
-  z-index: 0;
-  border-right: 1px solid var(--key-white-edge);
-  border-radius: 0 0 3px 3px;
-  background: linear-gradient(
-    to bottom,
-    var(--key-white-top),
-    var(--key-white) 72%,
-    var(--key-white-front)
-  );
-  box-shadow: inset 0 -3px 0 rgb(var(--shadow-rgb) / 0.07);
-}
-
-.key-black {
-  z-index: 1;
-  bottom: auto;
-  border-radius: 0 0 2px 2px;
-  background: linear-gradient(
-    to bottom,
-    var(--key-black-edge),
-    var(--key-black) 8%,
-    var(--key-black-top) 84%,
-    var(--key-black-slope) 86%,
-    var(--key-black) 100%
-  );
-  box-shadow:
-    inset 1px 0 0 rgb(255 255 255 / 0.06),
-    inset -1px 0 0 rgb(0 0 0 / 0.35),
-    0 2px 3px rgb(0 0 0 / 0.3);
-}
-
 .key-fill {
   position: absolute;
   inset: 0;
@@ -1551,60 +911,6 @@ kbd {
   background: var(--key-sustained-black);
 }
 
-/* Held keys also look pressed, so colour is not the only signal. */
-.key-white.is-held {
-  box-shadow: inset 0 4px 5px rgb(0 0 0 / 0.28);
-}
-
-.key-black.is-held {
-  box-shadow: inset 0 3px 3px rgb(0 0 0 / 0.45);
-}
-
-.key:focus-visible {
-  z-index: 2;
-  outline-offset: -3px;
-}
-
-.key-mark {
-  position: absolute;
-  right: 0;
-  bottom: 0.3rem;
-  left: 0;
-  color: var(--key-label);
-  font-size: 0.625rem;
-  font-weight: 600;
-  line-height: 1;
-  text-align: center;
-  pointer-events: none;
-}
-
-.key-mark::before {
-  content: '';
-  display: block;
-  width: 5px;
-  height: 5px;
-  margin: 0 auto 0.25rem;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.key.is-held .key-mark {
-  color: #fff;
-}
-
-/* Do4, ド4 and 도4 are wider than C4: on a key too narrow for them (a piece's keyboard on a
-   phone), middle C's mark leaves out its octave. With letters nothing changes. */
-.piano[data-naming='solfege'] .key-white:has(> .key-mark) {
-  container-type: inline-size;
-}
-
-@container (max-width: 17.9px) {
-  .piano[data-naming='solfege'] .key-mark-octave {
-    display: none;
-  }
-}
-
-/* Computer-keyboard keycap on a key when the keyboard fallback is active. */
 .key-shortcut {
   position: absolute;
   right: 0;
@@ -1636,8 +942,6 @@ kbd {
 .key-black.is-held .key-shortcut {
   color: var(--key-black);
 }
-
-/* A short exercise for the available input, under the instrument. */
 
 .touch-idea {
   margin: 1.25rem 0 0;
@@ -1712,14 +1016,12 @@ kbd {
   max-width: 2.5rem;
 }
 
-/* The upper row plays the black keys, so its caps are ebony. */
 .keycap.is-upper kbd {
   border-color: var(--control);
   background: var(--key-black-top);
   color: var(--key-white-top);
 }
 
-/* A key held lights its cap, as it lights its key on the keyboard. */
 .keycap.is-held kbd {
   border-color: var(--key-held);
   background: var(--key-held);
@@ -1754,130 +1056,6 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 
-/* Marked key (the note to play after a wrong answer) */
-
-.key.is-marked {
-  box-shadow: inset 0 0 0 3px var(--key-target);
-}
-
-.key-black.is-marked {
-  box-shadow: inset 0 0 0 3px var(--key-target-black);
-}
-
-/* An ornament's notes while "Show keys" is on: lighter than the keys to play. */
-.key.is-hinted {
-  outline: 2px dashed var(--key-target);
-  outline-offset: -5px;
-}
-
-.key-black.is-hinted {
-  outline-color: var(--key-target-black);
-  outline-offset: -4px;
-}
-
-.key-target {
-  position: absolute;
-  right: 0;
-  bottom: 0.3rem;
-  left: 0;
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-}
-
-.key-target svg {
-  width: min(70%, 0.875rem);
-  fill: var(--key-target);
-}
-
-.key-black .key-target svg {
-  fill: var(--key-target-black);
-}
-
-/* The finger for a marked key, like the digit printed over a note. */
-.key-finger {
-  display: grid;
-  place-items: center;
-  width: min(88%, 1.25rem);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--key-target);
-  color: #fff;
-  font-family: var(--font-serif);
-  font-size: clamp(0.625rem, 0.5rem + 0.35vw, 0.875rem);
-  font-weight: 600;
-  font-variant-numeric: lining-nums;
-  line-height: 1;
-}
-
-.key-black .key-finger {
-  background: var(--key-target-black);
-  color: var(--key-black);
-}
-
-/* Buttons */
-
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  padding: 0.5rem 1.25rem;
-  border: 1px solid var(--control);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  touch-action: manipulation;
-  transition:
-    background-color var(--dur-fast) ease-out,
-    border-color var(--dur-fast) ease-out,
-    transform var(--dur-fast) ease-out;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .button:active:not(:disabled) {
-    transform: scale(0.97);
-    transition-duration: 60ms;
-  }
-
-  .button:focus-visible .nav-icon,
-  .button:hover .nav-icon {
-    animation: note-pop 320ms ease-out;
-  }
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .button-primary:hover:not(:disabled, :active) {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 12px rgb(var(--shadow-rgb) / 0.16);
-  }
-}
-
-.button-primary {
-  border-color: var(--action);
-  background: var(--action);
-  color: var(--action-contrast);
-}
-
-@media (hover: hover) {
-  .button:hover:not(:disabled) {
-    border-color: var(--text-muted);
-    background: var(--sunk);
-  }
-
-  .button-primary:hover:not(:disabled) {
-    border-color: var(--action-hover);
-    background: var(--action-hover);
-  }
-}
-
-/* Read: setup */
-
 .read-intro {
   max-width: 36rem;
   margin: 0;
@@ -1889,7 +1067,6 @@ kbd {
   max-width: 46rem;
 }
 
-/* The levels: a list in a frame, one row each, the one chosen tinted. */
 .levels {
   overflow: hidden;
   border: 1px solid var(--border);
@@ -1953,7 +1130,6 @@ kbd {
   line-height: 1;
 }
 
-/* How a level is mastered: one quiet question under the list, the rule when it is opened. */
 .level-rule {
   margin-top: 0.75rem;
 }
@@ -2016,7 +1192,6 @@ kbd {
   font-size: 0.9375rem;
 }
 
-/* A level with few of its notes on the player's keyboard says so, on a line of its own. */
 .level-keys {
   display: block;
   font-size: 0.9375rem;
@@ -2090,7 +1265,6 @@ kbd {
   font-size: 1.0625rem;
 }
 
-/* The level chosen, named at the top of the session card; the list says it already otherwise. */
 .read-options-level {
   display: none;
 }
@@ -2104,7 +1278,6 @@ kbd {
     max-width: none;
   }
 
-  /* A card beside the list, held in view while the list scrolls. */
   .read-options {
     position: sticky;
     top: 6rem;
@@ -2142,18 +1315,10 @@ kbd {
   }
 }
 
-/* Read: session */
-
 .read-session:focus {
   outline: none;
 }
 
-/*
- * A live session fits on one screen: the bar, the sheet, the answer and the whole keyboard,
- * so the marked key after a wrong answer is always in view. The staff takes the height the rest
- * leaves (`--read-chrome`: bar, progress, sheet padding, answer and keyboard; the navigation
- * makes way while a session runs), and the sheet hugs it. On phones the width decides instead.
- */
 .read-session {
   --sheet-px: 2rem;
   --read-chrome: 23.5rem;
@@ -2163,7 +1328,6 @@ kbd {
   );
 }
 
-/* Touch keyboards use wider keys (--white-min: 30px), so cap their height and reserve the extra chrome. */
 @media (pointer: coarse) {
   .read-session {
     --read-chrome: 24rem;
@@ -2178,7 +1342,6 @@ kbd {
   padding-top: 1rem;
 }
 
-/* The music stand: bar and answer share one centred column above the full keyboard. */
 .read-bar,
 .read-progress,
 .read-feedback {
@@ -2217,7 +1380,6 @@ kbd {
   font-size: 0.9375rem;
 }
 
-/* Ruby follows completed cards, keeping the notation still and unobstructed. */
 .read-progress {
   --portrait: 2.625rem;
   padding: calc(var(--portrait) / 2);
@@ -2342,25 +1504,6 @@ kbd {
   }
 }
 
-@keyframes coach-hop {
-  30% {
-    transform: translateY(-12%) rotate(-7deg);
-  }
-  74% {
-    transform: translateY(2%) rotate(4deg);
-  }
-}
-
-@keyframes coach-shine {
-  from {
-    opacity: 0;
-    transform: scale(0.55);
-  }
-  60% {
-    transform: scale(1.12);
-  }
-}
-
 .lesson-coach,
 .coach-recap {
   display: flex;
@@ -2405,6 +1548,7 @@ kbd {
   .coach-recap {
     align-items: flex-start;
   }
+
   .lesson-coach .lesson-lede {
     font-size: 1rem;
   }
@@ -2417,7 +1561,6 @@ kbd {
   }
 }
 
-/* The card is a sheet on a music stand; the answer tints it with a wash of ink. */
 .read-card {
   position: relative;
   isolation: isolate;
@@ -2454,7 +1597,6 @@ kbd {
   opacity: var(--wash);
 }
 
-/* A hairline of the answer's colour keeps the sheet paper-white while it says right or wrong. */
 .read-card::after {
   content: '';
   position: absolute;
@@ -2475,7 +1617,6 @@ kbd {
   opacity: 0.5;
 }
 
-/* A new card is all there at once, as its note is: the last answer's wash does not linger on it. */
 .read-card.is-waiting::before,
 .read-card.is-waiting::after {
   transition: none;
@@ -2500,8 +1641,6 @@ kbd {
   transition: color var(--dur) ease-out;
 }
 
-/* The notehead swells from its own centre when it is struck (read/answerMotion.ts): a SMuFL
-   glyph's box is centred on its baseline, where the notehead sits. */
 .grand-staff .vf-notehead {
   transform-box: fill-box;
   transform-origin: center;
@@ -2526,7 +1665,6 @@ kbd {
   text-align: center;
 }
 
-/* The letter name sits in the sheet's top corner, so it needs no row of its own. */
 .read-hint {
   position: absolute;
   top: 0.375rem;
@@ -2602,8 +1740,6 @@ kbd {
   margin-top: 1rem;
 }
 
-/* Read: summary */
-
 .read-summary h2 {
   margin: 1.75rem 0 0;
   text-wrap: balance;
@@ -2635,17 +1771,16 @@ kbd {
 .read-summary > .figures div {
   flex: 1 0 auto;
 }
+
 .read-summary > .figures dd {
   font-family: var(--font-serif);
   font-variant-numeric: tabular-nums;
 }
+
 .read-summary > .figures div:first-child dd {
   color: var(--accent);
 }
 
-/* Figures sit between hairlines, like the colophon of an edition. */
-/* Figures read off like an instrument's display: the value in monospace, its name under it,
-   side by side with no rules between them. */
 .figures {
   display: flex;
   flex-wrap: wrap;
@@ -2721,10 +1856,6 @@ kbd {
   margin-top: 2rem;
 }
 
-/*
- * What to work on next: one sentence under a summary's figures, set apart by a hairline, with
- * the button that does it beside it (under it on a phone) and a quiet line beneath.
- */
 .advice {
   display: flex;
   flex-wrap: wrap;
@@ -2766,11 +1897,6 @@ kbd {
   flex: none;
 }
 
-/*
- * After a session of cards the advice is a sentence where the level's standing is told, in its
- * measure and without a rule: said in place of "mastered" when the session mastered the level,
- * under how far the level is otherwise. Its button leads the summary's own row.
- */
 .card-advice .advice {
   max-width: 38rem;
   margin-top: 0;
@@ -2792,11 +1918,6 @@ kbd {
   font-weight: 600;
 }
 
-/*
- * After a run of a piece the advice stands beside the bars that held it up, behind a hairline as
- * the figures stand beside each other, its button under it: the summary's own row of buttons
- * stays one row.
- */
 .run-notes {
   flex-wrap: nowrap;
   gap: 0 1.5rem;
@@ -2849,7 +1970,6 @@ kbd {
   }
 }
 
-/* On phones the answer's second sentence can wrap, so reserve room for it. */
 @media (max-width: 40rem) {
   .read-session {
     --sheet-px: clamp(0.25rem, 3.5vw - 0.5rem, 2.5rem);
@@ -2874,43 +1994,41 @@ kbd {
   .note-read-session {
     --read-chrome: 25rem;
   }
+
   .note-read-session .read-bar {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.25rem 0.75rem;
   }
+
   .note-read-session .read-bar .check {
     margin-left: 0;
   }
+
   .note-read-session .read-bar .button {
     justify-self: end;
   }
+
   .note-read-session .read-level {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
+
   .note-read-session .read-feedback {
     min-height: 5rem;
     margin-block: 0.25rem;
   }
+
   .note-read-session .read-result {
     font-size: 1.375rem;
   }
+
   .note-read-session .read-target {
     font-size: 0.9375rem;
   }
 }
 
-/*
- * Short landscape: keep the compact stand strictly for short screens (<= 36rem / 576px) so
- * standard laptop viewports (e.g. 1280×700–800) keep the desktop vertical stack and Named Theory
- * piano. Capping --staff-w at 15.5rem matches the desktop staff height right above 36rem, avoiding
- * a height cliff at the handoff without changing desktop --read-chrome.
- * Shared bar/padding for every .read-session; centred card + side feedback for piano flashcards
- * (notes, ear-by-key, harmony chords, theory-by-key). Rhythm, sight, rhythm-ear and improv keep
- * their own chrome and only take the shared bar rules.
- */
 @media (orientation: landscape) and (max-height: 36rem) {
   .read-session {
     --read-chrome: 14rem;
@@ -2950,16 +2068,12 @@ kbd {
     margin-block: 0;
     padding-block: 0.25rem;
   }
+
   .coach-track,
   .coach-path {
     height: 0.25rem;
   }
 
-  /*
-   * Piano flashcards: same three-column stand as notes. Theory unwraps its stage wrappers so the
-   * card and feedback join this grid; named theory keeps the stage as one cell.
-   */
-  /* Double class so these win over later .theory-session / .harmony-session tokens. */
   .read-session.note-read-session,
   .read-session.ear-session:not(.rhythm-ear-session),
   .read-session.harmony-session,
@@ -3012,10 +2126,6 @@ kbd {
     padding-block: 0.375rem;
   }
 
-  /*
-   * Ear/harmony cards are not staff-sized. Give the card row the leftover height and park the
-   * piano on its own row so a tall prompt cannot paint over the keys.
-   */
   .read-session.ear-session:not(.rhythm-ear-session),
   .read-session.harmony-session {
     grid-template-rows: auto auto minmax(0, 1fr) auto;
@@ -3023,12 +2133,10 @@ kbd {
     max-height: calc(100dvh - 1rem - var(--safe-top) - var(--safe-bottom));
   }
 
-  /* Harmony side copy is longer; keep a taller content row so latch + prompt are not clipped. */
   .read-session.harmony-session {
     grid-template-rows: auto auto minmax(10rem, 1fr) auto;
   }
 
-  /* Waiting prompts need text width, not staff-aspect width (~230px was clipping Hear again). */
   .read-session.ear-session:not(.rhythm-ear-session) {
     --staff-w: clamp(18rem, 42vw, 26rem);
   }
@@ -3122,10 +2230,6 @@ kbd {
     font-size: clamp(2.75rem, 6vw, 4rem);
   }
 
-  /*
-   * Latch + keyboard help share one left-column flow so long copy (e.g. Japanese) cannot overlap.
-   * Both used to sit in grid-row 3 with different align-self and collided by ~20–30px.
-   */
   .read-session.harmony-session .harmony-side-help {
     grid-column: 1;
     grid-row: 3;
@@ -3218,7 +2322,6 @@ kbd {
     font-size: 0.75rem;
   }
 
-  /* Named theory: one centred stage cell; answer buttons stay inside the stage. */
   .read-session.theory-session.is-named {
     --sheet-px: 0.75rem;
     --staff-w: clamp(
@@ -3241,10 +2344,6 @@ kbd {
     width: 100%;
   }
 
-  /*
-   * Answering by name suspends the keyboard; hide the unused piano and put the answer buttons
-   * beside the card (width is plentiful; height is not) so feedback and .theory-names stay in view.
-   */
   .read-session.theory-session.is-named .piano-scroller {
     display: none;
   }
@@ -3404,13 +2503,10 @@ kbd {
   }
 }
 
-/* Ear: setup. The family chooses which levels are listed, like the tab of a method book. */
-
 .ear-choose > .ear-family {
   margin-top: 1.75rem;
 }
 
-/* On a phone the five families are a grid of three columns, not a row that breaks unevenly. */
 @media (max-width: 40rem) {
   .ear-family .segmented {
     display: grid;
@@ -3431,7 +2527,6 @@ kbd {
   }
 }
 
-/* The options share the card's width, so four directions stay on one row. */
 .ear-setup .read-options .segmented {
   display: flex;
   width: 100%;
@@ -3446,7 +2541,6 @@ kbd {
   padding-inline: 0.625rem;
 }
 
-/* No output: the one thing to fix before starting, in the storage notice's warning tint. */
 .ear-sound {
   max-width: 46rem;
   margin: 1.25rem 0 0;
@@ -3461,13 +2555,10 @@ kbd {
   font-weight: 600;
 }
 
-/* Ear: session. The Read session's music stand, with a sheet that says what to do. */
-
 .ear-session .read-bar .ear-stop {
   margin-left: auto;
 }
 
-/* On a phone the bar keeps one row: a long level name gives way (the setup lists it whole). */
 @media (max-width: 40rem) {
   .ear-session .read-bar {
     flex-wrap: nowrap;
@@ -3502,7 +2593,6 @@ kbd {
   padding-block: 1rem 0.75rem;
 }
 
-/* With the answer buttons below, the drawn answer is smaller, so the keyboard stays in view. */
 .ear-session:has(.ear-names) .ear-staff {
   width: min(100%, 10.5rem);
 }
@@ -3553,7 +2643,6 @@ kbd {
   fill: currentColor;
 }
 
-/* While the prompt sounds, its waves pulse; still for reduced motion. */
 .ear-state-icon.is-sounding {
   color: var(--accent);
 }
@@ -3564,12 +2653,6 @@ kbd {
 
 .ear-state-icon.is-sounding .ear-wave + .ear-wave {
   animation-delay: 0.2s;
-}
-
-@keyframes ear-wave {
-  50% {
-    opacity: 0.25;
-  }
 }
 
 .ear-task {
@@ -3589,21 +2672,11 @@ kbd {
   font-size: 0.75em;
 }
 
-.button-primary kbd {
-  border-color: currentColor;
-  background: transparent;
-  color: inherit;
-}
-
 .ear-staff {
   width: min(100%, 12rem);
   min-width: 0;
 }
 
-/*
- * Cadences: after the answer, the progression heard as an analysis writes it, the last two
- * numerals (the cadence) in the ink, the others muted; its chords in its key under it.
- */
 .ear-cadence {
   display: flex;
   flex-direction: column;
@@ -3632,7 +2705,6 @@ kbd {
   font-size: 0.9375rem;
 }
 
-/* Under a cadence's name on its button, its two chords. */
 .ear-name > .ear-name-numerals {
   flex: none;
   margin-inline-end: 0.5rem;
@@ -3652,11 +2724,6 @@ kbd {
   font-size: 0.9375rem;
 }
 
-/*
- * Echo: a melody gone wrong, in its key on the staff that suits it. Its box follows the drawing
- * (`--melody-units` across, `--staff-aspect`), at the size of the cards' notes; the notes played
- * right in the right colour, the wrong key's head in the wrong one.
- */
 .ear-staff.ear-melody {
   width: min(100%, calc(var(--melody-units, 300) * 0.07rem));
 }
@@ -3669,7 +2736,6 @@ kbd {
   color: var(--bad);
 }
 
-/* The melody's notes as dots, filled as they are played back. */
 .ear-dots {
   display: flex;
   flex-wrap: wrap;
@@ -3700,7 +2766,6 @@ kbd {
   background: var(--bad);
 }
 
-/* A whole tune has too many notes for dots: a bar that fills as they are played, and the count. */
 .ear-notes {
   display: grid;
   gap: 0.375rem;
@@ -3737,10 +2802,6 @@ kbd {
   margin: 0;
 }
 
-/*
- * Tunes: a phrase gone wrong, drawn by Verovio in its rhythm on the card's own sheet (no second
- * sheet inside it). The box keeps a staff's height while the engine loads, so nothing jumps.
- */
 .ear-tune-staff {
   width: min(100%, 32rem);
   min-height: 6.5rem;
@@ -3757,17 +2818,14 @@ kbd {
   padding: 0;
 }
 
-/* A phrase's bars are counted from its own first: their numbers would say nothing of the tune. */
 .ear-tune-staff .score-svg g.mNum {
   display: none;
 }
 
-/* The six families' options keep the phrase's rule and the key on the card. */
 .ear-setup .read-options > .ear-echo-help + .field {
   margin-top: 1.5rem;
 }
 
-/* In place of the choice of how to answer: the first thing in the options, like a field. */
 .ear-echo-help {
   margin: 2.25rem 0 0;
 }
@@ -3778,16 +2836,11 @@ kbd {
   }
 }
 
-/* A wrong melody note says more than an interval's key: a size smaller, balanced lines. */
 .ear-feedback .read-result.is-long {
   font-size: clamp(1.1875rem, 1rem + 0.9vw, 1.5rem);
   text-wrap: balance;
 }
 
-/*
- * Echo's level ids (EC1–EC7) are wider than I1 or C1: every family gets the wider column, and
- * so do the theory cards' (RI1, KS1, RC1).
- */
 .ear-setup .level,
 .theory-setup .level {
   grid-template-columns: 1.125rem 2.875rem minmax(0, 1fr) auto;
@@ -3800,11 +2853,6 @@ kbd {
   }
 }
 
-/*
- * The sheet names the answer in large type already: the result line is a size smaller. Room for
- * that line is kept, so a right answer moves nothing; after a wrong one the answer buttons are
- * inactive when the Next row pushes them down.
- */
 .read-feedback.ear-feedback {
   min-height: 2.75rem;
 }
@@ -3827,8 +2875,6 @@ kbd {
   font-size: 0.875rem;
 }
 
-/* Name it: the level's names in the order of the levels, 1–9 and 0 on the first ten. */
-/* As many columns as keeps the rows even (`--columns`, set from the number of names). */
 .ear-names {
   display: grid;
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
@@ -3899,12 +2945,6 @@ kbd {
   }
 }
 
-/*
- * Ear: rhythm (dictation). The sheet says what to do and counts the bar with its dots; after a
- * bar tapped back it holds the bar, inked; the bars to choose from are big buttons under it, the
- * bar written in each, 1–4 on them.
- */
-
 .rhythm-ear-card {
   min-height: 11rem;
 }
@@ -3936,7 +2976,6 @@ kbd {
   margin: 0;
 }
 
-/* Every bar is drawn at one size, its notes as big as the lessons' (0.1rem a unit). */
 .rhythm-ear-figure {
   width: auto;
   max-width: 100%;
@@ -3999,7 +3038,6 @@ kbd {
   color: var(--bad);
 }
 
-/* The bar written in a choice keeps the ink of the page; the button's colour is its frame. */
 .rhythm-ear-choice.is-right .engraved,
 .rhythm-ear-choice.is-chosen .engraved {
   color: var(--text);
@@ -4032,7 +3070,6 @@ kbd {
     --rhythm-scale: 0.85;
   }
 
-  /* The bar keeps one row and the level its name: the tempo is the setup's (and the bar's). */
   .rhythm-ear-session .rhythm-ear-tempo {
     display: none;
   }
@@ -4046,15 +3083,12 @@ kbd {
   }
 }
 
-/* A cell drawn small, as a heading of the confusion table. */
 .cell-figure {
   display: inline-block;
   width: auto;
   height: 1.75rem;
   vertical-align: bottom;
 }
-
-/* Ear: summary. Four figures, two by two on a phone. */
 
 .ear-figures {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -4080,10 +3114,6 @@ kbd {
   margin-top: 0.25rem;
 }
 
-/*
- * Read: what to read. The kinds of card are the tabs of a method book, in groups side by side
- * (the cards; what is read in time), each under a small caption. Two by two on a phone.
- */
 .read-what {
   margin-top: 1.5rem;
 }
@@ -4132,17 +3162,11 @@ kbd {
     border-top: 1px solid var(--border);
   }
 
-  /* A row of one (Rhythm, until Sight-reading joins it) is one cell of the grid above. */
   .read-what .segmented:has(> label:only-child) {
     grid-template-columns: minmax(0, 1fr);
     width: calc(50% + 0.5px);
   }
 }
-
-/*
- * Read: rhythm. The session is the music stand again: the bar, the status with the count and
- * Start, the line on its sheet, and under it the pads to tap, or after a run its result.
- */
 
 .rhythm-setup .level {
   grid-template-columns: 1.125rem 2.75rem minmax(0, 1fr) auto;
@@ -4189,7 +3213,6 @@ kbd {
   margin: 0;
 }
 
-/* The line on its sheet, as tall as the score; the counts and timings laid over it. */
 .rhythm-sheet {
   position: relative;
   display: flex;
@@ -4198,7 +3221,6 @@ kbd {
   margin-inline: auto;
 }
 
-/* Room above the first line for its timings, clear of a triplet's 3. */
 .rhythm-sheet .score-page {
   padding-top: 1.5rem;
 }
@@ -4230,7 +3252,6 @@ kbd {
   font-weight: 600;
 }
 
-/* The beat cursor: a hairline of the accent through the beat heard now. */
 .rhythm-cursor {
   position: absolute;
   width: 2px;
@@ -4241,7 +3262,6 @@ kbd {
   transform: translateX(-1px);
 }
 
-/* After a run: how far each onset was off, in the colour its note is inked in. */
 .rhythm-timing {
   position: absolute;
   padding: 0.125rem 0.25rem;
@@ -4291,12 +3311,10 @@ kbd {
   transform: translate(-50%, -135%);
 }
 
-/* The lower line's stems go down: its extra taps are marked under it. */
 .rhythm-extra.is-below {
   transform: translate(-50%, 35%);
 }
 
-/* The pads: wide enough to tap without looking, one per hand. */
 .rhythm-pads {
   display: flex;
   gap: 1rem;
@@ -4358,11 +3376,6 @@ kbd {
 .rhythm-missed {
   margin-top: 1.5rem;
 }
-
-/*
- * Read: sight-reading. The fragment on its sheet with room above each system for the bars'
- * figures after a run; while reading ahead, the bars played covered with a hatched card.
- */
 
 .sight-sheet {
   min-height: 12rem;
@@ -4465,14 +3478,11 @@ kbd {
   }
 }
 
-/* Read: theory cards. The Read session's music stand; the answer buttons beside the sheet. */
-
 .theory-main {
   width: min(100%, calc(var(--staff-w) + 2 * var(--sheet-px)));
   margin-inline: auto;
 }
 
-/* Minor or major, over the key signature: a small mark in the sheet's corner. */
 .theory-mode {
   position: absolute;
   top: 0.625rem;
@@ -4487,10 +3497,6 @@ kbd {
   font-size: 0.875rem;
 }
 
-/*
- * The hint: each note's letter name under its column, set like the sheet's own lettering. Its
- * line is kept below every card, so showing it moves nothing; the staff gives up that height.
- */
 .theory-session {
   --read-chrome: 28.5rem;
 }
@@ -4499,7 +3505,6 @@ kbd {
   padding-bottom: 2.5rem;
 }
 
-/* One staff is wide and low: it takes the height the rest leaves, up to a comfortable size. */
 .theory-session.is-one-staff {
   --staff-w: min(
     30rem,
@@ -4527,14 +3532,12 @@ kbd {
   transform: translateX(-50%);
 }
 
-/* The sheet shows the answer already: the result is a size smaller than Read's, on one line. */
 .theory-feedback .read-result {
   display: block;
   font-size: clamp(1.375rem, 1.2rem + 0.75vw, 1.75rem);
   text-wrap: balance;
 }
 
-/* A chord's name may take two lines: the mark stays at the start of the first. */
 .theory-feedback .read-result .read-icon {
   display: inline-block;
   margin-inline-end: 0.5rem;
@@ -4564,7 +3567,6 @@ kbd {
   font-size: 0.875rem;
 }
 
-/* What is chosen so far in the row (a root and its sign), in the ink of the choice. */
 .theory-picked {
   color: var(--accent);
   font-family: var(--font-serif);
@@ -4573,10 +3575,6 @@ kbd {
   text-transform: none;
 }
 
-/*
- * The same rows in every language: the qualities three to a row, the numbers four, fewer when a
- * name is too long for its share; a short last row widens to fill the line.
- */
 .theory-buttons {
   display: flex;
   flex-wrap: wrap;
@@ -4604,12 +3602,10 @@ kbd {
   color: inherit;
 }
 
-/* A number the chosen quality cannot have, or every button once the card is answered. */
 .theory-name[aria-disabled='true']:not(.is-right, .is-chosen) {
   opacity: 0.45;
 }
 
-/* A root: seven letters, then its sign on a line of its own. */
 .theory-roots .theory-buttons {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -4660,7 +3656,6 @@ kbd {
     margin: 0;
   }
 
-  /* A chord's buttons name its position too: wider, so each name keeps to one line. */
   .theory-session.is-named .theory-names.is-chord {
     flex-basis: 28rem;
   }
@@ -4670,7 +3665,6 @@ kbd {
   }
 }
 
-/* On a phone the answer buttons come below the sheet: a shorter answer line keeps them in view. */
 @media (max-width: 40rem) {
   .theory-session.is-named .read-feedback {
     min-height: 4rem;
@@ -4701,10 +3695,6 @@ kbd {
   }
 }
 
-/*
- * Harmony: each practice under its heading, set like a section of a method book; Chords has
- * Read's setup, session and summary.
- */
 .harmony-practice-title {
   margin: 1.5rem 0 0.5rem;
   font-family: var(--font-serif);
@@ -4720,7 +3710,6 @@ kbd {
   margin-bottom: 1.5rem;
 }
 
-/* The lesson that opens Chords, when it is named: between the intro and the setup. */
 .harmony-practice .read-intro:has(+ .lesson-line) {
   margin-bottom: 0;
 }
@@ -4729,10 +3718,6 @@ kbd {
   margin-bottom: 1.5rem;
 }
 
-/*
- * A chord symbol set as a lead sheet sets it: the root in the serif, its sign smaller and a
- * little raised, the extension raised above the line, and the bass after the slash on the line.
- */
 .sym {
   font-family: var(--font-serif);
   font-variant-numeric: lining-nums;
@@ -4751,7 +3736,6 @@ kbd {
   margin-inline-start: 0.02em;
 }
 
-/* The serif's degree sign is a large ring: set smaller, at the height of the other signs. */
 .sym-degree {
   display: inline-block;
   font-size: 0.7em;
@@ -4768,7 +3752,6 @@ kbd {
   letter-spacing: 0.01em;
 }
 
-/* After a raised sign, the extension keeps clear of it. */
 .sym-sign + .sym-raised {
   margin-inline-start: 0.1em;
 }
@@ -4777,7 +3760,6 @@ kbd {
   margin-inline-start: 0.04em;
 }
 
-/* The sheet of a card: the symbol, large, and a line kept for its notes under it. */
 .harmony-session {
   --staff-w: 26rem;
 }
@@ -4813,19 +3795,16 @@ kbd {
   font-variant-numeric: lining-nums;
 }
 
-/* A small keyboard, three octaves from C3, wide enough to play on and to see a chord. */
 .harmony-piano {
   --white-min: 15px;
   max-width: 46rem;
   margin-inline: auto;
 }
 
-/* Its three octaves keep their shape on a phone rather than a minimum height, as a piece's do. */
 .harmony-piano .piano {
   min-height: 0;
 }
 
-/* The hint marks the chord's keys lightly: tinted, not outlined like an answer. */
 .key-white.is-hint {
   background: var(--lk-tint);
 }
@@ -4835,7 +3814,6 @@ kbd {
   box-shadow: inset 0 0 0 2px var(--lk-tint);
 }
 
-/* Under the keyboard, in its column: how the screen's keys hold, and the computer keyboard's. */
 .harmony-side-help {
   max-width: 46rem;
   margin-inline: auto;
@@ -4859,7 +3837,6 @@ kbd {
   }
 }
 
-/* The chooser of the page's practices, above them. */
 .harmony-practices {
   margin-top: 1.25rem;
 }
@@ -4868,10 +3845,6 @@ kbd {
   margin-top: 2rem;
 }
 
-/*
- * Progressions: the list of progressions reads as a method book's contents, each led by its
- * numerals set as an analysis sets them; the keys are a row of twelve round the circle of fifths.
- */
 .progressions .level {
   grid-template-columns: 1.125rem 8.25rem minmax(0, 1fr);
 }
@@ -4931,7 +3904,6 @@ kbd {
 }
 
 @media (max-width: 52rem) {
-  /* Two rows of six, the circle of fifths read across and down. */
   .progression-keys .segmented {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
@@ -4955,12 +3927,6 @@ kbd {
   }
 }
 
-/*
- * Improvise: the chord now and the next set large over the loop's bars, laid out four to a line
- * as a lead sheet lays them; the keyboard below with the scale marked lightly and the chord's
- * tones a shade darker, and each key held tinted by how it sounds. Nothing is red: improvising
- * has no wrong note, and outside is amber.
- */
 :root {
   --improv-chord: #2f6f45;
   --improv-scale: #3e6596;
@@ -4969,17 +3935,6 @@ kbd {
   --improv-mark-scale: #e3eaf2;
   --improv-mark-chord: #dcebde;
   --improv-mark-rule: #316843;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --improv-chord: #5f9f73;
-    --improv-scale: #6289b5;
-    --improv-outside: #c98e3e;
-    --improv-mark-scale: #d6e1ec;
-    --improv-mark-chord: #c2dbc6;
-    --improv-mark-rule: #4f8a5f;
-  }
 }
 
 :root[data-theme='dark'] {
@@ -5013,7 +3968,6 @@ kbd {
   min-width: 13ch;
 }
 
-/* The music stand: the chords on a sheet, the loop's bars under them. */
 .improv-stage {
   max-width: 46rem;
   margin: 0.75rem auto 0;
@@ -5088,7 +4042,6 @@ kbd {
   color: var(--accent);
 }
 
-/* The loop's bars, four to a line, bar lines between them. */
 .improv-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -5133,7 +4086,6 @@ kbd {
   font-size: 1.125rem;
 }
 
-/* Four octaves from C3: the player's register and the octave under it. */
 .improv-piano {
   --white-min: 13px;
   max-width: 60rem;
@@ -5148,7 +4100,6 @@ kbd {
   background: var(--improv-mark-chord);
 }
 
-/* A dot low on each key of the scale, larger and green on the chord's tones. */
 .improv-piano .key.improv-scale::after,
 .improv-piano .key.improv-chord::after {
   content: '';
@@ -5182,7 +4133,6 @@ kbd {
   background: var(--improv-mark-chord);
 }
 
-/* Middle C carries its name: the scale's dot takes the place of the name's own, above it. */
 .improv-piano .key.improv-scale .key-mark::before,
 .improv-piano .key.improv-chord .key-mark::before {
   display: none;
@@ -5193,7 +4143,6 @@ kbd {
   bottom: 1.25rem;
 }
 
-/* A key held hides its mark under its tint. */
 .improv-piano .key.is-held::after {
   display: none;
 }
@@ -5253,7 +4202,6 @@ kbd {
   text-align: center;
 }
 
-/* After the loop: its figures in sentences, and a column for each bar of the loop. */
 .improv-figures {
   max-width: 38rem;
   margin: 0;
@@ -5442,8 +4390,6 @@ kbd {
   }
 }
 
-/* Storage notice: a footnote-style strip, tinted with the warning colour. */
-
 .storage-notice {
   display: flex;
   flex-wrap: wrap;
@@ -5482,8 +4428,6 @@ kbd {
   border-color: var(--text-muted);
 }
 
-/* Empty states: a bar of rest on an empty staff, one sentence, and the next step. */
-
 .empty {
   display: flex;
   flex-direction: column;
@@ -5521,10 +4465,6 @@ kbd {
   stroke: none;
 }
 
-.button:is(a) {
-  text-decoration: none;
-}
-
 .progress-preview {
   margin-top: 2rem;
   container-type: inline-size;
@@ -5550,12 +4490,11 @@ kbd {
     grid-template-columns: 1fr;
     gap: 0.75rem;
   }
+
   .progress-preview .practice-link::before {
     width: 3.75rem;
   }
 }
-
-/* Progress: sections, each opened by a hairline and a title. */
 
 .progress h2,
 .data h2,
@@ -5588,7 +4527,6 @@ kbd {
   border-top: 1px solid var(--border);
 }
 
-/* Where you are: each practice on a line, how far it has got, and its next step. */
 .where {
   max-width: 60rem;
 }
@@ -5602,7 +4540,6 @@ kbd {
   list-style: none;
 }
 
-/* While the records are read, about the room its sixteen rows take: the charts below stay put. */
 .where-waiting {
   min-height: 51rem;
   margin: 1.25rem 0 0;
@@ -5653,7 +4590,6 @@ kbd {
   gap: 0 0.5rem;
 }
 
-/* A practice not open yet: one muted line, with the lesson that opens it. */
 .where-rows li.is-closed .where-practice {
   color: var(--text-muted);
   font-weight: 400;
@@ -5678,8 +4614,6 @@ kbd {
   }
 }
 
-/* Your week: the week that ended and the week under way, side by side on a wide screen; each a
-   list of rows as "Where you are" has them — what, and its figure or the things it names. */
 .recap {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
@@ -5697,7 +4631,6 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 
-/* While the records are read, about the room a week's rows take: the charts below stay put. */
 .recap-waiting {
   min-height: 14rem;
   margin: 0;
@@ -5814,7 +4747,6 @@ kbd {
   max-width: 40rem;
 }
 
-/* The 30-day chart: thin ink bars like stems, the goal as a dotted rule. */
 .history {
   max-width: 46rem;
 }
@@ -5856,14 +4788,12 @@ kbd {
   pointer-events: none;
 }
 
-/* Where the goal was changed the line steps: a riser joins the two levels. */
 .history-goal-step {
   position: absolute;
   border-inline-start: 1px dotted var(--text-muted);
   pointer-events: none;
 }
 
-/* The goal is labelled in the margin to the right of the chart, clear of the bars. */
 .history-chart,
 .history-axis {
   margin-inline-end: 3rem;
@@ -5931,7 +4861,6 @@ kbd {
   font-weight: 600;
 }
 
-/* Disclosures: a quiet text button with a turning chevron. */
 .history-details {
   margin-top: 1rem;
 }
@@ -5965,7 +4894,6 @@ kbd {
   transform: translateY(-3px) rotate(45deg);
 }
 
-/* Tables are ruled like a printed appendix: hairlines, small spaced headings, tabular figures. */
 .history-table,
 .import-counts {
   margin-top: 0.5rem;
@@ -6001,8 +4929,6 @@ kbd {
   font-weight: 500;
 }
 
-/* The year grid: a week per column, a day per cell, shaded by how long it was practised. On a
-   narrow screen it scrolls on its own, starting at today. */
 .year-scroll {
   margin-top: 1.25rem;
   padding-bottom: 0.25rem;
@@ -6030,7 +4956,6 @@ kbd {
   line-height: 1;
 }
 
-/* The weekdays stay in view while the weeks scroll under them. */
 .year-weekday {
   position: sticky;
   z-index: 1;
@@ -6106,14 +5031,9 @@ kbd {
   gap: 0.375rem;
 }
 
-/* Under the legend when the goal was changed within the year: which goal a shade is of. */
 .year-changed {
   font-size: 0.8125rem;
 }
-
-/* Progress: how you are doing (Q1). Small multiples of the scales' trend chart, one per
-   practice, three to a row on a wide screen and one on a phone; the sentence under each says in
-   words what the line shows, and the last four weeks are shaded as the period it compares. */
 
 .trends-intro {
   max-width: 40rem;
@@ -6139,7 +5059,6 @@ kbd {
   line-height: 1.4;
 }
 
-/* Side by side, the charts line up: the measure takes its two lines in every card. */
 @media (min-width: 40rem) {
   .trend .trend-measure {
     min-height: 2.8em;
@@ -6184,7 +5103,6 @@ kbd {
   letter-spacing: 0.02em;
 }
 
-/* One bar split by level, a 2px gap between the parts; the list under it names them in order. */
 .trend-levels-bar {
   display: flex;
   gap: 2px;
@@ -6246,8 +5164,6 @@ kbd {
 .trends-few li + li {
   margin-top: 0.5rem;
 }
-
-/* Progress: sessions */
 
 .session-table {
   display: grid;
@@ -6332,7 +5248,6 @@ kbd {
   color: var(--text);
 }
 
-/* A figure the table's headings do not name says what it is; in the list its label does. */
 .session-list-only {
   display: none;
 }
@@ -6387,7 +5302,6 @@ kbd {
     font-size: 0.8125rem;
   }
 
-  /* Free play has no level, accuracy or reaction time. */
   .session.is-free dl > div:nth-child(3),
   .session.is-free dl > div:nth-child(n + 6) {
     display: none;
@@ -6401,8 +5315,6 @@ kbd {
     display: inline;
   }
 }
-
-/* Settings: data */
 
 .field.data {
   margin-top: 3.5rem;
@@ -6452,7 +5364,6 @@ kbd {
   font-weight: 600;
 }
 
-/* On a wide screen each section's title stands in the margin beside its settings. */
 @media (min-width: 64rem) {
   .settings {
     display: grid;
@@ -6494,7 +5405,6 @@ kbd {
   }
 }
 
-/* About: a preface, as a printed edition has one, before the licences. */
 .about-lede {
   margin: 0.5rem 0 0;
   font-family: var(--font-serif);
@@ -6578,7 +5488,6 @@ kbd {
   text-wrap: pretty;
 }
 
-/* A short rule before each line, like the dash before a footnote. */
 .about-list li::before {
   content: '';
   position: absolute;
@@ -6592,7 +5501,6 @@ kbd {
   margin-top: 0.75rem;
 }
 
-/* About: one credit per entry, its licence texts behind disclosures. */
 .credits {
   margin: 0;
   padding: 0;
@@ -6633,8 +5541,6 @@ kbd {
   margin: 0.75rem 0 0;
 }
 
-/* Settings: account */
-
 .account-form {
   display: grid;
   gap: 0.5rem;
@@ -6672,7 +5578,6 @@ kbd {
   font-weight: 600;
 }
 
-/* Settings: your data → the daily goal. Six goals in one row, of one width, on a phone too. */
 .data-goal {
   margin-top: 1.75rem;
 }
@@ -6694,7 +5599,6 @@ kbd {
     display: grid;
   }
 
-  /* "45 分鐘" is the widest of them: six of it fit a 375 px screen at this size. */
   .data-goal .segmented span {
     display: grid;
     place-items: center;
@@ -6710,11 +5614,6 @@ kbd {
   margin-top: 1.5rem;
 }
 
-.button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 .data-message {
   margin: 1.25rem 0 0;
   font-weight: 600;
@@ -6728,7 +5627,6 @@ kbd {
   color: var(--bad);
 }
 
-/* Settings: your data → offline. A block below a hairline, as the profile is in the account. */
 .data-offline {
   margin-top: 2.25rem;
   padding-top: 1.5rem;
@@ -6739,12 +5637,10 @@ kbd {
   margin: 0 0 0.25rem;
 }
 
-/* The count runs while the files are stored: figures of one width, so the line does not shift. */
 .data-offline .help {
   font-variant-numeric: tabular-nums;
 }
 
-/* The preview is a sheet laid on the page, like the flashcard. */
 .import-preview {
   margin-top: 1.75rem;
   padding: clamp(1rem, 3vw, 1.5rem);
@@ -6804,8 +5700,6 @@ kbd {
 .import-prefs input {
   margin-top: 0.25rem;
 }
-
-/* Progress: weakness heatmap */
 
 .hm-intro {
   max-width: 40rem;
@@ -6881,8 +5775,6 @@ kbd {
   background: transparent;
   box-shadow: none;
 }
-
-/* Legend */
 
 .hm-legend {
   display: flex;
@@ -6980,9 +5872,6 @@ kbd {
   fill: var(--heat-error);
 }
 
-/* Views */
-
-/* The heatmap is printed on the same sheet as the flashcards. */
 .hm-view {
   position: relative;
   margin-top: 1.25rem;
@@ -7065,7 +5954,6 @@ kbd {
   stroke-width: 0.25;
 }
 
-/* The heatmap keyboard is a chart, not the instrument: no felt, no cast shadow. */
 .hm-scroller {
   --white-min: 22px;
   padding-top: 0;
@@ -7094,7 +5982,6 @@ kbd {
   background: var(--heat-key-white);
 }
 
-/* White keys: the swatch fills the part the black keys leave free, above the octave label. */
 .hm-key-swatch {
   position: absolute;
   right: 12%;
@@ -7160,8 +6047,6 @@ kbd {
   width: 100%;
   background: var(--heat-error);
 }
-
-/* Tooltip */
 
 .hm-tooltip {
   position: absolute;
@@ -7239,8 +6124,6 @@ kbd {
   color: var(--text-muted);
 }
 
-/* Table */
-
 .hm-table-order {
   display: flex;
   flex-wrap: wrap;
@@ -7273,10 +6156,6 @@ kbd {
   gap: 0.375rem;
   white-space: nowrap;
 }
-
-/* Progress: a section per family of ear-training and theory answers (E4). Each folds under a
-   serif heading like a movement's subtitle; the confusion table is printed on the heatmap's
-   sheet and scrolls within it on a narrow screen. */
 
 .families-intro {
   max-width: 40rem;
@@ -7319,7 +6198,6 @@ kbd {
   font-weight: 600;
 }
 
-/* The chevron of the disclosures, turning as it opens. */
 .family > summary h3::before {
   content: '';
   flex: none;
@@ -7369,7 +6247,6 @@ kbd {
   font-size: 0.875rem;
 }
 
-/* Levels: one compact row of chips, wrapping on a narrow screen. */
 .family-levels {
   display: flex;
   flex-wrap: wrap;
@@ -7437,7 +6314,6 @@ kbd {
   color: var(--text-muted);
 }
 
-/* A tune is headed by its title, not by an id: the title on a line of its own. */
 .family-level.is-named {
   grid-template-columns: 1fr;
   max-width: 100%;
@@ -7448,7 +6324,6 @@ kbd {
   line-height: 1.3;
 }
 
-/* How full the mastery window is. */
 .family-level-bar {
   grid-column: 1 / -1;
   height: 3px;
@@ -7477,7 +6352,6 @@ kbd {
   padding-inline: 0.875rem;
 }
 
-/* Weakest items: a short numbered list, the name and then its figures. */
 .family-weakest {
   margin-bottom: 1.5rem;
 }
@@ -7518,8 +6392,6 @@ kbd {
   white-space: nowrap;
 }
 
-/* The confusion table */
-
 .cm {
   min-width: 0;
 }
@@ -7543,8 +6415,6 @@ kbd {
   background: var(--ok-soft);
 }
 
-/* The grid scrolls within its sheet, never the page; its row headings stay in view. Positioned,
-   so the hidden names of its headings scroll with it rather than widening the page. */
 .cm-scroll {
   position: relative;
   max-width: 100%;
@@ -7676,7 +6546,6 @@ kbd {
   color: var(--heat-on-6);
 }
 
-/* Fewer answers than the threshold: the count, in the hollow "not enough data" mark. */
 .cm-cell.is-few {
   border: 1.5px dashed var(--heat-none);
   background: none;
@@ -7720,17 +6589,11 @@ tr.is-few .cm-row {
   }
 }
 
-/* Pieces: the library reads like the contents page of a method book. */
-
 .pieces-intro {
   max-width: 38rem;
   margin: 0;
   font-size: 1.125rem;
   text-wrap: pretty;
-}
-
-.library {
-  margin-top: 1.75rem;
 }
 
 .library-heading {
@@ -7792,12 +6655,6 @@ tr.is-few .cm-row {
   display: none;
 }
 
-.library .library-level-name {
-  background: color-mix(in srgb, var(--tint) 13%, var(--surface));
-  font-family: var(--font-serif);
-  font-size: 1.125rem;
-}
-
 .library .library-level-played {
   font-family: var(--font-sans);
 }
@@ -7806,24 +6663,26 @@ tr.is-few .cm-row {
   .library .library-toolbar {
     gap: 0.625rem;
   }
+
   .library .library-search {
     flex-basis: 100%;
   }
+
   .library .library-grade,
   .library .library-filter {
     flex-grow: 1;
   }
+
   .library .segmented {
     display: flex;
   }
+
   .library .segmented label {
     flex: auto;
   }
+
   .library .segmented.is-compact span {
     padding: 0.25rem 0.625rem;
-  }
-  .library .library-level-name {
-    padding: 0.75rem 1rem;
   }
 }
 
@@ -7881,71 +6740,12 @@ tr.is-few .cm-row {
   border-top: 1px solid var(--border);
 }
 
-.library-level {
-  display: grid;
-  grid-template-columns: 8rem minmax(0, 1fr);
-  column-gap: 0.5rem;
-  margin-bottom: 1.5rem;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--panel-shadow);
-}
-
-.library-level-name {
-  margin: 0;
-  padding: 1.25rem 1rem;
-  background: var(--sunk);
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.library-level-name:is(:lang(zh), :lang(ja), :lang(ko)) {
-  font-size: 0.875rem;
-}
-
-/* How many of a grade's pieces were played to the end: under its name, where the name has a
-   column of its own. */
 .library-level-played {
   display: block;
   color: var(--text-muted);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   font-weight: 500;
-}
-
-.library-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* What a group holds (the lead sheets), over its list. */
-.library-level-help {
-  max-width: 40rem;
-  margin: 0;
-  padding: 0.875rem 0.75rem 0.25rem;
-  color: var(--text-muted);
-  font-size: 0.9375rem;
-  line-height: 1.375rem;
-  text-wrap: pretty;
-}
-
-.library-list > li + li {
-  border-top: 1px solid var(--border);
-}
-
-.library-piece {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 14rem;
-  align-items: center;
-  gap: 0.75rem 2rem;
-  padding: 1rem;
-  color: var(--text);
-  text-decoration: none;
-  transition: background-color var(--dur-fast) ease-out;
 }
 
 .library-piece-text {
@@ -7956,7 +6756,6 @@ tr.is-few .cm-row {
   min-width: 0;
 }
 
-/* The incipit: the engraving is the mask, the ink is the page's, so it follows the theme. */
 .library-piece-incipit {
   display: block;
   width: 100%;
@@ -7975,7 +6774,6 @@ tr.is-few .cm-row {
   }
 }
 
-/* Sweep a bar of colour across the actual notes, without moving the score. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .library-piece:is(:hover, :focus-visible) .library-piece-incipit {
     background-image: linear-gradient(90deg, transparent 35%, var(--accent) 50%, transparent 65%);
@@ -7984,21 +6782,7 @@ tr.is-few .cm-row {
   }
 }
 
-@keyframes score-glint {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: 0 0;
-  }
-}
-
-/* Under the words on a narrow screen, at a size that still reads as music. */
 @media (max-width: 40rem) {
-  .library-piece {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .library-piece-incipit {
     max-width: 12rem;
   }
@@ -8010,35 +6794,6 @@ tr.is-few .cm-row {
   }
 }
 
-@media (hover: hover) {
-  .library-piece:hover {
-    background: var(--sunk);
-  }
-
-  .library-piece:hover .library-piece-title {
-    color: var(--accent);
-  }
-}
-
-.library-piece-title {
-  font-family: var(--font-serif);
-  font-size: 1.3125rem;
-  font-weight: 500;
-  letter-spacing: -0.012em;
-  line-height: 1.3;
-  transition: color var(--dur-fast) ease-out;
-}
-
-.library-piece-title:is(:lang(zh), :lang(ja), :lang(ko)) {
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.library-piece-composer {
-  color: var(--text-muted);
-  font-size: 0.9375rem;
-}
-
 .library-piece-progress {
   flex-basis: 100%;
   color: var(--text-muted);
@@ -8047,46 +6802,7 @@ tr.is-few .cm-row {
   line-height: 1.5;
 }
 
-/* Its period and form: Baroque · binary form. */
-.library-piece-style {
-  /* A line of its own, however short: capping its width would let it join the title's line. */
-  flex-basis: 100%;
-  margin-top: 0.125rem;
-  color: var(--text-muted);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  line-height: 1.5;
-}
-
-.library-piece-note {
-  flex-basis: 100%;
-  max-width: 40rem;
-  color: var(--text-muted);
-  font-size: 0.9375rem;
-  line-height: 1.5;
-  text-wrap: pretty;
-}
-
-.library-piece:focus-visible {
-  outline-offset: -3px;
-}
-
-.library-help {
-  margin-top: 0.75rem;
-}
-
 @media (max-width: 40rem) {
-  .library-level {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .library-level-name {
-    padding-top: 0.875rem;
-    padding-inline: 0.75rem;
-  }
-
-  /* On one line with the name: "Grade 1 · 2 of 6". */
   .library-level-played {
     display: inline;
   }
@@ -8102,7 +6818,6 @@ tr.is-few .cm-row {
   border-top: 1px solid var(--border);
 }
 
-/* Due for review (P6): first on the page, in the library's lines. */
 .review-due {
   margin-top: 2.25rem;
 }
@@ -8127,7 +6842,6 @@ tr.is-few .cm-row {
   border-bottom: 1px solid var(--border);
 }
 
-/* Next for you (G5b): one row over the library, in the same lines, its way on at the end. */
 .next-piece .review-list {
   margin-top: 0.25rem;
 }
@@ -8137,8 +6851,6 @@ tr.is-few .cm-row {
   padding-block: 0;
 }
 
-/* The row's place while the records are read: a title's line and a line under it, between the
-   rules, so the library does not move when it is in. */
 .next-piece-waiting {
   box-sizing: content-box;
   min-height: 4.75rem;
@@ -8147,7 +6859,6 @@ tr.is-few .cm-row {
 }
 
 @media (max-width: 40rem) {
-  /* The way on is under the piece's lines. */
   .next-piece-waiting {
     min-height: 8.875rem;
   }
@@ -8177,7 +6888,6 @@ tr.is-few .cm-row {
   letter-spacing: 0.02em;
 }
 
-/* The drop target: a dotted rule, like a blank to be filled in. */
 .pieces-drop {
   display: flex;
   flex-wrap: wrap;
@@ -8339,11 +7049,6 @@ tr.is-few .cm-row {
   }
 }
 
-/*
- * Practice: like a Read session, the whole surface fits one laptop screen (the piece's name, one
- * row of controls, the score, a status line and the keyboard); the score takes the height the
- * rest leaves and scrolls inside its sheet. On phones the page scrolls instead.
- */
 .main:has(.piece-session) {
   padding-block: 0.75rem calc(1rem + var(--safe-bottom));
 }
@@ -8366,7 +7071,6 @@ tr.is-few .cm-row {
   flex: none;
 }
 
-/* The page is exactly one screen: the session takes all of it. */
 @media (min-width: 48rem) and (min-height: 36rem) {
   #root:has(.piece-session) .shell-page {
     height: 100dvh;
@@ -8522,7 +7226,6 @@ select.is-compact {
   flex-direction: column;
 }
 
-/* The score: a sheet on the stand, scrolling inside itself. */
 .piece-stage {
   position: relative;
   display: flex;
@@ -8553,7 +7256,6 @@ select.is-compact {
   pointer-events: none;
 }
 
-/* The cursor: a wash of the accent behind the notes to play, gliding from step to step. */
 .score-cursor {
   position: absolute;
   top: 0;
@@ -8569,7 +7271,6 @@ select.is-compact {
   color: var(--text);
 }
 
-/* Verovio draws in currentColor; the few explicit colours it writes follow the ink too. */
 .score-svg {
   display: block;
   width: 100%;
@@ -8625,8 +7326,6 @@ select.is-compact {
   font-weight: 600;
 }
 
-/* Weak bars: a tint behind each bar, a strip above it in the heatmap's colour, wrong notes as a
-   number, and a focusable target over the bar for its details. */
 .bar-tint,
 .bar-strip,
 .bar-wrong {
@@ -8794,9 +7493,6 @@ select.is-compact {
   margin-bottom: 0;
 }
 
-/* A piece's plan (G5c): what comes next and, beside it, the phrases as rows with their stages as
-   columns, each cell the button that starts its stage. Compact, so the score keeps its room: a
-   long piece's phrases scroll within the panel. */
 .piece-plan {
   display: grid;
   grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
@@ -8834,8 +7530,6 @@ select.is-compact {
   scrollbar-width: thin;
 }
 
-/* Where the page is one screen, the panel takes what a laptop's height can spare: the stages'
-   names and two phrases at least, and less when Weak bars stands over the score too. */
 @media (min-width: 48rem) and (min-height: 36rem) {
   .piece-plan-scroll {
     max-height: clamp(5.25rem, 100dvh - 42rem, 12rem);
@@ -8884,8 +7578,6 @@ select.is-compact {
   white-space: nowrap;
 }
 
-/* The stages' names stay in view while the phrases scroll (a collapsed border would scroll away
-   under a sticky cell: the rule is drawn inside it). */
 .piece-plan-grid thead th {
   position: sticky;
   z-index: 1;
@@ -8912,7 +7604,6 @@ select.is-compact {
   font-weight: 650;
 }
 
-/* The whole piece has one cell for all the stages: its button stands under the first of them. */
 .piece-plan-grid .is-whole td {
   text-align: start;
 }
@@ -9016,7 +7707,6 @@ select.is-compact {
   stroke-linejoin: round;
 }
 
-/* On a phone each phrase is a row of its stages under its bars, the stages' names over them. */
 @media (max-width: 47.99rem) {
   .piece-plan {
     grid-template-columns: minmax(0, 1fr);
@@ -9047,7 +7737,6 @@ select.is-compact {
     width: auto;
   }
 
-  /* The corner's "Bars" is each row's own first line here. */
   .piece-plan-grid thead th:first-child {
     position: absolute;
     width: 1px;
@@ -9081,7 +7770,6 @@ select.is-compact {
   }
 }
 
-/* The end of a run: a sheet laid over the score. */
 .piece-summary {
   position: absolute;
   z-index: 2;
@@ -9152,7 +7840,6 @@ select.is-compact {
   color: var(--accent);
 }
 
-/* The keyboard: only the piece's range, at a size that leaves the score its room. */
 .piece-keys {
   width: 100%;
   max-width: calc(var(--piece-whites, 22) * 1.375rem);
@@ -9190,7 +7877,6 @@ select.is-compact {
   }
 }
 
-/* Practice: the mode, the options disclosure and rhythm mode. */
 .piece-mode .segmented span {
   font-weight: 600;
 }
@@ -9347,7 +8033,6 @@ select.is-compact {
   color: var(--text-muted);
 }
 
-/* After a rhythm run. */
 .rhythm-summary {
   max-width: 44rem;
 }
@@ -9505,8 +8190,6 @@ select.is-compact {
   font-variant-numeric: tabular-nums;
 }
 
-/* The Expression panel of a run (docs/EXPRESSION.md): a tab per aspect, its chart under the bar
-   numbers, every judged marking in words, the bars to look at, a table view. */
 .piece-summary:has(.expression) {
   max-width: 44rem;
 }
@@ -9648,7 +8331,6 @@ select.is-compact {
   border-bottom: 1px solid var(--border);
 }
 
-/* The marks played right, folded into one line under those that need attention. */
 .expression-fold {
   margin-top: 0.25rem;
 }
@@ -9800,7 +8482,6 @@ select.is-compact {
   overscroll-behavior-x: contain;
 }
 
-/* On a phone the chart keeps a readable size and scrolls sideways. */
 .expression-frame svg {
   display: block;
   width: 100%;
@@ -9986,10 +8667,6 @@ select.is-compact {
   font-size: 0.875rem;
 }
 
-/*
- * Memorising (P7): a hidden bar keeps its staff lines, barline, clefs and signatures, and shows
- * its number in its middle; a prompt shows a step's notes through it.
- */
 .score-svg g.measure.is-faded > g.staff > g:not(.clef, .keySig, .meterSig),
 .score-svg g.measure.is-faded > g:not(.staff, .barLine, .mNum) {
   visibility: hidden;
@@ -10016,7 +8693,6 @@ select.is-compact {
   max-width: 100%;
 }
 
-/* Memory mode has two more actions: on a phone they wrap. */
 .piece-actions {
   flex-wrap: wrap;
 }
@@ -10025,10 +8701,6 @@ select.is-compact {
   background: var(--accent-soft);
 }
 
-/*
- * Playing a run back (P5): the sheets give way to the score, and the transport takes the status
- * line's place under it. A wrong key turns the cursor to the wrong colour where it fell.
- */
 .piece-sheets {
   display: contents;
 }
@@ -10084,7 +8756,6 @@ select.is-compact {
   fill: currentColor;
 }
 
-/* "Save as MIDI", beside it: an arrow down onto a line, drawn in strokes. */
 .save-midi svg {
   width: 0.875rem;
   height: 0.875rem;
@@ -10114,7 +8785,6 @@ select.is-compact {
   }
 }
 
-/* "Your runs": the piece's past runs, laid over the score. */
 .your-runs {
   max-width: 44rem;
 }
@@ -10173,8 +8843,6 @@ select.is-compact {
   margin-top: 0.75rem;
 }
 
-/* Scales: the choice of scale, the score of it, the keyboard, and after a run how even it was. */
-
 .scale-picker {
   display: flex;
   flex-wrap: wrap;
@@ -10182,16 +8850,12 @@ select.is-compact {
   gap: 0.75rem 1.5rem;
 }
 
-/* A field is never wider than the picker: a select whose longest option is wider than a phone
-   (the exercises' names in Japanese) shrinks to the width there is, and the page does not scroll
-   sideways. */
 .scale-picker .field {
   min-width: 0;
   max-width: 100%;
   margin: 0;
 }
 
-/* An octave or a hand that runs beyond the player's keyboard has a mark, explained under the row. */
 .scale-beyond-note {
   flex: 1 0 100%;
   margin: 0;
@@ -10242,14 +8906,12 @@ select.is-compact {
   font-size: 0.9375rem;
 }
 
-/* A crossing just ahead, while the guide is on. */
 .scale-cue {
   margin: 0;
   color: var(--accent);
   font-weight: 600;
 }
 
-/* With the click: the tempo typed as ♩ = n, and the latency with its calibration. */
 .scale-tempo-input {
   display: inline-flex;
   align-items: center;
@@ -10303,7 +8965,6 @@ select.is-compact {
   }
 }
 
-/* As tall as the score: a scale is one or two systems. */
 .scale-sheet {
   position: relative;
   display: flex;
@@ -10316,7 +8977,6 @@ select.is-compact {
   margin-inline: auto;
 }
 
-/* After a run: each note inked by how far it was off the line through its neighbours. */
 .score-svg .is-dev-1 {
   color: var(--heat-1);
 }
@@ -10351,7 +9011,6 @@ select.is-compact {
   padding-block: 0.375rem 0.5rem;
 }
 
-/* Each row of figures starts at the edge, as the first does (chords and trills have a second). */
 .scale-summary .figures div:nth-child(4n + 1) {
   padding-inline-start: 0;
   border-inline-start: 0;
@@ -10366,7 +9025,6 @@ select.is-compact {
   font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
 }
 
-/* Hands together: a figure for each hand, one above the other. */
 .scale-per-hand {
   display: grid;
   gap: 0.125rem;
@@ -10401,8 +9059,6 @@ select.is-compact {
   margin: 0 0 1rem;
 }
 
-/* "(rough: few notes)" beside the spread where its column holds both, as far as the column's
-   rule, and under it where it does not (Japanese, Chinese). The break is the <wbr> before it. */
 .scale-summary .figures div:has(> dd > .scale-rough) {
   padding-inline-end: 0;
 }
@@ -10415,14 +9071,12 @@ select.is-compact {
   white-space: nowrap;
 }
 
-/* With the click, a second row of figures: the run against it. */
 .scale-summary .scale-click-figures {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-top: 0;
   border-top: 0;
 }
 
-/* The weakest place, offered as a focus loop. */
 .scale-loop-offer {
   display: flex;
   flex-wrap: wrap;
@@ -10484,7 +9138,6 @@ select.is-compact {
   fill: var(--warn);
 }
 
-/* A long run (Hanon's two hundred notes) keeps its notes apart and scrolls sideways. */
 .scale-profile-scroll {
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -10494,7 +9147,6 @@ select.is-compact {
   margin-top: 1.75rem;
 }
 
-/* Where a technique exercise comes from, under its score. */
 .scale-source {
   margin: 0.5rem 0 0;
 }
@@ -10532,7 +9184,6 @@ select.is-compact {
   font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
 }
 
-/* "(rough: few notes)" under the figure, not beside it: a narrow column cannot hold both. */
 .scale-progress .figures dd .scale-rough {
   display: block;
 }
@@ -10589,7 +9240,6 @@ select.is-compact {
   stroke-dasharray: 5 4;
 }
 
-/* A figure of several words (the time after each of a trill's keys) in the body size. */
 .figures dd.scale-figure-small {
   font-family: var(--font-sans);
   font-size: 1rem;
@@ -10625,7 +9275,6 @@ select.is-compact {
   }
 }
 
-/* Latency calibration (Settings and before the first rhythm run). */
 .calibration-title.eyebrow {
   margin-bottom: 0.25rem;
 }
@@ -10667,12 +9316,10 @@ select.is-compact {
   margin-top: 1.5rem;
 }
 
-/* A run's summary: the notes the app played for the player, under the figures. */
 .run-given {
   margin: 0.75rem 0 0.25rem;
 }
 
-/* Your keyboard: what is waited for while its lowest and highest key are pressed. */
 .sound-capture {
   display: flex;
   flex-wrap: wrap;
@@ -10700,7 +9347,6 @@ select.is-compact {
   accent-color: var(--accent);
 }
 
-/* One option per line: each names a kind of keyboard. */
 .sound-keys .check {
   display: flex;
 }
@@ -10728,7 +9374,6 @@ select.is-compact {
     margin-inline-start: 0;
   }
 
-  /* On a phone the options open in place, under the controls. */
   .piece-options[open] {
     flex-basis: 100%;
   }
@@ -10740,8 +9385,6 @@ select.is-compact {
     margin-top: 0.5rem;
   }
 }
-
-/* Metronome: the chip in the sidebar */
 
 .met-chip {
   display: inline-flex;
@@ -10966,7 +9609,6 @@ select.is-compact {
   font-weight: 600;
 }
 
-/* A tempo mark: the note of the beat, "=", the number, as printed over a score. */
 .tempo-mark {
   display: inline-flex;
   align-items: baseline;
@@ -10996,8 +9638,6 @@ select.is-compact {
   stroke-width: 1.3;
 }
 
-/* Metronome: the page */
-
 .metronome-head {
   display: flex;
   flex-wrap: wrap;
@@ -11025,7 +9665,6 @@ select.is-compact {
   margin-top: 0.5rem;
 }
 
-/* An instrument on the stand: the page fits one laptop screen. */
 .main:has(> .metronome) {
   padding-top: 1.5rem;
   padding-bottom: 1.5rem;
@@ -11060,26 +9699,6 @@ select.is-compact {
   justify-items: center;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .metronome-instrument {
-    --walnut-hi: #5c3a24;
-    --walnut: #3d2414;
-    --walnut-lo: #22130a;
-    --walnut-edge: #120904;
-    --walnut-sheen: #ffd9aa;
-    --grain-light: #8a5f3c;
-    --ivory-hi: #e4dac4;
-    --ivory: #d8cbad;
-    --ivory-lo: #c3b18c;
-    --engrave: #221912;
-    --brass-spec: #eadbb0;
-    --brass-hi: #bb9d63;
-    --brass: #917240;
-    --brass-lo: #4a3819;
-    --met-shadow: #000;
-  }
-}
-
 :root[data-theme='dark'] .metronome-instrument {
   --walnut-hi: #5c3a24;
   --walnut: #3d2414;
@@ -11098,7 +9717,6 @@ select.is-compact {
   --met-shadow: #000;
 }
 
-/* In the dark, a lamp on the piano: a warm pool of light behind and under the instrument. */
 .metronome-instrument::before {
   content: '';
   position: absolute;
@@ -11112,17 +9730,10 @@ select.is-compact {
   pointer-events: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .metronome-instrument::before {
-    --met-lamp: 0.09;
-  }
-}
-
 :root[data-theme='dark'] .metronome-instrument::before {
   --met-lamp: 0.09;
 }
 
-/* The instrument: layers in one box, the box exactly the drawing's shape (see Pendulum.tsx). */
 .pendulum {
   position: relative;
   z-index: 1;
@@ -11153,7 +9764,6 @@ select.is-compact {
   will-change: transform;
 }
 
-/* Its own layer, drawn once: nothing that changes elsewhere on the page paints it again. */
 .pendulum-case {
   will-change: transform;
 }
@@ -11304,8 +9914,6 @@ select.is-compact {
   stroke-linecap: round;
 }
 
-/* The beats of the bar: studs inlaid in a walnut rail, ivory (brass for an accent, an empty
-   socket for a muted beat), with brass pins for the subdivisions between. */
 .beat-dots {
   position: relative;
   display: flex;
@@ -11351,8 +9959,6 @@ select.is-compact {
     0 12px 18px -8px rgb(var(--shadow-rgb) / 0.6);
 }
 
-/* Where the plinth stands on the rail: a soft dark line under its foot, which is 55% of the
-   drawing's width (the drawing is as wide as the column allows, up to --met-box). */
 .beat-dots::before {
   content: '';
   position: absolute;
@@ -11363,15 +9969,6 @@ select.is-compact {
   translate: -50% 0;
   background: radial-gradient(closest-side, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0));
   pointer-events: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .beat-dots {
-    box-shadow:
-      0 0 0 0.5px rgb(0 0 0 / 0.6),
-      0 2px 3px rgb(0 0 0 / 0.5),
-      0 12px 18px -8px rgb(0 0 0 / 0.8);
-  }
 }
 
 :root[data-theme='dark'] .beat-dots {
@@ -11418,8 +10015,6 @@ select.is-compact {
   will-change: transform;
 }
 
-/* The beat heard glows: an opacity change on its own layer, so nothing is painted. No
-   transition: a running one makes Chrome promote the panel's controls around it every beat. */
 .beat-dots .beat-dot-mark::after,
 .beat-dots .beat-sub::after {
   content: '';
@@ -11509,7 +10104,6 @@ select.is-compact {
   outline-offset: -4px;
 }
 
-/* The panel: the tempo, then the settings. */
 .metronome-panel {
   grid-area: panel;
   display: grid;
@@ -11828,96 +10422,6 @@ select.is-compact {
   font-size: 0.8125rem;
 }
 
-/* A companion app, below the page's own work. Apple's badge is kept unaltered. */
-.keeptime {
-  display: grid;
-  grid-template-columns: 5rem minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1rem 1.5rem;
-  margin-top: 2rem;
-  padding: 1.5rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--sunk);
-}
-
-.home > .keeptime {
-  margin-top: var(--home-gap);
-}
-
-.keeptime-icon {
-  display: block;
-  width: 5rem;
-  height: 5rem;
-  border-radius: 22%;
-}
-
-.keeptime-copy {
-  min-width: 0;
-}
-
-.keeptime-byline,
-.keeptime-price {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 0.8125rem;
-  line-height: 1.5;
-}
-
-.keeptime h2 {
-  margin: 0.25rem 0 0.5rem;
-  font-family: var(--font-serif);
-  font-size: 1.625rem;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-}
-
-.keeptime-description {
-  max-width: 42rem;
-  margin: 0 0 0.625rem;
-  font-size: 0.9375rem;
-  text-wrap: pretty;
-}
-
-.keeptime-details {
-  margin: 0.75rem 0 0;
-  font-size: 0.875rem;
-}
-
-.keeptime-store {
-  justify-self: start;
-  /* One-quarter of the 40 px badge height on every side, including the focus ring. */
-  display: block;
-  padding: 10px;
-  line-height: 0;
-}
-
-.keeptime-store img {
-  display: block;
-  width: auto;
-  height: 40px;
-}
-
-@media (max-width: 47.99rem) {
-  .keeptime {
-    grid-template-columns: 3.5rem minmax(0, 1fr);
-    align-items: start;
-    gap: 0.5rem 1rem;
-    padding: 1.25rem;
-  }
-
-  .keeptime-icon {
-    width: 3.5rem;
-    height: 3.5rem;
-  }
-
-  .keeptime-store {
-    grid-column: 2;
-    margin-inline-start: -10px;
-  }
-}
-
 @media (hover: none) and (pointer: coarse) {
   .metronome-keys {
     display: none;
@@ -11934,7 +10438,6 @@ select.is-compact {
   }
 }
 
-/* A phone: fewer numbers on the scale, a little larger (LABEL_SIZE_NARROW in geometry.ts). */
 @media (max-width: 29.99rem) {
   .pendulum-numbers {
     font-size: 7.4px;
@@ -11946,7 +10449,6 @@ select.is-compact {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* No swing: the rod stays in its clip and the studs keep time with a calm glow instead. */
   .pendulum-weight,
   .met-chip-summary svg {
     transition: none;
@@ -11968,9 +10470,7 @@ select.is-compact {
   }
 }
 
-/* Last, so it wins over every transition and animation above. */
 @media (prefers-reduced-motion: reduce) {
-  .button,
   .segmented span,
   .check input,
   .check input::before,
@@ -11983,8 +10483,6 @@ select.is-compact {
   .sustain,
   .history-day,
   .history-details summary::before,
-  .library-piece,
-  .library-piece-title,
   .pieces-drop,
   .score-cursor,
   .score-svg g.note,
@@ -12002,8 +10500,6 @@ select.is-compact {
     animation: none;
   }
 }
-
-/* Settings: sound */
 
 .sound-output {
   margin-top: 1.5rem;
@@ -12025,7 +10521,6 @@ select.is-compact {
   margin-top: 0.5rem;
 }
 
-/* Practice: the tempo's metronome mark and the transport under the score. */
 .piece-bpm {
   color: var(--text-muted);
   font-size: 0.875rem;
@@ -12054,11 +10549,6 @@ select.is-compact {
   stroke: none;
 }
 
-/*
- * Focus mode (ui/focus): the header gives way, and one row above the score names what is
- * practised and holds the tools; the settings fold away under it until asked for. The page may
- * run wider than usual, since the score is all there is.
- */
 .main:has(.is-focus) {
   max-width: 100rem;
   padding-top: calc(0.5rem + var(--safe-top));
@@ -12147,7 +10637,6 @@ select.is-compact {
   opacity: 0.55;
 }
 
-/* Settings: a disclosure like the practice options, its chevron turning as it opens. */
 .focus-settings::after {
   content: '';
   width: 0.4375rem;
@@ -12162,7 +10651,6 @@ select.is-compact {
   transform: translateY(1px) rotate(-135deg);
 }
 
-/* As tall as the title's line, so the row keeps its height. */
 .piece-head-tools {
   display: inline-flex;
   align-items: center;
@@ -12183,8 +10671,6 @@ select.is-compact {
 .scales.is-focus .scale-session {
   margin-top: 0.5rem;
 }
-
-/* Settings: account → public profile */
 
 .account-profile {
   margin-top: 2.25rem;
@@ -12234,39 +10720,6 @@ select.is-compact {
   overflow-wrap: anywhere;
 }
 
-/* Engraving: a little notation drawn from Bravura's outlines (EngravedStaff.tsx). Ink follows
-   the theme; a note or a line can be picked out in the accent. */
-
-.engraved {
-  display: block;
-  overflow: visible;
-  color: var(--text);
-  fill: currentColor;
-}
-
-.engraved-lines line,
-.engraved-ledgers line {
-  stroke: currentColor;
-  stroke-width: 1.3;
-}
-
-.engraved-lines .engraved-bar,
-.engraved-ledgers line {
-  stroke-width: 1.6;
-}
-
-.engraved-ledgers {
-  animation: engraved-in 420ms var(--ease-out);
-}
-
-.engraved-head {
-  transition: transform 560ms var(--ease-out);
-}
-
-.engraved-note.is-accent {
-  color: var(--accent);
-}
-
 .engraved-note.is-good {
   color: var(--ok);
 }
@@ -12279,7 +10732,6 @@ select.is-compact {
   color: var(--bad);
 }
 
-/* A timing written over a note after a run, in the colour the note is inked in. */
 .engraved-timing {
   font-family: var(--font-sans);
   font-size: 10px;
@@ -12299,30 +10751,8 @@ select.is-compact {
   fill: var(--bad);
 }
 
-.engraved-note.is-faint {
-  color: var(--control);
-}
-
-.engraved-clefs {
-  transition: color var(--dur) ease-out;
-}
-
-.engraved-clefs.is-accent {
-  color: var(--accent);
-}
-
-.engraved-mark {
-  stroke: var(--accent);
-  stroke-width: 3;
-}
-
 .engraved-band {
   fill: var(--accent-soft);
-}
-
-.engraved-mark.is-faint {
-  stroke: var(--accent-soft);
-  stroke-width: 5;
 }
 
 .engraved-band.is-faint {
@@ -12330,190 +10760,9 @@ select.is-compact {
   opacity: 0.6;
 }
 
-.engraved-label {
-  fill: var(--text-muted);
-  font-family: var(--font-sans);
-  font-size: 9px;
-  font-weight: 600;
-}
-
-.engraved-hit {
-  fill: transparent;
-  cursor: pointer;
-}
-
-@keyframes engraved-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .engraved-head {
-    transition: none;
-  }
-
-  .engraved-ledgers {
-    animation: none;
-  }
-}
-
-/* Home: a first visit's title page, or a returning player's day. */
-
-.home {
-  --home-gap: clamp(2rem, 3vw, 3rem);
-  container: home / inline-size;
-}
-
-.main:has(> .home) {
-  padding-top: clamp(1.5rem, 1rem + 2vw, 3rem);
-}
-
-.home-hero {
-  display: grid;
-  grid-template-columns: 48% 48%;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.75rem 1% 0;
-}
-
-.home-piano {
-  position: relative;
-  aspect-ratio: 1150 / 841;
-  width: 100%;
-  filter: var(--art-filter, none);
-}
-
-/* Split the print along the empty paper so its two clusters of notes move independently. */
-.home-piano > span,
-.home-piano::before,
-.home-piano::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: url('./art/piano.webp') center / contain no-repeat;
-}
-
-.home-piano > span {
-  clip-path: polygon(
-    0 45%,
-    20% 45%,
-    27.3% 40%,
-    27.3% 0,
-    83% 0,
-    83% 12%,
-    88% 22%,
-    91% 36%,
-    91% 48%,
-    100% 48%,
-    100% 100%,
-    0 100%
-  );
-}
-
-.home-piano::before {
-  clip-path: polygon(0 0, 27.3% 0, 27.3% 40%, 20% 45%, 0 45%);
-}
-
-.home-piano::after {
-  clip-path: polygon(83% 0, 100% 0, 100% 48%, 91% 48%, 91% 36%, 88% 22%, 83% 12%);
-}
-
-.piano-cat {
-  position: relative;
-  padding: 0;
-  border: 0;
-  border-radius: 45%;
-  background: transparent;
-  cursor: pointer;
-  touch-action: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Keep the drawing registered with the print, even when it's smaller than a fingertip. */
-.piano-cat::before {
-  content: '';
-  position: absolute;
-  inset: 50% auto auto 50%;
-  translate: -50% -50%;
-  width: max(100%, 48px);
-  height: max(100%, 48px);
-}
-
-.piano-cat > svg {
-  display: block;
-  width: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.home-piano .piano-cat {
-  position: absolute;
-  z-index: 1;
-  left: calc(820 / 1150 * 100%);
-  top: calc(190 / 841 * 100%);
-  width: calc(220 / 1150 * 100%);
-}
-
-.home-piano .piano-cat > svg {
-  background: url('./art/perch.webp') center / 100% 100% no-repeat;
-}
-
-.ruby-companion {
-  display: grid;
-  justify-items: center;
-  gap: 0.375rem;
-}
-
-.ruby-tag {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  border: 1px solid var(--border);
-  border-radius: 2rem;
-  padding: 0.375rem 0.375rem 0.375rem 0.625rem;
-  color: var(--text);
-  background: var(--surface);
-  box-shadow: var(--panel-shadow);
-  font: 700 0.8125rem/1.25 var(--font-sans);
-  cursor: pointer;
-}
-
-.ruby-tag::before {
-  content: '';
-  position: absolute;
-  inset: -6px 0;
-}
-
-.ruby-tag svg:first-child {
-  width: 1rem;
-  color: var(--accent);
-}
-
-.ruby-tag svg:not(.nav-icon),
 .ruby-hearts [data-full] {
   fill: #e42a50;
   stroke: #e42a50;
-}
-
-.ruby-tag svg:last-child {
-  width: 0.875rem;
-  height: 0.875rem;
-}
-
-.home-piano:has(.ruby-tag) {
-  margin-bottom: 1.5rem;
-}
-
-.home-piano .ruby-tag {
-  position: absolute;
-  top: 98%;
-  left: 80%;
-  translate: -50%;
-  z-index: 1;
 }
 
 .ruby-room {
@@ -12698,10 +10947,10 @@ select.is-compact {
 }
 
 @media (hover: hover) {
-  .ruby-tag:hover,
   .ruby-shelf button:hover {
     border-color: var(--accent);
   }
+
   .ruby-room .drawer-close:hover {
     background: var(--accent-soft);
   }
@@ -12711,90 +10960,52 @@ select.is-compact {
   .ruby-room[open] {
     animation: ruby-open 330ms var(--ease-out);
   }
-  .ruby-tag .nav-icon:first-child,
+
   .ruby-hearts [data-full] {
     animation: cat-love 500ms backwards;
   }
+
   .ruby-hearts [data-full]:nth-child(2) {
     animation-delay: 90ms;
   }
+
   .ruby-hearts [data-full]:nth-child(3) {
     animation-delay: 180ms;
   }
+
   .ruby-hearts [data-full]:nth-child(4) {
     animation-delay: 270ms;
   }
+
   .ruby-hearts [data-full]:nth-child(5) {
     animation-delay: 360ms;
   }
+
   .ruby-mirror [data-face='idle'] > svg > g:first-child {
     animation: cat-hop 480ms ease-in-out;
   }
+
   .cat-knead > g {
     animation: knead 680ms ease-in-out infinite;
   }
+
   .cat-knead > g + g {
     animation-delay: -340ms;
   }
-  .ruby-tag,
+
   .ruby-shelf button > svg {
     transition: transform 280ms var(--ease-out);
   }
+
   @media (hover: hover) {
-    .ruby-tag:hover {
-      transform: translateY(-2px);
-    }
     .ruby-shelf button:hover > svg {
       transform: rotate(-9deg) scale(1.16);
     }
   }
-  .ruby-tag:active,
+
   .ruby-shelf button:active > svg {
     transform: scale(0.92);
   }
-}
-
-@keyframes knead {
-  50% {
-    translate: 0 -13px;
-  }
-}
-
-@keyframes ruby-open {
-  from {
-    opacity: 0;
-    transform: translateY(1.25rem) scale(0.96);
-  }
-}
-
-.piano-cat > span {
-  position: absolute;
-  bottom: 116%;
-  left: 40%;
-  translate: -50%;
-  rotate: -6deg;
-  padding: 0.22em 0.7em;
-  border: 1.5px solid #211c19;
-  border-radius: 50% / 60%;
-  background: #fffefa;
-  color: #211c19;
-  font: italic 600 0.9375rem/1.4 var(--font-serif);
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.piano-cat > span::after {
-  content: '';
-  position: absolute;
-  bottom: -4px;
-  left: 55%;
-  width: 7px;
-  height: 7px;
-  rotate: 45deg;
-  background: inherit;
-  border: inherit;
-  border-width: 0 1.5px 1.5px 0;
 }
 
 .cat-pupil {
@@ -12828,29 +11039,7 @@ select.is-compact {
   opacity: 1;
 }
 
-@media (hover: hover) {
-  .piano-cat:hover > span {
-    opacity: 1;
-  }
-}
-
-@media (hover: none) {
-  .home-piano [data-face='idle'] > span {
-    opacity: 1;
-    pointer-events: auto;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .piano-cat > span {
-    transition: opacity 160ms ease-out;
-  }
-
-  .piano-cat > svg > g:first-child {
-    transform-origin: 86px 229px;
-    transition: scale 320ms var(--ease-out);
-  }
-
   .cat-head {
     transform-origin: 86px 90px;
     transition:
@@ -12872,10 +11061,6 @@ select.is-compact {
   [data-face='purr'] .cat-head {
     rotate: calc(-18deg + var(--lean, 0deg));
     scale: 1.32;
-  }
-
-  [data-face='purr'] > svg > g:first-child {
-    scale: 1.12;
   }
 
   .cat-float {
@@ -12907,10 +11092,6 @@ select.is-compact {
     rotate: 12deg;
   }
 
-  [data-face='welcome'] > svg > g:first-child {
-    animation: cat-hop 560ms ease-in-out 2;
-  }
-
   [data-face='welcome'] .cat-paw {
     animation: cat-wave 480ms ease-in-out 6;
   }
@@ -12926,10 +11107,6 @@ select.is-compact {
 
   .cat-note {
     animation: cat-note 3200ms ease-in-out both;
-  }
-
-  [data-face='chase'] > svg > g:first-child {
-    animation: cat-pounce 3200ms ease-in-out;
   }
 
   [data-face='chase'] .cat-head {
@@ -12958,10 +11135,6 @@ select.is-compact {
     animation: cat-mouth 2400ms ease-in-out both;
   }
 
-  [data-face='sleep'] > svg > g:first-child {
-    animation: cat-breathe 3200ms ease-in-out infinite;
-  }
-
   [data-face='sleep'] .cat-head {
     transform: translate(-21px, 108px) rotate(-30deg) scale(1.19);
   }
@@ -12983,342 +11156,6 @@ select.is-compact {
     transform-origin: 0 0;
     animation: cat-love 500ms 180ms ease-out backwards;
   }
-
-  .home-piano::before,
-  .home-piano::after {
-    animation: note-lilt 720ms ease-in-out 120ms;
-    transition: translate 480ms var(--ease-out);
-  }
-
-  .home-piano::after {
-    animation-delay: 280ms;
-  }
-
-  .home-hero:has(+ .specimen[data-played]) .home-piano::before,
-  .home-hero:has(+ .specimen[data-played]) .home-piano::after {
-    translate: 0 -4%;
-    transition-duration: 70ms;
-  }
-
-  .home-hero:has(+ .specimen[data-done]) .home-piano::before,
-  .home-hero:has(+ .specimen[data-done]) .home-piano::after {
-    animation-name: note-finale;
-  }
-}
-
-@keyframes cat-hop {
-  18% {
-    transform: scale(1.1, 0.85);
-  }
-  48% {
-    transform: translateY(-33px) rotate(-5deg);
-  }
-  76% {
-    transform: scale(1.07, 0.92);
-  }
-}
-
-@keyframes cat-wave {
-  50% {
-    rotate: -15deg;
-  }
-}
-
-/* The paw meets the note at the top of the second jump. */
-@keyframes cat-note {
-  0% {
-    transform: translate(-28px, 102px) scale(0);
-  }
-  18% {
-    transform: translate(32px, -16px) rotate(-20deg);
-  }
-  36% {
-    transform: translate(165px, 18px) rotate(12deg);
-  }
-  47% {
-    transform: translate(204px, -22px) rotate(32deg);
-  }
-  64% {
-    transform: translate(194px, 48px) rotate(10deg);
-  }
-  80% {
-    transform: translate(101px, -52px) rotate(-48deg);
-  }
-  100% {
-    transform: translate(-42px, 38px) rotate(-92deg) scale(0);
-  }
-}
-
-@keyframes cat-pounce {
-  18% {
-    transform: translateX(-15px) scale(1.08, 0.9);
-  }
-  36% {
-    transform: translate(15px, -31px) rotate(5deg);
-  }
-  49% {
-    transform: translateX(16px) scale(1.12, 0.8);
-  }
-  64% {
-    transform: translate(38px, -54px) rotate(6deg);
-  }
-  76% {
-    transform: translateX(25px) scale(1.1, 0.89);
-  }
-}
-
-@keyframes cat-track {
-  16%,
-  85% {
-    transform: rotate(-48deg);
-  }
-  40%,
-  63% {
-    transform: rotate(9deg);
-  }
-}
-
-@keyframes cat-swat {
-  0%,
-  21%,
-  96%,
-  100% {
-    scale: 0;
-  }
-  35%,
-  64% {
-    scale: 1.25;
-    rotate: -7deg;
-  }
-  48%,
-  76% {
-    scale: 0.85;
-    rotate: 35deg;
-  }
-}
-
-@keyframes cat-yawn {
-  42%,
-  57% {
-    transform: translateY(-13px) rotate(-20deg) scale(1.32);
-  }
-  86% {
-    transform: translateY(20px) rotate(-8deg);
-  }
-  100% {
-    transform: translate(-21px, 108px) rotate(-30deg) scale(1.19);
-  }
-}
-
-@keyframes cat-curl {
-  77% {
-    transform: none;
-  }
-  100% {
-    transform: translateX(12px) scale(1.25, 0.59);
-  }
-}
-
-@keyframes cat-mouth {
-  0%,
-  84%,
-  100% {
-    scale: 0;
-  }
-  38%,
-  53% {
-    scale: 1.08;
-  }
-}
-
-@keyframes cat-breathe {
-  50% {
-    transform: scale(1.02, 1.06);
-  }
-}
-
-@keyframes cat-dream {
-  0% {
-    transform: translate(-27px, 6px) scale(0);
-  }
-  50% {
-    transform: translate(20px, -42px) rotate(15deg) scale(0.9);
-  }
-  100% {
-    transform: translate(5px, -114px) rotate(-12deg) scale(1.15);
-    opacity: 0;
-  }
-}
-
-@keyframes cat-float {
-  from {
-    transform: translate(-14px, 40px) scale(0);
-  }
-  45% {
-    transform: translate(14px, -5px) rotate(15deg);
-  }
-  to {
-    transform: translate(4px, -95px) rotate(-18deg) scale(0.45);
-    opacity: 0;
-  }
-}
-
-@keyframes cat-bob {
-  25% {
-    transform: scale(1.06, 0.9);
-  }
-  58% {
-    transform: scale(0.98, 1.05);
-  }
-}
-
-@keyframes cat-listen {
-  24%,
-  48% {
-    transform: rotate(var(--tilt));
-  }
-}
-
-@keyframes cat-flick {
-  24% {
-    transform: rotate(19deg);
-  }
-  60% {
-    transform: rotate(-10deg);
-  }
-}
-
-@keyframes cat-leap {
-  12% {
-    transform: scale(1.12, 0.82);
-  }
-  36% {
-    transform: translateY(-53px) rotate(-6deg);
-  }
-  59% {
-    transform: scale(1.09, 0.88);
-  }
-  78% {
-    transform: scale(0.98, 1.05);
-  }
-}
-
-@keyframes cat-love {
-  from {
-    transform: translateY(24px) scale(0);
-  }
-  55% {
-    transform: translateY(-9px) scale(1.25) rotate(-12deg);
-  }
-}
-
-@keyframes note-lilt {
-  40% {
-    transform: translateY(-4%);
-  }
-  78% {
-    transform: translateY(1%);
-  }
-}
-
-@keyframes note-finale {
-  30% {
-    transform: translateY(-8%);
-  }
-  65% {
-    transform: translateY(1%);
-  }
-  85% {
-    transform: translateY(-2%);
-  }
-}
-
-/* The title is sized to its column, so each sentence keeps to one line. */
-.home-hero-text {
-  container-type: inline-size;
-}
-
-.home-title {
-  margin: 0;
-  font-size: 14.1cqi;
-  font-weight: 580;
-  line-height: 1.02;
-  letter-spacing: -0.055em;
-}
-
-.home-title > span {
-  display: block;
-}
-
-.home-title > span + span {
-  color: var(--vermilion);
-  font-style: italic;
-  font-weight: 540;
-}
-
-.home-title:is(:lang(zh), :lang(ja), :lang(ko)) {
-  font-size: 12cqi;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: 0.02em;
-}
-
-.home-lede {
-  max-width: 27rem;
-  margin: 1.25rem 0 0;
-  color: color-mix(in srgb, var(--text-muted) 78%, var(--text));
-  font-size: clamp(1rem, 3.75cqi, 1.1875rem);
-  line-height: 1.55;
-  text-wrap: pretty;
-}
-
-.home-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 1.75rem;
-}
-
-.home-actions .button {
-  gap: 0.625rem;
-  font-size: clamp(0.875rem, 3.7cqi, 1rem);
-  padding: 0.5rem clamp(0.875rem, 4.7cqi, 1.625rem);
-  min-height: clamp(2.875rem, 12cqi, 3.25rem);
-}
-
-.home-actions .button:not(.button-primary) {
-  border-color: color-mix(in srgb, var(--control) 40%, var(--border));
-  background: transparent;
-}
-
-.home-actions .button-primary {
-  box-shadow: 0 3px 5px rgb(177 54 10 / 0.12);
-}
-
-.button-large {
-  min-height: 3.25rem;
-  padding: 0.5rem 1.375rem 0.5rem 1.625rem;
-  font-size: 1.0625rem;
-}
-
-/* An arrow that leans forward on hover: the way on. */
-.arrow {
-  flex: none;
-  width: 1rem;
-  height: 0.625rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform var(--dur) var(--ease-out);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  a:is(:hover, :focus-visible) > .arrow {
-    transform: translateX(3px);
-  }
 }
 
 .home-link {
@@ -13338,7 +11175,6 @@ select.is-compact {
   }
 }
 
-/* Japanese breaks the short lines of the home page between phrases, as its headings do. */
 :is(.home-lede, .home-facts, .specimen-caption):lang(ja) {
   word-break: auto-phrase;
 }
@@ -13349,40 +11185,6 @@ select.is-compact {
   font-size: 0.875rem;
   text-align: center;
   text-wrap: pretty;
-}
-
-/* One instrument: sheet, note name and the corresponding key. */
-.specimen {
-  display: grid;
-  grid-template-columns: 26% 10% 1fr;
-  column-gap: 2%;
-  align-items: center;
-  margin: var(--home-gap) 0 0;
-  padding: 1.25rem 3% 1rem;
-  border: 1px solid var(--border);
-  border-radius: 1.375rem;
-  background: var(--surface);
-  box-shadow: var(--panel-shadow);
-}
-
-.specimen-caption {
-  display: flex;
-  grid-column: 1 / -1;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 0.625rem;
-  color: var(--text-muted);
-  font-size: 0.9375rem;
-}
-
-.specimen-caption strong {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  color: var(--text);
-  font: 570 1.375rem/1.3 var(--font-serif);
-  letter-spacing: -0.03em;
-  white-space: nowrap;
 }
 
 .quiz-beats {
@@ -13403,51 +11205,9 @@ select.is-compact {
   fill: var(--ok);
 }
 
-.specimen-caption .button {
-  flex: none;
-  margin-left: auto;
-  font-size: 0.875rem;
-  min-height: 2.375rem;
-  padding: 0.375rem 1rem;
-  border-color: var(--border);
-}
-
-.specimen-caption .button svg {
-  width: 1.0625rem;
-  height: 1.0625rem;
-}
-
-.specimen-sheet {
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-
-.specimen-name {
-  justify-self: center;
-  display: grid;
-  place-items: center;
-  width: clamp(3.25rem, 6.6cqi, 4.5rem);
-  aspect-ratio: 1;
-  margin: 0;
-  border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-family: var(--font-serif);
-  font-weight: 580;
-  font-size: clamp(1rem, 2.3cqi, 1.5rem);
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-
 .specimen[data-played] .specimen-name {
   color: var(--action-contrast);
   background: var(--action);
-}
-
-.specimen-name svg {
-  width: 50%;
-  height: 50%;
-  stroke-width: 2.5;
 }
 
 .specimen[data-direction] .specimen-name {
@@ -13459,76 +11219,13 @@ select.is-compact {
   rotate: 180deg;
 }
 
-.specimen-staff {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
 .specimen[data-played] .engraved-head {
   transition-duration: 160ms;
-}
-
-/* The keyboard: ivory and ebony under a strip of felt, as on the Play page. */
-.specimen-keys {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-  border-top: 3px solid var(--felt);
-  border-radius: 4px;
-  box-shadow:
-    0 3px 0 #dedad3,
-    0 8px 12px -5px rgb(var(--shadow-rgb) / 0.24);
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.specimen-keys rect {
-  fill: var(--key-white-top);
-  stroke: var(--key-white-edge);
-  stroke-width: 0.75;
-  transition: fill 95ms ease-out;
 }
 
 .specimen-keys rect[data-midi] {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-}
-
-.specimen-keys rect.is-black {
-  fill: var(--key-black);
-  stroke: var(--key-black-edge);
-}
-
-@media (hover: hover) {
-  .specimen-keys rect:not(.is-lit):hover {
-    filter: brightness(0.95);
-  }
-
-  .specimen-keys rect.is-black:not(.is-lit):hover {
-    filter: brightness(1.18);
-  }
-}
-
-.specimen-keys rect.is-lit {
-  fill: var(--vermilion);
-  stroke: var(--vermilion);
-}
-
-.specimen-keys rect.is-black.is-lit {
-  fill: var(--key-held-black);
-}
-
-.specimen-keys text {
-  fill: #67605a;
-  font: 550 8px var(--font-sans);
-  pointer-events: none;
-}
-
-.specimen-keys text.is-lit {
-  fill: #15120f;
 }
 
 .specimen[data-direction] rect.is-lit {
@@ -13547,10 +11244,12 @@ select.is-compact {
 .specimen[data-done] .specimen-name {
   background: var(--ok-soft);
 }
+
 .specimen[data-done] rect.is-lit {
   fill: var(--ok);
   stroke: var(--ok);
 }
+
 .specimen[data-done] text.is-lit {
   fill: var(--bg);
   font-weight: 700;
@@ -13571,92 +11270,12 @@ select.is-compact {
     animation: key-spark 520ms ease-out;
   }
 
-  .quiz-beats .is-found,
-  .specimen-name {
+  .quiz-beats .is-found {
     animation: note-pop 320ms ease-out;
-  }
-
-  .specimen[data-direction] .specimen-name svg {
-    animation: key-direction 500ms ease-out;
   }
 
   .specimen-keys .is-match {
     animation: key-match 540ms ease-out;
-  }
-
-  .specimen[data-done] .specimen-name {
-    animation:
-      note-pop 420ms ease-out,
-      chord-ring 720ms ease-out;
-  }
-
-  .specimen[data-done] .specimen-name path {
-    stroke-dasharray: 24;
-    animation: draw-check 360ms ease-out;
-  }
-}
-
-@keyframes key-spark {
-  from {
-    transform: translateY(5px) scale(0.3);
-  }
-  24% {
-    opacity: 1;
-  }
-  60% {
-    opacity: 1;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-20px) scale(0.5);
-  }
-}
-
-@keyframes note-pop {
-  from {
-    transform: scale(0.84);
-  }
-  45% {
-    transform: scale(1.12);
-  }
-  75% {
-    transform: scale(0.98);
-  }
-}
-
-@keyframes key-direction {
-  35% {
-    transform: translateX(18%);
-  }
-}
-
-@keyframes key-match {
-  0%,
-  35% {
-    fill: var(--ok);
-    stroke: var(--ok);
-  }
-}
-
-@keyframes chord-ring {
-  from {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 35%, transparent);
-  }
-  to {
-    box-shadow: 0 0 0 1rem transparent;
-  }
-}
-
-@keyframes draw-check {
-  from {
-    stroke-dashoffset: 24;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .specimen-keys rect {
-    transition: none;
   }
 }
 
@@ -13714,7 +11333,6 @@ select.is-compact {
 }
 
 .art-learn,
-.learn,
 .start-head {
   --art: url('./art/learn.webp');
   --tint: #fcb92d;
@@ -13750,113 +11368,6 @@ select.is-compact {
   --tint: #76acd0;
 }
 
-.practice-cover {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  min-height: 9rem;
-  padding: clamp(1.25rem, 2.5vw, 2rem) 27% clamp(1.25rem, 2.5vw, 2rem) clamp(1.25rem, 3vw, 2.5rem);
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: color-mix(in srgb, var(--tint) 17%, var(--bg));
-}
-
-.practice-cover h1 {
-  margin: 0 0 0.5rem;
-}
-
-.practice-cover > p:not(.help, .learn-continue) {
-  color: color-mix(in srgb, var(--text) 72%, var(--bg));
-  font-size: clamp(1rem, 1.4vw, 1.125rem);
-}
-
-/* Five ruled lines run behind the spot drawing, like a piece of manuscript paper. */
-.practice-cover::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  right: -2rem;
-  width: 38%;
-  height: calc(4rem + 1px);
-  transform: rotate(-9deg);
-  background: repeating-linear-gradient(currentColor 0 1px, transparent 1px 1rem);
-  mask-image: linear-gradient(to right, transparent, black);
-  opacity: 0.18;
-}
-
-.practice-cover::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  right: 4%;
-  width: 20%;
-  height: 86%;
-  background: var(--art) center / contain no-repeat;
-  filter: var(--art-filter, none);
-}
-
-@media (max-width: 40rem) {
-  .practice-cover {
-    display: block;
-    padding: 1rem;
-    min-height: 0;
-  }
-  .practice-cover::before {
-    display: none;
-  }
-  .practice-cover::after {
-    top: 0.625rem;
-    right: 0.875rem;
-    width: 4.25rem;
-    height: 4.25rem;
-  }
-  .practice-cover h1::before {
-    content: '';
-    float: right;
-    width: 4.75rem;
-    height: 4.25rem;
-  }
-}
-
-.practice-meter {
-  display: block;
-  height: 0.4375rem;
-  border-radius: 1rem;
-  background: color-mix(in srgb, var(--text) 12%, transparent);
-  overflow: hidden;
-}
-
-.practice-meter > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--action);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .practice-meter > span {
-    transition: width 360ms var(--ease-out);
-  }
-  .practice-cover::after {
-    animation: spot-arrive 480ms var(--ease-out);
-  }
-  .learn .contents-numeral {
-    transition: transform 280ms cubic-bezier(0.2, 1.6, 0.4, 1);
-  }
-  .learn a:is(:hover, :focus-visible) .contents-numeral {
-    transform: rotate(-8deg) scale(1.1);
-  }
-}
-
-@keyframes spot-arrive {
-  from {
-    transform: translateY(0.5rem) rotate(7deg) scale(0.9);
-  }
-}
-
 @media (hover: hover) {
   .practice-link:hover {
     border-color: var(--tint);
@@ -13890,112 +11401,23 @@ select.is-compact {
   .practice-links {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .specimen-caption {
-    font-size: 0.875rem;
-  }
-  .specimen-caption strong {
-    font-size: 1.125rem;
-  }
 }
 
 @container home (max-width: 40rem) {
-  .home-hero {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    text-align: center;
-    padding: 0;
-  }
-  .home-hero-text {
-    width: min(100%, 26rem);
-  }
-  .home-piano {
-    width: min(55%, 15rem);
-    margin-top: 1rem;
-  }
-  .home-piano .ruby-tag {
-    top: 67%;
-    left: 114%;
-  }
-  .home-piano:has(.ruby-tag) {
-    margin-bottom: 0;
-  }
-  .piano-cat > span {
-    font-size: 0.8125rem;
-  }
-  .home-piano .piano-cat > span {
-    translate: -24%;
-  }
-  .home-piano .piano-cat > span::after {
-    left: 28%;
-  }
-  .home-lede {
-    margin-top: 0.75rem;
-  }
-  .home-actions {
-    justify-content: center;
-    margin-top: 1rem;
-  }
-  .home-actions .button {
-    padding-inline: 0.75rem;
-    gap: 0.375rem;
-  }
-  .specimen {
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 6%;
-    row-gap: 0.5rem;
-    margin-top: 1.25rem;
-    padding: 1rem 1rem 1.5rem;
-  }
-  .specimen-caption {
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 0;
-  }
-  .specimen-caption > span {
-    order: 1;
-    width: 100%;
-  }
-  .specimen-sheet {
-    justify-self: end;
-    width: min(100%, 13rem);
-  }
-  .specimen-name {
-    margin-right: 5cqi;
-  }
-  .specimen-keys {
-    grid-column: 1 / -1;
-  }
   .practice-links {
     grid-template-columns: 1fr;
     gap: 0.75rem;
   }
+
   .practice-link {
     padding: 1rem;
   }
+
   .practice-link::before {
     width: 4rem;
   }
 }
 
-/* Leave room for a wrapped hint so the keys stay under the player's fingers. */
-@container home (max-width: 22rem) {
-  .specimen-caption strong {
-    font-size: 1rem;
-    gap: 0.375rem;
-  }
-  .specimen-caption .button {
-    padding-inline: 0.625rem;
-  }
-  .specimen-caption .button svg {
-    display: none;
-  }
-  .specimen-caption > span {
-    min-height: 2lh;
-  }
-}
-
-/* Today: a returning player's first page. The day in one line and the minutes as a readout, then
-   the day's programme as a list, and the keyboard under it. */
 .today {
   /* The room kept for the plan while its rules load: its heading and the rule under it, each of
      its rows (a name and a line under it, whose line box comes out half a pixel over its line
@@ -14044,7 +11466,6 @@ select.is-compact {
   font-variant-numeric: tabular-nums;
 }
 
-/* The minutes played against the daily goal, read off like an instrument's display. */
 .today-readout {
   min-width: 11rem;
   margin: 0;
@@ -14103,9 +11524,6 @@ select.is-compact {
   );
 }
 
-/* The week that ended, in one line above the plan on the first days of a new week. It keeps its
-   room when it has nothing to say, and while the plan's rules load (`--today-week`: its line and
-   the space above it). */
 .today-week {
   min-height: 1.5rem;
   margin: 1rem 0 0;
@@ -14172,13 +11590,11 @@ select.is-compact {
   border-bottom: 0;
 }
 
-/* The step any key starts: a tint of the felt, and Start where the arrow was. */
 .today-step.is-next {
   background: var(--choice-soft);
   box-shadow: inset 3px 0 var(--vermilion);
 }
 
-/* Line heights are set in rem, so a row is as tall in every language (and as the room kept). */
 .today-step-n {
   grid-row: 1;
   grid-column: 1;
@@ -14208,7 +11624,6 @@ select.is-compact {
   text-decoration: none;
 }
 
-/* The name is the link; the whole row answers to it. */
 a.today-step-name::after {
   content: '';
   position: absolute;
@@ -14224,7 +11639,6 @@ a.today-step-name::after {
   text-wrap: pretty;
 }
 
-/* The part of the session, named where it begins. */
 .today-step-part {
   grid-row: 1;
   grid-column: 3;
@@ -14263,7 +11677,6 @@ a.today-step-name::after {
   color: var(--text-muted);
 }
 
-/* Done: a tick in place of the arrow, and the name steps back. */
 .today-step-tick {
   display: inline-flex;
   color: var(--ok);
@@ -14309,12 +11722,6 @@ a.today-step-name::after {
   }
 }
 
-@keyframes goal-fill {
-  from {
-    transform: scaleX(0);
-  }
-}
-
 .today-empty {
   display: flex;
   flex-wrap: wrap;
@@ -14328,7 +11735,6 @@ a.today-step-name::after {
   border-radius: var(--radius);
 }
 
-/* Under the plan: the daily goal, the plan's length, and the way to Progress. */
 .today-end {
   display: flex;
   flex-wrap: wrap;
@@ -14342,7 +11748,6 @@ a.today-step-name::after {
   font-size: 0.9375rem;
 }
 
-/* The keyboard under Today: the instrument, ready; any key starts the next step. */
 .home-keys {
   margin-top: clamp(2.5rem, 1.5rem + 3vw, 4rem);
 }
@@ -14359,7 +11764,6 @@ a.today-step-name::after {
     display: none;
   }
 
-  /* Under the title on a phone, the readout runs the width and reads from the start. */
   .today-readout {
     width: 100%;
     text-align: start;
@@ -14370,7 +11774,6 @@ a.today-step-name::after {
   margin: 0;
 }
 
-/* The segments say what they are ("20 min"): the legend is for a screen reader. */
 .today-length > legend {
   position: absolute;
   width: 1px;
@@ -14410,7 +11813,6 @@ a.today-step-name::after {
     padding-inline: 0.75rem;
   }
 
-  /* The part goes above the row it begins. */
   .today-step-part {
     grid-row: 1;
     grid-column: 2;
@@ -14429,7 +11831,6 @@ a.today-step-name::after {
     grid-column: 3;
   }
 
-  /* One under the other: the row never wraps one way before the records are in and another after. */
   .today-end {
     flex-direction: column;
     align-items: flex-start;
@@ -14440,7 +11841,6 @@ a.today-step-name::after {
   }
 }
 
-/* The current assignment's name, and what it is due. */
 .home-review-title {
   display: flex;
   flex-wrap: wrap;
@@ -14450,9 +11850,6 @@ a.today-step-name::after {
   margin: 0;
 }
 
-/* Start: the first visit's two questions (docs/START.md). A quiet page: where you start from
-   beside what you will play on, each under an ink rule like the contents, and the way on under a
-   hairline. On a phone the one follows the other. */
 .main:has(> .start-page) {
   padding-top: 1.5rem;
 }
@@ -14493,7 +11890,6 @@ a.today-step-name::after {
   }
 }
 
-/* The two questions are sentences, set as sentences; on the start page each heads its part. */
 .start-fields .field > legend {
   margin-bottom: 0.625rem;
   color: var(--text);
@@ -14524,7 +11920,6 @@ a.today-step-name::after {
   margin-top: 0;
 }
 
-/* An answer is a row to choose, as a level is: its name, and one line saying what it means. */
 .level.start-choice {
   grid-template-columns: 1.125rem minmax(0, 1fr);
 }
@@ -14541,7 +11936,6 @@ a.today-step-name::after {
   font-weight: 600;
 }
 
-/* What a player reads follows from their answer: set in from it, in smaller rows. */
 .start-fields .start-reads {
   margin-top: 1.125rem;
 }
@@ -14556,12 +11950,10 @@ a.today-step-name::after {
   }
 }
 
-/* What will you play on: Play's status line and help, a small keyboard, and the sound. */
 .start-keys .device-help {
   margin-top: 0.375rem;
 }
 
-/* The keyboard fits its column whatever it reaches, at one height: no scrolling to find a key. */
 .start-piano.piano-scroller {
   --white-min: 0px;
   margin-top: 0.75rem;
@@ -14574,8 +11966,6 @@ a.today-step-name::after {
   max-height: none;
 }
 
-/* Played by touch alone, the keys are a finger wide and the keyboard scrolls sideways, as on
-   Play. */
 @media (hover: none) and (pointer: coarse) {
   .start-piano.piano-scroller {
     --white-min: 30px;
@@ -14628,7 +12018,6 @@ a.today-step-name::after {
   font-size: 0.9375rem;
 }
 
-/* The sound: one note through the output in effect, and where to look when nothing is heard. */
 .start-sound {
   display: flex;
   flex-wrap: wrap;
@@ -14663,430 +12052,16 @@ a.today-step-name::after {
   min-width: 9rem;
 }
 
-/* Settings: the same two questions, under the section's title. */
 .start-point .start-fields {
   margin-top: 1.25rem;
 }
 
-/* Contents (the lessons, and the site's home page): numbered, each a row to open. */
-.home-contents {
-  margin-top: var(--home-gap);
-}
-
-.contents {
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--text);
-  list-style: none;
-  counter-reset: none;
-}
-
-.contents li {
-  border-bottom: 1px solid var(--border);
-}
-
-.contents-row {
-  display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr) auto 1.25rem;
-  gap: 0 1.5rem;
-  align-items: baseline;
-  padding: 1.5rem 0.75rem 1.625rem 0;
-  color: var(--text);
-  text-decoration: none;
-  transition: background-color var(--dur) ease-out;
-}
-
-.contents-numeral {
-  padding-inline-start: 0.25rem;
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 1.125rem;
-}
-
-.contents-title {
-  display: block;
-  font-family: var(--font-serif);
-  font-size: clamp(1.5rem, 1.25rem + 0.8vw, 1.875rem);
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.012em;
-  transition: color var(--dur-fast) ease-out;
-}
-
-.contents-title:is(:lang(zh), :lang(ja), :lang(ko)) {
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.contents-text {
-  display: block;
-  max-width: 40rem;
-  margin-top: 0.375rem;
-  color: var(--text-muted);
-  font-size: 1rem;
-  text-wrap: pretty;
-}
-
-.contents-meta {
-  color: var(--text-muted);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.contents-meta:is(:lang(zh), :lang(ja), :lang(ko)) {
-  font-size: 0.875rem;
-  letter-spacing: 0.02em;
-}
-
-.contents-row .arrow {
-  align-self: center;
-  color: var(--text-muted);
-}
-
-@media (hover: hover) {
-  .contents-row:hover {
-    background: linear-gradient(to right, transparent, var(--sunk) 12%, var(--sunk));
-  }
-
-  .contents-row:hover .contents-title,
-  .contents-row:hover .arrow {
-    color: var(--accent);
-  }
-}
-
-@media (max-width: 40rem) {
-  .contents-row {
-    grid-template-columns: 2.875rem minmax(0, 1fr) 1rem;
-    gap: 0 0.75rem;
-    padding-inline-end: 0;
-  }
-
-  .contents-meta {
-    grid-row: 2;
-    grid-column: 2;
-    margin-top: 0.625rem;
-  }
-
-  .contents-row .arrow {
-    grid-row: 1;
-    grid-column: 3;
-  }
-}
-
-/* Principles and questions: a heading in the margin, the text in the measure beside it. */
-.home-principles,
-.home-faq {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem 3rem;
-  margin-top: var(--home-gap);
-}
-
-@media (min-width: 52rem) {
-  .home-principles,
-  .home-faq {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
-  }
-}
-
-.home-principles h2,
-.home-faq h2 {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
-  font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -0.018em;
-  text-wrap: balance;
-}
-
-.home-principles h2:is(:lang(zh), :lang(ja), :lang(ko)),
-.home-faq h2:is(:lang(zh), :lang(ja), :lang(ko)) {
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.home-principles dl {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: 0 2.5rem;
-  margin: 0;
-}
-
-.home-principles dl > div {
-  padding: 1.125rem 0 1.5rem;
-  border-top: 1px solid var(--border);
-}
-
-.home-principles dt {
-  font-weight: 600;
-}
-
-.home-principles dd {
-  margin: 0.375rem 0 0;
-  color: var(--text-muted);
-  font-size: 0.9375rem;
-  text-wrap: pretty;
-}
-
-.home-faq-list {
-  border-top: 1px solid var(--border);
-}
-
-.home-question {
-  border-bottom: 1px solid var(--border);
-}
-
-.home-question summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 3.75rem;
-  padding: 0.75rem 0;
-  font-size: 1.0625rem;
-  font-weight: 600;
-  list-style: none;
-  cursor: pointer;
-}
-
-.home-question summary::-webkit-details-marker {
-  display: none;
-}
-
-/* A plus that turns into a minus. */
-.home-question summary::after {
-  content: '';
-  flex: none;
-  width: 0.75rem;
-  height: 0.75rem;
-  background:
-    linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat,
-    linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
-  color: var(--text-muted);
-  transition: transform var(--dur) var(--ease-out);
-}
-
-.home-question[open] summary::after {
-  background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat;
-  transform: rotate(180deg);
-}
-
-@media (hover: hover) {
-  .home-question summary:hover {
-    color: var(--accent);
-  }
-}
-
-.home-question p {
-  max-width: 40rem;
-  margin: -0.25rem 0 1.25rem;
-  color: var(--text-muted);
-  text-wrap: pretty;
-}
-
-/* Footer: the colophon of the edition. */
-
-.footer {
-  border-top: 1px solid var(--border);
-}
-
-.footer-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem 2rem;
-  max-width: var(--content-width);
-  margin: 0 auto;
-  padding: 1.75rem var(--gutter-right) calc(1.75rem + var(--safe-bottom)) var(--gutter-left);
-  color: var(--text-muted);
-  font-size: 0.875rem;
-}
-
-.footer-brand {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  margin: 0;
-}
-
-.footer-mark {
-  color: var(--text);
-  font-size: 0.9375rem;
-}
-
-.footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.footer-links a {
-  color: inherit;
-  text-decoration: none;
-}
-
-@media (hover: hover) {
-  .footer-links a:hover {
-    color: var(--text);
-    text-decoration: underline;
-  }
-}
-
-.footer-version {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Pages that are one screen, or a whole session, have no foot. */
 #root:has(.piece-session, .read-session, .metronome) .footer {
   display: none;
 }
 
-/* Learn: lessons laid out like a method book: a measure of prose, numbered plates to play with,
-   notes in the margin, and the lesson's contents held beside it on a wide screen. */
-
-/* The keys stay ivory and ebony in both themes, so the tints on them are pale in both. */
-:root {
-  --lk-two: #3e6596;
-  --lk-three: #a8741c;
-  --lk-tint: #d4e2f1;
-  --lk-found: #d3e6d0;
-  --lk-found-edge: #316843;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --lk-two: #6289b5;
-    --lk-three: #c49445;
-    --lk-tint: #c2d4e8;
-    --lk-found: #c4dcc0;
-    --lk-found-edge: #4f8a5f;
-  }
-}
-
-:root[data-theme='dark'] {
-  --lk-two: #6289b5;
-  --lk-three: #c49445;
-  --lk-tint: #c2d4e8;
-  --lk-found: #c4dcc0;
-  --lk-found-edge: #4f8a5f;
-}
-
-.learn-lede,
-.lesson-lede {
-  max-width: 36rem;
-  margin: 0;
-  color: var(--text-muted);
-  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
-  text-wrap: pretty;
-}
-
-.learn .contents {
-  margin-top: 2.5rem;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--panel-shadow);
-}
-
-.learn .contents li:last-child {
-  border-bottom: none;
-}
-
-.learn .contents-row {
-  padding-inline: clamp(0.75rem, 2vw, 1.5rem);
-  outline-offset: -3px;
-  grid-template-columns: 2.5rem minmax(0, 1fr) auto 1rem;
-  align-items: center;
-  column-gap: 1rem;
-  padding-block: 1.25rem;
-}
-
-.learn .contents-row[aria-current='step'] {
-  background: var(--choice-soft);
-  box-shadow: inset 3px 0 var(--vermilion);
-}
-
-.learn .contents-title {
-  font-size: clamp(1.25rem, 2vw, 1.5625rem);
-}
-
-.learn .contents-numeral {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  color: var(--text-muted);
-  background: var(--sunk);
-  font: 600 1.125rem/1 var(--font-serif);
-}
-
-.learn [aria-current] .contents-numeral {
-  color: var(--action-contrast);
-  background: var(--action);
-}
-
 .learn .is-done :is(.contents-meta, .contents-numeral) {
   color: var(--ok);
-}
-
-.learn-continue .button {
-  font-size: 0.9375rem;
-  text-align: start;
-  line-height: 1.4;
-  text-wrap: balance;
-}
-
-@media (max-width: 40rem) {
-  .learn .contents-row {
-    grid-template-columns: 2rem minmax(0, 1fr) 1rem;
-    column-gap: 0.75rem;
-    align-items: start;
-  }
-  .learn-continue .button {
-    border-radius: 1rem;
-    padding-inline: 1rem;
-  }
-}
-
-/* The way on: the first lesson not ticked, over the list. Its place is kept while the ticks are
-   read. */
-.learn-continue {
-  min-height: 2.75rem;
-  margin: 1.25rem 0 0;
-}
-
-.lesson-count {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  min-height: 1.5rem;
-  color: var(--text-muted);
-  font-size: 0.875rem;
-  font-weight: 600;
-  margin: 1.25rem 0 0.875rem;
-}
-
-.lesson-count .practice-meter {
-  flex: 1;
-}
-
-.learn .lesson-count + .contents {
-  margin: 0;
-}
-
-/* The lesson that comes next, in the manner of "✓ Done": said in the row's own line, in ink. */
-.contents-meta.is-next {
-  color: var(--text);
 }
 
 .contents-row.is-planned {
@@ -15095,732 +12070,6 @@ a.today-step-name::after {
 
 .contents-row.is-planned .contents-title {
   color: var(--text-muted);
-}
-
-.lesson {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem clamp(2.5rem, 4vw, 4rem);
-}
-
-@media (min-width: 64rem) {
-  .lesson {
-    grid-template-columns: 13rem minmax(0, 1fr);
-  }
-
-  .lesson-rail {
-    position: sticky;
-    top: 6rem;
-    align-self: start;
-    max-height: calc(100dvh - 8rem);
-    overflow-y: auto;
-  }
-}
-
-.lesson-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  color: var(--text-muted);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.lesson-back svg {
-  width: 0.375rem;
-  height: 0.625rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-@media (hover: hover) {
-  .lesson-back:hover {
-    color: var(--text);
-  }
-}
-
-.lesson-toc {
-  display: none;
-  margin-top: 1.5rem;
-}
-
-@media (min-width: 64rem) {
-  .lesson-toc {
-    display: block;
-  }
-}
-
-.lesson-toc .eyebrow {
-  margin-bottom: 0.5rem;
-}
-
-.lesson-toc ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.lesson-toc button {
-  display: flex;
-  align-items: baseline;
-  gap: 0.625rem;
-  width: 100%;
-  padding: 0.375rem 0;
-  border: 0;
-  background: none;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: 0.9375rem;
-  line-height: 1.4;
-  text-align: start;
-  cursor: pointer;
-  transition: color var(--dur-fast) ease-out;
-}
-
-/* The section being read: a dot, like the current note on the staff. */
-.lesson-toc button::before {
-  content: '';
-  flex: none;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--border);
-  transform: translateY(-2px);
-  transition: background-color var(--dur-fast) ease-out;
-}
-
-.lesson-toc button.is-current {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.lesson-toc button.is-current::before {
-  background: var(--accent);
-}
-
-@media (hover: hover) {
-  .lesson-toc button:hover {
-    color: var(--text);
-  }
-}
-
-.lesson-main {
-  min-width: 0;
-  max-width: 50rem;
-}
-
-.lesson-head h1 {
-  margin-bottom: 1rem;
-}
-
-.lesson-head .eyebrow {
-  color: var(--text-muted);
-}
-
-.lesson-head .help {
-  margin-top: 1rem;
-}
-
-/* The prose: a reading measure, a little more leading than the app's. */
-.lesson-body {
-  counter-reset: plate;
-  margin-top: 2.5rem;
-}
-
-.lesson-body > p,
-.lesson-section > p,
-.lesson-section > :is(ul, ol) {
-  max-width: 38rem;
-  font-size: 1.0625rem;
-  line-height: 1.75;
-  text-wrap: pretty;
-}
-
-.lesson-body p,
-.lesson-body ul,
-.lesson-section > ol {
-  margin: 0 0 1.125rem;
-}
-
-.lesson-section > :is(ul, ol) {
-  padding-inline-start: 1.25rem;
-}
-
-.lesson-section > :is(ul, ol) li + li {
-  margin-top: 0.375rem;
-}
-
-.lesson-body strong {
-  font-weight: 600;
-}
-
-/* The glossary (docs/GLOSSARY.md): the terms by group in framed lists, and a term's page in the
-   lessons' measure, its plates numbered like theirs. */
-.terms {
-  max-width: 56rem;
-}
-
-.terms h1,
-.term-head h1 {
-  margin: 0.5rem 0 1rem;
-}
-
-.terms-group {
-  margin-top: 2.5rem;
-}
-
-.terms-group h2 {
-  margin: 0 0 0.75rem;
-  font-size: 1.125rem;
-  font-weight: 650;
-}
-
-.terms-list {
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  list-style: none;
-}
-
-.terms-list li + li {
-  border-top: 1px solid var(--border);
-}
-
-.terms-row {
-  display: grid;
-  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
-  gap: 0.125rem 1.5rem;
-  align-items: baseline;
-  padding: 0.625rem 1rem;
-  color: inherit;
-  text-decoration: none;
-}
-
-.terms-name {
-  font-weight: 600;
-}
-
-.terms-summary {
-  color: var(--text-muted);
-  font-size: 0.9375rem;
-  line-height: 1.5;
-}
-
-@media (hover: hover) {
-  .terms-row:hover {
-    background: var(--sunk);
-  }
-}
-
-@media (max-width: 40rem) {
-  .terms-row {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.term {
-  max-width: 50rem;
-}
-
-.term-also {
-  margin: 0 0 0.75rem;
-  color: var(--text-muted);
-  font-size: 0.9375rem;
-}
-
-.term-summary {
-  max-width: 38rem;
-  margin: 0;
-  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
-  line-height: 1.6;
-  text-wrap: pretty;
-}
-
-.term-body {
-  counter-reset: plate;
-  margin-top: 1.75rem;
-}
-
-.term-body p {
-  max-width: 38rem;
-  margin: 0 0 1.125rem;
-  font-size: 1.0625rem;
-  line-height: 1.75;
-  text-wrap: pretty;
-}
-
-.term-body strong {
-  font-weight: 600;
-}
-
-.term-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5rem 3rem;
-  margin-top: 2.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--border);
-}
-
-.term-links h2 {
-  margin: 0 0 0.5rem;
-  color: var(--text-muted);
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
-.term-links ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.term-links li + li {
-  margin-top: 0.375rem;
-}
-
-/* The glossary's circle of fifths (keyFigures.tsx): the major keys round the outside, their
-   relative minors inside. The chosen key in ink, its neighbours tinted when the figure marks the
-   closely related keys. */
-.fifths-circle {
-  display: block;
-  width: 100%;
-  max-width: 22rem;
-  height: auto;
-  margin: 0 auto 1rem;
-}
-
-.fifths-major path,
-.fifths-minor path {
-  fill: var(--surface);
-  stroke: var(--border);
-  stroke-width: 1;
-  transition: fill var(--dur-fast) ease-out;
-}
-
-.fifths-minor path {
-  fill: var(--sunk);
-}
-
-.fifths-circle [role='button'] {
-  cursor: pointer;
-}
-
-.fifths-circle [role='button']:focus-visible {
-  outline: none;
-}
-
-.fifths-circle [role='button']:focus-visible path {
-  stroke: var(--choice);
-  stroke-width: 2;
-}
-
-@media (hover: hover) {
-  .fifths-circle [role='button']:hover path {
-    fill: var(--choice-soft);
-  }
-}
-
-.fifths-name {
-  fill: var(--text);
-  font-family: var(--font-sans);
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.fifths-name.is-minor {
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.fifths-count,
-.fifths-also {
-  fill: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 9px;
-}
-
-.fifths-also {
-  font-family: var(--font-sans);
-  font-size: 11px;
-}
-
-.fifths-centre {
-  fill: var(--text);
-  font-family: var(--font-sans);
-  font-size: 26px;
-  font-weight: 650;
-}
-
-.fifths-centre-count {
-  fill: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-
-.fifths-circle .is-chosen path,
-.fifths-circle .is-chosen:hover path {
-  fill: var(--choice);
-}
-
-.fifths-circle .is-chosen text {
-  fill: var(--choice-contrast);
-}
-
-.fifths-circle .is-home path {
-  fill: var(--choice-soft);
-}
-
-.fifths-circle .is-near path {
-  fill: var(--choice-soft);
-}
-
-/* The sharps and the flats in order, side by side where there is room. */
-.key-orders {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-  gap: 0.5rem 1.5rem;
-}
-
-/* A scale's degrees named in order, the one sounding in ink. */
-.degree-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-  gap: 0.25rem 1.25rem;
-  margin: 0 0 1rem;
-  padding: 0;
-  list-style: none;
-  color: var(--text-muted);
-  font-size: 0.9375rem;
-}
-
-.degree-list li {
-  display: flex;
-  gap: 0.5rem;
-  align-items: baseline;
-}
-
-.degree-list li.is-current {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.degree-number {
-  min-width: 1ch;
-  font-family: var(--font-mono);
-}
-
-.degree-note {
-  min-width: 1.5rem;
-  color: var(--text);
-}
-
-/* The glossary's tempo figures (tempoFigures.tsx): the tempo marks as bands on the metronome's
-   scale, drawn by the logarithm of the tempo; beats on a line as far apart as they are in time. */
-.tempo-band-rows {
-  margin: 0.5rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.tempo-band-row,
-.tempo-band-axis {
-  display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr) 4.25rem;
-  gap: 0.75rem;
-  align-items: center;
-  width: 100%;
-}
-
-.tempo-band-row {
-  min-height: 1.875rem;
-  padding: 0.125rem 0;
-  border: 0;
-  background: none;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: 0.875rem;
-  text-align: start;
-}
-
-button.tempo-band-row {
-  cursor: pointer;
-}
-
-.tempo-band-name {
-  font-style: italic;
-}
-
-.tempo-band-track {
-  position: relative;
-  height: 0.625rem;
-  border-radius: 999px;
-  background: var(--sunk);
-}
-
-.tempo-band-bar {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  border-radius: 999px;
-  background: var(--border);
-}
-
-.tempo-band-range {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-  text-align: end;
-}
-
-.tempo-band-rows li.is-current .tempo-band-row {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.tempo-band-rows li.is-current .tempo-band-bar {
-  background: var(--choice);
-}
-
-@media (hover: hover) {
-  button.tempo-band-row:hover {
-    color: var(--text);
-  }
-}
-
-.tempo-band-axis {
-  margin: 0.25rem 0 1rem;
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-}
-
-.tempo-band-ticks {
-  position: relative;
-  height: 1rem;
-}
-
-.tempo-band-ticks span {
-  position: absolute;
-  top: 0;
-  transform: translateX(-50%);
-}
-
-.tempo-band-actions {
-  align-items: center;
-}
-
-.tempo-beats {
-  display: inline-flex;
-  gap: 0.375rem;
-}
-
-.tempo-beats span {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--border);
-}
-
-.tempo-beats span.is-lit {
-  background: var(--accent);
-}
-
-.tempo-change {
-  display: block;
-  width: 100%;
-  max-width: 35rem;
-  height: auto;
-  margin: 0 auto 1rem;
-}
-
-.tempo-change-line {
-  stroke: var(--border);
-  stroke-width: 2;
-}
-
-.tempo-change-word {
-  fill: var(--text);
-  font-size: 15px;
-  font-style: italic;
-}
-
-.tempo-change-beat {
-  fill: var(--text);
-}
-
-.tempo-change-beat.is-lit {
-  fill: var(--accent);
-}
-
-@media (max-width: 40rem) {
-  .tempo-band-row,
-  .tempo-band-axis {
-    grid-template-columns: 5.5rem minmax(0, 1fr) 3.75rem;
-    gap: 0.5rem;
-  }
-}
-
-/* The glossary's road map (ui/learn/roadmapFigures.tsx): bars as boxes that wrap on a phone, their
-   signs in ink, the bar sounding washed in the accent, and the order played under them. Drawn on
-   the plate, which is ivory paper in the dark: everything takes the paper's own tokens. */
-.roadmap {
-  display: flex;
-  flex-wrap: wrap;
-  row-gap: 0.5rem;
-  color: var(--text);
-}
-
-/* Neighbouring boxes share their edge. */
-.roadmap-bar + .roadmap-bar {
-  margin-inline-start: -1px;
-}
-
-.roadmap-box {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1;
-  transition: fill var(--dur-fast) ease-out;
-}
-
-.roadmap-box.is-lit {
-  fill: color-mix(in srgb, var(--accent) 16%, transparent);
-}
-
-.roadmap-line {
-  stroke: currentColor;
-  stroke-width: 1.2;
-}
-
-.roadmap-thick,
-.roadmap-dot,
-.roadmap-sign {
-  fill: currentColor;
-}
-
-.roadmap-number {
-  fill: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 15px;
-  text-anchor: middle;
-}
-
-.roadmap-box.is-lit + .roadmap-number {
-  fill: var(--accent);
-  font-weight: 600;
-}
-
-.roadmap-text {
-  fill: currentColor;
-  font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: 600;
-}
-
-/* The words a score prints in italics: Fine, To Coda, D.C. al Fine. */
-.roadmap-text.is-word {
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-style: italic;
-  font-weight: 700;
-}
-
-.roadmap-order {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.75rem;
-  margin-top: 1rem;
-  color: var(--text);
-  font-size: 0.9375rem;
-}
-
-.roadmap-order-label {
-  color: var(--text-muted);
-}
-
-.roadmap-order ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.roadmap-order li {
-  min-width: 1.75rem;
-  padding: 0.125rem 0.375rem;
-  border-radius: var(--radius);
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-  transition:
-    background-color var(--dur-fast) ease-out,
-    color var(--dur-fast) ease-out;
-}
-
-.roadmap-order li.is-lit {
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
-  color: var(--accent);
-  font-weight: 600;
-}
-
-/* An 8va over the notes it raises: the figure in italics and a dashed line to a hook. */
-.roadmap-ottava {
-  fill: currentColor;
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-style: italic;
-  font-weight: 700;
-}
-
-.roadmap-ottava-line {
-  stroke: currentColor;
-  stroke-width: 1.2;
-  stroke-dasharray: 4 3;
-}
-
-/* The intervals in a table, each example a button to hear it. */
-.term-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9375rem;
-}
-
-.term-table :is(th, td) {
-  padding: 0.4375rem 0.75rem;
-  border-bottom: 1px solid var(--border);
-  text-align: start;
-}
-
-.term-table thead th {
-  color: var(--text-muted);
-  font-weight: 600;
-}
-
-.term-table tbody th {
-  font-weight: 600;
-}
-
-.term-table-short {
-  margin-inline-start: 0.375rem;
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  font-weight: 400;
-}
-
-.term-table-number {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
 }
 
 .term-table-play {
@@ -15834,69 +12083,10 @@ button.tempo-band-row {
   cursor: pointer;
 }
 
-.lesson-section {
-  margin-top: 3.5rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--border);
-}
-
-.lesson-section h2 {
-  margin: 0 0 1rem;
-  font-family: var(--font-serif);
-  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.012em;
-  text-wrap: balance;
-}
-
-.lesson-section h2:is(:lang(zh), :lang(ja), :lang(ko)) {
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-/* Plates: a sheet laid on the page, numbered in its caption. */
-.plate {
-  max-width: 44rem;
-  margin: 1.75rem 0 2rem;
-  counter-increment: plate;
-}
-
-.plate.is-wide {
-  max-width: none;
-}
-
-.plate-body {
-  padding: clamp(1rem, 2.5vw, 1.5rem);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow-sheet);
-  transition: box-shadow var(--dur) ease-out;
-}
-
-/* An exercise that is listening is ringed in the accent: the keys go to it. */
 .plate-body:has(.exercise.is-active) {
   box-shadow:
     0 0 0 2px var(--accent),
     var(--shadow-sheet);
-}
-
-.plate-caption {
-  max-width: 38rem;
-  margin-top: 0.75rem;
-  color: var(--text-muted);
-  font-size: 0.9375rem;
-  line-height: 1.55;
-  text-wrap: pretty;
-}
-
-.plate-number {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.plate-number::after {
-  content: counter(plate) ' · ';
 }
 
 .plate-choices {
@@ -15906,93 +12096,10 @@ button.tempo-band-row {
   white-space: nowrap;
 }
 
-.plate-readout {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.75rem;
-  min-height: 2.75rem;
-  margin: 0 0 0.75rem;
-}
-
-.plate-readout.is-small {
-  min-height: 2rem;
-  margin-bottom: 0.25rem;
-}
-
-.plate-readout-name {
-  color: var(--accent);
-  font-family: var(--font-serif);
-  font-size: 2rem;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
-}
-
-.plate-readout.is-small .plate-readout-name {
-  font-size: 1.375rem;
-}
-
-.plate-readout-label,
-.plate-readout-empty {
-  color: var(--text-muted);
-  font-size: 0.9375rem;
-}
-
-.plate-staff {
-  width: 100%;
-  max-width: 34rem;
-  height: auto;
-  margin: 0 auto 1rem;
-}
-
-.plate-staff.is-grand {
-  max-width: 28rem;
-}
-
-.plate-staff.is-card {
-  max-width: 16rem;
-  margin-bottom: 0;
-}
-
-.plate-actions {
-  display: flex;
-  gap: 0.75rem;
-}
-
 .button-glyph {
   width: 0.625rem;
   height: 0.75rem;
   fill: currentColor;
-}
-
-.plate-note {
-  margin: 0.75rem 0 0;
-  color: var(--text-muted);
-  font-size: 0.875rem;
-  text-wrap: pretty;
-}
-
-.lesson-piano .piano {
-  min-height: 6rem;
-  max-height: 13rem;
-}
-
-/* The lessons' colours on the keys. */
-.key-black.lk-two {
-  background: var(--lk-two);
-}
-
-.key-black.lk-three {
-  background: var(--lk-three);
-}
-
-.key-white:is(.lk-named, .lk-same) {
-  background: var(--lk-tint);
-}
-
-.key-black.lk-same {
-  background: var(--lk-two);
 }
 
 .key-white.lk-found {
@@ -16004,22 +12111,6 @@ button.tempo-band-row {
   background: var(--lk-found-edge);
 }
 
-.key-name {
-  font-size: 0.625rem;
-  letter-spacing: -0.02em;
-}
-
-.key-name::before {
-  display: none;
-}
-
-/* On a black key the name is light, and a little smaller to fit. */
-.key-black .key-name {
-  color: rgb(255 255 255 / 0.88);
-  font-size: 0.5625rem;
-}
-
-/* Exercises: a prompt, the keyboard, and what happened. */
 .exercise-head {
   display: flex;
   flex-wrap: wrap;
@@ -16113,65 +12204,20 @@ button.tempo-band-row {
   .exercise-coach .coach {
     width: 2.75rem;
   }
+
   .exercise-coach {
     gap: 0.625rem;
   }
+
   .exercise-foot {
     padding: 0.75rem;
   }
+
   .exercise-foot .button {
     flex: 1 0 auto;
   }
 }
 
-/* Asides: a note in the margin of the book. */
-.lesson-aside {
-  max-width: 38rem;
-  margin: 1.75rem 0;
-  padding: 1rem 1.25rem 0.25rem;
-  border-radius: var(--radius);
-  background: color-mix(in oklab, var(--accent-soft) 55%, transparent);
-}
-
-.lesson-aside-title {
-  margin: 0 0 0.375rem !important;
-  color: var(--accent);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-.lesson-aside-title:is(:lang(zh), :lang(ja), :lang(ko)) {
-  font-size: 0.875rem;
-}
-
-.lesson-aside p {
-  font-size: 0.9375rem;
-  line-height: 1.65;
-}
-
-/* Pictures: etchings printed on the same paper, 3:2. */
-.lesson-picture {
-  max-width: 44rem;
-  margin: 2rem 0;
-}
-
-.lesson-picture img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow-sheet);
-}
-
-/* The end: where to practise it, and the lessons either side. */
-.lesson-end {
-  margin-top: 4rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--text);
-}
-
-/* Practise it: the lesson's one or two links, side by side; on a phone each takes the width. */
 .lesson-practice {
   display: flex;
   flex-wrap: wrap;
@@ -16184,55 +12230,6 @@ button.tempo-band-row {
     flex: 1 1 100%;
     text-align: center;
   }
-}
-
-.lesson-pager {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem 2rem;
-  margin-top: 2.5rem;
-}
-
-.lesson-pager-link {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.lesson-pager-link.is-next {
-  grid-column: 2;
-  align-items: flex-end;
-  text-align: end;
-}
-
-.lesson-pager-link .eyebrow {
-  margin: 0;
-}
-
-.lesson-pager-title {
-  font-family: var(--font-serif);
-  font-size: 1.25rem;
-  line-height: 1.3;
-  transition: color var(--dur-fast) ease-out;
-}
-
-@media (hover: hover) {
-  .lesson-pager-link:hover .lesson-pager-title {
-    color: var(--accent);
-  }
-}
-
-/* Lessons 3–7: toolbars and buttons over a figure, the scale's steps, beats and taps, rhythms,
-   choices, and the numbered hands. */
-
-.plate-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1rem;
-  margin-bottom: 1rem;
 }
 
 .plate-toolbar .plate-choices {
@@ -16248,11 +12245,6 @@ button.tempo-band-row {
   font-weight: 600;
 }
 
-.plate-actions {
-  flex-wrap: wrap;
-  margin-bottom: 1rem;
-}
-
 .plate-actions.is-top {
   margin-bottom: 0.875rem;
 }
@@ -16261,57 +12253,10 @@ button.tempo-band-row {
   justify-content: center;
 }
 
-.plate-actions .button.is-current {
-  border-color: var(--choice);
-  background: var(--choice-soft);
-  color: var(--text);
-}
-
-.plate-staff.is-rhythm {
-  max-width: none;
-  width: auto;
-  height: 7rem;
-  margin: 0;
-}
-
 .plate-staff.is-value {
   max-width: 8rem;
 }
 
-.plate-staff.is-fingering {
-  max-width: 30rem;
-}
-
-.engraved-beam {
-  fill: currentColor;
-}
-
-.plate-staff.is-rhythm .engraved-label {
-  font-size: 11px;
-}
-
-/* A line with triplets has room over its beams for the bracket: 18 units more than 70. */
-.plate-staff.is-rhythm.is-tall {
-  height: 8.8rem;
-}
-
-.engraved-label.is-held {
-  opacity: 0.55;
-}
-
-.engraved-tie {
-  stroke: currentColor;
-  stroke-width: 0.5;
-  stroke-linejoin: round;
-}
-
-.engraved-tuplet path:first-child {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.2;
-}
-
-/* The steps of a scale: each note, and the whole or half step to the next. */
 .scale-steps {
   display: flex;
   flex-wrap: wrap;
@@ -16348,7 +12293,6 @@ button.tempo-band-row {
   color: var(--accent);
 }
 
-/* Lesson 9: the notes a minor scale raises, the step and a half, and which way a row goes. */
 .scale-steps li.is-raised span {
   color: var(--accent);
   font-weight: 600;
@@ -16373,16 +12317,6 @@ button.tempo-band-row {
   max-width: 25rem;
 }
 
-/* A scale drawn at one size, however many notes: its width is set on it from its own. */
-.plate-scale {
-  margin: 0 auto;
-}
-
-.plate-scale .plate-staff {
-  max-width: none;
-}
-
-/* The beat: four numbered dots, the first one accented, lit in turn. */
 .beat-row {
   display: flex;
   flex-wrap: wrap;
@@ -16458,7 +12392,6 @@ button.tempo-band-row {
   accent-color: var(--accent);
 }
 
-/* Taps against the beat: the line is the click, early to its left, late to its right. */
 .tap-meter {
   position: relative;
   height: 2.5rem;
@@ -16499,32 +12432,7 @@ button.tempo-band-row {
   font-size: 0.8125rem;
 }
 
-.rhythm-rows {
-  display: grid;
-  gap: 1rem;
-}
-
-.rhythm-row + .rhythm-row {
-  padding-top: 1rem;
-  border-top: 1px solid var(--border);
-}
-
-.rhythm-row-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-}
-
-.rhythm-row-head p {
-  margin: 0;
-  font-weight: 600;
-}
-
-.rhythm-row .plate-staff.is-rhythm,
-.exercise .plate-staff.is-rhythm,
-.plate-body > .plate-staff.is-rhythm {
+.exercise .plate-staff.is-rhythm {
   display: block;
   max-width: 100%;
 }
@@ -16534,7 +12442,6 @@ button.tempo-band-row {
   font-size: 0.9375rem;
 }
 
-/* Choices: the figure in question, then one button per answer. */
 .choice-figure {
   display: flex;
   justify-content: center;
@@ -16591,138 +12498,6 @@ button.tempo-band-row {
   margin-inline-start: auto;
 }
 
-/* Two hands, numbered: the figures sit on the picture at the fingertips. */
-.finger-figure {
-  position: relative;
-  max-width: 44rem;
-}
-
-.finger-figure .lesson-picture {
-  margin-bottom: 0;
-}
-
-.finger-spots {
-  position: absolute;
-  inset: 0 0 auto;
-  aspect-ratio: 3 / 2;
-  pointer-events: none;
-}
-
-.finger-spots span {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: clamp(1.375rem, 4.2vw, 2rem);
-  height: clamp(1.375rem, 4.2vw, 2rem);
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--accent-contrast);
-  font-family: var(--font-serif);
-  font-size: clamp(0.8125rem, 2.4vw, 1.125rem);
-  font-weight: 600;
-  transform: translate(-50%, -50%);
-}
-
-.finger-spots b {
-  position: absolute;
-  bottom: 3%;
-  color: #231d18;
-  font-size: clamp(0.75rem, 2vw, 0.9375rem);
-  font-weight: 600;
-  transform: translateX(-50%);
-}
-
-/* Inside the piano: the action drawn in its materials (wood, felt, brass, steel, iron), the same
-   in both themes as the instrument is, on a sheet of paper. */
-
-.inside {
-  --act-wood: #d9b98f;
-  --act-wood-dark: #a67c52;
-  --act-ivory: #fbf7ee;
-  --act-felt: #efe6d2;
-  --act-hammer: #f4eee2;
-  --act-brass: #c9a24a;
-  --act-metal: #8a8580;
-  --act-iron: #b5aca1;
-  --act-case: #6b4a33;
-  --act-line: #3b2e24;
-}
-
-.act-scroll {
-  margin: 0.5rem 0 0.75rem;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-}
-
-/* Below this width the names would be too small to read: the drawing scrolls instead. */
-.act {
-  display: block;
-  width: 100%;
-  min-width: 36rem;
-  height: auto;
-  touch-action: pan-x;
-}
-
-.act :is(rect, path, circle) {
-  stroke: var(--act-line);
-  stroke-width: 1;
-}
-
-.act-wood {
-  fill: var(--act-wood);
-}
-
-.act-wood-dark {
-  fill: var(--act-wood-dark);
-}
-
-.act-ivory {
-  fill: var(--act-ivory);
-}
-
-.act-felt {
-  fill: var(--act-felt);
-}
-
-.act-hammer-felt {
-  fill: var(--act-hammer);
-  stroke-width: 1.5;
-}
-
-.act-brass {
-  fill: var(--act-brass);
-}
-
-.act-metal {
-  fill: var(--act-metal);
-}
-
-.act-iron {
-  fill: var(--act-iron);
-}
-
-.act-case {
-  fill: var(--act-case);
-}
-
-.act .act-pivot {
-  fill: var(--act-line);
-  stroke: none;
-}
-
-.act-string {
-  fill: none;
-  stroke: var(--act-line);
-  stroke-width: 1.6;
-}
-
-.act-part {
-  cursor: help;
-  /* Thin parts (a shank, a wire) are hard to point at: the whole box around each one answers. */
-  pointer-events: bounding-box;
-}
-
-/* The part pointed at: outlined in the accent, the rest left as they are. */
 .act-part.is-focus :is(rect, path, circle) {
   stroke: var(--accent);
   stroke-width: 2.5;
@@ -16730,18 +12505,6 @@ button.tempo-band-row {
 
 .act-part.is-focus .act-string {
   stroke: var(--accent);
-}
-
-.act-names line {
-  stroke: var(--control);
-  stroke-width: 0.8;
-}
-
-.act-names text {
-  fill: var(--text-muted);
-  font-family: var(--font-sans);
-  font-size: 15px;
-  font-weight: 600;
 }
 
 .act-names .is-focus text {
@@ -16775,7 +12538,6 @@ button.tempo-band-row {
   gap: 0.625rem;
 }
 
-/* How hard the string is ringing: a bar that grows with the strike and shrinks as it dies away. */
 .inside-meter i {
   display: block;
   width: 8rem;
@@ -16833,89 +12595,10 @@ button.tempo-band-row {
   }
 }
 
-.inside-steps {
-  display: grid;
-  gap: 0.25rem;
-  margin: 0 0 1.25rem;
-  padding: 0;
-  counter-reset: step;
-  list-style: none;
-}
-
-.inside-steps li {
-  display: flex;
-  gap: 0.75rem;
-  padding: 0.375rem 0.625rem;
-  border-radius: var(--radius);
-  color: var(--text-muted);
-  font-size: 0.9375rem;
-  counter-increment: step;
-  transition:
-    background-color 90ms ease-out,
-    color 90ms ease-out;
-}
-
-.inside-steps li::before {
-  content: counter(step);
-  flex: none;
-  width: 1.25rem;
-  font-family: var(--font-serif);
-  font-weight: 600;
-  text-align: end;
-}
-
-.inside-steps li.is-current {
-  background: var(--accent-soft);
-  color: var(--text);
-}
-
-.learn-extras {
-  margin-top: 3rem;
-}
-
-/* Inside the piano: one octave of a grand from the keys to the soundboard, drawn in the anatomy
-   kit's greys (scripts/figures/grand-piano.mjs). Its own styles travel inside the drawing. */
-
-.grand-piano-figure {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 760 / 440;
-  margin: 0.25rem 0 0.75rem;
-  touch-action: pan-y;
-}
-
-.grand-piano-figure svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
 .grand-piano-readout {
   font-variant-numeric: tabular-nums;
 }
 
-/* On a phone the keys are a few pixels wide: the drawing grows into the plate's margins. */
-@media (max-width: 560px) {
-  .plate-body:has(.grand-piano) {
-    overflow: hidden;
-  }
-
-  .grand-piano-figure {
-    width: 128%;
-    margin-inline: -14%;
-  }
-}
-
-/* Lesson 10: what is written around the notes (dynamics, hairpins, words, slurs), how hard each
-   key was struck, and how long each note was held against the next. */
-
-.plate-readout-name.is-italic {
-  font-style: italic;
-  font-synthesis-style: auto;
-}
-
-/* A dynamic in Bravura's letters, set in a line of text or on a button. */
 .dynamic-glyph {
   display: inline-block;
   height: auto;
@@ -16924,18 +12607,9 @@ button.tempo-band-row {
   vertical-align: middle;
 }
 
-/* Six marks side by side, narrow enough for a phone. */
 .segmented.is-compact.is-dynamics span {
   min-width: 2.25rem;
   padding-inline: clamp(0.375rem, 2vw, 0.875rem);
-}
-
-.engraved-stroke {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.1;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .engraved-dashes {
@@ -16951,74 +12625,10 @@ button.tempo-band-row {
   font-synthesis-style: auto;
 }
 
-.engraved-slur {
-  stroke: currentColor;
-  stroke-width: 0.4;
-  stroke-linejoin: round;
-}
-
-/* Velocities: one bar per note, as tall as it was struck hard, the number under it. */
-.velocity-bars {
-  display: flex;
-  gap: 0.375rem;
-  align-items: stretch;
-  height: 6.5rem;
-  margin: 0 0 0.5rem;
-}
-
-.velocity-bar {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 0.25rem;
-  max-width: 3rem;
-}
-
-.velocity-bar i {
-  display: block;
-  min-height: 1px;
-  border-radius: 3px 3px 1px 1px;
-  background: var(--accent);
-  transition: height 160ms var(--ease-out);
-}
-
-.velocity-bar.is-empty i {
-  background: var(--border);
-}
-
-.velocity-bar b {
-  min-height: 1.2em;
-  color: var(--text-muted);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  text-align: center;
-}
-
-/* Held lengths: a row to each key, the notes as bars; under them how each met the next. */
-.touch-timeline {
-  margin-top: 1rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--border);
-}
-
-.touch-timeline svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
 .touch-row {
   stroke: var(--border);
   stroke-width: 0.6;
   stroke-dasharray: 2 3;
-}
-
-.touch-lane {
-  stroke: var(--border);
-  stroke-width: 1;
 }
 
 .touch-bar {
@@ -17041,12 +12651,6 @@ button.tempo-band-row {
   font-family: var(--font-sans);
   font-size: 9px;
   font-weight: 600;
-}
-
-.touch-summary {
-  margin: 0.5rem 0 0;
-  color: var(--text-muted);
-  font-size: 0.9375rem;
 }
 
 .touch-summary b.is-joined {
@@ -17084,54 +12688,6 @@ button.tempo-band-row {
   margin: 0;
 }
 
-/* Lesson 11: keys, the pedal and the sound on one timeline, each change's gap or blur marked. */
-/* Drawn a unit to a pixel at the width it is given, so its words stay legible on a phone. */
-.pedal-lanes {
-  margin: 0 0 1rem;
-}
-
-.pedal-lanes svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.pedal-lane-name {
-  fill: var(--text-muted);
-  font-family: var(--font-sans);
-  font-size: 10px;
-  font-weight: 600;
-  dominant-baseline: central;
-}
-
-.pedal-lane-rule {
-  stroke: var(--border);
-  stroke-width: 1;
-}
-
-.pedal-key {
-  fill: var(--accent);
-}
-
-.pedal-down {
-  fill: var(--control);
-}
-
-.pedal-sound {
-  fill: var(--accent);
-  opacity: 0.55;
-}
-
-.pedal-mark.is-clean {
-  fill: var(--ok);
-}
-
-.pedal-mark rect {
-  fill-opacity: 0.22;
-  stroke-width: 1;
-}
-
 .pedal-mark.is-gap rect {
   fill: var(--bad);
   stroke: var(--bad);
@@ -17140,12 +12696,6 @@ button.tempo-band-row {
 .pedal-mark.is-blur rect {
   fill: var(--warn);
   stroke: var(--warn);
-}
-
-.pedal-mark text {
-  font-family: var(--font-sans);
-  font-size: 9px;
-  font-weight: 600;
 }
 
 .pedal-mark.is-gap text {
@@ -17171,38 +12721,6 @@ button.tempo-band-row {
   color: var(--bad);
 }
 
-/* Lesson 12: an ornament as written, and under it the notes it stands for. */
-.plate-staff.is-ornament {
-  max-width: 26rem;
-  margin-bottom: 0.25rem;
-}
-
-.plate-staff.is-card.is-ornament {
-  max-width: 18rem;
-}
-
-.ornament-pair {
-  margin-bottom: 1rem;
-}
-
-.ornament-label {
-  max-width: 26rem;
-  margin: 0 auto;
-  color: var(--text-muted);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-/* Lesson 13: a chord broken and stacked, the chords of a key, chords on the grand staff, and a
-   chord symbol printed large for the exercise. */
-.plate-staff.is-key-chords {
-  max-width: 36rem;
-}
-
-.plate-staff.is-grand.is-chord-row {
-  max-width: 30rem;
-}
-
 .chord-symbol {
   margin: 0;
   color: var(--text);
@@ -17213,7 +12731,6 @@ button.tempo-band-row {
   text-align: center;
 }
 
-/* Four choices side by side do not fit a phone: two by two there. */
 @media (max-width: 34rem) {
   .plate-choices.is-grid {
     display: grid;
@@ -17230,7 +12747,6 @@ button.tempo-band-row {
   }
 }
 
-/* Choices with long names share a phone's width, each name on two lines if need be. */
 @media (max-width: 34rem) {
   .plate-choices.is-fit {
     display: flex;
@@ -17251,218 +12767,14 @@ button.tempo-band-row {
   }
 }
 
-/* Lesson 14: a ladder of tempos, and a practice session split into its parts. */
-.tempo-ladder {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0 0 1rem;
-  padding: 0;
-  list-style: none;
-}
-
-.tempo-ladder .button.is-current {
-  border-color: var(--choice);
-  background: var(--choice-soft);
-  color: var(--text);
-}
-
-/* The four lengths fit a phone's width in every language: less room beside each there. */
 .plate-choices.is-lengths span {
   padding-inline: clamp(0.375rem, 2vw, 0.875rem);
-}
-
-.plan-bar {
-  display: flex;
-  gap: 2px;
-  height: 1.25rem;
-  margin: 0 0 1rem;
-  overflow: hidden;
-  border-radius: var(--radius-sm);
-}
-
-.plan-part {
-  flex-basis: 0;
-  min-width: 0.75rem;
-}
-
-.plan-list {
-  display: grid;
-  gap: 0.625rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.plan-list li {
-  display: grid;
-  grid-template-columns: 0.75rem 4.5rem 1fr;
-  gap: 0.625rem;
-  align-items: baseline;
-  font-size: 0.9375rem;
-  line-height: 1.5;
-}
-
-.plan-list b {
-  font-variant-numeric: tabular-nums;
-}
-
-.plan-list span:last-child {
-  color: var(--text-muted);
-}
-
-.plan-list strong {
-  color: var(--text);
-}
-
-.plan-swatch {
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: 2px;
-}
-
-:is(.plan-part, .plan-swatch).is-0 {
-  background: var(--accent);
-}
-
-:is(.plan-part, .plan-swatch).is-1 {
-  background: var(--lk-three);
-}
-
-:is(.plan-part, .plan-swatch).is-2 {
-  background: var(--lk-two);
-}
-
-:is(.plan-part, .plan-swatch).is-3 {
-  background: var(--ok);
-}
-
-:is(.plan-part, .plan-swatch).is-4 {
-  background: var(--text-muted);
-}
-
-/* The Ode to Joy's first four bars: a longer line than most, so a wider plate. */
-.plate-staff.is-phrase {
-  max-width: 40rem;
-}
-
-/* Lesson 15: a passage of a library piece, the periods on a line of years, and a piece's form as
-   a row of its sections. */
-.excerpt {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-}
-
-.excerpt-source {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 0.9375rem;
-}
-
-.excerpt-track {
-  flex-basis: 100%;
-  height: 3px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: var(--border);
-}
-
-.excerpt-track span {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  transform-origin: left;
-  animation: excerpt-fill linear forwards;
-}
-
-@keyframes excerpt-fill {
-  from {
-    transform: scaleX(0);
-  }
-
-  to {
-    transform: scaleX(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .excerpt-track span {
-    animation: none;
-  }
 }
 
 .choice-figure .excerpt {
   justify-content: center;
 }
 
-.period-timeline {
-  margin: 0 0 0.5rem;
-}
-
-.period-timeline svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.period-rule {
-  stroke: var(--border);
-  stroke-width: 1;
-}
-
-.period-year {
-  fill: var(--text-muted);
-  font-family: var(--font-sans);
-  font-size: 10px;
-  font-variant-numeric: tabular-nums;
-}
-
-.period-band {
-  cursor: pointer;
-}
-
-.period-band rect {
-  opacity: 0.25;
-  transition: opacity var(--dur-fast) ease-out;
-}
-
-.period-band.is-on rect {
-  opacity: 0.85;
-}
-
-.period-band text {
-  fill: var(--surface);
-  font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: 600;
-  dominant-baseline: central;
-  pointer-events: none;
-}
-
-.period-band:not(.is-on) text {
-  fill: var(--text-muted);
-}
-
-.period-band.is-0 rect {
-  fill: var(--lk-three);
-}
-
-.period-band.is-1 rect {
-  fill: var(--ok);
-}
-
-.period-band.is-2 rect {
-  fill: var(--accent);
-}
-
-.period-band.is-3 rect {
-  fill: var(--lk-two);
-}
-
-/* Each period's colour beside its name in the choices, as on the line of years. */
 .period-swatch {
   display: inline-block;
   width: 0.625rem;
@@ -17487,104 +12799,6 @@ button.tempo-band-row {
 .period-swatch.is-3 {
   background: var(--lk-two);
 }
-
-.period-life {
-  opacity: 0.35;
-  transition: opacity var(--dur-fast) ease-out;
-}
-
-.period-life.is-on {
-  opacity: 1;
-}
-
-.period-life line {
-  stroke: var(--text);
-  stroke-width: 2;
-}
-
-.period-life circle {
-  fill: var(--text);
-}
-
-.period-life text {
-  fill: var(--text);
-  font-family: var(--font-sans);
-  font-size: 11px;
-  dominant-baseline: central;
-}
-
-.form-row {
-  display: flex;
-  gap: 3px;
-  margin: 0 0 1rem;
-  padding: 0;
-  list-style: none;
-}
-
-.form-part {
-  flex-basis: 0;
-  min-width: 2rem;
-}
-
-.form-part button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 3.25rem;
-  padding: 0.25rem 0.125rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
-  transition:
-    background-color var(--dur-fast) ease-out,
-    border-color var(--dur-fast) ease-out;
-}
-
-.form-part b {
-  font-family: var(--font-serif);
-  font-size: 1.25rem;
-  font-weight: 500;
-  line-height: 1.1;
-}
-
-.form-part span {
-  color: var(--text-muted);
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.form-part.is-0 button {
-  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
-}
-
-.form-part.is-1 button {
-  background: color-mix(in srgb, var(--lk-three) 22%, var(--surface));
-}
-
-.form-part.is-2 button {
-  background: color-mix(in srgb, var(--ok) 20%, var(--surface));
-}
-
-.form-part.is-3 button {
-  background: color-mix(in srgb, var(--lk-two) 20%, var(--surface));
-}
-
-.form-part.is-current button {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-
-.form-part button:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 1px;
-}
-
-/* Assignments (docs/ASSIGNMENTS.md): a week's practice as a checklist, in the library's lines. */
 
 .assignments,
 .assignment {
@@ -17715,7 +12929,6 @@ button.tempo-band-row {
   color: var(--text-muted);
 }
 
-/* Where a link is pasted or a file chosen: one row that wraps. */
 .assignments-open {
   margin-top: 1.5rem;
 }
@@ -17738,7 +12951,6 @@ button.tempo-band-row {
   border-top: 1px solid var(--border);
 }
 
-/* One assignment: its name, who set it and when, its note as the teacher wrote it. */
 .assignment-name {
   margin: 0;
   overflow-wrap: anywhere;
@@ -17770,7 +12982,6 @@ h2.assignment-name:focus {
   font-weight: 600;
 }
 
-/* The dot closes what it follows, so a wrapped line never starts with one. */
 .assignment-meta > span:not(:last-child)::after {
   content: '·';
   margin: 0 0.5rem;
@@ -17787,7 +12998,6 @@ h2.assignment-name:focus {
   text-wrap: pretty;
 }
 
-/* A task: its tick, what it asks for, how far it is, and the way to start it. */
 .task {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
@@ -17908,7 +13118,6 @@ h2.assignment-name:focus {
   cursor: not-allowed;
 }
 
-/* On a phone the figure and the button go under the words. */
 @media (max-width: 40rem) {
   .task {
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -17935,7 +13144,6 @@ h2.assignment-name:focus {
   }
 }
 
-/* Sharing: a link to copy, or a file. */
 .share {
   display: grid;
   gap: 1.5rem;
@@ -18098,7 +13306,6 @@ h2.assignment-name:focus {
   border-top: 1px solid var(--border);
 }
 
-/* What a link or a file held, before it is added: a sheet laid on the page. */
 .assignment-preview {
   max-width: 46rem;
   margin: 1.5rem 0 0;
@@ -18136,7 +13343,6 @@ h2.assignment-name:focus {
   border-top: 1px solid var(--border);
 }
 
-/* A report: the assignment's tasks with their figures, then the minutes of each day as bars. */
 .report .tasks {
   margin-top: 1.25rem;
 }
@@ -18215,7 +13421,6 @@ h2.assignment-name:focus {
   margin-top: 1.5rem;
 }
 
-/* Kept reports: one line each, folding open to the report. */
 .kept-reports {
   margin: 0.75rem 0 0;
   padding: 0;
@@ -18277,7 +13482,6 @@ h2.assignment-name:focus {
   }
 }
 
-/* The editor: the fields of an assignment, then its tasks, each with a form of its kind. */
 .assignment-edit .field {
   max-width: 40rem;
 }
@@ -18341,7 +13545,6 @@ h2.assignment-name:focus {
   min-width: 9rem;
 }
 
-/* A bar, a tempo, a share: as wide as what they say, as tall as the fields beside them. */
 .task-form select.is-compact {
   min-width: 4.25rem;
   min-height: 2.75rem;
@@ -18535,234 +13738,736 @@ h2.assignment-name:focus {
   margin: 0.25rem 0 0;
 }
 
-/* On paper (docs/ASSIGNMENTS.md, "On paper"): an assignment or a report printed, in black on white
-   whatever the theme, without the header, the footer, the buttons and the ways to share it. */
-
-/* What only paper shows: what a kept report answers, when it is printed alone. */
-.print-only {
-  display: none;
-}
-
-@page {
-  margin: 16mm 14mm 18mm;
-
-  /* The page and how many there are. Where a browser draws this box it leaves out its own header
-     and footer, and with them the address of the page (a link's whole assignment). */
-  @bottom-right {
-    content: counter(page) ' / ' counter(pages);
-    font:
-      9pt system-ui,
-      sans-serif;
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
   }
 }
 
-@media print {
-  /* After the themes and as specific as they are, so a dark page prints white too. */
-  :root:not([data-theme='light']),
-  :root[data-theme] {
-    color-scheme: light;
-    --bg: #fff;
-    --surface: #fff;
-    --sunk: #fff;
-    --text: #000;
-    --text-muted: #000;
-    --border: #000;
-    --control: #000;
-    --accent: #000;
-    --accent-hover: #000;
-    --accent-contrast: #fff;
-    --accent-soft: #fff;
-    --ok: #000;
-    --warn: #000;
-    --warn-soft: #fff;
-    --warn-rule: #000;
-    --bad: #000;
-    --ok-soft: #fff;
-    --bad-soft: #fff;
-    --shadow-sheet: none;
-    --shadow-pop: none;
-    /* Paper is read closer than a screen: 12 px to the rem is about 10.5 pt text. */
-    font-size: 75%;
+@keyframes coach-hop {
+  30% {
+    transform: translateY(-12%) rotate(-7deg);
   }
-
-  body {
-    min-height: 0;
-    overflow: visible;
-    background: #fff;
+  74% {
+    transform: translateY(2%) rotate(4deg);
   }
+}
 
-  #root {
-    display: block;
-    min-height: 0;
+@keyframes coach-shine {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
   }
-
-  .main {
-    max-width: none;
-    padding: 0;
+  60% {
+    transform: scale(1.12);
   }
+}
 
-  .sidebar,
-  .topbar,
-  .footer,
-  .storage-notice,
-  .no-print,
-  .piece-back,
-  .actions,
-  .button,
-  .button-link,
-  .help,
-  .data-message,
-  .task-missing,
-  .your-piece-panel,
-  .assignments-open {
-    display: none !important;
+@keyframes ear-wave {
+  50% {
+    opacity: 0.25;
   }
+}
 
-  .print-only {
-    display: block;
+@keyframes score-glint {
+  from {
+    background-position: 100% 0;
   }
-
-  a {
-    color: inherit;
-    text-decoration: none;
+  to {
+    background-position: 0 0;
   }
+}
 
-  /* The sheet is the page: no card, no shadow, the full width of the paper. */
-  .assignments,
-  .assignment,
-  .assignment-preview {
-    max-width: none;
-    margin: 0;
-    padding: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
+@keyframes knead {
+  50% {
+    translate: 0 -13px;
   }
+}
 
-  /* A link or a file opened among the lists: the sheet alone. */
-  .assignments:has(> .assignment-preview) > :not(.assignment-preview) {
+@keyframes ruby-open {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem) scale(0.96);
+  }
+}
+
+@keyframes cat-wave {
+  50% {
+    rotate: -15deg;
+  }
+}
+
+@keyframes cat-note {
+  0% {
+    transform: translate(-28px, 102px) scale(0);
+  }
+  18% {
+    transform: translate(32px, -16px) rotate(-20deg);
+  }
+  36% {
+    transform: translate(165px, 18px) rotate(12deg);
+  }
+  47% {
+    transform: translate(204px, -22px) rotate(32deg);
+  }
+  64% {
+    transform: translate(194px, 48px) rotate(10deg);
+  }
+  80% {
+    transform: translate(101px, -52px) rotate(-48deg);
+  }
+  100% {
+    transform: translate(-42px, 38px) rotate(-92deg) scale(0);
+  }
+}
+
+@keyframes cat-track {
+  16%,
+  85% {
+    transform: rotate(-48deg);
+  }
+  40%,
+  63% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes cat-swat {
+  0%,
+  21%,
+  96%,
+  100% {
+    scale: 0;
+  }
+  35%,
+  64% {
+    scale: 1.25;
+    rotate: -7deg;
+  }
+  48%,
+  76% {
+    scale: 0.85;
+    rotate: 35deg;
+  }
+}
+
+@keyframes cat-yawn {
+  42%,
+  57% {
+    transform: translateY(-13px) rotate(-20deg) scale(1.32);
+  }
+  86% {
+    transform: translateY(20px) rotate(-8deg);
+  }
+  100% {
+    transform: translate(-21px, 108px) rotate(-30deg) scale(1.19);
+  }
+}
+
+@keyframes cat-curl {
+  77% {
+    transform: none;
+  }
+  100% {
+    transform: translateX(12px) scale(1.25, 0.59);
+  }
+}
+
+@keyframes cat-mouth {
+  0%,
+  84%,
+  100% {
+    scale: 0;
+  }
+  38%,
+  53% {
+    scale: 1.08;
+  }
+}
+
+@keyframes cat-dream {
+  0% {
+    transform: translate(-27px, 6px) scale(0);
+  }
+  50% {
+    transform: translate(20px, -42px) rotate(15deg) scale(0.9);
+  }
+  100% {
+    transform: translate(5px, -114px) rotate(-12deg) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes cat-float {
+  from {
+    transform: translate(-14px, 40px) scale(0);
+  }
+  45% {
+    transform: translate(14px, -5px) rotate(15deg);
+  }
+  to {
+    transform: translate(4px, -95px) rotate(-18deg) scale(0.45);
+    opacity: 0;
+  }
+}
+
+@keyframes cat-bob {
+  25% {
+    transform: scale(1.06, 0.9);
+  }
+  58% {
+    transform: scale(0.98, 1.05);
+  }
+}
+
+@keyframes cat-listen {
+  24%,
+  48% {
+    transform: rotate(var(--tilt));
+  }
+}
+
+@keyframes cat-flick {
+  24% {
+    transform: rotate(19deg);
+  }
+  60% {
+    transform: rotate(-10deg);
+  }
+}
+
+@keyframes cat-leap {
+  12% {
+    transform: scale(1.12, 0.82);
+  }
+  36% {
+    transform: translateY(-53px) rotate(-6deg);
+  }
+  59% {
+    transform: scale(1.09, 0.88);
+  }
+  78% {
+    transform: scale(0.98, 1.05);
+  }
+}
+
+@keyframes key-spark {
+  from {
+    transform: translateY(5px) scale(0.3);
+  }
+  24% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.5);
+  }
+}
+
+@keyframes key-match {
+  0%,
+  35% {
+    fill: var(--ok);
+    stroke: var(--ok);
+  }
+}
+
+@keyframes goal-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Interactive-only rules kept in the app bundle (not needed by static pages). */
+
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 0.35em;
+  border: 1px solid var(--control);
+  border-bottom-width: 2px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: 600 0.875em / 1.5 var(--font-sans);
+  text-align: center;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.key-white.is-held {
+  box-shadow: inset 0 4px 5px rgb(0 0 0 / 0.28);
+}
+
+.key-black.is-held {
+  box-shadow: inset 0 3px 3px rgb(0 0 0 / 0.45);
+}
+
+.key.is-held .key-mark {
+  color: #fff;
+}
+
+.piano[data-naming='solfege'] .key-white:has(> .key-mark) {
+  container-type: inline-size;
+}
+
+@container (max-width: 17.9px) {
+  .piano[data-naming='solfege'] .key-mark-octave {
     display: none;
   }
+}
 
-  /* The reports kept on an assignment are no part of it on paper; each is printed alone
-     (ui/assignments/print.ts marks it), and then nothing of the page but what holds it. */
-  :root:not([data-print='part']) .assignment-reports {
-    display: none;
+.key-black.is-marked {
+  box-shadow: inset 0 0 0 3px var(--key-target-black);
+}
+
+.key-black.is-hinted {
+  outline-color: var(--key-target-black);
+  outline-offset: -4px;
+}
+
+.key-target svg {
+  width: min(70%, 0.875rem);
+  fill: var(--key-target);
+}
+
+.key-black .key-target svg {
+  fill: var(--key-target-black);
+}
+
+.key-black .key-finger {
+  background: var(--key-target-black);
+  color: var(--key-black);
+}
+
+.button-primary kbd {
+  border-color: currentColor;
+  background: transparent;
+  color: inherit;
+}
+
+.engraved-note.is-faint {
+  color: var(--control);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ruby-tag .nav-icon:first-child {
+    animation: cat-love 500ms backwards;
+  }
+}
+
+.piano-cat > span {
+  position: absolute;
+  bottom: 116%;
+  left: 40%;
+  translate: -50%;
+  rotate: -6deg;
+  padding: 0.22em 0.7em;
+  border: 1.5px solid #211c19;
+  border-radius: 50% / 60%;
+  background: #fffefa;
+  color: #211c19;
+  font: italic 600 0.9375rem/1.4 var(--font-serif);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.piano-cat > span::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 55%;
+  width: 7px;
+  height: 7px;
+  rotate: 45deg;
+  background: inherit;
+  border: inherit;
+  border-width: 0 1.5px 1.5px 0;
+}
+
+@media (hover: hover) {
+  .piano-cat:hover > span {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .home-piano [data-face='idle'] > span {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .piano-cat > span {
+    transition: opacity 160ms ease-out;
   }
 
-  :root[data-print='part']
-    .main
-    :not(:has([data-print-part]), [data-print-part], [data-print-part] *) {
-    display: none;
+  [data-face='purr'] > svg > g:first-child {
+    scale: 1.12;
   }
 
-  .assignment-reports,
-  .kept-reports,
-  .kept-reports > li {
-    margin: 0;
-    border: 0;
+  [data-face='welcome'] > svg > g:first-child {
+    animation: cat-hop 560ms ease-in-out 2;
   }
 
-  .kept-reports summary {
-    padding: 0;
+  [data-face='chase'] > svg > g:first-child {
+    animation: cat-pounce 3200ms ease-in-out;
   }
 
-  .kept-reports summary::before {
-    display: none;
+  [data-face='sleep'] > svg > g:first-child {
+    animation: cat-breathe 3200ms ease-in-out infinite;
   }
 
-  /* What it answers, set as the sheet of a report opened from a link sets it. */
-  .kept-reports summary .eyebrow {
-    margin-bottom: 0.5rem;
+  .home-hero:has(+ .specimen[data-played]) .home-piano::before,
+  .home-hero:has(+ .specimen[data-played]) .home-piano::after {
+    translate: 0 -4%;
+    transition-duration: 70ms;
   }
 
-  .kept-reports summary .assignment-name {
-    font-family: var(--font-serif);
-    font-size: clamp(1.75rem, 1.5rem + 1vw, 2.25rem);
-    font-weight: 500;
-    line-height: 1.15;
-    letter-spacing: -0.016em;
+  .home-hero:has(+ .specimen[data-done]) .home-piano::before,
+  .home-hero:has(+ .specimen[data-done]) .home-piano::after {
+    animation-name: note-finale;
+  }
+}
+
+.specimen-name svg {
+  width: 50%;
+  height: 50%;
+  stroke-width: 2.5;
+}
+
+.specimen-keys rect.is-black.is-lit {
+  fill: var(--key-held-black);
+}
+
+.specimen-keys text.is-lit {
+  fill: #15120f;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .specimen[data-direction] .specimen-name svg {
+    animation: key-direction 500ms ease-out;
   }
 
-  .kept-reports summary .assignment-name:is(:lang(zh), :lang(ja), :lang(ko)) {
-    font-weight: 600;
-    letter-spacing: 0.02em;
+  .specimen[data-done] .specimen-name {
+    animation:
+      note-pop 420ms ease-out,
+      chord-ring 720ms ease-out;
   }
 
-  .kept-reports summary .assignment-meta {
-    margin-top: 0.5rem;
+  .specimen[data-done] .specimen-name path {
+    stroke-dasharray: 24;
+    animation: draw-check 360ms ease-out;
+  }
+}
+
+@container home (max-width: 40rem) {
+  .piano-cat > span {
+    font-size: 0.8125rem;
   }
 
-  .kept-reports details > .report {
-    margin: 0;
+  .home-piano .piano-cat > span {
+    translate: -24%;
   }
 
-  .assignment-section {
-    margin-top: 2rem;
+  .home-piano .piano-cat > span::after {
+    left: 28%;
+  }
+}
+
+.lesson-toc button {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+  width: 100%;
+  padding: 0.375rem 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  text-align: start;
+  cursor: pointer;
+  transition: color var(--dur-fast) ease-out;
+}
+
+.lesson-toc button::before {
+  content: '';
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--border);
+  transform: translateY(-2px);
+  transition: background-color var(--dur-fast) ease-out;
+}
+
+.lesson-toc button.is-current {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.lesson-toc button.is-current::before {
+  background: var(--accent);
+}
+
+@media (hover: hover) {
+  .lesson-toc button:hover {
+    color: var(--text);
+  }
+}
+
+.fifths-circle [role='button'] {
+  cursor: pointer;
+}
+
+.fifths-circle [role='button']:focus-visible {
+  outline: none;
+}
+
+.fifths-circle [role='button']:focus-visible path {
+  stroke: var(--choice);
+  stroke-width: 2;
+}
+
+@media (hover: hover) {
+  .fifths-circle [role='button']:hover path {
+    fill: var(--choice-soft);
+  }
+}
+
+.degree-list li.is-current {
+  color: var(--text);
+  font-weight: 600;
+}
+
+button.tempo-band-row {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  button.tempo-band-row:hover {
+    color: var(--text);
+  }
+}
+
+.tempo-beats span.is-lit {
+  background: var(--accent);
+}
+
+.tempo-change-beat.is-lit {
+  fill: var(--accent);
+}
+
+.roadmap-box.is-lit {
+  fill: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.roadmap-box.is-lit + .roadmap-number {
+  fill: var(--accent);
+  font-weight: 600;
+}
+
+.roadmap-order li.is-lit {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.plate-actions .button.is-current {
+  border-color: var(--choice);
+  background: var(--choice-soft);
+  color: var(--text);
+}
+
+.inside-steps li.is-current {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.grand-piano-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pedal-mark rect {
+  fill-opacity: 0.22;
+  stroke-width: 1;
+}
+
+.pedal-mark text {
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.plate-staff.is-card.is-ornament {
+  max-width: 18rem;
+}
+
+.tempo-ladder .button.is-current {
+  border-color: var(--choice);
+  background: var(--choice-soft);
+  color: var(--text);
+}
+
+.excerpt-track span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  animation: excerpt-fill linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .excerpt-track span {
+    animation: none;
+  }
+}
+
+.period-band:not(.is-on) text {
+  fill: var(--text-muted);
+}
+
+.form-part button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.25rem 0.125rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) ease-out,
+    border-color var(--dur-fast) ease-out;
+}
+
+.form-part.is-0 button {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+}
+
+.form-part.is-1 button {
+  background: color-mix(in srgb, var(--lk-three) 22%, var(--surface));
+}
+
+.form-part.is-2 button {
+  background: color-mix(in srgb, var(--ok) 20%, var(--surface));
+}
+
+.form-part.is-3 button {
+  background: color-mix(in srgb, var(--lk-two) 20%, var(--surface));
+}
+
+.form-part.is-current button {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.form-part button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+@keyframes cat-hop {
+  18% {
+    transform: scale(1.1, 0.85);
+  }
+  48% {
+    transform: translateY(-33px) rotate(-5deg);
+  }
+  76% {
+    transform: scale(1.07, 0.92);
+  }
+}
+
+@keyframes cat-pounce {
+  18% {
+    transform: translateX(-15px) scale(1.08, 0.9);
+  }
+  36% {
+    transform: translate(15px, -31px) rotate(5deg);
+  }
+  49% {
+    transform: translateX(16px) scale(1.12, 0.8);
+  }
+  64% {
+    transform: translate(38px, -54px) rotate(6deg);
+  }
+  76% {
+    transform: translateX(25px) scale(1.1, 0.89);
+  }
+}
+
+@keyframes cat-breathe {
+  50% {
+    transform: scale(1.02, 1.06);
+  }
+}
+
+@keyframes cat-love {
+  from {
+    transform: translateY(24px) scale(0);
+  }
+  55% {
+    transform: translateY(-9px) scale(1.25) rotate(-12deg);
+  }
+}
+
+@keyframes note-finale {
+  30% {
+    transform: translateY(-8%);
+  }
+  65% {
+    transform: translateY(1%);
+  }
+  85% {
+    transform: translateY(-2%);
+  }
+}
+
+@keyframes key-direction {
+  35% {
+    transform: translateX(18%);
+  }
+}
+
+@keyframes chord-ring {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 35%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 1rem transparent;
+  }
+}
+
+@keyframes draw-check {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+
+@keyframes excerpt-fill {
+  from {
+    transform: scaleX(0);
   }
 
-  /* Without its button a task is its tick, its words and its figure, from edge to edge. */
-  .task {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    padding-inline: 0;
-  }
-
-  /* A heading stays with what it heads, and a task is never split across two pages. */
-  .assignment-name,
-  .assignment-meta,
-  .assignment-section h2,
-  .report-days .eyebrow {
-    break-after: avoid;
-  }
-
-  .tasks > li,
-  .assignment-note,
-  .assignment-pieces li,
-  .assignment-print-qr {
-    break-inside: avoid;
-  }
-
-  .assignment-print-qr {
-    display: flex;
-    align-items: center;
-    gap: 12pt;
-    margin-top: 18pt;
-    padding-top: 10pt;
-    border-top: 0.75pt solid #000;
-  }
-
-  .assignment-print-qr .qr-svg {
-    width: 34mm;
-    height: 34mm;
-    flex: 0 0 auto;
-  }
-
-  .assignment-print-qr p {
-    margin: 0;
-    font-size: 9.5pt;
-    line-height: 1.4;
-  }
-
-  /* Backgrounds are not printed: a tick is its box and its stroke, in ink. */
-  .task-tick,
-  .task-tick.is-met {
-    border-color: #000;
-    background: none;
-    color: #000;
-  }
-
-  /* A day's bar is drawn with a border for the same reason, on a hairline for the scale. */
-  .report-bar {
-    height: auto;
-    border-bottom: 1px solid #000;
-    border-radius: 0;
-    background: none;
-  }
-
-  .report-bar::after {
-    content: '';
-    display: block;
-    width: calc(var(--share) * 100%);
-    border-top: 0.5rem solid #000;
+  to {
+    transform: scaleX(1);
   }
 }

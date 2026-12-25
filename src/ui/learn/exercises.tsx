@@ -15,6 +15,7 @@ import {
   useNoteOn,
   usePlaySequence,
   useStartOnPress,
+  useStaticExerciseHref,
   useStaticPage,
   visitExercise,
 } from './lesson.ts';
@@ -40,10 +41,25 @@ interface FrameProps {
   children: ReactNode;
 }
 
-/** What a page without scripts has in place of an exercise (docs/SITE.md): one line saying so. */
+/** What a page without scripts has in place of an exercise (docs/SITE.md): a link into the app. */
 function ExerciseLine() {
   const t = useT();
-  return <p className="exercise-line">{t('site.exercise')}</p>;
+  const nextHref = useStaticExerciseHref();
+  const to = nextHref?.();
+  if (!to) return <p className="exercise-line">{t('site.exercise')}</p>;
+  return (
+    <p className="exercise-line">
+      <a href={to} className="exercise-line-link">
+        <span>{t('site.exercise')}</span>
+        <span className="exercise-line-cta">
+          {t('site.exercise.open')}
+          <svg className="arrow" viewBox="0 0 16 10" aria-hidden="true" focusable="false">
+            <path d="M1 5h13M10 1l4 4-4 4" />
+          </svg>
+        </span>
+      </a>
+    </p>
+  );
 }
 
 export function ExerciseFrame({

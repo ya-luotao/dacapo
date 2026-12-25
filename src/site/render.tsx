@@ -13,6 +13,7 @@ import { createInputSystem } from '../input/index.ts';
 import {
   isExtra,
   lessonBySlug,
+  lessonLanguage,
   LESSONS,
   neighbours,
   type LessonInfo,
@@ -26,7 +27,8 @@ import {
 } from '../pieces/library/index.ts';
 import { BrandMark } from '../ui/BrandMark.tsx';
 import { Footer } from '../ui/Footer.tsx';
-import { Landing } from './Landing.tsx';
+import { KeeptimeRecommendation } from '../ui/KeeptimeRecommendation.tsx';
+import { CONTENTS, Landing } from './Landing.tsx';
 import { InputContext } from '../ui/input/context.ts';
 import { LearnPage } from '../ui/learn/LearnPage.tsx';
 import { LessonProvider } from '../ui/learn/kit.tsx';
@@ -285,7 +287,7 @@ function finish(
   site: Site,
   route: string,
   crumbs: readonly Crumb[],
-  thing: (site: Site & { origin: string }) => Thing,
+  thing: (site: Site & { origin: string }) => Thing | readonly Thing[],
   content: ReactNode,
 ): string {
   const body = renderToStaticMarkup(
@@ -299,6 +301,100 @@ function finish(
   return documentOf(page, site, body, data, translator(page.locale)('site.card.alt'));
 }
 
+/** High-intent rhythm/tempo pages that carry a quiet Keeptime companion link. */
+const KEEPTIME_LESSONS: ReadonlySet<string> = new Set(['rhythm', 'rhythm-2']);
+const KEEPTIME_TERMS: ReadonlySet<string> = new Set([
+  'tempo',
+  'metronome-mark',
+  'grave',
+  'largo',
+  'larghetto',
+  'adagio',
+  'andante',
+  'moderato',
+  'allegro',
+  'presto',
+  'prestissimo',
+  'ritardando',
+  'accelerando',
+  'a-tempo',
+  'rubato',
+]);
+
+/** Built-in pieces paired with each lesson for bidirectional lesson ↔ piece navigation. */
+const LESSON_PIECES: Readonly<Record<string, readonly BuiltInId[]>> = {
+  keyboard: ['turk-aller-anfang', 'beethoven-ode-to-joy', 'trad-twinkle-twinkle'],
+  staff: ['turk-aller-anfang', 'beethoven-ode-to-joy', 'beyer-kinderlied'],
+  landmarks: ['turk-muntere-knabe', 'czerny-op599-no11', 'turk-hans-ohne-sorgen'],
+  rhythm: ['beethoven-ode-to-joy', 'turk-matt-und-krank', 'petzold-minuet-in-g'],
+  'sharps-and-flats': ['turk-hans-ohne-sorgen', 'turk-bey-der-wiege', 'petzold-minuet-in-g'],
+  'major-scale': ['petzold-minuet-in-g', 'bach-musette-in-d', 'turk-bey-der-wiege'],
+  posture: ['turk-aller-anfang', 'czerny-op599-no11', 'schumann-melodie'],
+  'rhythm-2': ['beyer-op101-no66', 'lyte-row-your-boat', 'beethoven-fur-elise'],
+  'minor-keys': [
+    'petzold-minuet-in-g-minor',
+    'tchaikovsky-old-french-song',
+    'beethoven-fur-elise',
+    'chopin-prelude-in-c-minor',
+  ],
+  dynamics: [
+    'schumann-soldiers-march',
+    'burgmuller-arabesque',
+    'burgmuller-candeur',
+    'schumann-melodie',
+  ],
+  pedals: ['beethoven-fur-elise', 'tchaikovsky-morning-prayer', 'chopin-prelude-in-c-minor'],
+  ornaments: ['petzold-minuet-in-g', 'petzold-minuet-in-g-minor'],
+  chords: [
+    'trad-twinkle-twinkle',
+    'trad-amazing-grace',
+    'pierpont-jingle-bells',
+    'bach-prelude-in-c',
+  ],
+  practising: ['schumann-melodie', 'burgmuller-candeur', 'bach-prelude-in-c'],
+  styles: [
+    'petzold-minuet-in-g',
+    'beethoven-ode-to-joy',
+    'beethoven-fur-elise',
+    'tchaikovsky-old-french-song',
+    'satie-gymnopedie-1',
+  ],
+  inside: ['chopin-prelude-in-c-minor', 'satie-gymnopedie-1', 'beethoven-fur-elise'],
+};
+
+function relatedPieces(slug: string): BuiltInPiece[] {
+  return (LESSON_PIECES[slug] ?? [])
+    .map((id) => builtInPiece(id))
+    .filter((piece): piece is BuiltInPiece => piece !== undefined);
+}
+
+function relatedLessons(piece: BuiltInPiece, sheet: PieceSheet): LessonInfo[] {
+  const slugs: string[] = [];
+  const add = (slug: string) => {
+    if (!slugs.includes(slug)) slugs.push(slug);
+  };
+  for (const [slug, ids] of Object.entries(LESSON_PIECES)) {
+    if (ids.includes(piece.id)) add(slug);
+  }
+  if (piece.leadSheet) {
+    add('chords');
+    add('major-scale');
+    add('rhythm');
+  }
+  if (sheet.key.mode === 'minor') add('minor-keys');
+  if (sheet.times.some((time) => time === '6/8' || time === '3/8')) add('rhythm-2');
+  if (sheet.fingering) add('posture');
+  if (piece.level === 0) add('staff');
+  if (slugs.length < 2) {
+    add(piece.level <= 1 ? 'landmarks' : 'practising');
+    add('dynamics');
+  }
+  return slugs
+    .slice(0, 4)
+    .map((slug) => lessonBySlug(slug))
+    .filter((lesson): lesson is LessonInfo => lesson !== undefined && lesson.ready);
+}
+
 // --- The home page and the lessons ------------------------------------------------------------
 
 function renderHome(page: SitePage, site: Site): string {
@@ -308,13 +404,39 @@ function renderHome(page: SitePage, site: Site): string {
     site,
     '/',
     crumbsOf(page, t, t('app.name')),
-    (at) => ({
-      '@type': 'WebSite',
-      name: t('app.name'),
-      url: absolute(at, page.path),
-      description: page.description,
-      inLanguage: page.locale,
-    }),
+    (at) => {
+      const url = absolute(at, page.path);
+      const websiteId = `${url}#website`;
+      const card = absolute(at, 'social-card.png');
+      return [
+        {
+          '@type': 'WebSite',
+          '@id': websiteId,
+          name: t('app.name'),
+          url,
+          description: page.description,
+          inLanguage: page.locale,
+        },
+        {
+          '@type': 'WebApplication',
+          name: t('app.name'),
+          url,
+          isPartOf: { '@id': websiteId },
+          description: page.description,
+          applicationCategory: 'EducationalApplication',
+          applicationSubCategory: 'Music education',
+          operatingSystem: 'Web',
+          inLanguage: page.locale,
+          isAccessibleForFree: true,
+          offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+          license: 'https://opensource.org/licenses/MIT',
+          image: card,
+          screenshot: card,
+          featureList: CONTENTS.map((item) => `${t(item.title)}: ${t(item.text)}`),
+          sameAs: ['https://github.com/ya-luotao/dacapo'],
+        },
+      ];
+    },
     <Landing />,
   );
 }
@@ -386,9 +508,17 @@ export function headingsOf(html: string): { id: string; title: string }[] {
  */
 export function lessonBody(site: Site, slug: string, language: LessonLanguage): string {
   const Text = lessonText(slug, language);
+  let exercise = 0;
+  const staticExerciseHref = () =>
+    href(site, appPath(language, `/learn/${slug}?exercise=${++exercise}`));
   return renderToStaticMarkup(
     <Around site={site} locale={language} route={`/learn/${slug}`}>
-      <LessonProvider slug={slug} language={language} staticPage>
+      <LessonProvider
+        slug={slug}
+        language={language}
+        staticPage
+        staticExerciseHref={staticExerciseHref}
+      >
         <Text />
       </LessonProvider>
     </Around>,
@@ -432,6 +562,7 @@ function renderLesson(page: SitePage, site: Site, lesson: LessonInfo): string {
   const number = LESSONS.indexOf(lesson) + 1;
   const { previous, next } = neighbours(lesson.slug);
   const lessonTerms = TERMS.filter((term) => term.lessons.includes(lesson.slug));
+  const lessonPieces = relatedPieces(lesson.slug);
   const title = lesson.title[language];
   const lessonLink = (to: LessonInfo) => href(site, lessonPath(language, to.slug));
   const open = (
@@ -514,6 +645,21 @@ function renderLesson(page: SitePage, site: Site, lesson: LessonInfo): string {
               </ul>
             </section>
           )}
+          {lessonPieces.length > 0 && (
+            <section className="lesson-terms" aria-labelledby="site-lesson-pieces">
+              <h2 id="site-lesson-pieces">{t('site.lesson.pieces')}</h2>
+              <ul>
+                {lessonPieces.map((piece) => (
+                  <li key={piece.id}>
+                    <a href={href(site, piecePath(language, piece.id))}>
+                      {t(`library.${piece.id}.title`)}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {KEEPTIME_LESSONS.has(lesson.slug) && <KeeptimeRecommendation />}
           <nav className="lesson-pager" aria-label={t('learn.all')}>
             {previous ? (
               <a href={lessonLink(previous)} className="lesson-pager-link">
@@ -675,6 +821,8 @@ function renderPiece(page: SitePage, site: Site, piece: BuiltInPiece, sheet: Pie
   const route = `/pieces/${piece.id}`;
   const { previous, next } = pieceNeighbours(piece.id);
   const pieceLink = (to: BuiltInPiece) => href(site, piecePath(page.locale, to.id));
+  const pieceLessons = relatedLessons(piece, sheet);
+  const lessonLang = lessonLanguage(page.locale);
   // A fact of the piece: its name, and what it is. `lang` where the words are the edition's own.
   const fact = (name: string, value: ReactNode, lang?: string) => (
     <div>
@@ -771,6 +919,23 @@ function renderPiece(page: SitePage, site: Site, piece: BuiltInPiece, sheet: Pie
           route={route}
           label={t('site.piece.practise')}
         />
+        {pieceLessons.length > 0 && (
+          <section className="lesson-terms" aria-labelledby="site-piece-lessons">
+            <h2 id="site-piece-lessons">{t('site.piece.lessons')}</h2>
+            <ul>
+              {pieceLessons.map((lesson) => (
+                <li key={lesson.slug}>
+                  <a
+                    href={href(site, lessonPath(page.locale, lesson.slug))}
+                    lang={lessonLang === page.locale ? undefined : lessonLang}
+                  >
+                    {lesson.title[lessonLang]}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <nav className="lesson-pager" aria-label={t('pieces.title')}>
           {previous ? (
             <a href={pieceLink(previous)} className="lesson-pager-link">
@@ -874,6 +1039,7 @@ function renderTerm(page: SitePage, site: Site, term: TermInfo): string {
         label={t('site.term.open')}
         note={t('site.term.note')}
       />
+      {KEEPTIME_TERMS.has(term.slug) && <KeeptimeRecommendation />}
     </>,
   );
 }

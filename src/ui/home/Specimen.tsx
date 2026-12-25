@@ -1,4 +1,5 @@
 import { useEffect, useState, type PointerEvent } from 'react';
+import { Link } from 'wouter';
 import { midiToPitch, MIDDLE_C } from '../../core/note.ts';
 import { useT } from '../../i18n/index.ts';
 import { audioContext } from '../../output/audio.ts';
@@ -111,12 +112,28 @@ export function Specimen({ still = false, touch = false }: { still?: boolean; to
 
   return (
     <figure
-      className="specimen"
+      className={still ? 'specimen is-still' : 'specimen'}
       data-played={played || undefined}
       data-done={done || undefined}
       data-direction={direction}
     >
-      {!still && (
+      {still ? (
+        <figcaption className="specimen-caption">
+          <strong>
+            <span className="ruby" aria-hidden="true" />
+            {t('home.try')}
+          </strong>
+          <span>{t('site.specimen.note')}</span>
+          <Link className="button specimen-link" href="/read">
+            <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="12" r="5" />
+              <circle cx="12" cy="12" r="1" />
+            </svg>
+            {t('site.specimen.try')}
+          </Link>
+        </figcaption>
+      ) : (
         <figcaption className="specimen-caption">
           <strong>
             {step === null ? (

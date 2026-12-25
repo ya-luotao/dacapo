@@ -6,7 +6,8 @@
 
 import { readPref, writePref } from '../lib/localPrefs.ts';
 import { currentShell } from '../lib/shell.ts';
-import { OFFLINE_GROUPS, PAGE, type OfflineGroup } from './files.ts';
+import type { LessonLanguage } from '../learn/lessons.ts';
+import { OFFLINE_GROUPS, PAGE, shouldWarm, type OfflineGroup } from './files.ts';
 import {
   isOfflineStatus,
   isStoreReply,
@@ -35,6 +36,8 @@ export interface OfflineClientOptions {
   loaded: () => Iterable<string>;
   /** Whether "Store everything" was ever chosen on this device. */
   everything: { read: () => boolean; write: () => void };
+  /** Active lesson language to warm in the background (`en`, `zh-CN`, `zh-TW`), or undefined. */
+  lessonLanguage?: () => LessonLanguage;
 }
 
 export interface OfflineClient {
@@ -53,11 +56,17 @@ export interface OfflineClient {
 /** Files asked for at once. */
 const PARALLEL = 4;
 
+export { shouldWarm };
+
 /**
  * What is stored without being asked for, once a worker is in charge:
  * - whatever is missing of the app (a store the browser emptied fills up again);
  * - what the page fetched before the worker could keep it: on the first visit the dictionary in
- *   use, a lesson's pictures, the engraver if a piece was opened ("stored when first fetched");
+ *   use, home's artwork, a lesson's pictures, the engraver if a piece was opened ("stored when
+ *   first fetched");
+ * - when `lessonLang` is given, the active language's lesson bundle and core notation engine
+ *   (`shouldWarm`), so current-language lessons and core practice views open offline after one
+ *   visit;
  * - everything, where "Store everything" was chosen: a release renames files, and the choice holds.
  */
 export function filesToStore(
@@ -65,11 +74,17 @@ export function filesToStore(
   scope: string,
   loaded: ReadonlySet<string>,
   everything: boolean,
+  lessonLang?: LessonLanguage,
 ): string[] {
   return [
     ...status.app.missing,
     ...status.rest.missing
-      .filter(({ file }) => everything || loaded.has(scope + file))
+      .filter(
+        ({ file }) =>
+          everything ||
+          loaded.has(scope + file) ||
+          (lessonLang !== undefined && shouldWarm(file, lessonLang)),
+      )
       .map(({ file }) => file),
   ];
 }
@@ -137,7 +152,13 @@ export function createOfflineClient(options: OfflineClientOptions): OfflineClien
     show(status);
     if (!status || settling) return;
     const loaded = new Set(options.loaded());
-    const files = filesToStore(status, options.scope, loaded, options.everything.read());
+    const files = filesToStore(
+      status,
+      options.scope,
+      loaded,
+      options.everything.read(),
+      options.lessonLanguage?.(),
+    );
     if (files.length === 0) return;
     settling = true;
     try {
@@ -225,6 +246,11 @@ function askWorker(message: OfflineRequest): Promise<unknown> {
   });
 }
 
+function currentLessonLanguage(): LessonLanguage {
+  const lang = typeof document === 'undefined' ? '' : document.documentElement.lang;
+  return lang === 'zh-CN' || lang === 'zh-TW' ? lang : 'en';
+}
+
 export const offline = createOfflineClient({
   supported: workerSupported(),
   scope: typeof document === 'undefined' ? '' : new URL('./', document.baseURI).href,
@@ -234,6 +260,7 @@ export const offline = createOfflineClient({
     read: () => readPref(EVERYTHING_KEY) === '1',
     write: () => writePref(EVERYTHING_KEY, '1'),
   },
+  lessonLanguage: currentLessonLanguage,
 });
 
 /**

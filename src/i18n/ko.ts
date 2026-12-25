@@ -3376,15 +3376,20 @@ export const ko: Dictionary = {
 
   // Pages a search engine can read (docs/SITE.md): what only they say.
   'site.exercise': '이 연습 문제는 dacapo 안에서 풀어요.',
+  'site.exercise.open': 'dacapo에서 연습하기',
+  'site.specimen.note': 'dacapo를 열면 화면 건반이나 MIDI 키보드로 친 음이 오선보에 바로 표시돼요.',
+  'site.specimen.try': 'dacapo에서 해 보기',
   'site.lesson.open': '이 레슨을 dacapo에서 열기',
   'site.lesson.note':
     'dacapo 안에서는 그림이 소리를 내고 건반에 반응하며, 연습 문제가 친 음을 확인해 줘요.',
   'site.lesson.terms': '이 레슨에 나오는 용어',
+  'site.lesson.pieces': '이 레슨과 함께 연습할 곡',
   'site.term.open': '이 용어를 dacapo에서 열기',
   'site.term.note': 'dacapo 안에서는 그림의 예를 들어 보고 용어 사전 전체를 검색할 수 있어요.',
   'site.piece.practise': 'dacapo에서 연습하기',
   'site.piece.note':
     'dacapo 안에서는 악보가 맞는 건반을 기다리거나 박자에 맞춰 나아가고, 느려지는 마디를 기억해 둬요.',
+  'site.piece.lessons': '관련 레슨',
   'site.piece.previous': '이전 곡',
   'site.piece.next': '다음 곡',
   'site.lessons': '레슨',

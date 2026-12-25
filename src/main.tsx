@@ -16,11 +16,17 @@ import { broadcastChannel, createPracticeStore } from './ui/practice/store.ts';
 import { SyncProvider } from './ui/sync/SyncProvider.tsx';
 import { applyTheme, readStoredTheme } from './ui/theme.ts';
 import './ui/fonts/fonts.css';
+import './ui/styles/tokens.css';
+import './ui/styles/base.css';
+import './ui/styles/content.css';
+import './ui/styles/home.css';
+import './ui/styles/figures.css';
 import './ui/styles.css';
 import './ui/today/todayFlow.css';
 import './ui/pieces/scoreUx.css';
 import './ui/quickJump.css';
 import './ui/discovery.css';
+import './ui/styles/print.css';
 
 applyTheme(readStoredTheme());
 

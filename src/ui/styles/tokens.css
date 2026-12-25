@@ -1,0 +1,188 @@
+/* Shared design tokens: warm paper, piano ink and vermilion. Keep amber for errors and green for
+   correct notes. Dark-theme rules use `:root[data-theme='dark']` once and are mirrored to
+   `@media (prefers-color-scheme: dark)` at build/dev time by `darkThemeMirror` (vite.config.ts). */
+
+:root {
+  color-scheme: light;
+  --bg: #fdfaf4;
+  --surface: #ffffff;
+  --sunk: #f5f1e9;
+  --text: #241f1a;
+  --text-muted: #696259;
+  --border: #e5dfd5;
+  --control: #92897e;
+  --accent: #bd3e16;
+  --accent-contrast: #ffffff;
+  --accent-soft: #ffe6d7;
+  --vermilion: #ed501c;
+  --choice: #2e2822;
+  --choice-contrast: #ffffff;
+  --choice-soft: #fff0e5;
+  --action: #cc4215;
+  --action-hover: #b33811;
+  --action-contrast: #ffffff;
+  --focus: #bd3e16;
+  --ok: #2e7d43;
+  --shadow-rgb: 68 44 17;
+  --shadow-sheet:
+    0 0 0 1px rgb(var(--shadow-rgb) / 0.07), 0 1px 2px rgb(var(--shadow-rgb) / 0.06),
+    0 18px 40px -22px rgb(var(--shadow-rgb) / 0.3);
+
+  --felt: #bd3e16;
+  --key-white-top: #ffffff;
+  --key-white: #fbfbfa;
+  --key-white-front: #ececea;
+  --key-white-edge: #c7c7c4;
+  --key-black: #1d1d1f;
+  --key-black-top: #2c2c2e;
+  --key-black-slope: #3a3a3c;
+  --key-black-edge: #0b0b0c;
+  --key-label: #6e6e73;
+  --key-held: #cf4317;
+  --key-held-black: #df592b;
+  --key-target: #bd3e16;
+  --key-target-black: #ff9c77;
+
+  /* Lesson key tints stay pale in both themes because the piano keys stay ivory and ebony. */
+  --lk-two: #3e6596;
+  --lk-three: #a8741c;
+  --lk-tint: #d4e2f1;
+
+  --font-serif: 'dacapo Accidentals', Fraunces, var(--font-sans);
+  --font-sans:
+    'dacapo Accidentals', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei', system-ui,
+    sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --radius-sm: 9px;
+  --radius: 14px;
+  --panel-shadow:
+    0 2px 3px rgb(var(--shadow-rgb) / 0.03), 0 6px 22px rgb(var(--shadow-rgb) / 0.035);
+  --dur-fast: 120ms;
+  --dur: 180ms;
+  --gutter: clamp(16px, 3.5vw, 40px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --gutter-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  --gutter-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  --content-width: 72rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Keep Latin fallbacks before Han fonts for titles and names outside the Latin subset. */
+:root:lang(en) {
+  --font-sans:
+    'dacapo Accidentals', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui,
+    'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Source Han Sans SC', 'Microsoft YaHei',
+    sans-serif;
+}
+
+/* The same Han character is drawn differently in Japan, Korea, Taiwan and mainland China. */
+:root:lang(zh-TW) {
+  --font-sans:
+    'dacapo Accidentals', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang TC',
+    'Noto Sans CJK TC', 'Source Han Sans TC', 'Microsoft JhengHei', system-ui, sans-serif;
+}
+
+:root:lang(ja) {
+  --font-sans:
+    'dacapo Accidentals', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans',
+    'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'YuGothic', 'Noto Sans CJK JP', 'Noto Sans JP',
+    'Meiryo', system-ui, sans-serif;
+}
+
+:root:lang(ko) {
+  --font-sans:
+    'dacapo Accidentals', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    'Apple SD Gothic Neo', 'Noto Sans CJK KR', 'Noto Sans KR', 'Source Han Sans K', 'Malgun Gothic',
+    system-ui, sans-serif;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #131110;
+  --surface: #1c1916;
+  --sunk: #0e0c0b;
+  --text: #ece5d8;
+  --text-muted: #a79d90;
+  --border: #2c2824;
+  --control: #6d655c;
+  --accent: #ff9263;
+  --vermilion: #ff8652;
+  --art-filter: drop-shadow(0 0 1px #ffe7bd) drop-shadow(0 0 10px #ffb16930);
+  --accent-contrast: #131110;
+  --accent-soft: #46271b;
+  --choice: #ece5d8;
+  --choice-contrast: #131110;
+  --choice-soft: #2a2622;
+  --action: #c53e15;
+  --action-hover: #ad340d;
+  --action-contrast: #fbf6ee;
+  --focus: #ff9263;
+  --ok: #7fc48a;
+  --shadow-rgb: 0 0 0;
+  --shadow-sheet:
+    0 0 0 1px rgb(255 245 230 / 0.06), 0 1px 2px rgb(0 0 0 / 0.3),
+    0 18px 40px -20px rgb(0 0 0 / 0.7);
+
+  /* The instrument stays ivory and ebony, dimmed for the dark. */
+  --felt: #bd3e16;
+  --key-white-top: #f3eee4;
+  --key-white: #efe9dd;
+  --key-white-front: #d8d0c2;
+  --key-white-edge: #877f75;
+  --key-black: #0b0a09;
+  --key-black-top: #171513;
+  --key-black-slope: #2a2523;
+  --key-black-edge: #000000;
+  --key-label: #4a433d;
+  --key-held: #cf4317;
+  --key-held-black: #df592b;
+  --key-target: #cf4317;
+  --key-target-black: #ff9c77;
+
+  --lk-two: #6289b5;
+  --lk-three: #c49445;
+  --lk-tint: #c2d4e8;
+}
+
+/* In the dark, music stays on paper: an ivory sheet in the light theme's ink, on the piano's black. */
+:root[data-theme='dark'] .plate-body,
+:root[data-theme='dark'] .specimen-sheet,
+:root[data-theme='dark'] .lesson-picture {
+  color-scheme: light;
+  --choice: #1b1714;
+  --choice-contrast: #ffffff;
+  --choice-soft: #e6e0d4;
+  --bg: #f1ece2;
+  --surface: #f1ece2;
+  --sunk: #e6e0d4;
+  --text: #1b1714;
+  --text-muted: #5f5850;
+  --border: #d6cfc2;
+  --control: #8e8e93;
+  --accent: #bd3e16;
+  --accent-contrast: #ffffff;
+  --accent-soft: #ffe6d7;
+  --focus: #bd3e16;
+  --ok: #2e7d43;
+  --shadow-rgb: 0 0 0;
+  --shadow-sheet:
+    0 0 0 1px rgb(var(--shadow-rgb) / 0.07), 0 1px 2px rgb(var(--shadow-rgb) / 0.06),
+    0 18px 40px -22px rgb(var(--shadow-rgb) / 0.3);
+  --felt: #bd3e16;
+  --key-white-top: #ffffff;
+  --key-white: #fbfbfa;
+  --key-white-front: #ececea;
+  --key-white-edge: #c7c7c4;
+  --key-black: #1d1d1f;
+  --key-black-top: #2c2c2e;
+  --key-black-slope: #3a3a3c;
+  --key-black-edge: #0b0b0c;
+  --key-label: #6e6e73;
+  --key-held: #cf4317;
+  --key-held-black: #df592b;
+  --key-target: #bd3e16;
+  --key-target-black: #ff9c77;
+  color: var(--text);
+}

@@ -9,7 +9,7 @@ import { pieceKey } from '../core/transpose.ts';
 import { BUILT_IN, loadBuiltIn, type BuiltInId } from '../pieces/library/index.ts';
 import { rememberLibraryScore } from '../ui/learn/libraryScores.ts';
 import { scorePath } from './addresses.ts';
-import { absolute, appPageWith, hasAddress, siteOf } from './document.ts';
+import { absolute, appPageWith, hasAddress, siteOf, type SiteStylesheets } from './document.ts';
 import { llmsText } from './llms.ts';
 import { pageFile, sitemap, sitePages } from './pages.ts';
 import { renderAppHome, renderPage, type PieceSheet } from './render.tsx';
@@ -17,10 +17,12 @@ import { engrave, loadEngraver } from './score.ts';
 import { translator } from './words.ts';
 
 export interface SiteSources {
-  /** The app's page as the build wrote it: the pages share its stylesheet and icons. */
+  /** The app's page as the build wrote it: the pages share its icons and theme meta. */
   appPage: string;
   /** The site's address without its path (`https://playdacapo.com`), or null when it has none. */
   origin: string | null;
+  /** Paths below the build's root of the site's dedicated hashed stylesheets (`assets/site-*.css`). */
+  stylesheets: SiteStylesheets;
   /** Reads XML into a document, as the browser's `DOMParser` does for the app. */
   parseXml: (xml: string) => Document;
 }
@@ -49,7 +51,12 @@ function timesOf(score: Score): string[] {
  * site with a page missing.
  */
 export async function renderSite(sources: SiteSources): Promise<SiteOutput> {
-  const site = siteOf(sources.appPage, import.meta.env.BASE_URL, sources.origin);
+  const site = siteOf(
+    sources.appPage,
+    import.meta.env.BASE_URL,
+    sources.origin,
+    sources.stylesheets,
+  );
   const files: SiteFile[] = [];
 
   // The scores first: a lesson's figures read them too (the forms of the library's pieces).

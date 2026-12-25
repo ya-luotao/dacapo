@@ -3232,14 +3232,20 @@ export const zhCN: Dictionary = {
 
   // Pages a search engine can read (docs/SITE.md): what only they say.
   'site.exercise': '这个练习要在 dacapo 里做。',
+  'site.exercise.open': '在 dacapo 里练习',
+  'site.specimen.note':
+    '打开 dacapo，用屏幕琴键、电脑键盘或 MIDI 键盘弹奏，在五线谱上实时看到每个音。',
+  'site.specimen.try': '在 dacapo 里试弹',
   'site.lesson.open': '在 dacapo 里打开这一课',
   'site.lesson.note': '在 dacapo 里，图例会发声，会回应你的键盘，练习也会检查你弹的音。',
   'site.lesson.terms': '本课涉及的乐理词条',
+  'site.lesson.pieces': '适合配合练习的曲目',
   'site.term.open': '在 dacapo 里打开这一条',
   'site.term.note': '在 dacapo 里可以试听互动图例，也可以搜索整部乐理词典。',
   'site.piece.practise': '在 dacapo 里练这首曲子',
   'site.piece.note':
     '在 dacapo 里，乐谱会等你弹对了再往下走，也可以跟着拍子走，并且记下让你慢下来的小节。',
+  'site.piece.lessons': '相关课程',
   'site.piece.previous': '上一首',
   'site.piece.next': '下一首',
   'site.lessons': '课程',

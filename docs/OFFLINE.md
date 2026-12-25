@@ -267,3 +267,25 @@ list, each file with the group it is in, and a version that is the hash of the l
   profile opens in English and a Chinese one in Chinese; and a Chinese profile whose dictionary
   was deleted from the store opens in English, not as a blank page. Not run in Safari or
   Firefox.
+- **Slimmed `app` precache & background warming (2026-12)**:
+  - Rolldown `codeSplitting` consolidates startup modules (`core-shared`, computed from
+    `src/main.tsx` static imports), lazy practice helpers (`practice-shared`), VexFlow/Bravura
+    (`vexflow`), lesson figures (`learn-figures`), and per-language lesson/glossary bundles
+    (`lessons-{en,zh-CN,zh-TW}`, `terms-{en,zh-CN,zh-TW}`), eliminating 120+ tiny sub-5 kB chunks.
+  - `groupOf` (`src/offline/files.ts`) and the `offlineWorker` plugin (`vite.config.ts`) keep
+    `app` strictly to the shell, app CSS, UI fonts, small icons, English fallback dictionary, and
+    the static-import closure of core offline routes (`/`, `/start`, `/learn`, `/read`, `/play`,
+    `/metronome`, `/settings`) — cutting initial `sw.js` `app` precache from 286 files (~5.4 MB)
+    to ~62 files (~1.71 MB). Built-in MusicXML files (~1.2 MB), secondary routes (`Pieces`,
+    `Scales`, `Harmony`, `Ear`, `Progress`, `Assignments`, `Glossary`, `About`), VexFlow +
+    Bravura, other-language lessons/terms, bundled artwork (`src/ui/art/*`) and 512 px icons move
+    to existing `engraver`, `languages` and `pictures` groups (preserving wire-protocol
+    compatibility with tabs running older releases). Static site stylesheets (`assets/site*.css`)
+    are excluded (`null`).
+  - Right after the worker takes charge (`offline.settle()`, and again on language change in
+    `I18nProvider`), the page warms the active lesson language's bundle (`lessons-<lang>`),
+    `learn-figures`, and deferred notation (`vexflow` + `bravura.woff2`) beside already-loaded
+    resources (active dictionary, home artwork), so Home, all lessons in the active language, and
+    core practice pages (`/start`, `/read`, `/play`, `/metronome`, `/settings`) open offline after
+    a single visit. `vite.config.ts` verifies the static import closure of both `app` and every
+    warmed bundle at build time and fails the build if any dependency is missing.

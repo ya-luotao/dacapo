@@ -33,7 +33,13 @@ const APP_PAGE = [
 
 const ORIGIN = 'https://playdacapo.com';
 const parseXml = (xml: string) => new DOMParser().parseFromString(xml, 'application/xml');
-const render = (origin: string | null) => renderSite({ appPage: APP_PAGE, origin, parseXml });
+const SITE_CSS = {
+  base: 'assets/site-CCCC.css',
+  home: 'assets/site-home-DDDD.css',
+  figures: 'assets/site-figures-EEEE.css',
+};
+const render = (origin: string | null) =>
+  renderSite({ appPage: APP_PAGE, origin, stylesheets: SITE_CSS, parseXml });
 
 const pages = sitePages();
 let files: SiteFile[] = [];
@@ -101,13 +107,19 @@ describe('the site', () => {
     expect(THEME_SCRIPT).toContain('localStorage.getItem("dacapo.theme")');
   });
 
-  it('refuses an app page that names no stylesheet', () => {
-    expect(() => siteOf('<html><head></head></html>', '/', null)).toThrow(/stylesheet/);
+  it('refuses an empty site stylesheet path', () => {
+    expect(() =>
+      siteOf('<html><head></head></html>', '/', null, {
+        base: '',
+        home: 'a.css',
+        figures: 'b.css',
+      }),
+    ).toThrow(/stylesheet/);
   });
 });
 
 describe('every page', () => {
-  it('is a whole document in its language, with one title, one h1 and the app’s stylesheet', () => {
+  it('is a whole document in its language, with one title, one h1 and the site’s own stylesheets', () => {
     for (const page of pages) {
       const html = byPath.get(pageFile(page.path))!;
       expect(html.startsWith('<!doctype html>\n<html lang="'), page.path).toBe(true);
@@ -121,10 +133,19 @@ describe('every page', () => {
       expect(doc.title, page.path).toBe(page.title);
       expect(all(doc, 'h1'), page.path).toHaveLength(1);
       expect(all(doc, 'h1')[0]!.textContent.trim().length, page.path).toBeGreaterThan(0);
-      expect(
-        all(doc, 'link[rel="stylesheet"]').map((link) => link.getAttribute('href')),
-        page.path,
-      ).toEqual(['/assets/index-BBBB.css']);
+      const sheets = all(doc, 'link[rel="stylesheet"]').map((link) => link.getAttribute('href'));
+      expect(sheets[0], page.path).toBe(`/${SITE_CSS.base}`);
+      expect(sheets, page.path).not.toContain('/assets/index-BBBB.css');
+      if (page.kind === 'home') {
+        expect(sheets, page.path).toEqual([`/${SITE_CSS.base}`, `/${SITE_CSS.home}`]);
+      } else if (page.kind === 'lesson' || page.kind === 'term') {
+        expect(sheets.length, page.path).toBeLessThanOrEqual(2);
+        if (sheets.length === 2) expect(sheets[1], page.path).toBe(`/${SITE_CSS.figures}`);
+      } else {
+        expect(sheets, page.path).toEqual([`/${SITE_CSS.base}`]);
+      }
+      // No inline <style> copy of site.css in static HTML documents.
+      expect(all(doc, 'style'), page.path).toEqual([]);
       expect(doc.querySelector('link[rel="icon"]')?.getAttribute('href')).toBe('/favicon.svg');
       expect(doc.querySelector('main#main'), page.path).not.toBeNull();
       expect(doc.querySelector('header .brand'), page.path).not.toBeNull();
@@ -185,17 +206,29 @@ describe('every page', () => {
         '@graph': Record<string, unknown>[];
       };
       expect(data['@context']).toBe('https://schema.org');
-      const [thing, trail] = data['@graph'] as [
+      const [thing, second] = data['@graph'] as [
         Record<string, unknown>,
         Record<string, unknown> | undefined,
       ];
-      // Home pages have no parent breadcrumb (Google requires at least 2 ListItems).
-      expect(data['@graph'], page.path).toHaveLength(page.kind === 'home' ? 1 : 2);
+      // Home pages carry WebSite + WebApplication (no BreadcrumbList); other pages carry thing + BreadcrumbList.
+      expect(data['@graph'], page.path).toHaveLength(2);
       expect(thing['@type'], page.path).toBe(KIND[page.kind]);
       expect(thing.url, page.path).toBe(`${ORIGIN}/${page.path}`);
       expect(typeof thing.name === 'string' && thing.name.length > 0, page.path).toBe(true);
       expect(thing.description, page.path).toBe(page.description);
       expect(thing.inLanguage, page.path).toBe(page.locale);
+      if (page.kind === 'home') {
+        expect(second?.['@type'], page.path).toBe('WebApplication');
+        expect(second?.url, page.path).toBe(`${ORIGIN}/${page.path}`);
+        expect(second?.inLanguage, page.path).toBe(page.locale);
+        expect(second?.isAccessibleForFree, page.path).toBe(true);
+        expect(
+          Array.isArray(second?.featureList) && second.featureList.length >= 8,
+          page.path,
+        ).toBe(true);
+        continue;
+      }
+      const trail = second;
       if (page.kind === 'lessons' || page.kind === 'pieces') {
         const list = thing.mainEntity as {
           '@type': string;
@@ -227,10 +260,6 @@ describe('every page', () => {
         const composer = thing.composer as { '@type': string; name: string } | undefined;
         if (page.id!.startsWith('trad-')) expect(composer, page.path).toBeUndefined();
         else expect(composer?.name.length, page.path).toBeGreaterThan(0);
-      }
-      if (page.kind === 'home') {
-        expect(trail, page.path).toBeUndefined();
-        continue;
       }
       expect(trail!['@type']).toBe('BreadcrumbList');
       const items = trail!.itemListElement as {
@@ -415,12 +444,21 @@ describe('a lesson’s page', () => {
     }
   });
 
-  it('says one line in place of each exercise, and draws no control', () => {
+  it('links each exercise directly into the app at ?exercise=<n>, and draws no control', () => {
     for (const page of lessons) {
       const doc = read(page);
+      const t = translator(page.locale);
       const lines = all(doc, '.exercise-line');
-      for (const line of lines) {
-        expect(line.textContent, page.path).toBe(translator(page.locale)('site.exercise'));
+      for (const [index, line] of lines.entries()) {
+        const link = line.querySelector<HTMLAnchorElement>('a.exercise-line-link');
+        expect(link, `${page.path} #${index + 1}`).not.toBeNull();
+        expect(link!.getAttribute('href'), `${page.path} #${index + 1}`).toBe(
+          `/${appPath(page.locale, `/learn/${page.id!}?exercise=${index + 1}`)}`,
+        );
+        expect(link!.textContent, page.path).toContain(t('site.exercise'));
+        expect(link!.querySelector('.exercise-line-cta')?.textContent, page.path).toBe(
+          t('site.exercise.open'),
+        );
       }
       // Every numbered lesson ends with an exercise.
       if (LESSONS.some((lesson) => lesson.slug === page.id)) {
@@ -434,9 +472,11 @@ describe('a lesson’s page', () => {
         expect(all(piano, 'span.key').length, page.path).toBeGreaterThan(6);
       }
     }
-    expect(read(lessons[0]!).querySelector('.exercise-line')?.textContent).toBe(
-      'This exercise is played in the app.',
-    );
+    const firstLink = read(lessons[0]!).querySelector<HTMLAnchorElement>(
+      '.exercise-line a.exercise-line-link',
+    )!;
+    expect(firstLink.getAttribute('href')).toBe('/#/learn/keyboard?exercise=1');
+    expect(firstLink.textContent).toContain('This exercise is played in the app.');
   });
 
   it('draws its figures as they first appear: staves, keyboards, and a piece’s form from its score', () => {
@@ -463,11 +503,29 @@ describe('a lesson’s page', () => {
       '/zh-cn/',
       '/zh-cn/learn/',
     ]);
-    // Lessons link back to the glossary terms they teach.
+    // Lessons link back to the glossary terms they teach and to related repertoire pieces.
     const majorScale = read(lessons.find((page) => page.path === 'learn/major-scale')!);
     const termLinks = all(majorScale, '.lesson-terms a').map((a) => a.getAttribute('href'));
     expect(termLinks).toContain('/learn/terms/circle-of-fifths');
     expect(termLinks).toContain('/learn/terms/key-signature');
+    const pieceLinks = all(majorScale, '[aria-labelledby="site-lesson-pieces"] a').map((a) =>
+      a.getAttribute('href'),
+    );
+    expect(pieceLinks.length).toBeGreaterThan(0);
+    expect(pieceLinks.every((u) => u?.startsWith('/pieces/'))).toBe(true);
+    // And pieces link back to the lessons that prepare for them (with lang="en" on ja/ko).
+    const furEliseEn = read(pages.find((p) => p.path === 'pieces/beethoven-fur-elise')!);
+    expect(
+      all(furEliseEn, '[aria-labelledby="site-piece-lessons"] a').map((a) =>
+        a.getAttribute('href'),
+      ),
+    ).toContain('/learn/minor-keys');
+    const furEliseJa = read(pages.find((p) => p.path === 'ja/pieces/beethoven-fur-elise')!);
+    const jaLessonLink = furEliseJa.querySelector<HTMLAnchorElement>(
+      '[aria-labelledby="site-piece-lessons"] a',
+    )!;
+    expect(jaLessonLink.getAttribute('href')).toMatch(/^\/learn\//);
+    expect(jaLessonLink.getAttribute('lang')).toBe('en');
   });
 
   it('gives every glossary term page a way into the app', () => {
@@ -530,6 +588,15 @@ describe('the lists and the home pages', () => {
       expect(all(doc, '.contents-row'), page.path).toHaveLength(8);
       expect(all(doc, '.home-principles dt').length, page.path).toBe(4);
       expect(all(doc, '.home-faq details').length, page.path).toBe(4);
+      // Static Ruby and clickable Specimen card are present with no buttons.
+      expect(doc.querySelector('.ruby-companion .piano-cat.is-still'), page.path).not.toBeNull();
+      expect(doc.querySelector('.ruby-tag')?.getAttribute('href'), page.path).toBe(
+        `/?lang=${page.locale}#/start`,
+      );
+      expect(
+        doc.querySelector('.specimen.is-still .specimen-link')?.getAttribute('href'),
+        page.path,
+      ).toBe(`/?lang=${page.locale}#/read`);
       const rows = all(doc, '.contents-row').map((a) => a.getAttribute('href'));
       // The lessons and the pieces are pages; the practices are the app's.
       expect(rows[1], page.path).toBe(`/?lang=${page.locale}#/read`);
@@ -545,19 +612,40 @@ describe('the lists and the home pages', () => {
     expect(first('ko/')).toBe('/learn/');
   });
 
-  it('recommends Keeptime once per home page with separate product and localized App Store links', () => {
+  it('recommends Keeptime on home, rhythm lessons and tempo terms with ?ct=dacapo&mt=8', () => {
+    const KEEPTIME_APP_STORE =
+      'https://apps.apple.com/app/keeptime-metronome/id6832189111?ct=dacapo&mt=8';
+    const expectedLessons = new Set(['rhythm', 'rhythm-2']);
+    const expectedTerms = new Set([
+      'tempo',
+      'metronome-mark',
+      'grave',
+      'largo',
+      'larghetto',
+      'adagio',
+      'andante',
+      'moderato',
+      'allegro',
+      'presto',
+      'prestissimo',
+      'ritardando',
+      'accelerando',
+      'a-tempo',
+      'rubato',
+    ]);
     for (const page of pages) {
-      const links = all<HTMLAnchorElement>(
-        read(page),
-        'a[href="https://apps.apple.com/app/keeptime-metronome/id6832189111"]',
-      );
+      const hasKeeptime =
+        page.kind === 'home' ||
+        (page.kind === 'lesson' && expectedLessons.has(page.id!)) ||
+        (page.kind === 'term' && expectedTerms.has(page.id!));
+      const links = all<HTMLAnchorElement>(read(page), `a[href="${KEEPTIME_APP_STORE}"]`);
       const productLinks = all<HTMLAnchorElement>(
         read(page),
         'a[href="https://rubycat.co/products/keeptime/"]',
       );
-      expect(links, page.path).toHaveLength(page.kind === 'home' ? 1 : 0);
-      expect(productLinks, page.path).toHaveLength(page.kind === 'home' ? 1 : 0);
-      if (page.kind !== 'home') continue;
+      expect(links, page.path).toHaveLength(hasKeeptime ? 1 : 0);
+      expect(productLinks, page.path).toHaveLength(hasKeeptime ? 1 : 0);
+      if (!hasKeeptime) continue;
       const productLink = productLinks[0]!;
       expect(productLink.textContent).toBe(translator(page.locale)('keeptime.productPage'));
       expect(productLink.target).toBe('_blank');
@@ -699,7 +787,7 @@ describe('the app’s page', () => {
     const there = new Set(files.map((file) => `/${file.path}`));
     for (const link of links) {
       if (
-        link === 'https://apps.apple.com/app/keeptime-metronome/id6832189111' ||
+        link === 'https://apps.apple.com/app/keeptime-metronome/id6832189111?ct=dacapo&mt=8' ||
         link === 'https://rubycat.co/products/keeptime/'
       )
         continue;
