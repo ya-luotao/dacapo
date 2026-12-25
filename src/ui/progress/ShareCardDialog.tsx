@@ -32,7 +32,7 @@ import { useRecapFormat } from './recapFormat.ts';
 import {
   canCopyPngImage,
   canSharePngImage,
-  copyPngBlob,
+  copyPngFrom,
   downloadPngBlob,
   svgToPngBlob,
 } from './shareCardExport.ts';
@@ -285,22 +285,19 @@ export function ShareCardDialog({
     }
   }
 
-  async function copyPng() {
+  function copyPng() {
     setBusy(true);
     setStatus(null);
-    try {
-      const blob = await svgToPngBlob(svg);
-      const ok = await copyPngBlob(blob);
-      setStatus(
-        ok
-          ? { tone: 'ok', text: t('progress.share.copied') }
-          : { tone: 'warn', text: t('progress.share.copyFailed') },
-      );
-    } catch {
-      setStatus({ tone: 'warn', text: t('progress.share.copyFailed') });
-    } finally {
-      setBusy(false);
-    }
+    // Start clipboard.write synchronously inside the click gesture (required by Safari/WebKit).
+    void copyPngFrom(() => svgToPngBlob(svg))
+      .then((ok) => {
+        setStatus(
+          ok
+            ? { tone: 'ok', text: t('progress.share.copied') }
+            : { tone: 'warn', text: t('progress.share.copyFailed') },
+        );
+      })
+      .finally(() => setBusy(false));
   }
 
   function saveSvg() {
@@ -395,7 +392,7 @@ export function ShareCardDialog({
             </button>
           )}
           {canCopy && (
-            <button type="button" className="button" disabled={busy} onClick={() => void copyPng()}>
+            <button type="button" className="button" disabled={busy} onClick={copyPng}>
               {t('progress.share.copyImage')}
             </button>
           )}

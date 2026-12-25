@@ -49,11 +49,17 @@ export function canCopyPngImage(): boolean {
   );
 }
 
-/** Copies a PNG Blob to the clipboard. Returns true on success. */
-export async function copyPngBlob(blob: Blob): Promise<boolean> {
+/**
+ * Copies a PNG produced by `makeBlob` to the clipboard, starting `navigator.clipboard.write`
+ * synchronously within the click gesture so Safari/WebKit retains user activation.
+ */
+export async function copyPngFrom(makeBlob: () => Promise<Blob>): Promise<boolean> {
   if (!canCopyPngImage()) return false;
   try {
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    const blobPromise = makeBlob();
+    // Avoid unhandled rejection if clipboard.write fails before the PNG finishes encoding.
+    void blobPromise.catch(() => undefined);
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]);
     return true;
   } catch {
     return false;
