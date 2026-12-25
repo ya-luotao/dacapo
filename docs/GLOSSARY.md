@@ -1,7 +1,8 @@
 # dacapo — Glossary specification (music theory terms)
 
 Status: built (G1–G4): the list, the pages in the app and on the site, and every term written
-with its figures. The Chinese awaits native review, like the lessons'.
+with its figures in all five languages (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`). The Chinese, Japanese
+and Korean await native review, like the lessons'.
 
 Goal: the words of theory a beginner meets in a score or a lesson, each explained in a few lines
 with an example to hear, in the app and as pages a search engine can find ("what is a perfect
@@ -21,10 +22,12 @@ Four groups, 63 terms, listed with their names, other names, one-line definition
 | Finding your way in a score | barline, repeat sign, first and second endings, D.C., D.S., Fine, coda, 8va                                                                                                                       |
 | Tempo and expression        | tempo, metronome mark, the nine tempo marks of the metronome, rit., accel., a tempo, rubato, fermata, dynamics, cresc., dim., legato, staccato, dolce, cantabile, espressivo, molto/poco/più/meno |
 
-- **Languages**: the lessons' three, English, Simplified and Taiwan's Chinese; Japanese and
-  Korean read the English, as they read the lessons. The names are the app's own where it has
-  them: the Ear page's interval names (纯五度 / 純五度), the metronome's tempo marks (柔板 / 慢板),
-  TRANSLATING.md's table for zh-TW (反覆, 一房, 斷奏, 彈性速度, 同音異名).
+- **Languages**: all five of the app's languages (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`). The names
+  are the app's own where it has them: the Ear page's interval names (纯五度 / 純五度 / 完全5度 /
+  완전5도), the metronome's tempo marks (柔板 / 慢板 / アダージョ / 아다지오), and TRANSLATING.md's
+  tables (zh-TW: 反覆, 一房, 斷奏, 彈性速度, 同音異名; ja: 異名同音, 平行調, 同主調, 五度圏,
+  近親調, 複縦線, 反復記号; ko: 딴이름한소리, 나란한조, 같은으뜸음조, 5도권, 조바꿈, 가까운조,
+  세로줄, 도돌이표).
 - **A term** has a slug (never a lesson's), its group, its name, the names and signs it is also
   searched by, a definition of one sentence (the entry's first line and its page's description),
   the lessons that teach it and the terms beside it. A tempo mark's range is the metronome's
@@ -44,9 +47,9 @@ Four groups, 63 terms, listed with their names, other names, one-line definition
 
 ## On the site
 
-- `/learn/terms/` and `/learn/terms/<slug>` in English, `/zh-cn/…` and `/zh-tw/…`, beside the
-  lessons; `/ja/` and `/ko/` lead to the English, as for the lessons. Under `learn/`, which is
-  already a reserved username, so no new name is reserved.
+- `/learn/terms/` and `/learn/terms/<slug>` in all five languages (`/learn/terms/`, `/zh-cn/…`,
+  `/zh-tw/…`, `/ja/…`, `/ko/…`). Under `learn/`, which is already a reserved username, so no new
+  name is reserved.
 - Titles "{term} · music theory glossary · dacapo" in each language; the definition is the
   description. Structured data: `DefinedTerm` (with `alternateName`, `inDefinedTermSet`) and
   `DefinedTermSet` for the list, the trail dacapo › Lessons › Glossary › term.

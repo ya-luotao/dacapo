@@ -1,7 +1,6 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Link } from 'wouter';
 import { useI18n } from '../../i18n/index.ts';
-import { lessonLanguage } from '../../learn/lessons.ts';
 import { TERM_GROUPS, termBySlug, type TermGroup } from '../../learn/terms.ts';
 import { NotFoundPage } from '../pages/NotFoundPage.tsx';
 import { LessonProvider } from './kit.tsx';
@@ -9,8 +8,7 @@ import { LoadBoundary } from './LoadBoundary.tsx';
 import { TermEntry, TermsList } from './TermEntry.tsx';
 import { TERM_TEXTS } from './terms/index.ts';
 
-// The glossary in the app: the list, and a term's page (docs/GLOSSARY.md). Read in the lessons'
-// languages; the others read the English, as they read the lessons.
+// The glossary in the app: the list, and a term's page (docs/GLOSSARY.md), in all five languages.
 
 function Back({ to, label }: { to: string; label: string }) {
   return (
@@ -25,7 +23,6 @@ function Back({ to, label }: { to: string; label: string }) {
 
 export function TermsPage() {
   const { t, locale } = useI18n();
-  const language = lessonLanguage(locale);
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<TermGroup | 'all'>('all');
 
@@ -34,7 +31,6 @@ export function TermsPage() {
       <Back to="/learn" label={t('learn.all')} />
       <h1>{t('terms.title')}</h1>
       <p className="learn-lede">{t('terms.intro')}</p>
-      {language === 'en' && locale !== 'en' && <p className="help">{t('learn.language')}</p>}
       <div className="library-toolbar library-filter">
         <div className="library-search">
           <input
@@ -63,13 +59,13 @@ export function TermsPage() {
               aria-pressed={group === g.id}
               onClick={() => setGroup(g.id)}
             >
-              {g.title[language]}
+              {g.title[locale]}
             </button>
           ))}
         </div>
       </div>
       <TermsList
-        language={language}
+        language={locale}
         query={query}
         group={group}
         emptyMessage={t('terms.empty', { query: query.trim() })}
@@ -80,7 +76,6 @@ export function TermsPage() {
 
 export function TermPage({ slug }: { slug: string }) {
   const { t, locale } = useI18n();
-  const language = lessonLanguage(locale);
   const term = termBySlug(slug);
 
   useEffect(() => {
@@ -88,12 +83,12 @@ export function TermPage({ slug }: { slug: string }) {
   }, [slug]);
 
   if (!term) return <NotFoundPage />;
-  const Text = TERM_TEXTS[slug]![language];
+  const Text = TERM_TEXTS[slug]![locale];
   return (
     <div className="term-page">
       <Back to="/learn/terms" label={t('terms.all')} />
-      <TermEntry term={term} language={language}>
-        <LessonProvider slug={`terms/${slug}`} language={language}>
+      <TermEntry term={term} language={locale}>
+        <LessonProvider slug={`terms/${slug}`} language={locale}>
           <LoadBoundary fallback={<p className="help">{t('learn.loadFailed')}</p>}>
             <Suspense fallback={null}>
               <Text />

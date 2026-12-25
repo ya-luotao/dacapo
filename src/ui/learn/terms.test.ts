@@ -1,19 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { TEMPO_NAMES, tempoRange } from '../../core/tempoNames.ts';
-import { EXTRAS, LESSON_LANGUAGES, lessonBySlug, LESSONS } from '../../learn/lessons.ts';
+import { LOCALES } from '../../i18n/locale.ts';
+import { EXTRAS, lessonBySlug, LESSONS } from '../../learn/lessons.ts';
 import { TERM_GROUPS, TERMS, termsOf } from '../../learn/terms.ts';
 import type { TermTexts } from './terms/index.ts';
 
-// The glossary (docs/GLOSSARY.md): its list, and the texts of its entries.
+// The glossary (docs/GLOSSARY.md): its list, and the texts of its entries in all five languages.
 
 /** Each group's texts, by file. */
-const TEXTS = import.meta.glob<TermTexts>('./terms/*.{en,zh-CN,zh-TW}.tsx', {
+const TEXTS = import.meta.glob<TermTexts>('./terms/*.{en,zh-CN,zh-TW,ja,ko}.tsx', {
   import: 'default',
   eager: true,
 });
 
 /** The same files as written. */
-const FILES = import.meta.glob<string>('./terms/*.{en,zh-CN,zh-TW}.tsx', {
+const FILES = import.meta.glob<string>('./terms/*.{en,zh-CN,zh-TW,ja,ko}.tsx', {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -48,54 +49,71 @@ describe('the glossary’s list', () => {
     }
   });
 
-  it('names and defines every term in every language, Taiwan’s in its own characters', () => {
+  it('names and defines every term in all five languages, with script and quote rules', () => {
+    for (const group of TERM_GROUPS) {
+      for (const language of LOCALES) {
+        expect(group.title[language].trim().length, `${group.id} ${language}`).toBeGreaterThan(0);
+      }
+    }
     for (const term of TERMS) {
-      for (const language of LESSON_LANGUAGES) {
-        expect(term.title[language].length, term.slug).toBeGreaterThan(0);
-        expect(term.summary[language], term.slug).toMatch(/[.。]$/u);
-        if (term.also) expect(term.also[language].length, term.slug).toBeGreaterThan(0);
+      for (const language of LOCALES) {
+        expect(term.title[language].trim().length, `${term.slug} ${language}`).toBeGreaterThan(0);
+        expect(term.summary[language], `${term.slug} ${language}`).toMatch(/[.。]$/u);
+        const also = term.also?.[language];
+        if (also) expect(also.length, `${term.slug} ${language}`).toBeGreaterThan(0);
       }
       const taiwan = [term.title['zh-TW'], term.summary['zh-TW'], ...(term.also?.['zh-TW'] ?? [])];
       for (const text of taiwan) {
         expect(text, term.slug).not.toMatch(SIMPLIFIED);
         expect(text, term.slug).not.toMatch(/[“”]/u);
       }
+      const japanese = [term.title.ja, term.summary.ja, ...(term.also?.ja ?? [])];
+      for (const text of japanese) {
+        expect(text, term.slug).not.toMatch(/[“”‘’]/u);
+      }
     }
   });
 
-  it('gives each tempo mark the metronome’s own range', () => {
+  it('gives each tempo mark the metronome’s own range in every language', () => {
     for (const name of TEMPO_NAMES) {
       const term = TERMS.find((t) => t.slug === name)!;
       const { from, to } = tempoRange(name);
       expect(term.summary.en, name).toContain(to === null ? `${from}` : `${from} to ${to}`);
+      expect(term.summary.ja, name).toContain(to === null ? `${from}` : `${from}〜${to}`);
+      expect(term.summary.ko, name).toContain(to === null ? `${from}` : `${from}–${to}`);
     }
   });
 });
 
 describe('the glossary’s texts', () => {
-  it('are written for a group in all three languages or in none, and only for its terms', () => {
+  it('are written for every group in all five languages, and only for its terms', () => {
     for (const group of TERM_GROUPS) {
       const slugs = termsOf(group.id).map((term) => term.slug);
-      const written = LESSON_LANGUAGES.map((language) => {
+      const written = LOCALES.map((language) => {
         const texts = TEXTS[`./terms/${group.id}.${language}.tsx`];
         expect(texts, `${group.id}.${language}`).toBeDefined();
         for (const slug of Object.keys(texts!))
           expect(slugs, `${group.id}.${language}`).toContain(slug);
         return Object.keys(texts!).sort();
       });
-      expect(written[1], group.id).toEqual(written[0]);
-      expect(written[2], group.id).toEqual(written[0]);
-      if (written[0]!.length > 0) expect(written[0], group.id).toEqual([...slugs].sort());
+      for (let i = 1; i < written.length; i++) {
+        expect(written[i], `${group.id} ${LOCALES[i]}`).toEqual(written[0]);
+      }
+      expect(written[0], group.id).toEqual([...slugs].sort());
     }
   });
 
-  it('are written for every term', () => {
+  it('are written for every term in all five languages', () => {
     for (const group of TERM_GROUPS) {
-      expect(Object.keys(TEXTS[`./terms/${group.id}.en.tsx`]!).sort(), group.id).toEqual(
-        termsOf(group.id)
-          .map((term) => term.slug)
-          .sort(),
-      );
+      const expected = termsOf(group.id)
+        .map((term) => term.slug)
+        .sort();
+      for (const language of LOCALES) {
+        expect(
+          Object.keys(TEXTS[`./terms/${group.id}.${language}.tsx`]!).sort(),
+          `${group.id}.${language}`,
+        ).toEqual(expected);
+      }
     }
   });
 
@@ -103,7 +121,7 @@ describe('the glossary’s texts', () => {
     const symbols = /[\u{1D100}-\u{1D1FF}]/u;
     for (const [path, text] of Object.entries(FILES)) expect(text.match(symbols), path).toBeNull();
     for (const term of TERMS) {
-      for (const language of LESSON_LANGUAGES) {
+      for (const language of LOCALES) {
         const words = [
           term.title[language],
           term.summary[language],
@@ -114,11 +132,15 @@ describe('the glossary’s texts', () => {
     }
   });
 
-  it('are Taiwan’s in Traditional characters, with 「」 for quotes', () => {
+  it('are Taiwan’s in Traditional characters and Japanese in 「」, never curly quotes', () => {
     for (const [path, text] of Object.entries(FILES)) {
-      if (!path.endsWith('.zh-TW.tsx')) continue;
-      expect(text.match(SIMPLIFIED), path).toBeNull();
-      expect(text.match(/[“”‘’]/u), path).toBeNull();
+      if (path.endsWith('.zh-TW.tsx')) {
+        expect(text.match(SIMPLIFIED), path).toBeNull();
+        expect(text.match(/[“”‘’]/u), path).toBeNull();
+      }
+      if (path.endsWith('.ja.tsx')) {
+        expect(text.match(/[“”‘’]/u), path).toBeNull();
+      }
     }
   });
 });

@@ -433,6 +433,32 @@ describe('QuickJumpData & QuickJump', () => {
 
     const matched = filterJumpEntries(entries, 'cresc.');
     expect(matched.some((e) => e.href === '/learn/terms/crescendo')).toBe(true);
+
+    const jaEntries = buildJumpEntries({
+      t: createTranslate(),
+      locale: 'ja',
+      customPieces: [],
+    });
+    expect(
+      filterJumpEntries(jaEntries, '五度圏').some(
+        (e) => e.href === '/learn/terms/circle-of-fifths',
+      ),
+    ).toBe(true);
+    expect(
+      filterJumpEntries(jaEntries, '同主調').some((e) => e.href === '/learn/terms/parallel-keys'),
+    ).toBe(true);
+
+    const koEntries = buildJumpEntries({
+      t: createTranslate(),
+      locale: 'ko',
+      customPieces: [],
+    });
+    expect(
+      filterJumpEntries(koEntries, '나란한조').some((e) => e.href === '/learn/terms/relative-keys'),
+    ).toBe(true);
+    expect(
+      filterJumpEntries(koEntries, '전조').some((e) => e.href === '/learn/terms/modulation'),
+    ).toBe(true);
   });
 
   it('filters results, supports ArrowDown/ArrowUp/Enter navigation, and restores focus on Escape', () => {

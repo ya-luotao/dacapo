@@ -500,12 +500,12 @@ export default defineConfig({
               priority: 30,
               includeDependenciesRecursively: false,
             },
-            // Glossary texts bundled per lesson language (`terms-en`, `terms-zh-CN`, `terms-zh-TW`).
+            // Glossary texts bundled per locale (`terms-en`, `terms-zh-CN`, `terms-zh-TW`, `terms-ja`, `terms-ko`).
             {
               debugName: 'terms',
               name(id) {
                 const match =
-                  /[\\/]src[\\/]ui[\\/]learn[\\/]terms[\\/][^\\/]+\.(en|zh-CN|zh-TW)\.tsx$/.exec(
+                  /[\\/]src[\\/]ui[\\/]learn[\\/]terms[\\/][^\\/]+\.(en|zh-CN|zh-TW|ja|ko)\.tsx$/.exec(
                     id,
                   );
                 return match ? `terms-${match[1]}` : null;
@@ -517,7 +517,7 @@ export default defineConfig({
             // LessonLine, PracticeLinks, TermLinks and progress), warmed beside the active language's lesson bundle.
             {
               name: 'learn-figures',
-              test: /[\\/]src[\\/]ui[\\/]learn[\\/](?!lessons[\\/]|terms[\\/]|(?:LearnPage|LessonPage|TermsPage|LoadBoundary|LessonLine|PracticeLinks|TermLinks|kit)\.tsx$|(?:progress|lesson|lessonWords\.zh-TW)\.ts$)/,
+              test: /[\\/]src[\\/]ui[\\/]learn[\\/](?!lessons[\\/]|terms[\\/]|(?:LearnPage|LessonPage|TermsPage|LoadBoundary|LessonLine|PracticeLinks|TermLinks|kit)\.tsx$|(?:progress|lesson|lessonWords\.(?:zh-TW|ja|ko))\.ts$)/,
               priority: 25,
               includeDependenciesRecursively: false,
             },
@@ -538,7 +538,7 @@ export default defineConfig({
               name: 'practice-shared',
               test: (id) =>
                 !STARTUP_MODULES.has(id) &&
-                /[\\/]src[\\/](?:core[\\/](?:today|curriculum|mastery|scaleRanking|evenness|assignments|assignmentShare|piecePlan|piecesStanding|memory|tempoLadder|advice|cadences|ornaments|transpose|scaleClick|roadmap|pianoAction|progressions|improv|theorySession|theoryFormat|sightRead|sightLevels|sightFormat|rhythmRun|rhythmFormat|playback|score|wait|review|robust|pieceRun|freePlay|levels|levelChoice|weakness|scaleAlign|scaleTypes|drift|earItems|harmonySession)\.ts$|ui[\\/](?:SummaryEnd\.tsx$|Advice\.tsx$|cardAdvice\.ts$|Calibration\.tsx$|KeyboardHint\.tsx$|DeviceStatus\.tsx$|piano[\\/]|read[\\/]|play[\\/]|start[\\/]|learn[\\/](?:lesson\.ts|lessonWords\.zh-TW\.ts|kit\.tsx|LoadBoundary\.tsx|LessonLine\.tsx)$|pieces[\\/]planWords\.ts$))/.test(
+                /[\\/]src[\\/](?:core[\\/](?:today|curriculum|mastery|scaleRanking|evenness|assignments|assignmentShare|piecePlan|piecesStanding|memory|tempoLadder|advice|cadences|ornaments|transpose|scaleClick|roadmap|pianoAction|progressions|improv|theorySession|theoryFormat|sightRead|sightLevels|sightFormat|rhythmRun|rhythmFormat|playback|score|wait|review|robust|pieceRun|freePlay|levels|levelChoice|weakness|scaleAlign|scaleTypes|drift|earItems|harmonySession)\.ts$|ui[\\/](?:SummaryEnd\.tsx$|Advice\.tsx$|cardAdvice\.ts$|Calibration\.tsx$|KeyboardHint\.tsx$|DeviceStatus\.tsx$|piano[\\/]|read[\\/]|play[\\/]|start[\\/]|learn[\\/](?:lesson\.ts|lessonWords\.(?:zh-TW|ja|ko)\.ts|kit\.tsx|LoadBoundary\.tsx|LessonLine\.tsx)$|pieces[\\/]planWords\.ts$))/.test(
                   id,
                 ),
               minShareCount: 2,

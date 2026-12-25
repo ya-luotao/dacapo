@@ -108,7 +108,7 @@ export function buildJumpEntries({
   customPieces: readonly StoredPiece[];
 }): JumpEntry[] {
   const lang = lessonLanguage(locale);
-  const groupTitles = Object.fromEntries(TERM_GROUPS.map((g) => [g.id, g.title[lang]])) as Record<
+  const groupTitles = Object.fromEntries(TERM_GROUPS.map((g) => [g.id, g.title[locale]])) as Record<
     TermGroup,
     string
   >;
@@ -185,9 +185,11 @@ export function buildJumpEntries({
       // Index the concepts taught, leaving abbreviations in parentheses to the glossary.
       keywords: [
         lesson.slug,
-        ...TERMS.filter((term) => term.lessons.includes(lesson.slug)).map(
-          (term) => term.title[lang].split(/[(（]/, 1)[0],
-        ),
+        ...TERMS.filter((term) => term.lessons.includes(lesson.slug)).flatMap((term) => {
+          const localized = term.title[locale].split(/[(（]/, 1)[0]!.trim();
+          const fallback = term.title[lang].split(/[(（]/, 1)[0]!.trim();
+          return localized === fallback ? [localized] : [localized, fallback];
+        }),
       ].join(' '),
       href: `/learn/${lesson.slug}`,
     }));
@@ -195,9 +197,9 @@ export function buildJumpEntries({
   const terms: JumpEntry[] = TERMS.map((term) => ({
     id: `term:${term.slug}`,
     group: 'terms' as const,
-    title: term.title[lang],
-    subtitle: term.summary[lang],
-    keywords: [term.slug, groupTitles[term.group], ...(term.also?.[lang] ?? [])].join(' '),
+    title: term.title[locale],
+    subtitle: term.summary[locale],
+    keywords: [term.slug, groupTitles[term.group], ...(term.also?.[locale] ?? [])].join(' '),
     href: `/learn/terms/${term.slug}`,
   }));
 

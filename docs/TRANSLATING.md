@@ -542,6 +542,10 @@ verb phrases for labels and buttons (設定, 開始, もう一度, 補正する)
 | play through / in hand (a piece) / Where you are               | 通して弾く / 練習中 / 現在地                                       |
 | Start (the page) / starting point / It is heard                | はじめに / スタート地点 / 届いています                             |
 | note names (the setting) / Do Re Mi / middle Do                | 音名 / ド レ ミ ファ ソ ラ シ / 中央ド（`中央{C}`）                |
+| enharmonic / interval inversion / consonance, dissonance       | 異名同音 / 音程の転回 / 協和音程・不協和音程                       |
+| circle of fifths / parallel key / closely related keys         | 五度圏 / 同主調 / 近親調                                           |
+| scale degrees / modulation                                     | 音度（主音・上主音・中音・下属音・属音・下中音・導音）/ 転調       |
+| barline, double, final / repeat sign / hairpin / fermata       | 小節線・複縦線・終止線 / 反復記号 / 松葉記号 / フェルマータ        |
 
 Keys in titles follow Japanese editions: ハ長調, ト長調. Middle C is 中央C (中央ド with do re mi). Scale names on the Scales
 page keep the letters (`D長音階`, `G♯和声的短音階`), not ニ長音階.
@@ -664,6 +668,10 @@ are nouns or short forms (설정, 시작, 다시 하기, 끔/켬). Korean runs l
 | play through / in hand (a piece) / Where you are               | 끝까지 치기 / 연습 중 / 현재 위치                                    |
 | Start (the page) / starting point / It is heard                | 시작 / 나의 시작점 / 잘 들려요                                       |
 | note names (the setting) / Do Re Mi                            | 음이름 / 도 레 미 파 솔 라 시                                        |
+| enharmonic / interval inversion / consonance, dissonance       | 딴이름한소리 / 음정의 자리바꿈 / 어울림음정·안어울림음정             |
+| circle of fifths / parallel key / closely related keys         | 5도권 / 같은으뜸음조 / 가까운조                                      |
+| scale degrees / modulation                                     | 음도(으뜸음·버금딸림음·딸림음·이끈음) / 조바꿈                       |
+| barline, double, final / hairpin / fermata                     | 세로줄·겹세로줄·끝세로줄 / 쐐기 기호 / 페르마타(늘임표)              |
 
 Keys in titles use letters: G장조, C장조, matching the letter names in the app. Composer names
 follow the National Institute of Korean Language: 루트비히 판 베토벤, 요한 제바스티안 바흐.

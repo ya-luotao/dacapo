@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link } from 'wouter';
 import { useT } from '../../i18n/index.ts';
-import { lessonBySlug, type LessonInfo, type LessonLanguage } from '../../learn/lessons.ts';
+import type { Locale } from '../../i18n/locale.ts';
+import { lessonBySlug, lessonLanguage, type LessonInfo } from '../../learn/lessons.ts';
 import {
   TERM_GROUPS,
   termBySlug,
@@ -16,13 +17,13 @@ import {
 const known = <T,>(items: readonly (T | undefined)[]): T[] => items.filter((x) => x !== undefined);
 
 export interface TermsListProps {
-  language: LessonLanguage;
+  language: Locale;
   query?: string;
   group?: TermGroup | 'all';
   emptyMessage?: string;
 }
 
-function termMatchesQuery(term: TermInfo, language: LessonLanguage, q: string): boolean {
+function termMatchesQuery(term: TermInfo, language: Locale, q: string): boolean {
   if (!q) return true;
   const candidates = [
     term.title[language],
@@ -77,11 +78,12 @@ export function TermEntry({
   children,
 }: {
   term: TermInfo;
-  language: LessonLanguage;
+  language: Locale;
   /** The term's text, from ui/learn/terms/. */
   children: ReactNode;
 }) {
   const t = useT();
+  const lessonLang = lessonLanguage(language);
   const also = term.also?.[language] ?? [];
   const see = known(term.see.map(termBySlug));
   const lessons = known<LessonInfo>(term.lessons.map(lessonBySlug)).filter((l) => l.ready);
@@ -116,7 +118,12 @@ export function TermEntry({
             <ul>
               {lessons.map((lesson) => (
                 <li key={lesson.slug}>
-                  <Link href={`/learn/${lesson.slug}`}>{lesson.title[language]}</Link>
+                  <Link
+                    href={`/learn/${lesson.slug}`}
+                    lang={lessonLang === language ? undefined : lessonLang}
+                  >
+                    {lesson.title[lessonLang]}
+                  </Link>
                 </li>
               ))}
             </ul>

@@ -71,6 +71,12 @@ describe('groupOf', () => {
     expect(groupOf('assets/terms-en-AAAA.js', [`${ROOT}/src/ui/learn/terms/tempo.en.tsx`])).toBe(
       'languages',
     );
+    expect(groupOf('assets/terms-ja-AAAA.js', [`${ROOT}/src/ui/learn/terms/tempo.ja.tsx`])).toBe(
+      'languages',
+    );
+    expect(groupOf('assets/terms-ko-AAAA.js', [`${ROOT}/src/ui/learn/terms/tempo.ko.tsx`])).toBe(
+      'languages',
+    );
     expect(
       groupOf('assets/learn-figures-AAAA.js', [
         `${ROOT}/src/ui/learn/InsideAction.tsx`,
@@ -117,6 +123,8 @@ describe('groupOf', () => {
     expect(groupOf('learn/staff.html')).toBeNull();
     expect(groupOf('zh-cn/learn/staff.html')).toBeNull();
     expect(groupOf('zh-tw/index.html')).toBeNull();
+    expect(groupOf('ja/learn/terms/index.html')).toBeNull();
+    expect(groupOf('ko/learn/terms/tempo.html')).toBeNull();
     expect(groupOf('ja/pieces/bach-prelude-in-c.html')).toBeNull();
     expect(groupOf('pieces/index.html')).toBeNull();
     expect(groupOf('pieces/bach-prelude-in-c.html')).toBeNull();

@@ -78,13 +78,14 @@ export function llmsText(pages: readonly SitePage[], url: (path: string) => stri
     '## In other languages',
     '',
     ...LOCALES.filter((locale) => locale !== 'en').map((locale) => {
-      const lists = [
-        link(t('site.lessons'), lessonsPath(locale)),
-        link(t('terms.title'), termsPath(locale)),
-        link(t('pieces.title'), piecesPath(locale)),
-      ];
-      // Japanese and Korean readers are given the English lessons and glossary: not theirs to name.
-      if (lessonsPath(locale) === lessonsPath('en')) lists.splice(0, 2);
+      const lists: string[] = [];
+      if (lessonsPath(locale) !== lessonsPath('en')) {
+        lists.push(link(t('site.lessons'), lessonsPath(locale)));
+      }
+      if (termsPath(locale) !== termsPath('en')) {
+        lists.push(link(t('terms.title'), termsPath(locale)));
+      }
+      lists.push(link(t('pieces.title'), piecesPath(locale)));
       return `- ${link(LOCALE_NAMES[locale], homePath(locale))}: ${lists.join(', ')}`;
     }),
     '',

@@ -29,7 +29,7 @@ the library's entries and scores, the dictionaries), so they cannot drift from i
 | `/pieces/`                             | The library: every built-in piece by grade, the lead sheets after   | en; `/zh-cn/…`, `/zh-tw/…`, `/ja/…`, `/ko/…` |
 | `/pieces/<id>`                         | A piece: what it is, its note and style, its source, and its score  | the same five                                |
 | `/zh-cn/`, `/zh-tw/`, `/ja/`, `/ko/`   | The home page in that language (what a first visit shows)           | each its own                                 |
-| `/learn/terms/`, `/learn/terms/<slug>` | The glossary and each of its terms ([GLOSSARY.md](GLOSSARY.md))     | as the lessons                               |
+| `/learn/terms/`, `/learn/terms/<slug>` | The glossary and each of its terms ([GLOSSARY.md](GLOSSARY.md))     | the same five                                |
 
 - **English has no prefix**; the other languages are under their code in lower case. The home
   page in English stays `/`, the app itself.
