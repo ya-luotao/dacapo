@@ -17,7 +17,6 @@ import {
   type ImprovSpec,
 } from './improv.ts';
 import { TAKE_OFF, TAKE_ON, type TakeEvent } from './takes.ts';
-import { isPedalDown, type PedalCalibration } from './touchCalibration.ts';
 
 // What an improvisation over a backing amounts to (docs/HARMONY.md, "Improvise (H6)"): feedback,
 // not a score. Counted from its take, over the player's own bars (every bar, or with call and
@@ -56,6 +55,8 @@ export interface ImprovFigures {
 export const TOGETHER_MS = 30;
 /** A figure: this many notes of the melody, its shape (the steps between them) at any pitch. */
 export const FIGURE_NOTES = 4;
+/** The sustain pedal holds the strings from this value up. */
+const PEDAL_DOWN = 64;
 
 interface Struck {
   midi: number;
@@ -139,12 +140,11 @@ export function playedNotes(
   events: readonly TakeEvent[],
   latency = 0,
   end = Infinity,
-  pedalCal?: PedalCalibration | null,
 ): PlayedNote[] {
   const time = (event: TakeEvent) => event[0]! - latency;
   const pedal: [number, boolean][] = [];
   for (const event of events) {
-    if (event[1] === 64) pedal.push([time(event), isPedalDown(event[2]!, pedalCal)]);
+    if (event[1] === 64) pedal.push([time(event), event[2]! >= PEDAL_DOWN]);
   }
   /** When a key let go at `at` stops sounding: then, or at the pedal's lift (null: never). */
   const lift = (at: number): number | null => {
@@ -195,7 +195,6 @@ export function improvFigures(
   events: readonly TakeEvent[],
   end: number,
   latency = 0,
-  pedalCal?: PedalCalibration | null,
 ): ImprovFigures {
   const loop = loopBars(plan);
   const byBar: [number, number][] = Array.from({ length: loop }, () => [0, 0]);
@@ -227,9 +226,10 @@ export function improvFigures(
     if (!isPlayerBar(plan, bar)) continue;
     struck.push({ midi: event[2]!, at, bar });
   }
-  const sounding = playedNotes(events, latency, end, pedalCal).map(
-    ({ on, off }): [number, number] => [on, Math.min(off, end)],
-  );
+  const sounding = playedNotes(events, latency, end).map(({ on, off }): [number, number] => [
+    on,
+    Math.min(off, end),
+  ]);
 
   for (const { midi, at, bar } of struck) {
     const heard = classifyNote(plan, midi, at);
@@ -345,7 +345,6 @@ export interface ImprovSessionInput {
   endedAt: number;
   events: readonly TakeEvent[];
   latency: number;
-  pedal?: PedalCalibration | null;
 }
 
 /**
@@ -354,7 +353,7 @@ export interface ImprovSessionInput {
  */
 export function improvSession(plan: ImprovPlan, input: ImprovSessionInput): ImprovSession | null {
   const end = Math.max(0, input.endedAt - input.zero);
-  const figures = improvFigures(plan, input.events, end, input.latency, input.pedal);
+  const figures = improvFigures(plan, input.events, end, input.latency);
   const keys = input.events
     .filter((e) => e[1] === TAKE_ON && e[0]! - input.latency >= -anticipation(plan) && e[0]! <= end)
     .map((e) => input.zero + e[0]!);

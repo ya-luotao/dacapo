@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { canonicalText } from '../lib/canonical.ts';
 import { MAX_BODY_BYTES, byteLength } from '../sync/records.ts';
 import { playedNotes } from './improvFigures.ts';
+import { steadyGrid, takeMidi } from './smfWrite.ts';
 import {
   isTakeEvent,
   PEDALS_UP,
@@ -15,7 +16,7 @@ import {
   takePedal,
   type TakeChunk,
 } from './takes.ts';
-import type { PedalCalibration } from './touchCalibration.ts';
+import { pedalDepth, type PedalCalibration } from './touchCalibration.ts';
 
 describe('a take', () => {
   it('writes events as integers in ms from its start, and knows the keys held', () => {
@@ -103,21 +104,29 @@ describe('a take', () => {
     expect(byteLength(canonicalText(downs))).toBeLessThan(MAX_BODY_BYTES);
   });
 
-  it('preserves an already-pressed inverted sustain pedal (raw 0) and omits resting (raw 127)', () => {
+  it('records normalized CC 64 from a calibrated inverted pedal for portable playback and MIDI export', () => {
     const inverted: PedalCalibration = { rest: 127, pressed: 0, inverted: true, threshold: 63 };
-    // Resting inverted pedal (raw 127) writes no initial CC 64 event.
-    expect(startTake(0, 0, { 64: 127, 66: 0, 67: 0 }, 0, inverted).events).toEqual([]);
+    // Resting inverted pedal (raw 127 -> depth 0) writes no initial CC 64 event.
+    expect(startTake(0, 0, { 64: pedalDepth(127, inverted), 66: 0, 67: 0 }).events).toEqual([]);
 
-    // Already held down before the run starts (raw 0) writes [0, 64, 0] and sustains released notes.
-    let take = startTake(1000, 5000, { 64: 0, 66: 0, 67: 0 }, 0, inverted);
-    expect(take.events).toEqual([[0, 64, 0]]);
+    // Already held down before the run starts (raw 0 -> depth 127) writes [0, 64, 127], sustains
+    // released notes without needing any keyboard calibration at playback time, and exports standard
+    // MIDI CC 64 = 127 (down) followed by CC 64 = 0 (up).
+    let take = startTake(1000, 5000, { 64: pedalDepth(0, inverted), 66: 0, 67: 0 });
+    expect(take.events).toEqual([[0, 64, 127]]);
     take = takeNoteOn(take, 1100, 60, 80, 0);
     take = takeNoteOff(take, 1300, 60);
-    take = takePedal(take, 1800, 64, 127);
+    take = takePedal(take, 1800, 64, pedalDepth(127, inverted));
 
-    const notes = playedNotes(take.events, 0, 2000, inverted);
+    const notes = playedNotes(take.events, 0, 2000);
     expect(notes).toHaveLength(1);
     expect(notes[0]).toMatchObject({ midi: 60, on: 100, off: 800 });
+
+    const smf = takeMidi({ title: 'Test', events: take.events, grid: steadyGrid(120) })!;
+    // Standard MIDI control-change bytes: 0xb0 0x40 0x7f (sustain down) and 0xb0 0x40 0x00 (sustain up).
+    const hex = [...smf.bytes].map((b) => b.toString(16).padStart(2, '0')).join(' ');
+    expect(hex).toContain('b0 40 7f');
+    expect(hex).toContain('b0 40 00');
   });
 
   it('puts a take’s chunks back together in order', () => {

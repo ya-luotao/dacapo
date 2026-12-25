@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { pedalDepth, type PedalCalibration } from './touchCalibration.ts';
 import {
   ACCENT_STEP_MIN,
   analyzeExpression,
@@ -1052,7 +1053,7 @@ describe('touch and inverted-polarity pedal calibration', () => {
     });
   });
 
-  it('interprets inverted-polarity sustain pedals (rest 127, pressed 0) cleanly for pedal and articulation', () => {
+  it('analyzes normalized inverted-polarity sustain pedals cleanly for pedal and articulation without re-inverting', () => {
     const s = piano(
       [0, 1, 2, 3].map((i) => note(0, i * Q, Q, 60 + i, 'right')),
       1,
@@ -1063,14 +1064,15 @@ describe('touch and inverted-polarity pedal calibration', () => {
       { part: 0, staff: 1, tick: 3 * Q, measure: 0, pedal: 'sustain', type: 'stop', line: true },
     );
     const keys = take(s, 'right', { velocity: jitter });
-    // Inverted pedal: starts resting at 127, presses down to 0 at note 0 (0 ms), lifts to 127 at
-    // 1050 ms (50 ms after note 2 at 1000 ms), presses back to 0 at 1150 ms, lifts to 127 at 1550 ms.
+    const inverted: PedalCalibration = { rest: 127, pressed: 0, inverted: true, threshold: 63 };
+    // Raw CC 64 from an inverted pedal (0 = down, 127 = up) is normalized by `pedalDepth` at Web
+    // MIDI input before entering a take, so stored takes stay standard MIDI 0–127.
     const events: TakeEvent[] = [
       ...keys,
-      [0, 64, 0],
-      [1050, 64, 127],
-      [1150, 64, 0],
-      [1550, 64, 127],
+      [0, 64, pedalDepth(0, inverted)],
+      [1050, 64, pedalDepth(127, inverted)],
+      [1150, 64, pedalDepth(0, inverted)],
+      [1550, 64, pedalDepth(127, inverted)],
     ].sort((a, b) => a[0]! - b[0]!);
 
     const a = analyzeExpression({
@@ -1082,17 +1084,27 @@ describe('touch and inverted-polarity pedal calibration', () => {
       events,
       calibration: {
         velocity: { p: 30, mf: 64, f: 96 },
-        pedal: { rest: 127, pressed: 0, inverted: true, threshold: 63 },
+        pedal: inverted,
         device: 'Inverted',
         at: 1,
       },
     });
     expect(a.pedal.used).toBe(true);
     expect(a.pedal.judgements.map((j) => j.verdict)).toEqual(['clean', 'clean', 'clean']);
-    // Normalized chart points map pressed (0) -> 127 and rest (127) -> 0.
     expect(a.pedal.lines.sustain[0]!.value).toBe(127);
     expect(a.pedal.lines.sustain.at(-1)!.value).toBe(0);
-    // Articulation sees notes released under inverted pedal (raw 0 = down) as pedalled.
     expect(a.articulation.pedalled).toBeGreaterThan(0);
+
+    // Analyzing the same stored take later with no keyboard calibration yields identical pedal results.
+    const offline = analyzeExpression({
+      score: s,
+      hands: 'right',
+      repeats: 'play',
+      loop: null,
+      mode: 'wait',
+      events,
+    });
+    expect(offline.pedal.judgements.map((j) => j.verdict)).toEqual(['clean', 'clean', 'clean']);
+    expect(offline.pedal.lines.sustain[0]!.value).toBe(127);
   });
 });

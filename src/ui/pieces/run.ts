@@ -8,7 +8,6 @@ import {
   type TakeInput,
   type TakeState,
 } from '../../core/takes.ts';
-import type { PedalCalibration } from '../../core/touchCalibration.ts';
 import {
   pauseClock,
   press,
@@ -80,7 +79,6 @@ export type RunAction =
       time: number;
       at: number;
       pedals?: PedalPositions;
-      pedal?: PedalCalibration | null;
     }
   /** A key up or a pedal: for the take only. */
   | { type: 'input'; input: TakeInput }
@@ -155,8 +153,7 @@ export function runReducer(run: Run, action: RunAction): Run {
         epoch: action.at,
         ...(run.memory && { prompts: 0, stage: run.memory.stage }),
       });
-      const take =
-        run.take ?? startTake(action.time, action.at, action.pedals, undefined, action.pedal);
+      const take = run.take ?? startTake(action.time, action.at, action.pedals);
       // The key belongs to the step it was pressed on, unless it is not one of its keys; a key of
       // an ornament to its step, unless it is the principal struck again after the step. A key
       // the app plays for the player is none of the player's: it matches nothing.

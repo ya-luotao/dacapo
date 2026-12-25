@@ -7,7 +7,6 @@ import {
   type TakeInput,
   type TakeState,
 } from '../../core/takes.ts';
-import type { PedalCalibration } from '../../core/touchCalibration.ts';
 import type { RhythmEnd } from '../../output/rhythm.ts';
 import type { RecordInput } from './record.ts';
 
@@ -48,7 +47,6 @@ export type RhythmAction =
       origin: number;
       latency: number;
       pedals?: PedalPositions;
-      pedal?: PedalCalibration | null;
     }
   | { type: 'settled'; timings: readonly StepTiming[] }
   /** Every key down while the run goes, judged or not (`time` on the performance.now() clock). */
@@ -87,13 +85,7 @@ export function rhythmReducer(state: RhythmRunState, action: RhythmAction): Rhyt
         ...idleRhythm(action.id),
         status: 'running',
         epochOrigin: action.epochOrigin,
-        take: startTake(
-          action.origin,
-          action.epochOrigin,
-          action.pedals,
-          action.latency,
-          action.pedal,
-        ),
+        take: startTake(action.origin, action.epochOrigin, action.pedals, action.latency),
       };
     case 'settled': {
       if (state.status === 'idle' || action.timings.length === 0) return state;

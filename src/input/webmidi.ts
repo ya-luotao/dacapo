@@ -57,17 +57,19 @@ export function parseMidiMessage(data: ArrayLike<number> | null | undefined): Mi
   }
 }
 
-/** The hub's events for a message: the sustain pedal's raw value first, then down or up. */
-function toInputEvents(message: MidiMessage, time: number, sustainDown?: boolean): InputEvent[] {
+/** The hub's events for a message: the sustain pedal's normalized depth first, then down or up. */
+function toInputEvents(message: MidiMessage, time: number, sustainValue?: number): InputEvent[] {
   switch (message.type) {
     case 'on':
     case 'off':
       return [{ type: message.type, midi: message.midi, velocity: message.velocity, time }];
-    case 'sustain':
+    case 'sustain': {
+      const value = sustainValue ?? message.value;
       return [
-        { type: 'pedal', controller: CC_SUSTAIN, value: message.value, time },
-        { type: 'sustain', down: sustainDown ?? message.down, time },
+        { type: 'pedal', controller: CC_SUSTAIN, value, time },
+        { type: 'sustain', down: value >= 64, time },
       ];
+    }
     case 'pedal':
       return [{ type: 'pedal', controller: message.controller, value: message.value, time }];
     case 'reset':
@@ -83,10 +85,17 @@ export interface WebMidiInput extends NoteInput {
   retry: () => void;
   /** Re-evaluates each connected port's last CC 64 value (e.g. after pedal polarity changes). */
   refreshSustain: () => void;
+  /**
+   * Subscribes to raw, un-normalized MIDI events (notes with raw velocity, raw CC 64 pedal values)
+   * tagged with the originating port's trimmed device name: used by touch & pedal calibration.
+   */
+  subscribeRaw: (listener: (event: InputEvent, device: string) => void) => () => void;
   /** Trimmed MIDI device name for a currently attached port id, or null. */
   deviceName: (portId: string) => string | null;
   /** Last raw CC 64 value received from a connected port with this device name, or null. */
   lastSustainFor: (deviceName: string) => number | null;
+  /** Current highest normalized sustain depth (0–127, 64+ = down) across connected ports. */
+  sustainDepth: () => number;
 }
 
 export type RequestMidiAccess = () => Promise<MIDIAccess>;
@@ -117,10 +126,13 @@ export function shareMidiAccess(request: RequestMidiAccess): RequestMidiAccess {
 /** Echo protection: tells whether a note-on from a device is one of our own coming back. */
 export type EchoFilter = (deviceName: string, midi: number, time: number) => boolean;
 
-/** Interprets raw CC 64 values for a device (supports calibrated normal and inverted pedals). */
-export type SustainDownFilter = (deviceName: string, value: number) => boolean;
+/**
+ * Normalizes a raw CC 64 value for a device into standard MIDI sustain depth 0..127
+ * (0 = up, 64+ = down, 127 = fully down), handling inverted-polarity and partial-range pedals.
+ */
+export type SustainNormalizer = (deviceName: string, rawValue: number) => number;
 
-const DEFAULT_SUSTAIN_DOWN: SustainDownFilter = (_deviceName, value) => value >= 64;
+const DEFAULT_SUSTAIN_NORMALIZER: SustainNormalizer = (_deviceName, value) => value;
 
 // Development guard: which live listener owns each MIDI port id, across all instances.
 const portOwners = new Map<string, object>();
@@ -143,11 +155,12 @@ function sameStatus(a: MidiStatus, b: MidiStatus): boolean {
 export function createWebMidiInput(
   requestAccess: RequestMidiAccess | null = browserMidiAccess(),
   isEcho: EchoFilter = () => false,
-  isSustainDown: SustainDownFilter = DEFAULT_SUSTAIN_DOWN,
+  normalizeSustain: SustainNormalizer = DEFAULT_SUSTAIN_NORMALIZER,
 ): WebMidiInput {
   const owner = {};
   let status: MidiStatus = requestAccess ? { state: 'pending' } : { state: 'unsupported' };
   const statusListeners = new Set<() => void>();
+  const rawListeners = new Set<(event: InputEvent, device: string) => void>();
   let pending: Promise<MIDIAccess> | null = null;
   let access: MIDIAccess | null = null;
   let emit: Emit | null = null;
@@ -177,12 +190,18 @@ export function createWebMidiInput(
       if (!message || !emit) return;
       const deviceName = input.name?.trim() ?? '';
       if (message.type === 'on' && isEcho(deviceName, message.midi, timeStamp)) return;
-      let sustainDown: boolean | undefined;
+      if (rawListeners.size > 0) {
+        for (const rawEvent of toInputEvents(message, timeStamp)) {
+          if (rawEvent.type === 'sustain') continue;
+          for (const listener of [...rawListeners]) listener(rawEvent, deviceName);
+        }
+      }
+      let sustainValue: number | undefined;
       if (message.type === 'sustain') {
         lastSustain.set(input.id, message.value);
-        sustainDown = isSustainDown(deviceName, message.value);
+        sustainValue = normalizeSustain(deviceName, message.value);
       }
-      for (const inputEvent of toInputEvents(message, timeStamp, sustainDown))
+      for (const inputEvent of toInputEvents(message, timeStamp, sustainValue))
         emit(inputEvent, input.id);
     };
     input.addEventListener('midimessage', listener);
@@ -272,8 +291,14 @@ export function createWebMidiInput(
         const entry = attached.get(id);
         if (!entry) continue;
         const deviceName = entry.input.name?.trim() ?? '';
-        emit({ type: 'sustain', down: isSustainDown(deviceName, value), time }, id);
+        const normalized = normalizeSustain(deviceName, value);
+        emit({ type: 'pedal', controller: CC_SUSTAIN, value: normalized, time }, id);
+        emit({ type: 'sustain', down: normalized >= 64, time }, id);
       }
+    },
+    subscribeRaw(listener) {
+      rawListeners.add(listener);
+      return () => void rawListeners.delete(listener);
     },
     deviceName(portId) {
       const entry = attached.get(portId);
@@ -286,6 +311,16 @@ export function createWebMidiInput(
         if (entry && (entry.input.name?.trim() ?? '') === target) return value;
       }
       return null;
+    },
+    sustainDepth() {
+      let depth = 0;
+      for (const [id, value] of lastSustain) {
+        const entry = attached.get(id);
+        if (!entry) continue;
+        const deviceName = entry.input.name?.trim() ?? '';
+        depth = Math.max(depth, normalizeSustain(deviceName, value));
+      }
+      return depth;
     },
   };
 }

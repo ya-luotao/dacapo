@@ -21,7 +21,6 @@ import {
 import type { PlayedMeasure, RepeatMode } from './repeats.ts';
 import type { HandSelection, Score, Step } from './score.ts';
 import { TAKE_OFF, TAKE_ON, TAKE_PEDALS, type TakeEvent } from './takes.ts';
-import { pedalDepth, type PedalCalibration } from './touchCalibration.ts';
 import type { BarLoop } from './wait.ts';
 
 /** The last release rings this long before playing back stops (and silences the instrument). */
@@ -54,8 +53,6 @@ export interface PlaybackRun {
    */
   keys?: KeyRange | null;
   givenVelocity?: number;
-  /** Calibrated sustain pedal polarity so inverted-pedal takes play back right-side-up. */
-  pedal?: PedalCalibration | null;
 }
 
 /** A key as it sounds in the plan. */
@@ -119,7 +116,7 @@ function read(run: PlaybackRun): Reading | null {
   const { score, events } = run;
   const { order, steps } = runSteps(score, run.hands, run.repeats, run.loop, run.keys);
   const clock = run.mode === 'rhythm' ? runClock(score, order, run.loop, run.tempo / 100) : null;
-  const notes = playedNotes(score, steps, events, clock, run.latency, run.pedal);
+  const notes = playedNotes(score, steps, events, clock, run.latency);
   const strokes: Reading['strokes'] = [];
   const down = new Map<number, number>();
   let end = -Infinity;
@@ -268,18 +265,10 @@ function playedFor(run: PlaybackRun, r: Reading): DemoNote[] {
 }
 
 /** The pedals of the take as plan controls, `shift` added to their times. */
-function pedals(
-  events: readonly TakeEvent[],
-  shift: number,
-  pedal?: PedalCalibration | null,
-): DemoControl[] {
+function pedals(events: readonly TakeEvent[], shift: number): DemoControl[] {
   return events
     .filter((e) => isPedal(e[1]!))
-    .map((e) => ({
-      at: e[0]! + shift,
-      controller: e[1]!,
-      value: e[1] === 64 ? pedalDepth(e[2]!, pedal) : e[2]!,
-    }))
+    .map((e) => ({ at: e[0]! + shift, controller: e[1]!, value: e[2]! }))
     .sort((a, b) => a.at - b.at);
 }
 
@@ -331,7 +320,7 @@ export function takePlayback(run: PlaybackRun): TakePlayback | null {
       length: Math.max(r.end, ...sounded.map((k) => k.off - shift)) + shift + PLAYBACK_TAIL_MS,
       start: 0,
       loop: false,
-      controls: pedals(run.events, shift, run.pedal),
+      controls: pedals(run.events, shift),
       cues: cuesOf(keys, []),
     },
     steps: r.steps,
@@ -446,9 +435,8 @@ export function comparePlayback(run: PlaybackRun, by: CompareBy): TakePlayback |
     const state = new Map<number, number>();
     for (const e of run.events) {
       if (!isPedal(e[1]!)) continue;
-      const value = e[1] === 64 ? pedalDepth(e[2]!, run.pedal) : e[2]!;
-      if (e[0]! < w.start) state.set(e[1]!, value);
-      else if (e[0]! < w.end) controls.push({ at: e[0]! + shift, controller: e[1]!, value });
+      if (e[0]! < w.start) state.set(e[1]!, e[2]!);
+      else if (e[0]! < w.end) controls.push({ at: e[0]! + shift, controller: e[1]!, value: e[2]! });
     }
     for (const [controller, value] of state) controls.push({ at: t, controller, value });
     for (const s of r.strokes) {

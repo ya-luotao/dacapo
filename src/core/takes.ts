@@ -6,7 +6,6 @@
 
 import type { RepeatMode } from './repeats.ts';
 import type { HandSelection } from './score.ts';
-import { pedalDepth, type PedalCalibration } from './touchCalibration.ts';
 
 /** Events per stored chunk: a chunk stays well under the sync service's 64 KB per record. */
 export const TAKE_CHUNK_EVENTS = 2000;
@@ -47,23 +46,19 @@ export interface TakeState {
 
 /**
  * A take starting at `origin` (performance.now()) = `startedAt` (epoch ms). A pedal already down
- * is written at 0, so the take says what the pedals did from its start (including calibrated
- * inverted sustain pedals where a pressed pedal reports raw CC 64 = 0).
+ * is written at 0, so the take says what the pedals did from its start.
  */
 export function startTake(
   origin: number,
   startedAt: number,
   pedals: PedalPositions = PEDALS_UP,
   latency?: number,
-  pedal?: PedalCalibration | null,
 ): TakeState {
   return {
     origin,
     startedAt: Math.round(startedAt),
     ...(latency !== undefined && { latency: Math.round(latency) }),
-    events: TAKE_PEDALS.filter((c) =>
-      c === 64 && pedal ? pedalDepth(pedals[64], pedal) > 0 : pedals[c] > 0,
-    ).map((c) => [0, c, pedals[c]]),
+    events: TAKE_PEDALS.filter((c) => pedals[c] > 0).map((c) => [0, c, pedals[c]]),
     held: [],
   };
 }

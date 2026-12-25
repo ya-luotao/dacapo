@@ -162,6 +162,27 @@ describe('isPedalDown and pedalDepth', () => {
     expect(pedalDepth(0, inverted)).toBe(127);
     expect(pedalThresholdDepth(inverted)).toBe(64);
   });
+
+  it('guarantees pedalDepth >= 64 iff isPedalDown across normal, inverted, and asymmetric pedals', () => {
+    const profiles: PedalCalibration[] = [
+      normal,
+      inverted,
+      { rest: 10, pressed: 110, inverted: false, threshold: 60 },
+      { rest: 120, pressed: 10, inverted: true, threshold: 65 },
+      { rest: 127, pressed: 5, inverted: true, threshold: 66 },
+    ];
+    for (const p of profiles) {
+      expect(pedalDepth(p.rest, p)).toBe(0);
+      expect(pedalDepth(p.pressed, p)).toBe(127);
+      expect(pedalDepth(p.threshold, p)).toBe(64);
+      for (let v = 0; v <= 127; v++) {
+        const d = pedalDepth(v, p);
+        expect(d).toBeGreaterThanOrEqual(0);
+        expect(d).toBeLessThanOrEqual(127);
+        expect(d >= 64).toBe(isPedalDown(v, p));
+      }
+    }
+  });
 });
 
 describe('parseTouchCalibration', () => {

@@ -225,19 +225,38 @@ export function isPedalDown(value: number, pedal?: PedalCalibration | null): boo
 }
 
 /**
- * Maps a raw CC 64 value (0–127) into normalized depth 0..127 (0 = resting/up, 127 = fully down),
- * accounting for inverted-polarity and partial-range pedals. Without calibration returns clamped
- * raw value unchanged.
+ * Maps a raw CC 64 value (0–127) into standard MIDI sustain depth 0..127 (0 = resting/up,
+ * 64+ = down, 127 = fully down), accounting for inverted-polarity and partial-range pedals.
+ * Piecewise linear around `pedal.threshold` so `pedalDepth(v, p) >= 64` holds iff
+ * `isPedalDown(v, p)` is true, making normalized CC 64 self-contained across takes, charts,
+ * historical playback, and exported `.mid` files. Without calibration returns rounded clamped raw.
  */
 export function pedalDepth(value: number, pedal?: PedalCalibration | null): number {
   const clamped = Math.min(127, Math.max(0, value));
-  if (!pedal) return clamped;
-  if (pedal.inverted) {
-    const span = Math.max(1, pedal.rest - pedal.pressed);
-    return Math.min(127, Math.max(0, Math.round(((pedal.rest - clamped) / span) * 127)));
+  if (!pedal) return Math.round(clamped);
+  const { rest, pressed, inverted, threshold } = pedal;
+  if (inverted) {
+    if (clamped > threshold) {
+      const span = rest - (threshold + 1);
+      if (span <= 0) return 0;
+      const t = Math.max(0, Math.min(1, (rest - clamped) / span));
+      return Math.round(t * 63);
+    }
+    const span = threshold - pressed;
+    if (span <= 0) return 127;
+    const t = Math.max(0, Math.min(1, (threshold - clamped) / span));
+    return 64 + Math.round(t * 63);
   }
-  const span = Math.max(1, pedal.pressed - pedal.rest);
-  return Math.min(127, Math.max(0, Math.round(((clamped - pedal.rest) / span) * 127)));
+  if (clamped < threshold) {
+    const span = threshold - 1 - rest;
+    if (span <= 0) return 0;
+    const t = Math.max(0, Math.min(1, (clamped - rest) / span));
+    return Math.round(t * 63);
+  }
+  const span = pressed - threshold;
+  if (span <= 0) return 127;
+  const t = Math.max(0, Math.min(1, (clamped - threshold) / span));
+  return 64 + Math.round(t * 63);
 }
 
 /** Normalized depth (0..127) of the down threshold line for charts. */

@@ -46,7 +46,6 @@ import { useMetronome } from '../metronome/context.ts';
 import { useOutputSound, useOutputState } from '../output/context.ts';
 import { ACCOMPANIMENT_LEVELS, readAccompanimentLevel } from '../output/prefs.ts';
 import { readLatency } from '../pieces/rhythmPrefs.ts';
-import { useActiveTouchCalibration } from '../touchCalibration.ts';
 import { sharedClickTrack } from '../pieces/useRhythmPlayer.ts';
 import { usePractice, usePracticeStore, useStorageStatus } from '../practice/context.ts';
 import { KEEP_AWAKE_IDLE_MS, useKeepAwake } from '../useKeepAwake.ts';
@@ -83,7 +82,7 @@ function Harmony({ search }: { search: string }) {
   const practice = usePracticeStore();
   const { answers } = usePractice();
   const { loaded } = useStorageStatus();
-  const { hub, output, lastMidiSustain } = useInput();
+  const { hub, output, sustainDepth } = useInput();
   const metronome = useMetronome();
   const [controller] = useState(() => createHarmonyController({ practice }));
   const session = useSyncExternalStore(controller.subscribe, controller.getState);
@@ -144,25 +143,15 @@ function Harmony({ search }: { search: string }) {
     writeImprovPrefs(next);
   }
 
-  const touchCalibration = useActiveTouchCalibration();
-  useEffect(() => {
-    pedals.current = { ...pedals.current, 64: null };
-  }, [touchCalibration?.device]);
-
   /** The level the backing plays at (Settings) and the channel it goes on (a MIDI port's). */
   const improvSound = {
     level: ACCOMPANIMENT_LEVELS[readAccompanimentLevel()],
     channel: selected && !isBuiltin(selected) ? improvPrefs.channel : 0,
-    pedal: touchCalibration?.pedal ?? null,
   };
 
   function startImprov(override?: Partial<typeof improvPrefs>) {
     const nextPrefs = override ? { ...improvPrefs, ...override } : improvPrefs;
-    const sustain =
-      pedals.current[64] ??
-      lastMidiSustain(touchCalibration?.device) ??
-      touchCalibration?.pedal?.rest ??
-      0;
+    const sustain = pedals.current[64] ?? sustainDepth();
     improv.start({
       spec: prefsSpec(nextPrefs),
       click: nextPrefs.click,
@@ -192,6 +181,8 @@ function Harmony({ search }: { search: string }) {
         } else if (event.type === 'pedal') {
           pedals.current = { ...pedals.current, [event.controller]: event.value };
           improv.pedal(event.controller, event.value, event.time);
+        } else if (event.type === 'sustain' && !event.down && (pedals.current[64] ?? 0) >= 64) {
+          pedals.current = { ...pedals.current, 64: 0 };
         }
       }),
     [hub, controller, improv],

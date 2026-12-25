@@ -76,10 +76,11 @@ stored locally per MIDI device under `dacapo.touch`, never synced or exported) c
   bar or a hypersensitive controller from producing false accents.
 - **Pedal polarity and threshold (`rest`, `pressed`, `inverted`, `threshold`).** Supports both
   switch pedals and continuous half-pedals, normal (`rest ~0, pressed ~127`) and **inverted
-  polarity** (`rest ~127, pressed ~0`). Live Web MIDI input (`input/webmidi.ts`), expression
-  analysis (`core/expression.ts`), improvisation playback (`core/improvFigures.ts`) and take
-  playback (`core/takePlayback.ts`) interpret CC 64 through `isPedalDown` / `pedalDepth`, while
-  raw CC 64 values remain preserved in takes.
+  polarity** (`rest ~127, pressed ~0`). Live Web MIDI input (`input/webmidi.ts`) normalizes CC 64
+  through `pedalDepth` into standard MIDI sustain depth (`0 = up`, `64+ = down`, `127 = fully down`)
+  before events enter the hub or recorded takes — so live sustain, takes, expression charts,
+  historical playback across keyboards, and exported `.mid` files all share one self-contained
+  standard representation, while calibration itself continues to read raw CC 64 via `subscribeRaw`.
 - **Advice unlocking.** Only a calibrated keyboard unlocks expression and technique advice in
   `core/advice.ts` (and pedal advice additionally requires the pedal step not to have been skipped).
 
@@ -364,12 +365,12 @@ stored locally per MIDI device under `dacapo.touch`, never synced or exported) c
 
 ## Clarifications (decided during X3)
 
-- **The pedal line** is the take's CC 64 as played (raw values 0–127 are preserved in the take;
-  when calibrated, `pedalDepth` maps normal, half-range or inverted-polarity pedals onto 0–127
-  with the threshold line at the calibrated cutoff, defaulting to `PEDAL_DOWN = 64`). Placed in the
-  score by the run's own times: in rhythm mode by its clock (the latency added back, since a take's
-  times are raw), in wait mode by each step's first key per round, a moment between two steps shared
-  out by their ticks (`runTimes`).
+- **The pedal line** is the take's CC 64 as played (0–127, down from 64 `PEDAL_DOWN`; for a
+  calibrated inverted or half-range pedal, Web MIDI input already normalizes CC 64 via `pedalDepth`
+  into standard MIDI 0–127 with the cutoff at 64 so every take and `.mid` export is self-contained).
+  Placed in the score by the run's own times: in rhythm mode by its clock (the latency added back,
+  since a take's times are raw), in wait mode by each step's first key per round, a moment between
+  two steps shared out by their ticks (`runTimes`).
 - **No pedal in the take**: a take without any CC 64 event (none connected, or never touched)
   draws nothing and judges nothing, and the tab says so, as Dynamics does without velocities; a
   pedal that moved but never went down is used, and its marks are missed. The same holds for una

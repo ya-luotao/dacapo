@@ -1197,7 +1197,6 @@ function blankExpression(): ExpressionForAdvice {
     },
     pedal: {
       used: false,
-      threshold: 64,
       lines: { sustain: [], sostenuto: null, unaCorda: null },
       marks: [],
       marked: false,

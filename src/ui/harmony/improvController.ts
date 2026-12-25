@@ -28,7 +28,6 @@ import {
   type TakePedal,
   type TakeState,
 } from '../../core/takes.ts';
-import type { PedalCalibration } from '../../core/touchCalibration.ts';
 import { createBackingRun, type BackingRun } from '../../output/backing.ts';
 import type { ClickTrack } from '../../output/click.ts';
 import type { MidiOutput } from '../../output/output.ts';
@@ -54,8 +53,6 @@ export interface ImprovStart {
   latency: number;
   /** The pedals' positions as the loop starts. */
   pedals: PedalPositions;
-  /** Calibrated sustain pedal polarity, if available. */
-  pedal?: PedalCalibration | null;
 }
 
 /** What is being played back: a take with its backing. */
@@ -103,10 +100,7 @@ export interface ImprovController {
   /** Notified on every beat of the loop or playback. */
   subscribeBeat: (onChange: () => void) => () => void;
   /** Plays a take back with its backing: the loop just played, or a stored session's. */
-  playBack: (
-    session: ImprovSession,
-    sound: { level: number; channel: number; pedal?: PedalCalibration | null },
-  ) => void;
+  playBack: (session: ImprovSession, sound: { level: number; channel: number }) => void;
   stopPlayback: () => void;
   /** A session's take: the loop just played, or a stored one; null when it is not on this device. */
   take: (session: ImprovSession) => Promise<ImprovTake | null>;
@@ -136,7 +130,6 @@ interface Recording {
   plan: ImprovPlan;
   click: boolean;
   latency: number;
-  pedal: PedalCalibration | null;
   /** Epoch ms of Start. */
   startedAt: number;
   take: TakeState;
@@ -170,7 +163,7 @@ export function createImprovController(options: ImprovControllerOptions): Improv
   let player: BackingRun | null = null;
   let recording: Recording | null = null;
   /** The last loop's take, kept to play it back. */
-  let lastTake: ({ sessionId: string; pedal: PedalCalibration | null } & ImprovTake) | null = null;
+  let lastTake: ({ sessionId: string } & ImprovTake) | null = null;
   let releaseHold: (() => void) | null = null;
   let releasePlaybackHold: (() => void) | null = null;
   let stopCheckpoints: (() => void) | null = null;
@@ -208,7 +201,6 @@ export function createImprovController(options: ImprovControllerOptions): Improv
       endedAt,
       events: r.take.events,
       latency: r.latency,
-      pedal: r.pedal,
     });
   }
 
@@ -242,7 +234,6 @@ export function createImprovController(options: ImprovControllerOptions): Improv
         events: r.take.events,
         latency: r.latency,
         startedAt: r.take.startedAt,
-        pedal: r.pedal,
       };
     }
   }
@@ -343,9 +334,8 @@ export function createImprovController(options: ImprovControllerOptions): Improv
         plan,
         click: start.click,
         latency: start.latency,
-        pedal: start.pedal ?? null,
         startedAt,
-        take: startTake(origin, epochOf(origin), start.pedals, start.latency, start.pedal),
+        take: startTake(origin, epochOf(origin), start.pedals, start.latency),
         sent: 0,
         chunks: 0,
         closed: false,
@@ -407,19 +397,12 @@ export function createImprovController(options: ImprovControllerOptions): Improv
       stopPlayback();
       const token = ++loadToken;
       const plan = improvPlan(sessionSpec(session));
-      const play = (
-        events: readonly TakeEvent[],
-        latency: number,
-        pedal: PedalCalibration | null = sound.pedal ?? null,
-      ) => {
+      const play = (events: readonly TakeEvent[], latency: number) => {
         if (token !== loadToken) return;
         const last = events.reduce((latest, e) => Math.max(latest, e[0]! - latency), 0);
-        const notes = playedNotes(
-          events,
-          latency,
-          Math.max(session.figures.ms, last),
-          pedal,
-        ).filter((n) => n.on >= -anticipation(plan));
+        const notes = playedNotes(events, latency, Math.max(session.figures.ms, last)).filter(
+          (n) => n.on >= -anticipation(plan),
+        );
         releasePlaybackHold?.();
         releasePlaybackHold = options.hold();
         const next = createBackingRun({
@@ -446,11 +429,11 @@ export function createImprovController(options: ImprovControllerOptions): Improv
       // The loop just played is still here; an older one is read back.
       const own = recording?.id === session.id ? recording : null;
       if (own) {
-        play(own.take.events, own.latency, own.pedal);
+        play(own.take.events, own.latency);
         return;
       }
       if (lastTake?.sessionId === session.id) {
-        play(lastTake.events, lastTake.latency, lastTake.pedal);
+        play(lastTake.events, lastTake.latency);
         return;
       }
       publish({ loading: session.id, missing: null });

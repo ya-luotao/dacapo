@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type Dispatch, type RefObject } from 'react';
 import type { PedalPositions, TakeInput } from '../../core/takes.ts';
-import type { PedalCalibration } from '../../core/touchCalibration.ts';
 import type { BarLoop } from '../../core/wait.ts';
 import type { InputHub } from '../../input/hub.ts';
 import { isTextEntry } from '../../input/keyboard.ts';
@@ -35,7 +34,6 @@ export function usePieceMidiInput({
   takeOpenRef,
   pedalsRef,
   readPedals,
-  pedalCalibration,
 }: {
   hub: InputHub;
   player: DemoPlayer;
@@ -50,11 +48,10 @@ export function usePieceMidiInput({
   takeOpenRef: RefObject<boolean>;
   pedalsRef: RefObject<LivePedals>;
   readPedals: () => PedalPositions;
-  pedalCalibration: PedalCalibration | null;
 }) {
-  const keysTo = useRef({ rhythmMode, calibrating, playingBack, readPedals, pedalCalibration });
+  const keysTo = useRef({ rhythmMode, calibrating, playingBack, readPedals });
   useLayoutEffect(() => {
-    keysTo.current = { rhythmMode, calibrating, playingBack, readPedals, pedalCalibration };
+    keysTo.current = { rhythmMode, calibrating, playingBack, readPedals };
     takeOpenRef.current = rhythmMode
       ? rhythm.take !== null && !rhythmTakeDone(rhythm)
       : run.take !== null && !takeDone(run);
@@ -65,6 +62,8 @@ export function usePieceMidiInput({
       hub.onEvent((event) => {
         if (event.type === 'pedal')
           pedalsRef.current = { ...pedalsRef.current, [event.controller]: event.value };
+        else if (event.type === 'sustain' && !event.down && (pedalsRef.current[64] ?? 0) >= 64)
+          pedalsRef.current = { ...pedalsRef.current, 64: 0 };
         if (event.type === 'sustain' || keysTo.current.calibrating) return;
         if (event.type !== 'on') {
           if (!takeOpenRef.current) return;
@@ -98,7 +97,6 @@ export function usePieceMidiInput({
           time: event.time,
           at: Date.now(),
           pedals: keysTo.current.readPedals(),
-          pedal: keysTo.current.pedalCalibration,
         });
       }),
     [hub, player, rhythmPlayer, dispatch, dispatchRhythm, takeOpenRef, pedalsRef],

@@ -1,4 +1,4 @@
-import { isPedalDown } from '../core/touchCalibration.ts';
+import { pedalDepth } from '../core/touchCalibration.ts';
 import { audioContext, unlockOnGesture } from '../output/audio.ts';
 import { createEchoGuard } from '../output/echo.ts';
 import { createKeyMonitor, type KeyMonitor } from '../output/monitor.ts';
@@ -53,6 +53,8 @@ export interface InputSystem {
    * or null if none yet.
    */
   lastMidiSustain: (device?: string) => number | null;
+  /** Current highest normalized sustain depth (0–127, 64+ = down) across connected MIDI ports. */
+  sustainDepth: () => number;
   /** Starts every source. Returns a function that stops them all; start again afterwards is fine. */
   start: () => () => void;
 }
@@ -64,7 +66,7 @@ export function createInputSystem(): InputSystem {
   const guard = createEchoGuard();
   const hub = createInputHub();
   const midi = createWebMidiInput(access, guard.isEcho, (name, value) =>
-    isPedalDown(value, pedalCalibrationForDevice(name)),
+    pedalDepth(value, pedalCalibrationForDevice(name)),
   );
   const samples = createSampleBank({ base: import.meta.env.BASE_URL });
   const piano = createPiano({
@@ -81,18 +83,22 @@ export function createInputSystem(): InputSystem {
   const keyboard = createKeyboardInput();
   const pointer = createPointerInput();
   const midiKeys = new Set<(midi: number) => void>();
-  const midiEvents = new Set<(event: InputEvent, device: string) => void>();
-  let lastSustain: number | null = null;
+  let lastRawSustain: number | null = null;
   const midiHeard: NoteInput = {
     id: midi.id,
-    start: (emit) =>
-      midi.start((event, port) => {
-        if (event.type === 'pedal' && event.controller === 64) lastSustain = event.value;
+    start: (emit) => {
+      const stopRaw = midi.subscribeRaw((event) => {
+        if (event.type === 'pedal' && event.controller === 64) lastRawSustain = event.value;
+      });
+      const stopMidi = midi.start((event, port) => {
         emit(event, port);
         if (event.type === 'on') for (const listener of [...midiKeys]) listener(event.midi);
-        const device = port ? (midi.deviceName(port) ?? '') : '';
-        for (const listener of [...midiEvents]) listener(event, device);
-      }),
+      });
+      return () => {
+        stopRaw();
+        stopMidi();
+      };
+    },
   };
   // Tapped once: each start adds the same sources again.
   const sources = [
@@ -113,11 +119,10 @@ export function createInputSystem(): InputSystem {
       midiKeys.add(listener);
       return () => void midiKeys.delete(listener);
     },
-    onMidiEvent(listener) {
-      midiEvents.add(listener);
-      return () => void midiEvents.delete(listener);
-    },
-    lastMidiSustain: (device) => (device !== undefined ? midi.lastSustainFor(device) : lastSustain),
+    onMidiEvent: (listener) => midi.subscribeRaw(listener),
+    lastMidiSustain: (device) =>
+      device !== undefined ? midi.lastSustainFor(device) : lastRawSustain,
+    sustainDepth: () => midi.sustainDepth(),
     start() {
       const stops = sources.map((source) => hub.add(source));
       const stopOutput = output.start();
