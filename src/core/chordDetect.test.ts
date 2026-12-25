@@ -69,7 +69,9 @@ describe('identifyChord', () => {
 
   it('identifies non-chord slash chords such as F/G and F/B without mislabelling as add9/9th', () => {
     expect(name([55, 65, 69, 72])).toBe('F/G');
+    expect(name([43, 55, 65, 69, 72])).toBe('F/G'); // octave-doubled bass
     expect(name([59, 65, 69, 72])).toBe('F/B');
+    expect(name([47, 59, 65, 69, 72])).toBe('F/B'); // octave-doubled bass
     // Third-inversion major 7th and minor 7th over their 7ths.
     expect(name([59, 60, 64, 67])).toBe('Cmaj7/B');
     expect(name([55, 57, 60, 64])).toBe('Am7/G');

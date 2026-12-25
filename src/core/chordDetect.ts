@@ -119,16 +119,15 @@ export function identifyChord(midis: readonly number[]): ChordSymbol | null {
     }
   }
 
-  // Non-chord slash bass (e.g. F/G, C/B, Am/G when upper notes form a clean triad).
-  if (candidates.length === 0 && pcs.size >= 4) {
-    const upper = new Set(sorted.slice(1).map(pitchClass));
-    if (upper.size === 3 && !upper.has(bassPc)) {
-      for (let r = 0; r < 12; r++) {
-        if (!upper.has(r)) continue;
-        for (const quality of SLASH_TRIADS) {
-          if (!matchesExact(upper, r, quality)) continue;
-          candidates.push(scoreCandidate(r, quality, bassPc, 2));
-        }
+  // Non-chord slash bass (e.g. F/G, F/B when upper notes form a clean triad, including
+  // octave-doubled bass notes).
+  if (candidates.length === 0 && pcs.size === 4) {
+    const upper = new Set([...pcs].filter((pc) => pc !== bassPc));
+    for (let r = 0; r < 12; r++) {
+      if (!upper.has(r)) continue;
+      for (const quality of SLASH_TRIADS) {
+        if (!matchesExact(upper, r, quality)) continue;
+        candidates.push(scoreCandidate(r, quality, bassPc, 2));
       }
     }
   }
