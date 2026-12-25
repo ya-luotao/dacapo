@@ -14,9 +14,9 @@ page what is playing when no MIDI keyboard is.
 
 ## The start page (`#/start`)
 
-The hero's primary button becomes **Start** and opens it (the hero itself stays as it is: it is
-what a first visitor and a search engine read). **Or just play** stays beside it. The page has
-two parts on one screen, and a button.
+The hero's primary button is **Start practicing** (`home.start`) and opens it beside **Free play**
+(`home.play`), Ruby, and the first-visit interactive three-note specimen. The page has two parts
+on one screen, and a button.
 
 1. **Where are you starting from?**
    - **I am new to the piano** — "The lessons begin with the keyboard itself." Begins at the
@@ -44,9 +44,10 @@ two parts on one screen, and a button.
 3. **Begin** goes to the first lesson (new) or to Home, which now shows Today (I play already).
 
 - **The sidebar follows the answer.** "I play already" lists every page, under Practice and
-  Records. Otherwise (new, or no answer given) it lists Today, Pieces and Progress, and folds the
-  other pages under **All practice**, a row that opens them in place; whether it is open is
-  kept per device (`dacapo.nav.all`, `1` or `0`), and a folded page that is open is always shown.
+  Records. Otherwise (new, or no answer given) it lists five pages — **Today**, **Learn**,
+  **Read**, **Pieces** and **Progress** (`NEWCOMER_PATHS` in `src/ui/routes.ts`) — and folds the
+  other pages under **All practice**, a row that opens them in place; whether it is open is kept
+  per device (`dacapo.nav.all`, `1` or `0`), and a folded page that is open is always shown.
   Before it is kept, whoever has practised here already (`dacapo.returning`) finds it open, so
   the sidebar they knew is not taken from them; a first visitor finds it folded, and it stays
   folded when they have practised.
@@ -94,10 +95,10 @@ their fuller help.
   (the records not read yet, or not readable) it opens the Learn page, which marks the next
   lesson ([LEARN.md](LEARN.md), "Clarifications (decided during G3)"). Enter in either question
   begins too (the page is one form).
-- **Never in the way.** Only the first visit's button leads to the page ("Start", in place of
-  "Start reading"). Settings' block has the question itself, not a link to the page. Nothing
-  bars the address: someone who types `#/start` finds the page, with their answer if they gave
-  one.
+- **Never in the way.** Only the first visit's primary button (**Start practicing**, plus Ruby's
+  static companion link on static home pages) leads to the page. Settings' block has the question
+  itself, not a link to the page. Nothing bars the address: someone who types `#/start` finds the
+  page, with their answer if they gave one.
 - **Open.** A player's starting point opens every practice whatever the lessons and the records
   say. "New", and no answer, change nothing: `isOpen` gives its other callers what it gave.
 - **The lesson step** is left out of a player's plan at every length; in the 10-minute plan a

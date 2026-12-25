@@ -818,4 +818,194 @@ describe('App Cmd/Ctrl+K integration', () => {
     });
     expect(el.querySelector('.jump-dialog')).toBeNull();
   });
+
+  it('provides a skip-to-main-content link that focuses #main without changing the hash route', () => {
+    window.location.hash = '#/learn';
+    const mock = createMockInput();
+    const store = createMockPracticeStore();
+
+    const el = mount(
+      createElement(
+        I18nContext,
+        { value: createI18nValue() },
+        createElement(
+          InputContext,
+          { value: mock.system },
+          createElement(
+            PracticeContext,
+            { value: store },
+            createElement(SyncProvider, {
+              client: null,
+              children: createElement(MetronomeProvider, {
+                handle: createAppMetronome(),
+                children: createElement(App),
+              }),
+            }),
+          ),
+        ),
+      ),
+    );
+
+    const shell = el.querySelector('.shell')!;
+    const skip = shell.querySelector<HTMLAnchorElement>(':scope > a.skip-link')!;
+    expect(skip).not.toBeNull();
+    expect(skip.getAttribute('href')).toBe('#main');
+    expect(skip.textContent).toBe('Skip to main content');
+    expect(shell.firstElementChild).toBe(skip);
+
+    const main = el.querySelector<HTMLElement>('main#main')!;
+    expect(main.getAttribute('tabindex')).toBe('-1');
+
+    act(() => {
+      skip.click();
+    });
+    expect(document.activeElement).toBe(main);
+    expect(window.location.hash).toBe('#/learn');
+  });
+
+  it('enforces valid combobox/listbox ARIA roles and traps Tab focus inside QuickJump', () => {
+    const mock = createMockInput();
+    const store = createMockPracticeStore();
+    const loc = memoryLocation({ path: '/', record: true });
+
+    function Harness() {
+      const [open, setOpen] = useState(false);
+      return createElement(
+        'div',
+        null,
+        createElement('button', { type: 'button', id: 'outside' }, 'Outside'),
+        createElement(
+          'button',
+          { type: 'button', id: 'open-jump', onClick: () => setOpen(true) },
+          'Open',
+        ),
+        createElement(QuickJump, { open, onClose: () => setOpen(false) }),
+      );
+    }
+
+    const el = mount(
+      createElement(
+        I18nContext,
+        { value: createI18nValue() },
+        createElement(
+          InputContext,
+          { value: mock.system },
+          createElement(
+            PracticeContext,
+            { value: store },
+            createElement(Router, {
+              hook: loc.hook,
+              children: createElement(Harness),
+            }),
+          ),
+        ),
+      ),
+    );
+
+    const outside = el.querySelector<HTMLButtonElement>('#outside')!;
+    const openBtn = el.querySelector<HTMLButtonElement>('#open-jump')!;
+    act(() => openBtn.focus());
+    act(() => openBtn.click());
+
+    const input = el.querySelector<HTMLInputElement>('.jump-input')!;
+    const listbox = el.querySelector<HTMLElement>('[role="listbox"]')!;
+    expect(input.getAttribute('role')).toBe('combobox');
+    expect(input.getAttribute('aria-autocomplete')).toBe('list');
+    expect(input.getAttribute('aria-expanded')).toBe('true');
+    expect(input.getAttribute('aria-controls')).toBe(listbox.id);
+
+    // Options are non-button, non-tabbable ARIA options; no buttons live inside role="listbox".
+    const options = Array.from(listbox.querySelectorAll<HTMLElement>('[role="option"]'));
+    expect(options.length).toBeGreaterThan(0);
+    expect(listbox.querySelectorAll('button')).toHaveLength(0);
+    for (const option of options) {
+      expect(option.tagName).toBe('DIV');
+      expect(option.hasAttribute('tabindex')).toBe(false);
+    }
+
+    // With no recent items, Tab and Shift+Tab keep focus trapped on the search input.
+    const tabEvent = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+    act(() => {
+      input.dispatchEvent(tabEvent);
+    });
+    expect(tabEvent.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(input);
+
+    const shiftTabEvent = new KeyboardEvent('keydown', {
+      key: 'Tab',
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    act(() => {
+      input.dispatchEvent(shiftTabEvent);
+    });
+    expect(shiftTabEvent.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(input);
+
+    // If focus tries to land outside while open, the focusin guard pulls it back inside.
+    act(() => {
+      outside.focus();
+    });
+    expect(document.activeElement).toBe(input);
+
+    // Empty state omits role="listbox", sets aria-expanded="false", and announces via role="status".
+    typeInput(input, 'no-such-match-xyz');
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+    expect(input.getAttribute('aria-controls')).toBeNull();
+    expect(el.querySelector('[role="listbox"]')).toBeNull();
+    expect(el.querySelector('.jump-empty')?.getAttribute('role')).toBe('status');
+
+    // Escape closes cleanly and restores focus to the trigger despite the focusin guard.
+    act(() => {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    expect(el.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.activeElement).toBe(openBtn);
+
+    // Populate Recent history and verify Clear sits outside role="listbox" and cycles in Tab trap.
+    recordRecentJump('/scales');
+    act(() => openBtn.click());
+
+    const input2 = el.querySelector<HTMLInputElement>('.jump-input')!;
+    const listbox2 = el.querySelector<HTMLElement>('[role="listbox"]')!;
+    const clearBtn = el.querySelector<HTMLButtonElement>('.jump-group-clear')!;
+    expect(clearBtn).not.toBeNull();
+    expect(listbox2.contains(clearBtn)).toBe(false);
+    expect(listbox2.querySelectorAll('button')).toHaveLength(0);
+
+    // Shift+Tab from first focusable (input) wraps to last focusable (clearBtn).
+    const wrapBack = new KeyboardEvent('keydown', {
+      key: 'Tab',
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    act(() => {
+      input2.dispatchEvent(wrapBack);
+    });
+    expect(wrapBack.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(clearBtn);
+
+    // Tab from last focusable (clearBtn) wraps back to input.
+    const wrapForward = new KeyboardEvent('keydown', {
+      key: 'Tab',
+      bubbles: true,
+      cancelable: true,
+    });
+    act(() => {
+      clearBtn.dispatchEvent(wrapForward);
+    });
+    expect(wrapForward.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(input2);
+
+    // ArrowDown while focused on Clear returns focus to the combobox input.
+    act(() => clearBtn.focus());
+    act(() => {
+      clearBtn.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }),
+      );
+    });
+    expect(document.activeElement).toBe(input2);
+  });
 });

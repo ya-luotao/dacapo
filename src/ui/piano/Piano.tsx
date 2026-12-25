@@ -7,6 +7,7 @@ import {
   useState,
   useSyncExternalStore,
   type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent,
 } from 'react';
 import { MIDDLE_C, midiToPitch, PIANO_HIGHEST, PIANO_LOWEST } from '../../core/note.ts';
@@ -174,10 +175,16 @@ export function Piano({
   const t = useT();
   const { midiName, letterName, naming } = useNoteNames();
   const scroller = useRef<HTMLDivElement>(null);
+  const keyRefs = useRef(new Map<number, HTMLButtonElement>());
   const [low, high] = range ?? [PIANO_LOWEST, PIANO_HIGHEST];
   const piano = useMemo(() => (range ? keysOf(low, high) : FULL), [range, low, high]);
   const keyCaps = useKeyboardCaps(still || keyNames !== NO_STRINGS);
   const { layout } = piano;
+  const defaultMidi = piano.geometry.has(MIDDLE_C)
+    ? MIDDLE_C
+    : (layout.keys[Math.floor(layout.keys.length / 2)]?.midi ?? low);
+  const [activeMidi, setActiveMidi] = useState(defaultMidi);
+  const tabStop = piano.geometry.has(activeMidi) ? activeMidi : defaultMidi;
   const percent = (units: number) => `${(units / layout.width) * 100}%`;
 
   const labels = useMemo(
@@ -225,6 +232,38 @@ export function Piano({
     pointer.release(ACTIVATION_POINTER, time);
   }
 
+  function onKeyDown(e: ReactKeyboardEvent<HTMLDivElement>) {
+    if (still || e.altKey || e.ctrlKey || e.metaKey) return;
+    const current = keyAt(e.target) ?? tabStop;
+    let next: number;
+    switch (e.key) {
+      case 'ArrowLeft':
+        next = Math.max(low, current - 1);
+        break;
+      case 'ArrowRight':
+        next = Math.min(high, current + 1);
+        break;
+      case 'PageDown':
+        next = Math.max(low, current - 12);
+        break;
+      case 'PageUp':
+        next = Math.min(high, current + 12);
+        break;
+      case 'Home':
+        next = low;
+        break;
+      case 'End':
+        next = high;
+        break;
+      default:
+        return;
+    }
+    e.preventDefault();
+    setActiveMidi(next);
+    revealKeys(scroller.current, piano, [next]);
+    keyRefs.current.get(next)?.focus();
+  }
+
   return (
     <div className={className ? `piano-scroller ${className}` : 'piano-scroller'} ref={scroller}>
       <div
@@ -242,6 +281,7 @@ export function Piano({
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
         onPointerLeave={onPointerEnd}
+        onKeyDown={still ? undefined : onKeyDown}
         onContextMenu={(e) => e.preventDefault()}
       >
         {layout.keys.map(({ midi, black, left, width }) => {
@@ -308,8 +348,12 @@ export function Piano({
           return (
             <button
               key={midi}
+              ref={(el) => {
+                if (el) keyRefs.current.set(midi, el);
+                else keyRefs.current.delete(midi);
+              }}
               type="button"
-              tabIndex={-1}
+              tabIndex={midi === tabStop ? 0 : -1}
               {...look}
               data-midi={midi}
               aria-label={
@@ -322,6 +366,10 @@ export function Piano({
                       : labels.get(midi)
               }
               aria-pressed={velocity !== undefined}
+              onFocus={() => {
+                setActiveMidi(midi);
+                revealKeys(scroller.current, piano, [midi]);
+              }}
               onClick={(e) => onKeyActivate(midi, e.detail, e.timeStamp)}
             >
               {velocity !== undefined && (

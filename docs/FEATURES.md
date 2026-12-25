@@ -3,21 +3,32 @@
 Everything dacapo does, practice by practice. The [README](../README.md) has the short version;
 each practice's specification, linked below, has the details and the reasons.
 
-- **The basics.** Fifteen short lessons for complete beginners, in English, Simplified Chinese and
-  Traditional Chinese:
+- **Ruby the coach.** Ruby, the white cat perched on the home grand piano, welcomes first-time
+  visitors with an interactive three-note **Quiz me** warm-up that rings as a C major chord,
+  guides beginners through lesson exercises (**Practise with Ruby** and **Show me**) and Read
+  sessions (higher/lower guidance and missed-note revisits), unlocks outfits as active practice
+  time grows, and purrs when petted.
+- **The basics & glossary.** Fifteen short lessons for complete beginners (plus _Inside the
+  piano_), in English, Simplified Chinese and Traditional Chinese:
   the keyboard, the staff and clefs, landmark notes and intervals, rhythm, sharps and flats, the
   major scale and key signatures, posture and fingering, dots, ties, triplets and syncopation,
   minor keys, dynamics and articulation, the pedals, ornaments, chords and harmony, how to
   practise, and styles and forms, each with figures to play with on your own keyboard and
   exercises to finish. A lesson ends with a way straight into the practice it prepares (the right
   level, scale or piece), each practice names its lesson to a newcomer, and a finished lesson is
-  ticked on every device you sign in on ([docs/LEARN.md](LEARN.md)). The lessons and the
-  built-in pieces can also be read at addresses of their own, without the app:
-  [playdacapo.com/learn/](https://playdacapo.com/learn/) and
+  ticked on every device you sign in on ([docs/LEARN.md](LEARN.md)). Alongside the lessons sits a
+  searchable **63-term interactive music theory glossary** (intervals, keys with an interactive
+  circle of fifths, score road-map signs, tempo and expression), linked contextually from piece
+  markings, expression panels and session summaries ([docs/GLOSSARY.md](GLOSSARY.md)). The
+  lessons, glossary and built-in pieces can also be read as static HTML pages without the app:
+  [playdacapo.com/learn/](https://playdacapo.com/learn/),
+  [playdacapo.com/learn/terms/](https://playdacapo.com/learn/terms/) and
   [playdacapo.com/pieces/](https://playdacapo.com/pieces/) ([docs/SITE.md](SITE.md)).
-- **Live keyboard.** An 88-key on-screen piano lights up as you play, with velocity, the sustain
-  pedal and the notes you just played. Works with a MIDI keyboard, your computer keyboard or
-  the mouse / touch.
+- **Free Play desk & live keyboard.** An 88-key on-screen piano lights up as you play, with
+  velocity, the sustain pedal, a live grand staff, real-time chord symbol recognition and touch
+  velocity meter, plus a scratch phrase recorder with playback and Standard MIDI File export.
+  Works with a MIDI keyboard, your computer keyboard, touch/mouse, or roving-tabindex keyboard
+  navigation.
 - **Sight-reading flashcards.** One note at a time on a real grand staff, in seven levels from
   middle C position to ledger lines and sharps and flats. You press the key in the right
   octave; every answer records whether it was right and how fast. The next card favours the
@@ -69,25 +80,36 @@ each practice's specification, linked below, has the details and the reasons.
   does. Every practice page says what plays when no MIDI keyboard is connected
   ([docs/START.md](START.md)).
 - **Today.** Once you have practised, the home page opens on a plan for the day made from your
-  own records: a scale to warm up with, the piece in hand, the next lesson and a level of the
-  practice you have left alone longest, and the pieces due for review, for 10 to 45 minutes. Each
-  step starts with a click and ticks itself once it is played. **Where you are**, on Progress,
-  shows how far each practice has got and its next step ([docs/TODAY.md](TODAY.md)).
-- **Practice log.** Flashcard sessions and free play are saved: minutes today, a daily streak
-  (5 minutes a day, or a goal of your own up to 45; a change never rewrites the days before
-  it), a 30-day chart and the list of sessions. **Last week** says what a week came to (days,
-  time, levels mastered, pieces into review, a tempo reached), with this week so far beside it,
-  and Home says it in a line when a new week begins. **How you are doing** charts each
-  practice week by week over half a year (reading speed, sight-reading, theory, ear, rhythm by ear,
-  chord symbols, timing against the beat, scale evenness, pieces right the first time) and says in words how the last four weeks
-  compare with the four before, level for level where levels differ.
-- **Assignments.** A teacher (or a parent, or you) sets a week's practice as tasks: a piece with
-  its bars, hands, mode and tempo, a scale with the click, a level of Read, Ear or Harmony, a
-  lesson, minutes a day. It is shared as a link or a file, without a server: the assignment is in
-  the link itself. Whoever opens it gets a checklist that ticks itself from what they play, each
-  task with a button that starts it with its settings. At the next lesson a report goes back the
-  same way: each task's figure, the best and the last run, the minutes of each day. Both can
-  be printed ([docs/ASSIGNMENTS.md](ASSIGNMENTS.md)).
+  own records: a scale or technique exercise to warm up with, the piece in hand, the next lesson
+  and a level of the practice you have left alone longest, and the pieces due for review, for 10
+  to 45 minutes. Each step starts with a click, guides you back through a flow bar, and ticks
+  itself once it is played. **Where you are**, on Progress, shows how far each practice has got
+  and its next step ([docs/TODAY.md](TODAY.md)).
+- **Practice log & local share cards.** Flashcard sessions, pieces, scales, technique and free
+  play are saved: minutes today, a daily streak (5 minutes a day, or a goal of your own up to 45;
+  a change never rewrites the days before it), a 30-day chart and the list of sessions. **Last
+  week** says what a week came to (days, time, levels mastered, pieces into review, a tempo
+  reached, technique runs), with this week so far beside it, and Home says it in a line when a
+  new week begins. **How you are doing** charts each practice week by week over half a year
+  (reading speed, sight-reading, theory, ear, rhythm by ear, chord symbols, timing against the
+  beat, scale and technique evenness, pieces right the first time) and says in words how the last
+  four weeks compare with the four before, level for level where levels differ. Progress can also
+  export zero-backend 16:9 share cards locally (weekly recap, year grid, Ruby milestone) and links
+  to the optional public profile setting.
+- **Assignments.** A teacher (or a parent, or you) sets a week's practice as tasks (or starts
+  from three built-in templates): a piece with its bars, hands, mode and tempo, a scale with the
+  click, a level of Read, Ear or Harmony, a lesson, minutes a day. It is shared without a server
+  as a link, a scannable SVG QR code (on screen and in print), native share sheet or a file: the
+  assignment lives in the link itself. Whoever opens it gets a checklist that ticks itself from
+  what they play, each task with a button that starts it with its settings and a continuous flow
+  bar to move to the next task. At the next lesson a report goes back the same way: each task's
+  figure, the best and the last run, the minutes of each day. Both can be printed
+  ([docs/ASSIGNMENTS.md](ASSIGNMENTS.md)).
+- **Quick Jump, status chip & practice deep links.** Press `⌘K` / `Ctrl K` anywhere to search and
+  jump to pages, practice modes, pieces, lessons and glossary terms, with recent jump history.
+  An instrument status chip beside the metronome chip shows live MIDI/keyboard status, last note
+  played and sound output. **Copy practice link** on Pieces, Scales, Read, Ear and Harmony shares
+  exact drill settings as a deep link, and `Escape` stops active sessions consistently.
 - **Weakness heatmap.** Every note you have practised, on the grand staff or on the keyboard,
   coloured by how fast you usually find it and marked with how often you missed it lately,
   with the three weakest notes named and a table view.
@@ -114,9 +136,11 @@ each practice's specification, linked below, has the details and the reasons.
   a button sets it up: one hand at a time, a few bars in a loop, a slower tempo, or the next
   rung of a tempo ladder that takes the piece up to the score's tempo ten per cent at a time.
   The library says which piece is next for you: the one you have in hand, or the first you have
-  not begun at the grade you have reached. A piece's plan takes it phrase by phrase, each hand,
-  then together, then in time, then the whole piece, ticks what your records show is done, and
-  starts the next step with one click.
+  not begun at the grade you have reached (plus search and fits-keyboard filters). A piece's plan
+  takes it phrase by phrase, each hand, then together, then in time, then the whole piece — plus
+  an optional Expression stage for pieces with score markings — ticks what your records show is
+  done, and starts the next step with one click. Interactive score bar picking, quick toggles and
+  `Space` transport keep hands close to the keyboard.
 - **Scales, measured for evenness.** Major, the three minors, chromatic and the major and minor
   arpeggios in every key, one to four octaves, one hand, both, or in contrary motion from one
   tonic, drawn with Hanon's fingering. Play at your own tempo or with the
@@ -155,9 +179,11 @@ each practice's specification, linked below, has the details and the reasons.
 - **Five languages**: English, 简体中文, 繁體中文 (Taiwan), 日本語 and 한국어, each with its own
   terms for the staff and the keyboard, and its own fonts. Notes are named by letter (C4, F♯) in
   every language, or as do re mi (Do4, Fa♯) for those who choose it in Settings.
-- Light and dark themes. Everything works from the keyboard, and charts have a table view and
-  labels for screen readers. Chrome and Edge can install it as an app, and once it has been
-  opened it opens and works without a network.
+- Light and dark themes. Everything works from the keyboard — including skip-to-main-content
+  links in the app and on every static page, a focus-trapped Quick Jump palette, and a
+  roving-tabindex on-screen piano (`←`/`→`, `PageUp`/`PageDown`, `Home`/`End`, `Enter`/`Space`) —
+  and charts have a table view and labels for screen readers. Chrome and Edge can install it as an
+  app, and once it has been opened it opens and works without a network.
 
 ## Requirements, sound, privacy and the account
 
@@ -175,10 +201,11 @@ each practice's specification, linked below, has the details and the reasons.
   headphones (their delay varies too much to calibrate).
 - No account needed. Everything is stored locally in your browser; Settings can export it as a
   JSON file for a backup or to move to another computer.
-- **Without a network:** once it has been opened, the web app is stored on the device and opens
-  offline. The notation engine of Pieces and Scales, the built-in piano and the other languages
-  are stored when they are first used, or all at once with **Store everything** in Settings
-  ([docs/OFFLINE.md](OFFLINE.md)).
+- **Without a network:** once it has been opened, the web app shell is stored on the device and
+  warms your active language's lessons and Read notation in the background, so core pages open
+  offline after a single visit. Verovio, built-in scores, the built-in piano samples and the
+  other languages are stored when they are first used, or all at once with **Store everything**
+  in Settings ([docs/OFFLINE.md](OFFLINE.md)).
 - playdacapo.com counts visits with Cloudflare Web Analytics: no cookies and no personal data,
   and nothing about your practice. The Apple app and any other build have no analytics.
 - Optionally, sign in with your email address and a code sent to it, and your practice syncs

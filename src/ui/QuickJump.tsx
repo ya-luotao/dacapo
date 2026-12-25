@@ -34,6 +34,16 @@ export interface QuickJumpProps {
 const EMPTY_PIECES: readonly StoredPiece[] = [];
 const subscribeNothing = () => () => undefined;
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+
+function focusablesIn(root: HTMLElement | null): HTMLElement[] {
+  if (!root) return [];
+  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+    (el) => !el.hasAttribute('hidden') && !el.closest('[hidden], [inert]'),
+  );
+}
+
 function useCustomPieces(): readonly StoredPiece[] {
   const store = useContext(PracticeContext);
   return useSyncExternalStore(
@@ -45,7 +55,8 @@ function useCustomPieces(): readonly StoredPiece[] {
 
 /**
  * Command-palette Quick Jump modal: filters pages, practice modes, pieces, lessons, and glossary
- * terms, supports Arrow/Enter/Escape keyboard navigation, and loads lazily on first open.
+ * terms, supports Arrow/Enter/Escape keyboard navigation, traps Tab focus while open, and loads
+ * lazily on first open.
  */
 export function QuickJump({ open, onClose }: QuickJumpProps) {
   const { t, locale } = useI18n();
@@ -57,11 +68,13 @@ export function QuickJump({ open, onClose }: QuickJumpProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [recentHrefs, setRecentHrefs] = useState<string[]>(() => readRecentJumps());
 
+  const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const activeOptionRef = useRef<HTMLButtonElement>(null);
+  const activeOptionRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const wasOpenRef = useRef(false);
   const skipRestoreRef = useRef(false);
+  const closingRef = useRef(false);
   const listId = useId();
   const optionPrefix = useId();
 
@@ -86,12 +99,14 @@ export function QuickJump({ open, onClose }: QuickJumpProps) {
   }, []);
 
   const closeWithoutRestore = useCallback(() => {
+    closingRef.current = true;
     skipRestoreRef.current = true;
     previousFocusRef.current = null;
     onClose();
   }, [onClose]);
 
   const closeAndRestore = useCallback(() => {
+    closingRef.current = true;
     skipRestoreRef.current = true;
     restorePreviousFocus();
     onClose();
@@ -115,6 +130,7 @@ export function QuickJump({ open, onClose }: QuickJumpProps) {
 
   useEffect(() => {
     if (open && !wasOpenRef.current) {
+      closingRef.current = false;
       skipRestoreRef.current = false;
       previousFocusRef.current =
         document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -123,6 +139,7 @@ export function QuickJump({ open, onClose }: QuickJumpProps) {
       setRecentHrefs(readRecentJumps());
       inputRef.current?.focus();
     } else if (!open && wasOpenRef.current && !skipRestoreRef.current) {
+      closingRef.current = true;
       restorePreviousFocus();
     }
     wasOpenRef.current = open;
@@ -132,6 +149,20 @@ export function QuickJump({ open, onClose }: QuickJumpProps) {
     if (!open) return;
     return input?.keyboard.suspend();
   }, [open, input]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onFocusIn = (event: FocusEvent) => {
+      if (closingRef.current) return;
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      if (event.target instanceof Node && !dialog.contains(event.target)) {
+        inputRef.current?.focus();
+      }
+    };
+    document.addEventListener('focusin', onFocusIn);
+    return () => document.removeEventListener('focusin', onFocusIn);
+  }, [open]);
 
   useEffect(() => {
     if (!open || safeActiveIndex < 0) return;
@@ -152,21 +183,55 @@ export function QuickJump({ open, onClose }: QuickJumpProps) {
 
   if (!open) return null;
 
+  const hasOptions = filtered.length > 0;
+  const hasRecent = grouped.some((section) => section.group === 'recent');
+
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLElement>) => {
     if (event.key === 'Escape') {
       event.preventDefault();
       closeAndRestore();
       return;
     }
-    if (filtered.length === 0) return;
+    if (event.key === 'Tab') {
+      const focusables = focusablesIn(dialogRef.current);
+      if (focusables.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      if (focusables.length === 1) {
+        event.preventDefault();
+        focusables[0]!.focus();
+        return;
+      }
+      const first = focusables[0]!;
+      const last = focusables[focusables.length - 1]!;
+      const active = document.activeElement;
+      if (event.shiftKey) {
+        if (active === first || !(active instanceof Node) || !dialogRef.current?.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (
+        active === last ||
+        !(active instanceof Node) ||
+        !dialogRef.current?.contains(active)
+      ) {
+        event.preventDefault();
+        first.focus();
+      }
+      return;
+    }
+    if (!hasOptions) return;
     if (event.key === 'ArrowDown') {
       event.preventDefault();
+      if (document.activeElement !== inputRef.current) inputRef.current?.focus();
       setActiveIndex((current) => {
         const clamped = Math.min(current, filtered.length - 1);
         return (clamped + 1) % filtered.length;
       });
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
+      if (document.activeElement !== inputRef.current) inputRef.current?.focus();
       setActiveIndex((current) => {
         const clamped = Math.min(current, filtered.length - 1);
         return (clamped - 1 + filtered.length) % filtered.length;
@@ -185,6 +250,7 @@ export function QuickJump({ open, onClose }: QuickJumpProps) {
       }}
     >
       <div
+        ref={dialogRef}
         className="jump-dialog"
         role="dialog"
         aria-modal="true"
@@ -201,8 +267,9 @@ export function QuickJump({ open, onClose }: QuickJumpProps) {
             type="search"
             className="jump-input"
             role="combobox"
-            aria-expanded={true}
-            aria-controls={listId}
+            aria-autocomplete="list"
+            aria-expanded={hasOptions}
+            aria-controls={hasOptions ? listId : undefined}
             aria-activedescendant={activeEntry ? `${optionPrefix}-${activeEntry.id}` : undefined}
             aria-label={t('jump.placeholder')}
             placeholder={t('jump.placeholder')}
@@ -217,50 +284,63 @@ export function QuickJump({ open, onClose }: QuickJumpProps) {
           </kbd>
         </div>
 
-        <div id={listId} className="jump-list" role="listbox" aria-label={t('jump.open')}>
-          {filtered.length === 0 ? (
-            <p className="jump-empty">{t('jump.empty', { query })}</p>
+        <div className="jump-list">
+          {!hasOptions ? (
+            <p className="jump-empty" role="status">
+              {t('jump.empty', { query })}
+            </p>
           ) : (
-            grouped.map(({ group, items }) => (
-              <div
-                key={group}
-                className="jump-group"
-                role="group"
-                aria-label={t(`jump.group.${group}`)}
-              >
+            <>
+              {hasRecent && (
                 <div className="jump-group-head">
                   <div className="jump-group-title" aria-hidden="true">
-                    {t(`jump.group.${group}`)}
+                    {t('jump.group.recent')}
                   </div>
-                  {group === 'recent' && (
-                    <button type="button" className="jump-group-clear" onClick={handleClearRecent}>
-                      {t('jump.clearRecent')}
-                    </button>
-                  )}
+                  <button type="button" className="jump-group-clear" onClick={handleClearRecent}>
+                    {t('jump.clearRecent')}
+                  </button>
                 </div>
-                {items.map(({ entry, index }) => {
-                  const isActive = index === safeActiveIndex;
-                  return (
-                    <button
-                      key={entry.id}
-                      ref={isActive ? activeOptionRef : undefined}
-                      id={`${optionPrefix}-${entry.id}`}
-                      type="button"
-                      role="option"
-                      aria-selected={isActive}
-                      className={isActive ? 'jump-item is-active' : 'jump-item'}
-                      onMouseEnter={() => setActiveIndex(index)}
-                      onClick={() => navigateTo(entry)}
-                    >
-                      <span className="jump-item-title">{entry.title}</span>
-                      {entry.subtitle && (
-                        <span className="jump-item-subtitle">{entry.subtitle}</span>
-                      )}
-                    </button>
-                  );
-                })}
+              )}
+              <div id={listId} role="listbox" aria-label={t('jump.open')}>
+                {grouped.map(({ group, items }) => (
+                  <div
+                    key={group}
+                    className="jump-group"
+                    role="group"
+                    aria-label={t(`jump.group.${group}`)}
+                  >
+                    {group !== 'recent' && (
+                      <div className="jump-group-head" role="presentation">
+                        <div className="jump-group-title" aria-hidden="true">
+                          {t(`jump.group.${group}`)}
+                        </div>
+                      </div>
+                    )}
+                    {items.map(({ entry, index }) => {
+                      const isActive = index === safeActiveIndex;
+                      return (
+                        <div
+                          key={entry.id}
+                          ref={isActive ? activeOptionRef : undefined}
+                          id={`${optionPrefix}-${entry.id}`}
+                          role="option"
+                          aria-selected={isActive}
+                          className={isActive ? 'jump-item is-active' : 'jump-item'}
+                          onMouseEnter={() => setActiveIndex(index)}
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() => navigateTo(entry)}
+                        >
+                          <span className="jump-item-title">{entry.title}</span>
+                          {entry.subtitle && (
+                            <span className="jump-item-subtitle">{entry.subtitle}</span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
               </div>
-            ))
+            </>
           )}
         </div>
       </div>

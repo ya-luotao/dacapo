@@ -79,6 +79,10 @@
   outline-offset: -3px;
 }
 
+.key-black:focus-visible {
+  outline-color: var(--key-target-black);
+}
+
 .key-mark {
   position: absolute;
   right: 0;

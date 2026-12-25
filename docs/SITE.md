@@ -1,11 +1,11 @@
 # dacapo — Site specification (pages a search engine can read)
 
-Status: W1 and W2 are built (the build step, the lessons' and the pieces' pages with the engraved
-scores, the home pages, `lang` in the app, the sitemap, the reserved names in the app; the
-decisions made while building them are under "Clarifications" at the end). The service's own
-list of reserved names waits for its next deploy. This extends [MVP.md](MVP.md) and the later
-specifications; their principles and fixed decisions still apply: everything is part of the
-build, nothing comes from a CDN, no account, and the app itself is unchanged by this.
+Status: W1, W2, the glossary pages ([GLOSSARY.md](GLOSSARY.md)), `llms.txt` / `<noscript>` home,
+and the 2026-12 conversion, lightweight CSS split, caching headers and skip-link updates are built
+(see "For a language model" and "Conversion, lightweight CSS and caching" below). The service's
+own list of reserved names waits for its next deploy. This extends [MVP.md](MVP.md) and the later
+specifications; their principles and fixed decisions still apply: everything is part of the build,
+nothing comes from a CDN, no account, and the app itself is unchanged by this.
 
 Goal: to a search engine dacapo is one page. The app's pages are routes after a `#`
 (`playdacapo.com/#/learn/staff`), which are not addresses of their own, and what they show is
@@ -38,10 +38,11 @@ the library's entries and scores, the dictionaries), so they cannot drift from i
   `/learn/`), not a page that repeats the English under another address.
 - **A lesson's page** is the lesson as the app shows it when it opens, rendered once: the prose,
   the plates with their figures drawn (a staff, a keyboard, a rhythm line are SVG and need no
-  script), the captions, the pictures. What needs a script to mean anything is left out and said
-  so: a figure's buttons, and each exercise, in whose place one line says "This exercise is
-  played in the app." The page begins and ends with **Open this lesson in dacapo** (the app at
-  that lesson, in that language), and links to the lesson before and after.
+  script), the captions, the pictures. What needs a script is adapted without client JS: a
+  figure's buttons are left out, and each exercise becomes a direct link into the app at that
+  exercise (`?exercise=<n>`, "This exercise is played in the app." + **Open in dacapo**). The
+  page begins and ends with **Open this lesson in dacapo** (the app at that lesson, in that
+  language), and links to related glossary terms, related pieces, and the lesson before and after.
 - **A piece's page** has the title and composer as the library names them in that language, the
   grade, its period and form, the library's note on it, the bars, key and time, whether it carries
   its edition's fingering, where it comes from (the source edition, the encoder, the licence, as
@@ -52,20 +53,24 @@ the library's entries and scores, the dictionaries), so they cannot drift from i
 - **The home pages** are what the app's home shows a first visitor in that language (the tagline,
   the lede, the contents, the principles, the questions), with **Start** going to the app in that
   language.
-- Every page is one HTML document with the site's own stylesheet and fonts (the app's, as built:
-  one look), the brand as the way home, the languages the page exists in as links, and the
-  footer. No script but one small inline one that follows the visitor's stored theme. It works
-  with scripts off.
+- Every page is one HTML document linking the site's dedicated content-hashed stylesheets
+  (`assets/site-<hash>.css`, plus `site-home-<hash>.css` on home pages and
+  `site-figures-<hash>.css` on lesson/term pages with figures — same design tokens as the app,
+  zero inline `<style>`), a localised **Skip to main content** link (`#main`), the brand as the
+  way home, the top navigation (Lessons, Glossary, Pieces), the languages the page exists in as
+  links, and the footer. No script runs except one small inline script that follows the visitor's
+  stored theme. It works with scripts off.
 
 ## For a search engine
 
-- Each page has its own `<title>` and description (the lesson's or piece's own summary), a
-  canonical address, `hreflang` alternates for the languages it exists in with `x-default` on the
-  English one, Open Graph and Twitter tags, `<html lang>`, and structured data (`LearningResource`
-  for a lesson, `MusicComposition` for a piece, `WebSite` for a home page; `BreadcrumbList` on
-  each).
-- `/` (the app) gains the `hreflang` alternates of the home pages and plain links to `/learn/` and
-  `/pieces/` in its footer.
+- Each page has its own `<title>` and description (the lesson's, term's or piece's own summary),
+  a canonical address, `hreflang` alternates for the languages it exists in with `x-default` on
+  the English one, Open Graph and Twitter tags, `<html lang>`, and structured data:
+  `LearningResource` for a lesson, `DefinedTermSet` / `DefinedTerm` for the glossary,
+  `MusicComposition` for a piece, `CollectionPage` + `ItemList` for lesson and piece hubs, and
+  `WebSite` + `WebApplication` for home pages (`BreadcrumbList` on every non-home page).
+- `/` (the app) gains the `hreflang` alternates of the home pages and plain links to `/learn/`,
+  `/learn/terms/` and `/pieces/` in its footer.
 - **`sitemap.xml` is written by the build**: `/`, every page above, each with its alternates. No
   dates: the build is the same whenever it is made.
 - `robots.txt` is unchanged. Profile pages stay `noindex`.
@@ -116,12 +121,11 @@ the library's entries and scores, the dictionaries), so they cannot drift from i
 
 ## Clarifications (decided during W1/W2)
 
-- **The build** of 2026-10-02 writes 247 files, 9.5 MB (about 2.3 MB over the wire): 215 pages
-  (4 home pages; 3 lists of lessons and 48 lessons, 3.1 MB; 5 lists of pieces and 155 pieces,
-  3.5 MB), 31 scores (2.6 MB) and the sitemap (0.15 MB). The largest page is lesson 8 (121 kB,
-  17 kB over the wire); a piece's page is about 22 kB. `vite build` takes 2.5 s where it took
-  0.7 s; `pnpm build` as a whole is as long as before within what can be measured (12 s, mostly
-  the type check).
+- **The build** originally (2026-10-02, W1/W2) wrote 215 pages + 31 scores + `sitemap.xml` (247
+  files). With the 63-term glossary in three languages (+192 pages) and `llms.txt`, the site now
+  emits **407 static HTML pages** (4 home pages; 3 lesson hubs and 48 lessons; 3 glossary hubs
+  and 189 term pages; 5 piece hubs and 155 piece pages), 31 engraved SVG scores, `sitemap.xml`
+  and `llms.txt` (440 files total).
 - **The build step** (`sitePages` in `vite.config.ts`) runs in `writeBundle`, once the app's
   files are on disk and before the offline worker's list is taken in `closeBundle`. It builds
   `src/site/main.ts` for Node (Vite's SSR build, into `node_modules/.dacapo/site/`, beside the
@@ -210,31 +214,36 @@ the library's entries and scores, the dictionaries), so they cannot drift from i
   score; on a phone the sheet scrolls sideways at 544 px rather than shrink the notes, and a
   link opens the image alone.
 - **The head.** Title, description, canonical, the alternates (each language the page exists
-  in, and `x-default` on the English), `og:type` (`article` for a lesson and a piece),
+  in, and `x-default` on the English), `og:type` (`article` for a lesson, term or piece),
   `og:title`, `og:description`, `og:url`, `og:locale` and its alternates, the site's social
-  card as `og:image`, `twitter:card`, `robots`. The stylesheet, the icons and the theme colours
-  are the app's own tags, taken from its built page. The structured data is one `@graph`: the
-  thing (`LearningResource` with its language, its minutes and `isAccessibleForFree`;
-  `MusicComposition` with its composer, unless the tune is traditional, its key and its score
-  as `image`; `WebSite` for a home page; `CollectionPage` for the two lists, which the
-  specification does not name) and a `BreadcrumbList`. The titles are "{title} — a piano
-  lesson · dacapo" and "{title}, {composer} — score · dacapo", in each language's own words.
-- **The page around the content**: the app's header bar with the brand (to the home page in
-  that language) and two links, Lessons and Pieces; a trail (dacapo › Lessons › the lesson); the
-  page's other languages by their own names, over the footer; and the app's own `Footer`. What
-  only the pages need of CSS (`src/site/site.css`, about 5 kB) is written into each page's
-  head, so the app's stylesheet does not grow. The one script sets `data-theme` from
-  `dacapo.theme` before the stylesheet is read.
+  card as `og:image` with localised `og:image:alt`, `twitter:card`, `robots`. The icons and theme
+  meta tags are copied from the app's built `index.html`, while stylesheets link the dedicated
+  hashed static bundles (`assets/site*.css`, see "Conversion, lightweight CSS and caching" below).
+  The structured data is one `@graph`: the thing (`LearningResource` with its language, its
+  minutes and `isAccessibleForFree`; `DefinedTermSet` / `DefinedTerm` for the glossary;
+  `MusicComposition` with its composer, unless the tune is traditional, its key and its score as
+  `image`; `WebSite` + `WebApplication` for home pages; `CollectionPage` + `ItemList` for the
+  lesson and piece hubs) and a `BreadcrumbList` on every non-home page. The titles are
+  "{title} — a piano lesson · dacapo" and "{title}, {composer} — score · dacapo", in each
+  language's own words.
+- **The page around the content**: a localised **Skip to main content** link (`a.skip-link` to
+  `#main`, with zero `tabindex` attributes on static pages), the site's header bar with the brand
+  (to the home page in that language) and three links — Lessons, Glossary and Pieces; a trail
+  (dacapo › Lessons › the lesson); the page's other languages by their own names, over the
+  footer; and the app's own `Footer`. Static-page-only rules live in `src/site/site.css` and are
+  bundled into the external hashed `assets/site-<hash>.css` rather than inlined into each page's
+  `<head>`. The one inline script sets `data-theme` from `dacapo.theme` before the stylesheet is
+  read.
 - **Strings.** What only the pages say is the `site.*` block of the five dictionaries (the
   exercise's line, the two buttons and the line under each, the titles, the piece's labels,
   About's sentence); everything else is the app's own strings. In the other languages the
   exercise's line names dacapo, as the dictionaries do, where the English says "the app". Notes
   are named by letter: the page's `t` is pinned to the letters (`src/site/words.ts`), and the
   guard of `ui/noteNames.test.ts` now reads `src/site/` too.
-- **The app's side.** The footer has Lessons and Pieces before About, in the reader's language
-  (`/zh-cn/learn/`; the English lessons for Japanese and Korean); About has a sentence and the
-  two links, in the web app only; the page's `<noscript>` names the two lists. In `pnpm dev`
-  there are no pages and the links lead to the app.
+- **The app's side.** The footer has Lessons, Glossary and Pieces before About, in the reader's
+  language (`/zh-cn/learn/`; the English lessons and glossary for Japanese and Korean); About
+  names the pages, in the web app only; the page's `<noscript>` links all three hubs. In
+  `pnpm dev` there are no static pages and the links lead to the app.
 - **The offline worker.** `groupOf` already left every page but the app's out, and whatever it
   does not name: no rule was added, tests hold every file of the site to it, and `sw.js` of a
   build with the pages is byte for byte that of the same build without them. In Chrome, with
@@ -248,9 +257,11 @@ the library's entries and scores, the dictionaries), so they cannot drift from i
   `dacapo-cloud/src/username.ts`, with its next deploy. Until then the service would give
   `learn` to whoever asks past the app; the profile could never be seen (the build's file is
   served first), and nothing else follows from it.
-- **The Apple app.** `apple/scripts/embed-web.sh` leaves out `learn/*.html`, `pieces/`,
-  `zh-cn/`, `zh-tw/`, `ja/`, `ko/` and `sitemap.xml`, and keeps the lessons' pictures; a test
-  reads the script's `rsync` line against every file of the site. Its build has no `SITE_URL`.
+- **The Apple app.** `apple/scripts/embed-web.sh` leaves out `learn/*.html`, `learn/terms/`,
+  `pieces/`, `zh-cn/`, `zh-tw/`, `ja/`, `ko/`, `sitemap.xml` and `llms.txt` (alongside web-only
+  assets like `sw.js`, `_headers`, `social-card.png`, `icons/`, `manifest.webmanifest` and
+  `robots.txt`), and keeps the lessons' pictures; a test reads the script's `rsync` line against
+  every file of the site. Its build has no `SITE_URL`.
 - **Verified** with `vite preview` and with `wrangler dev` (the build's files as Cloudflare
   serves them): every page of the sitemap answers 200 as `text/html` with one `h1`, a title, a
   description, a canonical that is its own address and alternates that answer, and no internal

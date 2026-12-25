@@ -22,6 +22,7 @@ export const zhCN: Dictionary = {
   'nav.all': '全部练习',
   'nav.menu': '菜单',
   'nav.close': '关闭菜单',
+  'nav.skip': '跳到主要内容',
 
   'home.eyebrow': '用 MIDI 键盘练钢琴',
   'home.lede': '跟着五线谱练钢琴。用 MIDI 键盘或电脑键盘弹奏，每弹一个音，马上就能看到反馈。',

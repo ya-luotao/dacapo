@@ -234,6 +234,9 @@ function Frame({
   ];
   return (
     <div id="root">
+      <a href="#main" className="skip-link">
+        {t('nav.skip')}
+      </a>
       <header className="header">
         <div className="header-inner">
           <a href={linkTo(site, page.locale, '/')} className="brand">

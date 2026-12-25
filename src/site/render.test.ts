@@ -147,6 +147,11 @@ describe('every page', () => {
       // No inline <style> copy of site.css in static HTML documents.
       expect(all(doc, 'style'), page.path).toEqual([]);
       expect(doc.querySelector('link[rel="icon"]')?.getAttribute('href')).toBe('/favicon.svg');
+      const skip = doc.querySelector<HTMLAnchorElement>('#root > a.skip-link');
+      expect(skip, page.path).not.toBeNull();
+      expect(skip!.getAttribute('href'), page.path).toBe('#main');
+      expect(skip!.textContent, page.path).toBe(translator(page.locale)('nav.skip'));
+      expect(doc.querySelector('#root')?.firstElementChild, page.path).toBe(skip);
       expect(doc.querySelector('main#main'), page.path).not.toBeNull();
       expect(doc.querySelector('header .brand'), page.path).not.toBeNull();
       expect(doc.querySelector('footer.footer'), page.path).not.toBeNull();

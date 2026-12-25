@@ -39,8 +39,10 @@ practice, open **Ruby** on the home screen to give her a daisy. Pet her to hear 
   printed, measured note by note for evenness in time, loudness and legato.
 - **Ear and harmony.** Intervals, chords, melodies and rhythms by ear; chord symbols to play;
   progressions in any key; improvising over a backing.
-- **A plan and a record.** Fifteen lessons for beginners, a plan for the day made from your own
-  records, a weakness heatmap, a practice log, and assignments a teacher can send as a link.
+- **A plan and a record.** Fifteen lessons for beginners and a 63-term music glossary, a Free
+  Play desk with live staff and phrase recording, a plan for the day made from your own records,
+  a weakness heatmap, a practice log with shareable cards, and assignments a teacher can send as
+  a link or QR code.
 
 See [a rhythm review](docs/images/pieces-rhythm-sheet.webp), [a note heatmap](docs/images/heatmap-staff.webp)
 or the [full feature guide](docs/FEATURES.md).
@@ -108,17 +110,18 @@ Then open the URL Vite prints (usually http://localhost:5173).
 
 ### Scripts
 
-| Script              | What it does                                           |
-| ------------------- | ------------------------------------------------------ |
-| `pnpm dev`          | Start the dev server with hot reload                   |
-| `pnpm build`        | Type-check and build for production into `dist/`       |
-| `pnpm preview`      | Serve the production build locally                     |
-| `pnpm typecheck`    | Run the TypeScript compiler without emitting           |
-| `pnpm lint`         | Run ESLint                                             |
-| `pnpm format`       | Format all files with Prettier                         |
-| `pnpm format:check` | Check formatting without writing                       |
-| `pnpm test`         | Run the unit tests once with Vitest                    |
-| `pnpm check`        | Typecheck, lint, test and build — run this before a PR |
+| Script              | What it does                                                        |
+| ------------------- | ------------------------------------------------------------------- |
+| `pnpm dev`          | Start the dev server with hot reload                                |
+| `pnpm build`        | Type-check and build for production into `dist/`                    |
+| `pnpm preview`      | Serve the production build locally                                  |
+| `pnpm typecheck`    | Run the TypeScript compiler without emitting                        |
+| `pnpm lint`         | Run ESLint                                                          |
+| `pnpm format`       | Format all files with Prettier                                      |
+| `pnpm format:check` | Check formatting without writing                                    |
+| `pnpm test`         | Run all unit tests once with Vitest                                 |
+| `pnpm test:smoke`   | Run the Chromium browser smoke suite with Playwright                |
+| `pnpm check`        | Typecheck, lint, test and build — run with `test:smoke` before a PR |
 
 The app uses hash-based routes (`/#/read`), so the `dist/` folder can be served by any
 static file host without rewrite rules. To serve it below the site root, build with the path in
