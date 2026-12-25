@@ -12,10 +12,7 @@ export const localePrefix = (locale: Locale): string =>
 /** The home page in a language; in English it is the app itself. */
 export const homePath = (locale: Locale): string => localePrefix(locale);
 
-/**
- * The lessons as `locale` reads them: where they are not written (Japanese, Korean) the English
- * ones, not a page that repeats the English under another address.
- */
+/** The lessons as `locale` reads them, in every language of the app (docs/LEARN.md). */
 export const lessonsPath = (locale: Locale): string =>
   `${localePrefix(lessonLanguage(locale))}learn/`;
 
@@ -36,8 +33,8 @@ export const scorePath = (id: string): string => `pieces/${id}.svg`;
 /**
  * A link into the app, below the base path: the route after `#`, and `?lang=` for a page that is
  * not English, which the app takes as the visitor's language unless they have chosen one
- * (`i18n/langParam.ts`). An English page leaves it out: it is also what Japanese and Korean
- * readers are sent to, and the app then opens in the language of their browser, as `/` does.
+ * (`i18n/langParam.ts`). An English page leaves it out so the app opens in the visitor's own
+ * language, as `/` does.
  */
 export const appPath = (locale: Locale, route = '/'): string =>
   `${locale === 'en' ? '' : `?lang=${locale}`}${route === '/' ? '' : `#${route}`}`;

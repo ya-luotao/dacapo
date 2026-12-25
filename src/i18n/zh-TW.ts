@@ -185,7 +185,7 @@ export const zhTW: Dictionary = {
 
   'learn.title': '鋼琴入門',
   'learn.intro': '從找到中央 C 到彈出和弦，每次學一點，馬上在琴鍵上試一試。',
-  'learn.language': '課程目前以英文、簡體中文和繁體中文撰寫。',
+  'learn.language': '課程目前提供英文、簡體中文、繁體中文、日語和韓語版本。',
   'learn.lesson': '第 {n} 課',
   'learn.minutes': '{n} 分鐘',
   'learn.planned': '準備中',

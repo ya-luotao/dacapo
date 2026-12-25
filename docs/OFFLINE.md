@@ -271,7 +271,8 @@ list, each file with the group it is in, and a version that is the hash of the l
   - Rolldown `codeSplitting` consolidates startup modules (`core-shared`, computed from
     `src/main.tsx` static imports), lazy practice helpers (`practice-shared`), VexFlow/Bravura
     (`vexflow`), lesson figures (`learn-figures`), and per-language lesson/glossary bundles
-    (`lessons-{en,zh-CN,zh-TW}`, `terms-{en,zh-CN,zh-TW,ja,ko}`), eliminating 120+ tiny sub-5 kB chunks.
+    (`lessons-{en,zh-CN,zh-TW,ja,ko}`, `terms-{en,zh-CN,zh-TW,ja,ko}`), eliminating 150+ tiny
+    sub-5 kB chunks.
   - `groupOf` (`src/offline/files.ts`) and the `offlineWorker` plugin (`vite.config.ts`) keep
     `app` strictly to the shell, app CSS, UI fonts, small icons, English fallback dictionary, and
     the static-import closure of core offline routes (`/`, `/start`, `/learn`, `/read`, `/play`,

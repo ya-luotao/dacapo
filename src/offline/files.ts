@@ -76,7 +76,10 @@ export function isDeferredNotation(path: string): boolean {
  * VexFlow/Bravura notation engine so `/learn`, `/read` and `/play` all open offline after a first
  * visit without bloating the worker's initial `install`.
  */
-export function shouldWarm(path: string, lessonLang: 'en' | 'zh-CN' | 'zh-TW'): boolean {
+export function shouldWarm(
+  path: string,
+  lessonLang: 'en' | 'zh-CN' | 'zh-TW' | 'ja' | 'ko',
+): boolean {
   return (
     (path.startsWith(`assets/lessons-${lessonLang}-`) && path.endsWith('.js')) ||
     /^assets\/learn-figures-[^/]+\.js$/.test(path) ||
