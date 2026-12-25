@@ -23,6 +23,11 @@ import { usePractice, usePracticeStore, useStorageStatus } from '../practice/con
 import { TaskEditor } from './TaskEditor.tsx';
 import { TaskList } from './TaskList.tsx';
 import { NAME_PREF, newTask, newTaskId } from './tasks.ts';
+import {
+  ASSIGNMENT_TEMPLATE_IDS,
+  buildAssignmentTemplate,
+  type AssignmentTemplateId,
+} from './templates.ts';
 
 /** `/assignments/new` and `/assignments/<id>/edit`. */
 export function AssignmentEditPage({ id }: { id?: string }) {
@@ -78,6 +83,17 @@ function Editor({ record }: { record: StoredAssignment | undefined }) {
   const [following, setFollowing] = useState(record?.following ?? false);
   const [editing, setEditing] = useState<Editing>(null);
   const [failed, setFailed] = useState(false);
+  const [appliedTemplate, setAppliedTemplate] = useState<AssignmentTemplateId | null>(null);
+
+  function applyTemplate(templateId: AssignmentTemplateId) {
+    const draft = buildAssignmentTemplate(templateId, t);
+    setTitle(draft.title);
+    setNote(draft.note);
+    setTasks(draft.tasks);
+    setEditing(null);
+    setFailed(false);
+    setAppliedTemplate(templateId);
+  }
 
   const dates: MessageKey | null =
     !isDay(start) || !isDay(due)
@@ -138,6 +154,29 @@ function Editor({ record }: { record: StoredAssignment | undefined }) {
         <Link href={back}>{t(record ? 'assignments.edit.back' : 'assignments.back')}</Link>
       </p>
       <h1>{t(record ? 'assignments.edit' : 'assignments.new')}</h1>
+
+      {!record && (
+        <div className="assignment-templates" role="group" aria-labelledby={`${id}-templates`}>
+          <span id={`${id}-templates`} className="eyebrow">
+            {t('assignments.templates')}
+          </span>
+          <div className="assignment-template-list">
+            {ASSIGNMENT_TEMPLATE_IDS.map((templateId) => (
+              <button
+                key={templateId}
+                type="button"
+                className="assignment-template-btn"
+                aria-pressed={appliedTemplate === templateId}
+                onClick={() => applyTemplate(templateId)}
+              >
+                <strong>{t(`assignments.template.${templateId}.title`)}</strong>
+                <span>{t(`assignments.template.${templateId}.summary`)}</span>
+              </button>
+            ))}
+          </div>
+          <p className="help">{t('assignments.templates.help')}</p>
+        </div>
+      )}
 
       <div className="field">
         <label htmlFor={`${id}-title`}>{t('assignments.edit.title')}</label>

@@ -63,6 +63,7 @@ import type { TakeState } from '../../core/takes.ts';
 import { pieceKey, transposedKey, TRANSPOSITIONS } from '../../core/transpose.ts';
 import { useT } from '../../i18n/index.ts';
 import { Coach } from '../Coach.tsx';
+import { CopyPracticeLink } from '../CopyPracticeLink.tsx';
 import { hasOpenDialog } from '../dialog.ts';
 import { isTextEntry } from '../../input/keyboard.ts';
 import { readPref, writePref } from '../../lib/localPrefs.ts';
@@ -96,6 +97,7 @@ import { useRouteSearch } from '../hashRoute.ts';
 import {
   isTodayOrigin,
   parseAssignmentOrigin,
+  pieceStartPath,
   startLoop,
   type PieceStart,
 } from '../startParams.ts';
@@ -1546,6 +1548,12 @@ export function PieceSession({
             {piece.composer && <span className="piece-composer">{piece.composer}</span>}
           </h1>
           <div className="piece-head-tools">
+            {piece.builtIn && (
+              <CopyPracticeLink
+                compact
+                path={pieceStartPath(piece.id, { bars: loop, hands, mode, tempo })}
+              />
+            )}
             <MetronomeChip />
             <FocusEnter />
           </div>

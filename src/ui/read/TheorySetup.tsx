@@ -19,6 +19,8 @@ import { useReadFormat } from './format.ts';
 import { useTheoryFormat } from './theoryFormat.ts';
 import { NotYet } from '../NotYet.tsx';
 import { LevelRule } from '../LevelRule.tsx';
+import { CopyPracticeLink } from '../CopyPracticeLink.tsx';
+import { levelStartPath } from '../startParams.ts';
 
 interface TheorySetupProps {
   family: TheoryFamily;
@@ -121,6 +123,9 @@ export function TheorySetup(props: TheorySetupProps) {
         <button type="submit" className="button button-primary read-start">
           {t('read.start')}
         </button>
+        <CopyPracticeLink
+          path={levelStartPath('read', { family: props.family, level: props.level })}
+        />
       </div>
     </form>
   );

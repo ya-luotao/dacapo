@@ -25,6 +25,8 @@ import { RhythmEarLevels, RhythmEarOptions, type RhythmEarSetupProps } from './R
 import { useRhythmFormat } from '../read/rhythmFormat.ts';
 import { NotYet } from '../NotYet.tsx';
 import { LevelRule } from '../LevelRule.tsx';
+import { CopyPracticeLink } from '../CopyPracticeLink.tsx';
+import { levelStartPath } from '../startParams.ts';
 
 interface EarSetupProps {
   prefs: EarPrefs;
@@ -228,6 +230,12 @@ export function EarSetup({
         <button type="submit" className="button button-primary read-start" disabled={startDisabled}>
           {t('read.start')}
         </button>
+        <CopyPracticeLink
+          path={levelStartPath('ear', {
+            family: prefs.family,
+            level: family === null ? rhythm.level : level,
+          })}
+        />
       </div>
     </form>
   );

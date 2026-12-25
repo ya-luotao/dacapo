@@ -9,6 +9,8 @@ import { useHintWords, useNoteNames } from '../noteNames.ts';
 import { useReadFormat } from './format.ts';
 import { NotYet } from '../NotYet.tsx';
 import { LevelRule } from '../LevelRule.tsx';
+import { CopyPracticeLink } from '../CopyPracticeLink.tsx';
+import { levelStartPath } from '../startParams.ts';
 
 interface ReadSetupProps {
   level: LevelId;
@@ -104,6 +106,7 @@ export function ReadSetup(props: ReadSetupProps) {
         <button type="submit" className="button button-primary read-start" disabled={!playable}>
           {t('read.start')}
         </button>
+        <CopyPracticeLink path={levelStartPath('read', { family: 'notes', level: props.level })} />
       </div>
     </form>
   );

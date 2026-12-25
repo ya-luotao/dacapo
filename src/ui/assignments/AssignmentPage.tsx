@@ -7,9 +7,11 @@ import {
   type TaskProgress,
 } from '../../core/assignmentRecords.ts';
 import { tasksMet } from '../../core/assignments.ts';
-import { piecesToShare, type Shared } from '../../core/assignmentShare.ts';
+import { encodeShare, piecesToShare, shareLink, type Shared } from '../../core/assignmentShare.ts';
+import { encodeQr } from '../../core/qr.ts';
 import { dayKey } from '../../core/streak.ts';
 import { useT } from '../../i18n/index.ts';
+import { appUrl } from '../../lib/links.ts';
 import { isBuiltInId } from '../../pieces/library/index.ts';
 import { EmptyState } from '../EmptyState.tsx';
 import { usePractice, usePracticeStore, useStorageStatus } from '../practice/context.ts';
@@ -17,6 +19,7 @@ import { useNow } from '../progress/useNow.ts';
 import { withAssignmentOrigin } from '../startParams.ts';
 import { useAssignmentFormat } from './format.ts';
 import { PrintButton } from './PrintButton.tsx';
+import { QrCode } from './QrCode.tsx';
 import { KeptReports, SendReport } from './ReportView.tsx';
 import { ShareBox } from './ShareBox.tsx';
 import { TaskList } from './TaskList.tsx';
@@ -92,24 +95,41 @@ function Share({ record }: { record: StoredAssignment }) {
     [assignment, carried],
   );
   const needsFile = carried.pieces.length > 0 || carried.missing.length > 0;
+  const printQr = useMemo(() => {
+    if (needsFile) return null;
+    const data = encodeShare(shared);
+    if (data === null) return null;
+    return encodeQr(shareLink(appUrl(), data));
+  }, [needsFile, shared]);
   return (
-    <section className="assignment-section no-print" aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`}>{t('assignments.share')}</h2>
-      <ShareBox
-        shared={shared}
-        fileOnly={needsFile ? 'assignments.share.fileOnly' : undefined}
-        linkHelp="assignments.share.link.help"
-      />
-      {carried.missing.length > 0 && (
-        <p className="data-message is-error" role="alert">
-          {t('assignments.share.missing', {
-            titles: [...new Set(carried.missing.map((task) => format.pieceTitle(task)))].join(
-              t('app.listSeparator'),
-            ),
-          })}
-        </p>
+    <>
+      <section className="assignment-section no-print" aria-labelledby={`${id}-title`}>
+        <h2 id={`${id}-title`}>{t('assignments.share')}</h2>
+        <ShareBox
+          shared={shared}
+          fileOnly={needsFile ? 'assignments.share.fileOnly' : undefined}
+          linkHelp="assignments.share.link.help"
+        />
+        {carried.missing.length > 0 && (
+          <p className="data-message is-error" role="alert">
+            {t('assignments.share.missing', {
+              titles: [...new Set(carried.missing.map((task) => format.pieceTitle(task)))].join(
+                t('app.listSeparator'),
+              ),
+            })}
+          </p>
+        )}
+      </section>
+      {printQr && (
+        <aside className="assignment-print-qr print-only">
+          <QrCode
+            matrix={printQr}
+            label={t('assignments.share.qr.alt', { title: assignment.title })}
+          />
+          <p>{t('assignments.share.qr.print')}</p>
+        </aside>
       )}
-    </section>
+    </>
   );
 }
 

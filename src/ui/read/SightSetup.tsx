@@ -20,6 +20,8 @@ import { useSightFormat } from './sightFormat.ts';
 import { sightTempoOf, type SightPrefs } from './sightPrefs.ts';
 import { NotYet } from '../NotYet.tsx';
 import { LevelRule } from '../LevelRule.tsx';
+import { CopyPracticeLink } from '../CopyPracticeLink.tsx';
+import { levelStartPath } from '../startParams.ts';
 
 interface SightSetupProps {
   level: SightLevelId;
@@ -189,6 +191,7 @@ export function SightSetup(props: SightSetupProps) {
         <button type="submit" className="button button-primary read-start">
           {t('read.start')}
         </button>
+        <CopyPracticeLink path={levelStartPath('read', { family: 'sight', level: props.level })} />
       </div>
     </form>
   );
