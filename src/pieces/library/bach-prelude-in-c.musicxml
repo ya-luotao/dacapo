@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
-<!-- Johann Sebastian Bach, Prelude in C major (The Well-Tempered Clavier, Book I, BWV 846). CC0 encoding by OpenGoldberg (the Open Well-Tempered Clavier score), via PDMX; prepared for dacapo by scripts/pieces/prepare-pdmx.ts (0 fingerings removed, cut after measure index 34). -->
+<!-- Johann Sebastian Bach, Prelude in C major (The Well-Tempered Clavier, Book I, BWV 846). CC0 encoding by OpenGoldberg (the Open Well-Tempered Clavier score), via PDMX; prepared for dacapo by scripts/pieces/prepare-pdmx.ts (0 fingerings removed, cut after measure index 34; 57 audited fingerings applied from Edition Peters, plate 2635 (Leipzig, 19th century; revised and fingered by Carl Czerny, 1791-1857, and F. A. Roitzsch, 1805-1889)). -->
 <score-partwise version="3.1">
   <work>
     <work-number>The Well-Tempered Clavier, Book I, BWV 846</work-number>
@@ -8,7 +8,7 @@
     </work>
   <identification>
     <creator type="composer">Johann Sebastian Bach</creator>
-    <rights>Music: public domain. This encoding: OpenGoldberg (the Open Well-Tempered Clavier score), dedicated to the public domain (CC0 1.0) on MuseScore (https://musescore.com/user/9836/scores/719631); from the PDMX dataset (Long, Novack, McAuley and Berg-Kirkpatrick, 2025; https://zenodo.org/records/15571083, CC BY 4.0). Fingering removed by the dacapo project.</rights>
+    <rights>Music: public domain. This encoding: OpenGoldberg (the Open Well-Tempered Clavier score), dedicated to the public domain (CC0 1.0) on MuseScore (https://musescore.com/user/9836/scores/719631); from the PDMX dataset (Long, Novack, McAuley and Berg-Kirkpatrick, 2025; https://zenodo.org/records/15571083, CC BY 4.0). Uploader fingering removed by the dacapo project. Fingering as printed in Edition Peters, plate 2635 (Leipzig, 19th century; revised and fingered by Carl Czerny, 1791-1857, and F. A. Roitzsch, 1805-1889) (https://hdl.handle.net/1802/26606).</rights>
     <encoding>
       <encoder>OpenGoldberg (the Open Well-Tempered Clavier score)</encoder>
       <software>MuseScore 3.6.2</software>
@@ -20,7 +20,7 @@
       <supports element="print" attribute="new-system" type="yes" value="yes"/>
       <supports element="stem" type="yes"/>
       </encoding>
-    <source>MuseScore score 719631 (https://musescore.com/user/9836/scores/719631), as exported in the PDMX dataset (Long, Novack, McAuley and Berg-Kirkpatrick, 2025; https://zenodo.org/records/15571083, CC BY 4.0), file mxl/17/28/QmZkzoT5d8K6ccxJsPEQCxG9DaUEnQsdRBP2iPB2aDpBG4.mxl (sha256 1d7b5d81143ba8ba03d99ba95250b28195c382a2834e72a444ef2cba78cf8f48). Checked note for note against the Mutopia Project's public-domain edition (piece 5): https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=5.</source>
+    <source>MuseScore score 719631 (https://musescore.com/user/9836/scores/719631), as exported in the PDMX dataset (Long, Novack, McAuley and Berg-Kirkpatrick, 2025; https://zenodo.org/records/15571083, CC BY 4.0), file mxl/17/28/QmZkzoT5d8K6ccxJsPEQCxG9DaUEnQsdRBP2iPB2aDpBG4.mxl (sha256 1d7b5d81143ba8ba03d99ba95250b28195c382a2834e72a444ef2cba78cf8f48). Checked note for note against the Mutopia Project's public-domain edition (piece 5): https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=5. Fingering from Edition Peters, plate 2635 (Leipzig, 19th century; revised and fingered by Carl Czerny, 1791-1857, and F. A. Roitzsch, 1805-1889) (https://hdl.handle.net/1802/26606); read from the Sibley Music Library scan and proofread blind by a second reader against the same scan (zero discrepancies; Czerny's inserted Schwencke bar is omitted).</source>
     </identification>
   <defaults>
     <scaling>
@@ -123,6 +123,11 @@
         <staff>1</staff>
         <beam number="1">begin</beam>
         <beam number="2">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="146.91" default-y="-15.00">
         <pitch>
@@ -136,6 +141,11 @@
         <staff>1</staff>
         <beam number="1">end</beam>
         <beam number="2">end</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="167.28" default-y="-5.00">
         <pitch>
@@ -149,6 +159,11 @@
         <staff>1</staff>
         <beam number="1">begin</beam>
         <beam number="2">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="187.65" default-y="-30.00">
         <pitch>
@@ -301,6 +316,9 @@
         <staff>2</staff>
         <notations>
           <tied type="start"/>
+          <technical>
+            <fingering placement="below">1</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="167.28" default-y="-115.00">
@@ -372,6 +390,11 @@
         <type>half</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="248.39" default-y="-125.00">
         <pitch>
@@ -405,6 +428,11 @@
         <staff>1</staff>
         <beam number="1">begin</beam>
         <beam number="2">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="82.03" default-y="-10.00">
         <pitch>
@@ -418,6 +446,11 @@
         <staff>1</staff>
         <beam number="1">end</beam>
         <beam number="2">end</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="102.40" default-y="0.00">
         <pitch>
@@ -431,6 +464,11 @@
         <staff>1</staff>
         <beam number="1">begin</beam>
         <beam number="2">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">5</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="122.77" default-y="-25.00">
         <pitch>
@@ -583,6 +621,9 @@
         <staff>2</staff>
         <notations>
           <tied type="start"/>
+          <technical>
+            <fingering placement="below">2</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="102.40" default-y="-120.00">
@@ -654,6 +695,11 @@
         <type>half</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="183.52" default-y="-125.00">
         <pitch>
@@ -687,6 +733,11 @@
         <staff>1</staff>
         <beam number="1">begin</beam>
         <beam number="2">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="75.12" default-y="-10.00">
         <pitch>
@@ -700,6 +751,11 @@
         <staff>1</staff>
         <beam number="1">end</beam>
         <beam number="2">end</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="95.49" default-y="0.00">
         <pitch>
@@ -713,6 +769,11 @@
         <staff>1</staff>
         <beam number="1">begin</beam>
         <beam number="2">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">5</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="115.86" default-y="-30.00">
         <pitch>
@@ -865,6 +926,9 @@
         <staff>2</staff>
         <notations>
           <tied type="start"/>
+          <technical>
+            <fingering placement="below">2</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="95.49" default-y="-120.00">
@@ -1159,6 +1223,9 @@
         <staff>2</staff>
         <notations>
           <tied type="start"/>
+          <technical>
+            <fingering placement="below">1</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="149.21" default-y="-115.00">
@@ -1230,6 +1297,11 @@
         <type>half</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="235.98" default-y="-125.00">
         <pitch>
@@ -1547,6 +1619,11 @@
         <staff>1</staff>
         <beam number="1">begin</beam>
         <beam number="2">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="84.85" default-y="-25.00">
         <pitch>
@@ -1560,6 +1637,11 @@
         <staff>1</staff>
         <beam number="1">end</beam>
         <beam number="2">end</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="106.64" default-y="-10.00">
         <pitch>
@@ -1573,6 +1655,11 @@
         <staff>1</staff>
         <beam number="1">begin</beam>
         <beam number="2">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">5</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="128.42" default-y="-35.00">
         <pitch>
@@ -1728,6 +1815,9 @@
         <staff>2</staff>
         <notations>
           <tied type="start"/>
+          <technical>
+            <fingering placement="below">1</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="106.64" default-y="-120.00">
@@ -1799,6 +1889,11 @@
         <type>half</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="193.41" default-y="-125.00">
         <pitch>
@@ -1844,6 +1939,11 @@
         <staff>1</staff>
         <beam number="1">begin</beam>
         <beam number="2">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="126.05" default-y="-10.00">
         <pitch>
@@ -1857,6 +1957,11 @@
         <staff>1</staff>
         <beam number="1">end</beam>
         <beam number="2">end</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="148.48" default-y="5.00">
         <pitch>
@@ -2304,6 +2409,9 @@
         <staff>2</staff>
         <notations>
           <tied type="start"/>
+          <technical>
+            <fingering placement="below">1</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="102.81" default-y="-125.00">
@@ -2375,6 +2483,11 @@
         <type>half</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="192.20" default-y="-130.00">
         <pitch>
@@ -2885,6 +2998,9 @@
         <staff>2</staff>
         <notations>
           <tied type="start"/>
+          <technical>
+            <fingering placement="below">2</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="156.33" default-y="-135.00">
@@ -2956,6 +3072,11 @@
         <type>half</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">5</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="242.64" default-y="-155.00">
         <pitch>
@@ -3167,6 +3288,9 @@
         <staff>2</staff>
         <notations>
           <tied type="start"/>
+          <technical>
+            <fingering placement="below">1</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="98.57" default-y="-130.00">
@@ -3238,6 +3362,11 @@
         <type>half</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="183.73" default-y="-140.00">
         <pitch>
@@ -3456,6 +3585,9 @@
         <staff>2</staff>
         <notations>
           <tied type="start"/>
+          <technical>
+            <fingering placement="below">1</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="119.99" default-y="-130.00">
@@ -3530,6 +3662,11 @@
         <type>half</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="207.97" default-y="-140.00">
         <pitch>
@@ -3753,6 +3890,9 @@
         <staff>2</staff>
         <notations>
           <tied type="start"/>
+          <technical>
+            <fingering placement="below">1</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="146.97" default-y="-135.00">
@@ -3824,6 +3964,11 @@
         <type>half</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="234.84" default-y="-145.00">
         <pitch>
@@ -4037,6 +4182,9 @@
         <staff>2</staff>
         <notations>
           <tied type="start"/>
+          <technical>
+            <fingering placement="below">1</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="111.18" default-y="-135.00">
@@ -4111,6 +4259,11 @@
         <type>half</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="200.50" default-y="-145.00">
         <pitch>
@@ -4322,6 +4475,9 @@
         <staff>2</staff>
         <notations>
           <tied type="start"/>
+          <technical>
+            <fingering placement="below">1</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="101.29" default-y="-140.00">
@@ -4393,6 +4549,11 @@
         <type>half</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="189.16" default-y="-150.00">
         <pitch>
@@ -4616,6 +4777,9 @@
         <staff>2</staff>
         <notations>
           <tied type="start"/>
+          <technical>
+            <fingering placement="below">1</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="148.68" default-y="-145.00">
@@ -4687,6 +4851,11 @@
         <type>half</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="237.58" default-y="-150.00">
         <pitch>
@@ -5180,6 +5349,9 @@
         <staff>2</staff>
         <notations>
           <tied type="start"/>
+          <technical>
+            <fingering placement="below">2</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="102.11" default-y="-155.00">
@@ -5251,6 +5423,11 @@
         <type>half</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">5</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="190.80" default-y="-175.00">
         <pitch>
@@ -5574,6 +5751,11 @@
         <staff>1</staff>
         <beam number="1">begin</beam>
         <beam number="2">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="80.72" default-y="-50.00">
         <pitch>
@@ -5587,6 +5769,11 @@
         <staff>1</staff>
         <beam number="1">end</beam>
         <beam number="2">end</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="102.17" default-y="-40.00">
         <pitch>
@@ -5600,6 +5787,11 @@
         <staff>1</staff>
         <beam number="1">begin</beam>
         <beam number="2">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="123.63" default-y="-55.00">
         <pitch>
@@ -6330,6 +6522,9 @@
         <staff>2</staff>
         <notations>
           <tied type="start"/>
+          <technical>
+            <fingering placement="below">1</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="201.53" default-y="-160.00">
@@ -6403,6 +6598,11 @@
         <accidental>sharp</accidental>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="331.53" default-y="-180.00">
         <pitch>
@@ -9409,6 +9609,11 @@
         <staff>1</staff>
         <beam number="1">begin</beam>
         <beam number="2">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="317.98" default-y="0.00">
         <pitch>
@@ -9422,6 +9627,11 @@
         <staff>1</staff>
         <beam number="1">continue</beam>
         <beam number="2">continue</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="345.60" default-y="-10.00">
         <pitch>
@@ -9435,6 +9645,11 @@
         <staff>1</staff>
         <beam number="1">continue</beam>
         <beam number="2">continue</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="373.22" default-y="0.00">
         <pitch>
@@ -9448,6 +9663,11 @@
         <staff>1</staff>
         <beam number="1">end</beam>
         <beam number="2">end</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="400.83" default-y="-10.00">
         <pitch>
@@ -9687,6 +9907,11 @@
         <staff>1</staff>
         <beam number="1">end</beam>
         <beam number="2">end</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="238.54" default-y="-10.00">
         <pitch>
@@ -9700,6 +9925,11 @@
         <staff>1</staff>
         <beam number="1">begin</beam>
         <beam number="2">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">5</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="265.09" default-y="-20.00">
         <pitch>
@@ -9713,6 +9943,11 @@
         <staff>1</staff>
         <beam number="1">continue</beam>
         <beam number="2">continue</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="291.63" default-y="-30.00">
         <pitch>
@@ -9726,6 +9961,11 @@
         <staff>1</staff>
         <beam number="1">continue</beam>
         <beam number="2">continue</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="318.18" default-y="-20.00">
         <pitch>
@@ -9739,6 +9979,11 @@
         <staff>1</staff>
         <beam number="1">end</beam>
         <beam number="2">end</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="344.73" default-y="-45.00">
         <pitch>
@@ -9752,6 +9997,11 @@
         <staff>1</staff>
         <beam number="1">begin</beam>
         <beam number="2">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="371.28" default-y="-35.00">
         <pitch>
@@ -9765,6 +10015,11 @@
         <staff>1</staff>
         <beam number="1">continue</beam>
         <beam number="2">continue</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="397.82" default-y="-40.00">
         <pitch>

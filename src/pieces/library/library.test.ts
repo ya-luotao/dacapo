@@ -229,11 +229,51 @@ const MARKINGS: Record<string, string> = {
 };
 
 /**
- * The fingering of the pieces that carry their edition's (G5a; the source files name the edition
- * and its editor): the fingers of each hand's notes in the file's order, a note without one left
- * out. The checksum leaves fingers out, so they are locked here. The other pieces have none.
+ * The fingering of the pieces that carry it (the source files and PDMX manifests name each
+ * public-domain edition and its editor; Ode to Joy carries our arrangement's beginner fingering):
+ * the fingers of each hand's notes in the file's order, a note without one left out. The checksum
+ * leaves fingers out, so they are locked here. The remaining pieces (Old French Song, Gymnopédie
+ * No. 1 and the lead sheets) have none.
  */
 const FINGERING: Record<string, { right: string; left: string }> = {
+  'beethoven-ode-to-joy': { right: '31213', left: '25531' },
+  'petzold-minuet-in-g': {
+    right: '53421534544131521231',
+    left: '31412413212123421323312',
+  },
+  'petzold-minuet-in-g-minor': {
+    right: '45322345332144211412142431',
+    left: '2513251322121141312',
+  },
+  'bach-musette-in-d': { right: '533254325421434', left: '3333' },
+  'burgmuller-candeur': {
+    right: '535315312135121541324524524545124312443543211513211535355',
+    left: '55215525513125351312442523125352153152535353',
+  },
+  'schumann-soldiers-march': {
+    right: '13241543251423113241542424132415425142311324154242411515245351423141324154251423145',
+    left: '4324432432443243514343543343235',
+  },
+  'burgmuller-arabesque': {
+    right: '111132125215152315232321312511113253211115',
+    left: '55215321121353535213211',
+  },
+  'beethoven-fur-elise': {
+    right: '441435344441353512344353444413',
+    left: '121212512513231212',
+  },
+  'tchaikovsky-morning-prayer': {
+    right: '312143242121214153412142543252443541252421241452414523524',
+    left: '3524342452352452352421143432421242',
+  },
+  'chopin-prelude-in-c-minor': {
+    right: '45354535533532111544354321544354',
+    left: '',
+  },
+  'bach-prelude-in-c': {
+    right: '1241351351251312442142542413',
+    left: '31322312121523121312131215241',
+  },
   'turk-aller-anfang': { right: '153125423125321', left: '12415' },
   'czerny-op599-no11': { right: '1313525423254212353542125421', left: '421531421521421531421521' },
   'turk-muntere-knabe': { right: '25', left: '41' },
@@ -369,6 +409,15 @@ describe('built-in pieces', () => {
         .map((s) => s.midis),
     ).toEqual([[64], [64], [65], [67]]);
     expect(buildSteps(score, 'both').at(-1)!.midis).toEqual([48, 52, 55, 60]);
+    // Beginner C-position fingering: RH starts 3 on E4, LH ends 5–3–1 on C3–E3–G3.
+    expect(score.notes.find((n) => n.hand === 'right')).toMatchObject({ midi: 64, finger: 3 });
+    const lastLeft = score.notes.filter((n) => n.measure === 15 && n.hand === 'left');
+    expect(lastLeft.map((n) => [n.midi, n.finger])).toEqual([
+      [43, null],
+      [48, 5],
+      [52, 3],
+      [55, 1],
+    ]);
   });
 
   it('Arabesque: the first ending without its repeat sign still goes back', () => {
@@ -377,6 +426,9 @@ describe('built-in pieces', () => {
     expect(score.measures[0]).toMatchObject({ beats: 2, beatType: 4 });
     expect(runs(score)).toBe('0-9,2-8,10-26,11-25,27-32');
     expect(score.notes.filter((n) => n.tieStop)).toHaveLength(2);
+    // Audited Oesterle 1903 fingering applied by prepare-pdmx.ts: bar 10 LH's high E4 takes 1.
+    const bar10Left = score.notes.filter((n) => n.measure === 9 && n.hand === 'left');
+    expect(bar10Left.find((n) => n.midi === 64)).toMatchObject({ finger: 1 });
   });
 
   it("Soldiers' March: the second half repeated", () => {
@@ -397,6 +449,19 @@ describe('built-in pieces', () => {
         .slice(0, 5)
         .map((s) => s.midis),
     ).toEqual([[60], [64], [67], [72], [76]]);
+    // Czerny & Roitzsch opening pattern: LH 3-1 on C4-E4, RH 1-2-4 on G4-C5-E5.
+    expect(
+      score.notes
+        .filter((n) => n.measure === 0)
+        .slice(0, 5)
+        .map((n) => [n.hand, n.midi, n.finger]),
+    ).toEqual([
+      ['left', 60, 3],
+      ['left', 64, 1],
+      ['right', 67, 1],
+      ['right', 72, 2],
+      ['right', 76, 4],
+    ]);
   });
 
   it('Minuet in G minor: 32 bars of 3/4, both halves repeated', () => {
@@ -414,6 +479,14 @@ describe('built-in pieces', () => {
         .slice(0, 6)
         .map((s) => s.midis),
     ).toEqual([[82], [81], [79], [81], [74], [74]]);
+    // Bar 9 left hand: Carroll's 5-2 substitution on held G3 starts with 5.
+    expect(score.notes.find((n) => n.measure === 8 && n.hand === 'left')).toMatchObject({
+      midi: 55,
+      finger: 5,
+    });
+    expect(FILES['petzold-minuet-in-g-minor']).toMatch(
+      /<fingering placement="below">5-2<\/fingering>/,
+    );
   });
 
   it('Musette: octave leaps in the left hand, both halves repeated', () => {
@@ -464,6 +537,18 @@ describe('built-in pieces', () => {
     expect(runs(score)).toBe('0-23');
     expect(buildSteps(score, 'both')[0]!.midis).toEqual([55, 62, 67, 71]);
     expect(buildSteps(score, 'both').at(-1)!.midis).toEqual([43, 50, 67, 71, 74]);
+    // Ruthardt's finger substitutions: bar 17 RH C5 (1-5) and bar 20 RH B3 inside [G3,B3] (4-3).
+    expect(FILES['tchaikovsky-morning-prayer']).toMatch(
+      /<fingering placement="above">1-5<\/fingering>/,
+    );
+    expect(FILES['tchaikovsky-morning-prayer']).toMatch(
+      /<fingering placement="above">4-3<\/fingering>/,
+    );
+    const bar20Right = score.notes.filter((n) => n.measure === 19 && n.hand === 'right');
+    expect(bar20Right.slice(0, 2).map((n) => [n.midi, n.finger])).toEqual([
+      [55, 1],
+      [59, 4],
+    ]);
   });
 
   it('Prelude in C minor: 13 bars, the right hand starting in the bass clef', () => {
@@ -481,6 +566,16 @@ describe('built-in pieces', () => {
     expect(FILES['chopin-prelude-in-c-minor']).toMatch(
       /<clef number="1"><sign>F<\/sign><line>4<\/line><\/clef><clef number="2">/,
     );
+    // Bar 6 beat 2: Debussy's thumb takes both C4 and D4 together in [C4, D4, F♯4, D5].
+    const bar6Right = score.notes.filter(
+      (n) => n.measure === 5 && n.hand === 'right' && n.onset === score.measures[5]!.start + Q,
+    );
+    expect(bar6Right.map((n) => [n.midi, n.finger])).toEqual([
+      [60, 1],
+      [62, 1],
+      [66, null],
+      [74, null],
+    ]);
   });
 
   it('Gymnopédie No. 1: 31 bars repeated, with endings of 8 bars each', () => {

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
-<!-- Friedrich Burgmüller, Arabesque (Op. 100, No. 2). CC0 encoding by PianoXML, via PDMX; prepared for dacapo by scripts/pieces/prepare-pdmx.ts (6 fingerings removed). -->
+<!-- Friedrich Burgmüller, Arabesque (Op. 100, No. 2). CC0 encoding by PianoXML, via PDMX; prepared for dacapo by scripts/pieces/prepare-pdmx.ts (6 fingerings removed; 65 audited fingerings applied from G. Schirmer's Library of Musical Classics, Vol. 500 (New York, 1903, plate 14104; edited and fingered by Louis Oesterle, 1854-1932)). -->
 <score-partwise version="3.1">
   <work>
     <work-number>Op. 100, No. 2</work-number>
@@ -8,7 +8,7 @@
     </work>
   <identification>
     <creator type="composer">Friedrich Burgmüller</creator>
-    <rights>Music: public domain. This encoding: PianoXML, dedicated to the public domain (CC0 1.0) on MuseScore (https://musescore.com/user/9292486/scores/5849868); from the PDMX dataset (Long, Novack, McAuley and Berg-Kirkpatrick, 2025; https://zenodo.org/records/15571083, CC BY 4.0). Fingering removed by the dacapo project.</rights>
+    <rights>Music: public domain. This encoding: PianoXML, dedicated to the public domain (CC0 1.0) on MuseScore (https://musescore.com/user/9292486/scores/5849868); from the PDMX dataset (Long, Novack, McAuley and Berg-Kirkpatrick, 2025; https://zenodo.org/records/15571083, CC BY 4.0). Uploader fingering removed by the dacapo project. Fingering as printed in G. Schirmer's Library of Musical Classics, Vol. 500 (New York, 1903, plate 14104; edited and fingered by Louis Oesterle, 1854-1932) (https://hdl.handle.net/1802/25365).</rights>
     <encoding>
       <encoder>PianoXML</encoder>
       <software>MuseScore 3.6.2</software>
@@ -20,7 +20,7 @@
       <supports element="print" attribute="new-system" type="yes" value="yes"/>
       <supports element="stem" type="yes"/>
       </encoding>
-    <source>MuseScore score 5849868 (https://musescore.com/user/9292486/scores/5849868), as exported in the PDMX dataset (Long, Novack, McAuley and Berg-Kirkpatrick, 2025; https://zenodo.org/records/15571083, CC BY 4.0), file mxl/17/19/QmZfHayYiHJJBpxa5yZpMwR9RDMcDRYGvFC25NyyKa8ziH.mxl (sha256 20d9654533193e878f58fceedf7bd23799d988f7ea4308dcd9b119e3ce9381c2). Checked note for note against the Mutopia Project's public-domain edition (piece 203, after the Collection Litolff): https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=203.</source>
+    <source>MuseScore score 5849868 (https://musescore.com/user/9292486/scores/5849868), as exported in the PDMX dataset (Long, Novack, McAuley and Berg-Kirkpatrick, 2025; https://zenodo.org/records/15571083, CC BY 4.0), file mxl/17/19/QmZfHayYiHJJBpxa5yZpMwR9RDMcDRYGvFC25NyyKa8ziH.mxl (sha256 20d9654533193e878f58fceedf7bd23799d988f7ea4308dcd9b119e3ce9381c2). Checked note for note against the Mutopia Project's public-domain edition (piece 203, after the Collection Litolff): https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=203. Fingering from G. Schirmer's Library of Musical Classics, Vol. 500 (New York, 1903, plate 14104; edited and fingered by Louis Oesterle, 1854-1932) (https://hdl.handle.net/1802/25365); read from the Sibley Music Library scan and proofread blind by a second reader against the same scan (bar 10 left-hand E4 confirmed as 1 at full zoom).</source>
     </identification>
   <defaults>
     <scaling>
@@ -139,6 +139,9 @@
           <articulations>
             <staccato/>
             </articulations>
+          <technical>
+            <fingering placement="below">5</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="79.43" default-y="-112.44">
@@ -322,6 +325,9 @@
         <beam number="2">begin</beam>
         <notations>
           <slur type="start" placement="below" number="1"/>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="65.55" default-y="-20.00">
@@ -486,6 +492,9 @@
         <beam number="2">begin</beam>
         <notations>
           <slur type="start" placement="above" number="1"/>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="47.14" default-y="-20.00">
@@ -659,6 +668,9 @@
         <beam number="2">begin</beam>
         <notations>
           <slur type="start" placement="above" number="1"/>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="47.71" default-y="-5.00">
@@ -850,6 +862,9 @@
         <beam number="2">begin</beam>
         <notations>
           <slur type="start" placement="above" number="1"/>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="94.11" default-y="15.00">
@@ -1033,6 +1048,9 @@
           <articulations>
             <staccato/>
             </articulations>
+          <technical>
+            <fingering placement="above">3</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="99.96" default-y="-5.00">
@@ -1048,6 +1066,9 @@
         <beam number="1">continue</beam>
         <notations>
           <slur type="start" placement="above" number="1"/>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="142.03" default-y="0.00">
@@ -1079,6 +1100,9 @@
           <articulations>
             <staccato/>
             </articulations>
+          <technical>
+            <fingering placement="below">5</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="15.80" default-y="-112.86">
@@ -1092,6 +1116,11 @@
         <type>quarter</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="15.80" default-y="-102.86">
         <chord/>
@@ -1104,6 +1133,11 @@
         <type>quarter</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="99.96" default-y="-127.86">
         <pitch>
@@ -1162,6 +1196,9 @@
           <articulations>
             <staccato/>
             </articulations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
           </notations>
         </note>
       <note>
@@ -1187,6 +1224,9 @@
           <articulations>
             <accent/>
             </articulations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
           </notations>
         </note>
       <backup>
@@ -1206,6 +1246,9 @@
           <articulations>
             <staccato/>
             </articulations>
+          <technical>
+            <fingering placement="below">5</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="15.80" default-y="-117.86">
@@ -1219,6 +1262,11 @@
         <type>quarter</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="15.80" default-y="-97.86">
         <chord/>
@@ -1303,6 +1351,9 @@
         <beam number="1">continue</beam>
         <notations>
           <slur type="start" placement="above" number="1"/>
+          <technical>
+            <fingering placement="above">5</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="99.96" default-y="-10.00">
@@ -1316,6 +1367,11 @@
         <stem>down</stem>
         <staff>1</staff>
         <beam number="1">continue</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="142.03" default-y="-5.00">
         <pitch>
@@ -1429,6 +1485,9 @@
         <staff>1</staff>
         <notations>
           <slur type="stop" number="1"/>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
           </notations>
         </note>
       <note>
@@ -1457,6 +1516,11 @@
         <type>quarter</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">5</fingering>
+            </technical>
+          </notations>
         </note>
       <backup>
         <duration>8</duration>
@@ -1475,6 +1539,9 @@
           <articulations>
             <staccato/>
             </articulations>
+          <technical>
+            <fingering placement="below">2</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="15.80" default-y="-102.86">
@@ -1488,6 +1555,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -1506,6 +1578,11 @@
         <type>quarter</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">1</fingering>
+            </technical>
+          </notations>
         </note>
       <barline location="right">
         <ending number="1" type="stop"/>
@@ -1527,6 +1604,9 @@
         <staff>1</staff>
         <notations>
           <slur type="start" placement="above" number="1"/>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="82.44" default-y="20.00">
@@ -1567,6 +1647,11 @@
         <dot/>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="15.80" default-y="-102.86">
         <chord/>
@@ -1580,6 +1665,11 @@
         <dot/>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -1633,6 +1723,9 @@
         <staff>1</staff>
         <notations>
           <slur type="start" placement="above" number="1"/>
+          <technical>
+            <fingering placement="above">5</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="238.72" default-y="-20.00">
@@ -1645,6 +1738,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <backup>
         <duration>8</duration>
@@ -1665,6 +1763,9 @@
         <beam number="2">begin</beam>
         <notations>
           <slur type="start" placement="above" number="2"/>
+          <technical>
+            <fingering placement="below">3</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="121.79" default-y="-117.54">
@@ -1746,6 +1847,9 @@
         <staff>1</staff>
         <notations>
           <slur type="stop" number="1"/>
+          <technical>
+            <fingering placement="above">3</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="178.16" default-y="-25.00">
@@ -1760,6 +1864,9 @@
         <staff>1</staff>
         <notations>
           <slur type="start" placement="above" number="1"/>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
           </notations>
         </note>
       <backup>
@@ -1779,6 +1886,9 @@
         <beam number="2">begin</beam>
         <notations>
           <slur type="start" placement="above" number="2"/>
+          <technical>
+            <fingering placement="below">5</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="41.67" default-y="-112.54">
@@ -1857,6 +1967,11 @@
         <dot/>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">5</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="159.59" default-y="-20.00">
         <pitch>
@@ -1868,6 +1983,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <backup>
         <duration>8</duration>
@@ -1888,6 +2008,9 @@
         <beam number="2">begin</beam>
         <notations>
           <slur type="start" placement="above" number="2"/>
+          <technical>
+            <fingering placement="below">3</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="42.65" default-y="-117.54">
@@ -1969,6 +2092,9 @@
         <staff>1</staff>
         <notations>
           <slur type="stop" number="1"/>
+          <technical>
+            <fingering placement="above">3</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="178.16" default-y="-25.00">
@@ -2002,6 +2128,9 @@
         <beam number="2">begin</beam>
         <notations>
           <slur type="start" placement="above" number="2"/>
+          <technical>
+            <fingering placement="below">5</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="41.67" default-y="-112.54">
@@ -2100,6 +2229,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <backup>
         <duration>8</duration>
@@ -2120,6 +2254,9 @@
         <beam number="2">begin</beam>
         <notations>
           <slur type="start" placement="above" number="2"/>
+          <technical>
+            <fingering placement="below">3</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="52.75" default-y="-102.54">
@@ -2221,6 +2358,9 @@
         <staff>1</staff>
         <notations>
           <slur type="stop" number="1"/>
+          <technical>
+            <fingering placement="above">3</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="237.93" default-y="-5.00">
@@ -2235,6 +2375,9 @@
         <staff>1</staff>
         <notations>
           <slur type="start" placement="above" number="1"/>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
           </notations>
         </note>
       <backup>
@@ -2254,6 +2397,9 @@
         <beam number="2">begin</beam>
         <notations>
           <slur type="start" placement="below" number="2"/>
+          <technical>
+            <fingering placement="below">5</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="89.15" default-y="-167.16">
@@ -2324,6 +2470,9 @@
         <staff>2</staff>
         <notations>
           <slur type="start" placement="below" number="2"/>
+          <technical>
+            <fingering placement="below">2</fingering>
+            </technical>
           </notations>
         </note>
       </measure>
@@ -2345,6 +2494,11 @@
         <stem>down</stem>
         <staff>1</staff>
         <beam number="1">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="59.70" default-y="-15.00">
         <pitch>
@@ -2357,6 +2511,11 @@
         <stem>down</stem>
         <staff>1</staff>
         <beam number="1">continue</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="107.41" default-y="-20.00">
         <pitch>
@@ -2381,6 +2540,11 @@
         <stem>down</stem>
         <staff>1</staff>
         <beam number="1">end</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <backup>
         <duration>8</duration>
@@ -2402,6 +2566,11 @@
         <stem>up</stem>
         <staff>2</staff>
         <beam number="1">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="below">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="59.70" default-y="-167.16">
         <pitch>
@@ -2426,6 +2595,11 @@
         <stem>up</stem>
         <staff>2</staff>
         <beam number="1">continue</beam>
+        <notations>
+          <technical>
+            <fingering placement="below">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="155.11" default-y="-172.16">
         <pitch>
@@ -2440,6 +2614,11 @@
         <stem>up</stem>
         <staff>2</staff>
         <beam number="1">end</beam>
+        <notations>
+          <technical>
+            <fingering placement="below">2</fingering>
+            </technical>
+          </notations>
         </note>
       </measure>
     <measure number="19" width="229.19">
@@ -2455,6 +2634,11 @@
         <accidental>sharp</accidental>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="119.91" default-y="-5.00">
         <pitch>
@@ -2468,6 +2652,9 @@
         <staff>1</staff>
         <notations>
           <slur type="stop" number="1"/>
+          <technical>
+            <fingering placement="above">5</fingering>
+            </technical>
           </notations>
         </note>
       <direction placement="below">
@@ -2490,6 +2677,11 @@
         <stem>up</stem>
         <staff>2</staff>
         <beam number="1">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="below">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="68.57" default-y="-172.16">
         <pitch>
@@ -2567,6 +2759,9 @@
         <beam number="2">begin</beam>
         <notations>
           <slur type="start" placement="below" number="1"/>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="46.54" default-y="-20.00">
@@ -2731,6 +2926,9 @@
         <beam number="2">begin</beam>
         <notations>
           <slur type="start" placement="above" number="1"/>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="45.29" default-y="-20.00">
@@ -2913,6 +3111,9 @@
         <beam number="2">begin</beam>
         <notations>
           <slur type="start" placement="above" number="1"/>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="85.59" default-y="-5.00">
@@ -3077,6 +3278,9 @@
         <beam number="2">begin</beam>
         <notations>
           <slur type="start" placement="above" number="1"/>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="46.98" default-y="15.00">
@@ -3264,6 +3468,9 @@
           <articulations>
             <staccato/>
             </articulations>
+          <technical>
+            <fingering placement="above">3</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="105.26" default-y="-20.00">
@@ -3279,6 +3486,9 @@
         <beam number="1">continue</beam>
         <notations>
           <slur type="start" placement="above" number="1"/>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="144.06" default-y="-15.00">
@@ -3418,6 +3628,9 @@
           <articulations>
             <accent/>
             </articulations>
+          <technical>
+            <fingering placement="above">5</fingering>
+            </technical>
           </notations>
         </note>
       <backup>
@@ -3536,6 +3749,9 @@
           <articulations>
             <staccato/>
             </articulations>
+          <technical>
+            <fingering placement="above">3</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="105.26" default-y="-20.00">
@@ -3551,6 +3767,9 @@
         <beam number="1">continue</beam>
         <notations>
           <slur type="start" placement="above" number="1"/>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="144.06" default-y="-15.00">
@@ -3786,6 +4005,9 @@
         <beam number="2">begin</beam>
         <notations>
           <slur type="start" placement="above" number="1"/>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="83.29" default-y="-20.00">
@@ -3953,6 +4175,9 @@
         <beam number="2">begin</beam>
         <notations>
           <slur type="start" placement="above" number="1"/>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="40.03" default-y="-5.00">
@@ -4117,6 +4342,9 @@
         <beam number="2">begin</beam>
         <notations>
           <slur type="start" placement="above" number="1"/>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="43.99" default-y="15.00">
@@ -4281,6 +4509,9 @@
         <beam number="2">begin</beam>
         <notations>
           <slur type="start" placement="above" number="1"/>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="43.99" default-y="30.00">
@@ -4460,6 +4691,9 @@
         <beam number="2">begin</beam>
         <notations>
           <slur type="start" placement="below" number="1"/>
+          <technical>
+            <fingering placement="above">5</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="39.74" default-y="-45.00">
@@ -4542,6 +4776,9 @@
         <beam number="2">begin</beam>
         <notations>
           <slur type="start" placement="below" number="1"/>
+          <technical>
+            <fingering placement="below">1</fingering>
+            </technical>
           </notations>
         </note>
       <note default-x="39.74" default-y="-136.31">

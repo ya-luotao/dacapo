@@ -130,13 +130,15 @@ for drawing.
   warnings). Export format version 2 includes them; version 1 files still import. Piece sessions
   and measure statistics stay in P3.
 - **Built-in library:** our own encodings of Mutopia public-domain editions, our own _Ode to Joy_
-  (in C, for the right hand's C position), and CC0 MuseScore files from PDMX with fingering
-  removed. Each is checked against an independent MIDI file where one exists
-  (`scripts/pieces/`), and its notes are locked by a checksum test. Since G5a it also holds ten
-  first pieces at Initial and grade 1 (Türk, Czerny, Beyer, Schumann's _Melodie_), read from
-  scans of public-domain editions and proofread blind by a second reader; these carry the
-  fingering their edition prints, on the notes where it prints it, locked by a test like the
-  notes. The older pieces still have no fingering. Since H3 it also holds lead
+  (in C, for the right hand's C position, with beginner fingering), and CC0 MuseScore files from
+  PDMX whose uploader fingering is stripped by `prepare-pdmx.ts` and replaced with audited
+  public-domain edition fingering recorded in `scripts/pieces/pdmx/*.json`. Each is checked
+  against an independent MIDI file where one exists (`scripts/pieces/`), and its notes are locked
+  by a checksum test. Together with the ten first pieces added in G5a (Türk, Czerny, Beyer,
+  Schumann's _Melodie_), twenty-one built-in pieces carry fingering (twenty from named
+  public-domain editions proofread blind by a second reader, plus _Ode to Joy_), locked by a test
+  like the notes; _Old French Song_, _Gymnopédie No. 1_ and the lead sheets remain unfingered.
+  Since H3 it also holds lead
   sheets (`leadSheet: true`): our own encodings of a public-domain print of a tune, with chord
   symbols of our own and an empty bass staff, proofread blind against the scan where no oracle
   exists ([HARMONY.md](HARMONY.md), "Clarifications (decided during H3)"). The Pieces page lists
@@ -271,9 +273,10 @@ for drawing.
 - **Fingering on the keyboard.** The parser keeps the first printed finger of a note (not an
   `alternate` or `substitution` one, in any of its `<notations>`; "3-1" starts with 3) as
   `ScoreNote.finger`. With Show keys, a marked key carries its finger in place of the triangle.
-  The built-in pieces added with G5a carry their edition's fingering (see Clarifications); the
-  older built-in files have none, and an imported piece has whatever its file gives. The
-  checksum leaves the finger out, so records made before stay valid.
+  Twenty-one built-in pieces carry fingering (twenty from named public-domain editions, plus our
+  _Ode to Joy_ arrangement; see Clarifications); _Old French Song_, _Gymnopédie No. 1_ and the
+  lead sheets have none, and an imported piece has whatever its file gives. The checksum leaves
+  the finger out, so records made before stay valid.
 - **The screen stays on in a browser too**, through the Screen Wake Lock API where there is one,
   taken again when the page comes back into view (the app keeps doing it natively).
 

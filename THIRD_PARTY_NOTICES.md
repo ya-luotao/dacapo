@@ -112,9 +112,24 @@ move the drawing in the app (`src/ui/learn/grandPiano/draw.ts`) are ported from 
 All built-in works are in the public domain. Each file in `src/pieces/library/` records its own source
 in `<identification>`.
 
-- **Encoded by the dacapo project, MIT:** Petzold's _Minuet in G major_ and Beethoven's _Für Elise_.
-  Both were taken from public-domain editions typeset by the [Mutopia Project](https://www.mutopiaproject.org)
-  (pieces 75 and 931). The _Ode to Joy_ arrangement (key, left hand) is also ours.
+- **Encoded by the dacapo project, MIT:** _Ode to Joy_ (our own C-major arrangement and beginner
+  fingering), plus nine classical works taken from public-domain editions typeset by the
+  [Mutopia Project](https://www.mutopiaproject.org): Petzold's _Minuet in G major_ (piece 75) and
+  _Minuet in G minor_ (piece 76), Bach's _Musette in D major_ (piece 79), Beethoven's _Für Elise_
+  (piece 931), Burgmüller's _La Candeur_ (piece 202), Tchaikovsky's _Old French Song_ (piece 2080)
+  and _Morning Prayer_ (piece 2032), Chopin's _Prelude in C minor_ (piece 472) and Satie's
+  _Gymnopédie No. 1_ (piece 37). Seven of those nine carry fingering read from public-domain
+  editions whose editors died more than seventy years ago (blind-proofread by a second reader):
+  Walter Carroll (1869–1955), _First Lessons in Bach_, Book I (Edward Schuberth & Co., c. 1911;
+  Sibley Music Library, <https://hdl.handle.net/1802/27959>) for the two Petzold minuets and the
+  Musette; Louis Oesterle (1854–1932), G. Schirmer's Library Vol. 500 (New York, 1903, plate 14104;
+  Sibley Music Library, <https://hdl.handle.net/1802/25365>) for _La Candeur_; Richard Kleinmichel
+  (1846–1901), _Thirty-Two Sonatinas and Rondos_, G. Schirmer's Library Vol. 693 (New York, 1902;
+  Sibley Music Library, <https://hdl.handle.net/1802/22615>) for _Für Elise_; Adolf Ruthardt
+  (1849–1934), G. Schirmer's Library Vol. 816 (1904, via Mutopia piece 2032) for _Morning Prayer_;
+  and Claude Debussy (1862–1918), _Préludes & rondos_, A. Durand & Fils No. 9706 (Paris, 1915;
+  Sibley Music Library, <https://hdl.handle.net/1802/29956>) for Chopin's _Prelude in C minor_.
+  _Old French Song_ and _Gymnopédie No. 1_ remain unfingered.
 - **Encoded by the dacapo project, MIT, with the edition's fingering:** ten first pieces read
   from scans of public-domain editions, whose fingering they carry on the notes where the
   edition prints it. Five of Daniel Gottlob Türk's _Sechzig Handstücke für angehende
@@ -128,13 +143,19 @@ in `<identification>`.
   Robert Schumann's _Melodie_, Op. 68 No. 1 (J. Schuberth & Co., Leipzig, 1867, fingered by Karl
   Klauser, 1823–1905; <https://archive.org/details/b26976821>).
 - **CC0 encodings from MuseScore, via PDMX.** Each was dedicated to the public domain by its
-  uploader; the dacapo project removed the fingering:
+  uploader; `scripts/pieces/prepare-pdmx.ts` strips all uploader fingering and applies audited
+  public-domain edition fingering (blind-proofread against the scan):
   - Burgmüller's _Arabesque_, Op. 100 No. 2, by PianoXML:
-    <https://musescore.com/user/9292486/scores/5849868>
+    <https://musescore.com/user/9292486/scores/5849868> (fingering from Louis Oesterle, G. Schirmer
+    Vol. 500, 1903, <https://hdl.handle.net/1802/25365>)
   - Schumann's _Soldatenmarsch_, Op. 68 No. 2, by jadr:
-    <https://musescore.com/user/31901603/scores/5860733>
+    <https://musescore.com/user/31901603/scores/5860733> (fingering from Alfred Dörffel, 1821–1905,
+    and Richard Schmidt, 1832–1903, Edition Peters plate 7000, c. 1887,
+    <https://hdl.handle.net/1802/21003>)
   - Bach's Prelude in C major, BWV 846 (the prelude only), from the Open Well-Tempered Clavier
-    score by OpenGoldberg: <https://musescore.com/user/9836/scores/719631>
+    score by OpenGoldberg: <https://musescore.com/user/9836/scores/719631> (fingering from Carl
+    Czerny, 1791–1857, and F. A. Roitzsch, 1805–1889, C. F. Peters plate 2635,
+    <https://hdl.handle.net/1802/26606>)
 
   They come from the **PDMX** dataset: Phillip Long, Zachary Novack, Julian McAuley and Taylor
   Berg-Kirkpatrick, _PDMX: A Large-Scale Public Domain MusicXML Dataset for Symbolic Music

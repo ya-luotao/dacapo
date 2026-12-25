@@ -56,7 +56,7 @@ export const BUILT_IN: readonly BuiltInPiece[] = [
     composer: 'Ludwig van Beethoven',
     work: 'Symphony No. 9 in D minor, Op. 125, finale: theme (“Ode to Joy”), arranged in C major',
     source:
-      'The theme of the Ninth Symphony’s finale, transposed to C; left hand by the dacapo project',
+      'The theme of the Ninth Symphony’s finale, transposed to C; left hand and fingering by the dacapo project',
     sourceUrl: 'https://imslp.org/wiki/Symphony_No.9,_Op.125_(Beethoven,_Ludwig_van)',
     encoder: 'dacapo project',
     licence: 'Public-domain work; arrangement and encoding MIT',
@@ -222,7 +222,8 @@ export const BUILT_IN: readonly BuiltInPiece[] = [
     level: 1,
     composer: 'Christian Petzold (attr.)',
     work: 'Minuet in G major, BWV Anh. 114',
-    source: 'Bach-Gesellschaft vol. 43.2 (1894), as typeset for the Mutopia Project (piece 75)',
+    source:
+      'Bach-Gesellschaft vol. 43.2 (1894), as typeset for the Mutopia Project (piece 75); fingering from First Lessons in Bach, Book I, ed. Walter Carroll (Edward Schuberth & Co., c. 1911; Sibley Music Library)',
     sourceUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=75',
     encoder: 'dacapo project',
     licence: 'Public-domain work; encoding MIT',
@@ -238,9 +239,10 @@ export const BUILT_IN: readonly BuiltInPiece[] = [
     level: 3,
     composer: 'Friedrich Burgmüller',
     work: '25 Études faciles et progressives, Op. 100 No. 2: Arabesque',
-    source: 'MuseScore upload by PianoXML, via PDMX',
+    source:
+      'MuseScore upload by PianoXML, via PDMX; fingering from G. Schirmer’s Library Vol. 500, ed. Louis Oesterle (New York, 1903; Sibley Music Library)',
     sourceUrl: 'https://musescore.com/user/9292486/scores/5849868',
-    encoder: 'PianoXML (fingering removed by the dacapo project)',
+    encoder: 'PianoXML (uploader fingering replaced with Oesterle 1903 by the dacapo project)',
     licence: 'CC0 1.0; PDMX dataset CC BY 4.0',
     facts: {
       checksum: '7db61cc9',
@@ -254,9 +256,11 @@ export const BUILT_IN: readonly BuiltInPiece[] = [
     level: 2,
     composer: 'Robert Schumann',
     work: 'Album für die Jugend, Op. 68 No. 2: Soldatenmarsch',
-    source: 'MuseScore upload by jadr, via PDMX',
+    source:
+      'MuseScore upload by jadr, via PDMX; fingering from Album für die Jugend, Edition Peters (plate 7000, c. 1887), ed. Alfred Dörffel & Richard Schmidt (Sibley Music Library)',
     sourceUrl: 'https://musescore.com/user/31901603/scores/5860733',
-    encoder: 'jadr (fingering removed by the dacapo project)',
+    encoder:
+      'jadr (uploader fingering replaced with Dörffel & Schmidt c. 1887 by the dacapo project)',
     licence: 'CC0 1.0; PDMX dataset CC BY 4.0',
     facts: {
       checksum: '3deaa5fc',
@@ -270,7 +274,8 @@ export const BUILT_IN: readonly BuiltInPiece[] = [
     level: 3,
     composer: 'Ludwig van Beethoven',
     work: 'Bagatelle in A minor, WoO 59 (“Für Elise”): A section',
-    source: 'Breitkopf & Härtel 1888, as typeset for the Mutopia Project (piece 931)',
+    source:
+      'Breitkopf & Härtel 1888, as typeset for the Mutopia Project (piece 931); fingering from Thirty-Two Sonatinas and Rondos, G. Schirmer’s Library Vol. 693, ed. Richard Kleinmichel (New York, 1902; Sibley Music Library)',
     sourceUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931',
     encoder: 'dacapo project',
     licence: 'Public-domain work; encoding MIT',
@@ -286,9 +291,10 @@ export const BUILT_IN: readonly BuiltInPiece[] = [
     level: 5,
     composer: 'Johann Sebastian Bach',
     work: 'The Well-Tempered Clavier I, Prelude in C major, BWV 846',
-    source: 'The Open Well-Tempered Clavier score (MuseScore upload by OpenGoldberg), via PDMX',
+    source:
+      'The Open Well-Tempered Clavier score (MuseScore upload by OpenGoldberg), via PDMX; fingering from Das Wohltemperirte Klavier I, C. F. Peters (plate 2635), ed. Carl Czerny & F. A. Roitzsch (Sibley Music Library)',
     sourceUrl: 'https://musescore.com/user/9836/scores/719631',
-    encoder: 'OpenGoldberg (Open WTC)',
+    encoder: 'OpenGoldberg (Open WTC); Czerny & Roitzsch fingering added by the dacapo project',
     licence: 'CC0 1.0; PDMX dataset CC BY 4.0',
     facts: {
       checksum: 'aaa8934c',
@@ -302,7 +308,8 @@ export const BUILT_IN: readonly BuiltInPiece[] = [
     level: 1,
     composer: 'Christian Petzold (attr.)',
     work: 'Minuet in G minor, BWV Anh. 115',
-    source: 'Bach-Gesellschaft, as typeset for the Mutopia Project (piece 76)',
+    source:
+      'Bach-Gesellschaft, as typeset for the Mutopia Project (piece 76); fingering from First Lessons in Bach, Book I, ed. Walter Carroll (Edward Schuberth & Co., c. 1911; Sibley Music Library)',
     sourceUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=76',
     encoder: 'dacapo project',
     licence: 'Public-domain work; encoding MIT',
@@ -318,7 +325,8 @@ export const BUILT_IN: readonly BuiltInPiece[] = [
     level: 2,
     composer: 'Johann Sebastian Bach (attr.)',
     work: 'Musette in D major, BWV Anh. 126',
-    source: 'Bach-Gesellschaft, as typeset for the Mutopia Project (piece 79)',
+    source:
+      'Bach-Gesellschaft, as typeset for the Mutopia Project (piece 79); fingering from First Lessons in Bach, Book I, ed. Walter Carroll (Edward Schuberth & Co., c. 1911; Sibley Music Library)',
     sourceUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=79',
     encoder: 'dacapo project',
     licence: 'Public-domain work; encoding MIT',
@@ -334,7 +342,8 @@ export const BUILT_IN: readonly BuiltInPiece[] = [
     level: 2,
     composer: 'Friedrich Burgmüller',
     work: '25 Études faciles et progressives, Op. 100 No. 1: La Candeur',
-    source: 'Collection Litolff, as typeset for the Mutopia Project (piece 202)',
+    source:
+      'Collection Litolff, as typeset for the Mutopia Project (piece 202); fingering from G. Schirmer’s Library Vol. 500, ed. Louis Oesterle (New York, 1903; Sibley Music Library)',
     sourceUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=202',
     encoder: 'dacapo project',
     licence: 'Public-domain work; encoding MIT',
@@ -366,7 +375,8 @@ export const BUILT_IN: readonly BuiltInPiece[] = [
     level: 3,
     composer: 'Pyotr Ilyich Tchaikovsky',
     work: 'Album for the Young, Op. 39 No. 1: Morning Prayer',
-    source: 'Schirmer (1904), as typeset for the Mutopia Project (piece 2032)',
+    source:
+      'G. Schirmer’s Library Vol. 816 (1904), edited and fingered by Adolf Ruthardt, as typeset for the Mutopia Project (piece 2032)',
     sourceUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2032',
     encoder: 'dacapo project',
     licence: 'Public-domain work; encoding MIT',
@@ -382,7 +392,8 @@ export const BUILT_IN: readonly BuiltInPiece[] = [
     level: 4,
     composer: 'Frédéric Chopin',
     work: 'Prelude in C minor, Op. 28 No. 20',
-    source: 'Edition Peters, as typeset for the Mutopia Project (piece 472)',
+    source:
+      'Edition Peters, as typeset for the Mutopia Project (piece 472); fingering from Préludes & rondos, ed. Claude Debussy (A. Durand & Fils, Paris, 1915; Sibley Music Library)',
     sourceUrl: 'https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=472',
     encoder: 'dacapo project',
     licence: 'Public-domain work; encoding MIT',

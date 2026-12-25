@@ -545,8 +545,8 @@ export interface PieceSheet {
   key: PieceKey;
   /** Its time signatures in the order they first appear: `3/4`. */
   times: readonly string[];
-  /** The file carries its edition's fingering. */
-  fingering: boolean;
+  /** Whether the file carries a public-domain edition's fingering, our arrangement's, or none. */
+  fingering: 'edition' | 'arrangement' | 'none';
   /** The engraved score's size in CSS pixels. */
   image: { width: number; height: number };
 }
@@ -752,7 +752,11 @@ function renderPiece(page: SitePage, site: Site, piece: BuiltInPiece, sheet: Pie
           {fact(t('metronome.meter'), time)}
           {fact(
             t('site.piece.fingering'),
-            sheet.fingering ? t('site.piece.fingering.printed') : t('site.piece.fingering.none'),
+            sheet.fingering === 'edition'
+              ? t('site.piece.fingering.printed')
+              : sheet.fingering === 'arrangement'
+                ? t('site.piece.fingering.arrangement')
+                : t('site.piece.fingering.none'),
           )}
           {fact(t('site.piece.source'), <a href={piece.sourceUrl}>{piece.source}</a>, 'en')}
           {fact(t('site.piece.encoder'), piece.encoder, 'en')}

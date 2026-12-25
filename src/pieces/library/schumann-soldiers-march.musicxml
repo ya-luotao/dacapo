@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
-<!-- Robert Schumann, Soldiers' March (Album for the Young, Op. 68, No. 2). CC0 encoding by jadr, via PDMX; prepared for dacapo by scripts/pieces/prepare-pdmx.ts (41 fingerings removed). -->
+<!-- Robert Schumann, Soldiers' March (Album for the Young, Op. 68, No. 2). CC0 encoding by jadr, via PDMX; prepared for dacapo by scripts/pieces/prepare-pdmx.ts (41 fingerings removed; 114 audited fingerings applied from Edition Peters, plate 7000 (Leipzig, c. 1887; revised by Alfred Dörffel, 1821-1905, and fingered by Richard Schmidt, 1832-1903)). -->
 <score-partwise version="3.1">
   <work>
     <work-number>Album for the Young, Op. 68, No. 2</work-number>
@@ -8,7 +8,7 @@
     </work>
   <identification>
     <creator type="composer">Robert Schumann</creator>
-    <rights>Music: public domain. This encoding: jadr, dedicated to the public domain (CC0 1.0) on MuseScore (https://musescore.com/user/31901603/scores/5860733); from the PDMX dataset (Long, Novack, McAuley and Berg-Kirkpatrick, 2025; https://zenodo.org/records/15571083, CC BY 4.0). Fingering removed by the dacapo project.</rights>
+    <rights>Music: public domain. This encoding: jadr, dedicated to the public domain (CC0 1.0) on MuseScore (https://musescore.com/user/31901603/scores/5860733); from the PDMX dataset (Long, Novack, McAuley and Berg-Kirkpatrick, 2025; https://zenodo.org/records/15571083, CC BY 4.0). Uploader fingering removed by the dacapo project. Fingering as printed in Edition Peters, plate 7000 (Leipzig, c. 1887; revised by Alfred Dörffel, 1821-1905, and fingered by Richard Schmidt, 1832-1903) (https://hdl.handle.net/1802/21003).</rights>
     <encoding>
       <encoder>jadr</encoder>
       <software>MuseScore 3.6.2</software>
@@ -20,7 +20,7 @@
       <supports element="print" attribute="new-system" type="yes" value="yes"/>
       <supports element="stem" type="yes"/>
       </encoding>
-    <source>MuseScore score 5860733 (https://musescore.com/user/31901603/scores/5860733), as exported in the PDMX dataset (Long, Novack, McAuley and Berg-Kirkpatrick, 2025; https://zenodo.org/records/15571083, CC BY 4.0), file mxl/10/23/QmShZjqEGhJ7ehVM5mcPQhHUwT9jRioyVeBKSp8TXw1NQN.mxl (sha256 401c1a27d47daf544ab4532e2ddb6efc05fef28498d9d51bcb708c90bb5143fa). Checked note for note against the Mutopia Project's MIDI file of the Peters edition (Marche militaire; CC BY-SA 2.5, used only as a check, not distributed): https://www.mutopiaproject.org/ftp/SchumannR/O68/schumann-op68-02-marche-militaire/.</source>
+    <source>MuseScore score 5860733 (https://musescore.com/user/31901603/scores/5860733), as exported in the PDMX dataset (Long, Novack, McAuley and Berg-Kirkpatrick, 2025; https://zenodo.org/records/15571083, CC BY 4.0), file mxl/10/23/QmShZjqEGhJ7ehVM5mcPQhHUwT9jRioyVeBKSp8TXw1NQN.mxl (sha256 401c1a27d47daf544ab4532e2ddb6efc05fef28498d9d51bcb708c90bb5143fa). Checked note for note against the Mutopia Project's MIDI file of the Peters edition (Marche militaire; CC BY-SA 2.5, used only as a check, not distributed): https://www.mutopiaproject.org/ftp/SchumannR/O68/schumann-op68-02-marche-militaire/. Fingering from Edition Peters, plate 7000 (Leipzig, c. 1887; revised by Alfred Dörffel, 1821-1905, and fingered by Richard Schmidt, 1832-1903) (https://hdl.handle.net/1802/21003); read from the Sibley Music Library scan and proofread blind by a second reader against the same scan (zero discrepancies).</source>
     </identification>
   <defaults>
     <scaling>
@@ -123,6 +123,11 @@
         <stem>up</stem>
         <staff>1</staff>
         <beam number="1">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="104.32" default-y="-20.00">
         <chord/>
@@ -136,6 +141,11 @@
         <dot/>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="144.87" default-y="-30.00">
         <pitch>
@@ -149,6 +159,11 @@
         <staff>1</staff>
         <beam number="1">end</beam>
         <beam number="2">backward hook</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="144.87" default-y="-15.00">
         <chord/>
@@ -161,6 +176,11 @@
         <type>16th</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="165.66" default-y="-30.00">
         <pitch>
@@ -172,6 +192,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="165.66" default-y="-10.00">
         <chord/>
@@ -184,6 +209,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">5</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -207,6 +237,11 @@
         <stem>down</stem>
         <staff>2</staff>
         <beam number="1">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="below">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="144.87" default-y="-105.08">
         <pitch>
@@ -263,6 +298,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -293,6 +333,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -353,6 +398,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="10.00" default-y="-15.00">
         <chord/>
@@ -365,6 +415,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">5</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -383,6 +438,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="80.10" default-y="-20.00">
         <chord/>
@@ -395,6 +455,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -455,6 +520,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="14.00" default-y="-25.00">
         <chord/>
@@ -467,6 +537,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -485,6 +560,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -536,6 +616,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="84.10" default-y="-100.08">
         <chord/>
@@ -548,6 +633,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -579,6 +669,11 @@
         <stem>up</stem>
         <staff>1</staff>
         <beam number="1">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="10.00" default-y="-20.00">
         <chord/>
@@ -592,6 +687,11 @@
         <dot/>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="50.55" default-y="-30.00">
         <pitch>
@@ -605,6 +705,11 @@
         <staff>1</staff>
         <beam number="1">end</beam>
         <beam number="2">backward hook</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="50.55" default-y="-15.00">
         <chord/>
@@ -617,6 +722,11 @@
         <type>16th</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="71.34" default-y="-30.00">
         <pitch>
@@ -628,6 +738,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="71.34" default-y="-10.00">
         <chord/>
@@ -640,6 +755,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">5</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -663,6 +783,11 @@
         <stem>down</stem>
         <staff>2</staff>
         <beam number="1">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="below">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="50.55" default-y="-105.08">
         <pitch>
@@ -719,6 +844,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -788,6 +918,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -820,6 +955,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="98.28" default-y="5.00">
         <chord/>
@@ -832,6 +972,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -926,6 +1071,11 @@
         <accidental>sharp</accidental>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="17.36" default-y="-5.00">
         <chord/>
@@ -938,6 +1088,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -1007,6 +1162,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="78.08" default-y="-80.00">
         <chord/>
@@ -1020,6 +1180,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -1051,6 +1216,11 @@
         <stem>up</stem>
         <staff>1</staff>
         <beam number="1">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="10.00" default-y="-20.00">
         <chord/>
@@ -1064,6 +1234,11 @@
         <dot/>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="51.13" default-y="-30.00">
         <pitch>
@@ -1077,6 +1252,11 @@
         <staff>1</staff>
         <beam number="1">end</beam>
         <beam number="2">backward hook</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="51.13" default-y="-15.00">
         <chord/>
@@ -1089,6 +1269,11 @@
         <type>16th</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="72.22" default-y="-30.00">
         <pitch>
@@ -1100,6 +1285,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="72.22" default-y="-10.00">
         <chord/>
@@ -1112,6 +1302,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">5</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -1135,6 +1330,11 @@
         <stem>down</stem>
         <staff>2</staff>
         <beam number="1">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="below">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="51.13" default-y="-105.00">
         <pitch>
@@ -1191,6 +1391,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -1281,6 +1486,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="10.00" default-y="-15.00">
         <chord/>
@@ -1293,6 +1503,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">5</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -1311,6 +1526,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="81.01" default-y="-20.00">
         <chord/>
@@ -1323,6 +1543,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -1383,6 +1608,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="14.00" default-y="-25.00">
         <chord/>
@@ -1395,6 +1625,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -1413,6 +1648,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -1464,6 +1704,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="85.01" default-y="-100.00">
         <chord/>
@@ -1476,6 +1721,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -1519,6 +1769,11 @@
         <stem>up</stem>
         <staff>1</staff>
         <beam number="1">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="82.12" default-y="-20.00">
         <chord/>
@@ -1532,6 +1787,11 @@
         <dot/>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="120.64" default-y="-30.00">
         <pitch>
@@ -1545,6 +1805,11 @@
         <staff>1</staff>
         <beam number="1">end</beam>
         <beam number="2">backward hook</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="120.64" default-y="-15.00">
         <chord/>
@@ -1557,6 +1822,11 @@
         <type>16th</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="140.39" default-y="-30.00">
         <pitch>
@@ -1568,6 +1838,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="140.39" default-y="-10.00">
         <chord/>
@@ -1580,6 +1855,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">5</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -1603,6 +1883,11 @@
         <stem>down</stem>
         <staff>2</staff>
         <beam number="1">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="below">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="120.64" default-y="-105.00">
         <pitch>
@@ -1659,6 +1944,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -1728,6 +2018,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -1748,6 +2043,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="21.36" default-y="5.00">
         <chord/>
@@ -1760,6 +2060,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -1854,6 +2159,11 @@
         <accidental>sharp</accidental>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="17.36" default-y="-5.00">
         <chord/>
@@ -1866,6 +2176,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -1935,6 +2250,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="73.97" default-y="-80.00">
         <chord/>
@@ -1948,6 +2268,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -1983,6 +2308,11 @@
         <stem>up</stem>
         <staff>1</staff>
         <beam number="1">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="64.98" default-y="-40.00">
         <pitch>
@@ -2024,6 +2354,11 @@
         <stem>down</stem>
         <staff>2</staff>
         <beam number="1">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="below">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="64.98" default-y="-120.00">
         <pitch>
@@ -2087,6 +2422,11 @@
         <type>quarter</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="49.38" default-y="-125.00">
         <pitch>
@@ -2098,6 +2438,11 @@
         <type>quarter</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">5</fingering>
+            </technical>
+          </notations>
         </note>
       </measure>
     <measure number="19" width="128.82">
@@ -2112,6 +2457,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="14.00" default-y="-5.00">
         <chord/>
@@ -2124,6 +2474,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">5</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -2142,6 +2497,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="70.61" default-y="-10.00">
         <chord/>
@@ -2154,6 +2514,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">5</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -2175,6 +2540,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -2225,6 +2595,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="82.12" default-y="-15.00">
         <chord/>
@@ -2237,6 +2612,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -2289,6 +2669,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="82.12" default-y="-90.00">
         <chord/>
@@ -2319,6 +2704,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="153.56" default-y="-90.00">
         <chord/>
@@ -2389,6 +2779,11 @@
         <dot/>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">5</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="56.82" default-y="-40.00">
         <pitch>
@@ -2430,6 +2825,11 @@
         <stem>down</stem>
         <staff>2</staff>
         <beam number="1">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="below">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="56.82" default-y="-120.00">
         <pitch>
@@ -2493,6 +2893,11 @@
         <type>quarter</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="59.07" default-y="-125.00">
         <pitch>
@@ -2504,6 +2909,11 @@
         <type>quarter</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">5</fingering>
+            </technical>
+          </notations>
         </note>
       </measure>
     <measure number="23" width="158.49">
@@ -2517,6 +2927,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="14.00" default-y="-15.00">
         <chord/>
@@ -2529,6 +2944,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">5</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -2547,6 +2967,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="85.44" default-y="-20.00">
         <chord/>
@@ -2559,6 +2984,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -2581,6 +3011,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="14.00" default-y="-90.00">
         <chord/>
@@ -2611,6 +3046,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="85.44" default-y="-90.00">
         <chord/>
@@ -2644,6 +3084,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="14.00" default-y="-25.00">
         <chord/>
@@ -2656,6 +3101,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -2674,6 +3124,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="90.59" default-y="-20.00">
         <chord/>
@@ -2686,6 +3141,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -2737,6 +3197,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="90.59" default-y="-90.00">
         <chord/>
@@ -2780,6 +3245,11 @@
         <stem>up</stem>
         <staff>1</staff>
         <beam number="1">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="10.00" default-y="-20.00">
         <chord/>
@@ -2793,6 +3263,11 @@
         <dot/>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="54.67" default-y="-30.00">
         <pitch>
@@ -2806,6 +3281,11 @@
         <staff>1</staff>
         <beam number="1">end</beam>
         <beam number="2">backward hook</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="54.67" default-y="-15.00">
         <chord/>
@@ -2818,6 +3298,11 @@
         <type>16th</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="77.57" default-y="-30.00">
         <pitch>
@@ -2829,6 +3314,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="77.57" default-y="-10.00">
         <chord/>
@@ -2841,6 +3331,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">5</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -2864,6 +3359,11 @@
         <stem>down</stem>
         <staff>2</staff>
         <beam number="1">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="below">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="54.67" default-y="-105.00">
         <pitch>
@@ -2932,6 +3432,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -3022,6 +3527,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="10.00" default-y="-15.00">
         <chord/>
@@ -3034,6 +3544,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">5</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -3052,6 +3567,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="78.04" default-y="-20.00">
         <chord/>
@@ -3064,6 +3584,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -3124,6 +3649,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="14.00" default-y="-25.00">
         <chord/>
@@ -3136,6 +3666,11 @@
         <type>eighth</type>
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -3205,6 +3740,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="82.04" default-y="-110.27">
         <chord/>
@@ -3217,6 +3757,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">2</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -3248,6 +3793,11 @@
         <stem>up</stem>
         <staff>1</staff>
         <beam number="1">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="above">1</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="54.34" default-y="-45.00">
         <pitch>
@@ -3297,6 +3847,11 @@
         <stem>up</stem>
         <staff>2</staff>
         <beam number="1">begin</beam>
+        <notations>
+          <technical>
+            <fingering placement="below">3</fingering>
+            </technical>
+          </notations>
         </note>
       <note default-x="54.34" default-y="-135.27">
         <pitch>
@@ -3428,6 +3983,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">4</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -3513,6 +4073,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <technical>
+            <fingering placement="above">5</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>
@@ -3541,6 +4106,11 @@
         <type>eighth</type>
         <stem>down</stem>
         <staff>2</staff>
+        <notations>
+          <technical>
+            <fingering placement="below">5</fingering>
+            </technical>
+          </notations>
         </note>
       <note>
         <rest/>

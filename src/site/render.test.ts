@@ -637,7 +637,11 @@ describe('a piece’s page', () => {
         .find((row) => row.querySelector('dt')!.textContent === name)
         ?.querySelector('dd')?.textContent;
     expect(fact('pieces/turk-aller-anfang', 'Fingering')).toBe('As the source edition prints it');
-    expect(fact('pieces/beethoven-fur-elise', 'Fingering')).toBe('None');
+    expect(fact('pieces/beethoven-fur-elise', 'Fingering')).toBe('As the source edition prints it');
+    expect(fact('pieces/beethoven-ode-to-joy', 'Fingering')).toBe(
+      'By the dacapo project (for this arrangement)',
+    );
+    expect(fact('pieces/satie-gymnopedie-1', 'Fingering')).toBe('None');
     expect(fact('pieces/beethoven-fur-elise', 'Key')).toBe('A minor');
     expect(fact('pieces/beethoven-fur-elise', 'Time signature')).toBe('3/8');
     expect(fact('pieces/petzold-minuet-in-g', 'Bars')).toBe('32');

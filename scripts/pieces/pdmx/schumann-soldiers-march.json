@@ -9,5 +9,188 @@
   "url": "https://musescore.com/user/31901603/scores/5860733",
   "checkedAgainst": "the Mutopia Project's MIDI file of the Peters edition (Marche militaire; CC BY-SA 2.5, used only as a check, not distributed): https://www.mutopiaproject.org/ftp/SchumannR/O68/schumann-op68-02-marche-militaire/",
   "cutAfterMeasure": null,
-  "removeDirections": []
+  "removeDirections": [],
+  "fingering": {
+    "edition": "Edition Peters, plate 7000 (Leipzig, c. 1887; revised by Alfred Dörffel, 1821-1905, and fingered by Richard Schmidt, 1832-1903)",
+    "sourceUrl": "https://hdl.handle.net/1802/21003",
+    "verifiedBy": "read from the Sibley Music Library scan and proofread blind by a second reader against the same scan (zero discrepancies)",
+    "notes": {
+      "0": {
+        "0": { "pitch": "G4", "finger": "1" },
+        "1": { "pitch": "B4", "finger": "3" },
+        "2": { "pitch": "G4", "finger": "2" },
+        "3": { "pitch": "C5", "finger": "4" },
+        "4": { "pitch": "G4", "finger": "1" },
+        "5": { "pitch": "D5", "finger": "5" },
+        "7": { "pitch": "G3", "finger": "4" }
+      },
+      "1": {
+        "1": { "pitch": "E5", "finger": "4" },
+        "4": { "pitch": "D5", "finger": "3" }
+      },
+      "2": {
+        "0": { "pitch": "F#4", "finger": "2" },
+        "1": { "pitch": "C5", "finger": "5" },
+        "3": { "pitch": "G4", "finger": "1" },
+        "4": { "pitch": "B4", "finger": "4" }
+      },
+      "3": {
+        "0": { "pitch": "F#4", "finger": "2" },
+        "1": { "pitch": "A4", "finger": "3" },
+        "3": { "pitch": "G4", "finger": "1" },
+        "8": { "pitch": "G3", "finger": "3" },
+        "9": { "pitch": "B3", "finger": "2" }
+      },
+      "4": {
+        "0": { "pitch": "G4", "finger": "1" },
+        "1": { "pitch": "B4", "finger": "3" },
+        "2": { "pitch": "G4", "finger": "2" },
+        "3": { "pitch": "C5", "finger": "4" },
+        "4": { "pitch": "G4", "finger": "1" },
+        "5": { "pitch": "D5", "finger": "5" },
+        "7": { "pitch": "G3", "finger": "4" }
+      },
+      "5": {
+        "1": { "pitch": "E5", "finger": "4" },
+        "8": { "pitch": "B3", "finger": "4" }
+      },
+      "6": {
+        "0": { "pitch": "E5", "finger": "2" },
+        "1": { "pitch": "G5", "finger": "4" }
+      },
+      "7": {
+        "0": { "pitch": "C#5", "finger": "2" },
+        "1": { "pitch": "E5", "finger": "4" },
+        "8": { "pitch": "D4", "finger": "3" },
+        "9": { "pitch": "F#4", "finger": "2" }
+      },
+      "8": {
+        "0": { "pitch": "G4", "finger": "1" },
+        "1": { "pitch": "B4", "finger": "3" },
+        "2": { "pitch": "G4", "finger": "2" },
+        "3": { "pitch": "C5", "finger": "4" },
+        "4": { "pitch": "G4", "finger": "1" },
+        "5": { "pitch": "D5", "finger": "5" },
+        "7": { "pitch": "G3", "finger": "4" }
+      },
+      "9": {
+        "1": { "pitch": "E5", "finger": "4" }
+      },
+      "10": {
+        "0": { "pitch": "F#4", "finger": "2" },
+        "1": { "pitch": "C5", "finger": "5" },
+        "3": { "pitch": "G4", "finger": "1" },
+        "4": { "pitch": "B4", "finger": "4" }
+      },
+      "11": {
+        "0": { "pitch": "F#4", "finger": "2" },
+        "1": { "pitch": "A4", "finger": "3" },
+        "3": { "pitch": "G4", "finger": "1" },
+        "8": { "pitch": "G3", "finger": "3" },
+        "9": { "pitch": "B3", "finger": "2" }
+      },
+      "12": {
+        "0": { "pitch": "G4", "finger": "1" },
+        "1": { "pitch": "B4", "finger": "3" },
+        "2": { "pitch": "G4", "finger": "2" },
+        "3": { "pitch": "C5", "finger": "4" },
+        "4": { "pitch": "G4", "finger": "1" },
+        "5": { "pitch": "D5", "finger": "5" },
+        "7": { "pitch": "G3", "finger": "4" }
+      },
+      "13": {
+        "1": { "pitch": "E5", "finger": "4" },
+        "8": { "pitch": "B3", "finger": "4" }
+      },
+      "14": {
+        "0": { "pitch": "E5", "finger": "2" },
+        "1": { "pitch": "G5", "finger": "4" }
+      },
+      "15": {
+        "0": { "pitch": "C#5", "finger": "2" },
+        "1": { "pitch": "E5", "finger": "4" },
+        "8": { "pitch": "D4", "finger": "3" },
+        "9": { "pitch": "F#4", "finger": "2" }
+      },
+      "16": {
+        "0": { "pitch": "D4", "finger": "1" },
+        "3": { "pitch": "D3", "finger": "4" }
+      },
+      "17": {
+        "2": { "pitch": "E3", "finger": "3" },
+        "3": { "pitch": "D3", "finger": "5" }
+      },
+      "18": {
+        "0": { "pitch": "F#4", "finger": "1" },
+        "1": { "pitch": "E5", "finger": "5" },
+        "3": { "pitch": "G4", "finger": "1" },
+        "4": { "pitch": "D5", "finger": "5" },
+        "6": { "pitch": "C4", "finger": "1" }
+      },
+      "19": {
+        "0": { "pitch": "A4", "finger": "2" },
+        "1": { "pitch": "C5", "finger": "4" },
+        "6": { "pitch": "F#3", "finger": "4" },
+        "9": { "pitch": "G3", "finger": "3" }
+      },
+      "20": {
+        "2": { "pitch": "A4", "finger": "5" },
+        "5": { "pitch": "D3", "finger": "4" }
+      },
+      "21": {
+        "2": { "pitch": "E3", "finger": "3" },
+        "3": { "pitch": "D3", "finger": "5" }
+      },
+      "22": {
+        "0": { "pitch": "A4", "finger": "3" },
+        "1": { "pitch": "C5", "finger": "5" },
+        "3": { "pitch": "G4", "finger": "1" },
+        "4": { "pitch": "B4", "finger": "4" },
+        "6": { "pitch": "F#3", "finger": "4" },
+        "9": { "pitch": "G3", "finger": "3" }
+      },
+      "23": {
+        "0": { "pitch": "F#4", "finger": "2" },
+        "1": { "pitch": "A4", "finger": "3" },
+        "3": { "pitch": "G4", "finger": "1" },
+        "4": { "pitch": "B4", "finger": "4" },
+        "9": { "pitch": "G3", "finger": "3" }
+      },
+      "24": {
+        "0": { "pitch": "G4", "finger": "1" },
+        "1": { "pitch": "B4", "finger": "3" },
+        "2": { "pitch": "G4", "finger": "2" },
+        "3": { "pitch": "C5", "finger": "4" },
+        "4": { "pitch": "G4", "finger": "1" },
+        "5": { "pitch": "D5", "finger": "5" },
+        "7": { "pitch": "G3", "finger": "4" }
+      },
+      "25": {
+        "1": { "pitch": "E5", "finger": "4" }
+      },
+      "26": {
+        "0": { "pitch": "F#4", "finger": "2" },
+        "1": { "pitch": "C5", "finger": "5" },
+        "3": { "pitch": "G4", "finger": "1" },
+        "4": { "pitch": "B4", "finger": "4" }
+      },
+      "27": {
+        "0": { "pitch": "F#4", "finger": "2" },
+        "1": { "pitch": "A4", "finger": "3" },
+        "8": { "pitch": "G3", "finger": "3" },
+        "9": { "pitch": "B3", "finger": "2" }
+      },
+      "28": {
+        "0": { "pitch": "C4", "finger": "1" },
+        "3": { "pitch": "C3", "finger": "3" }
+      },
+      "30": {
+        "3": { "pitch": "F#5", "finger": "4" }
+      },
+      "31": {
+        "2": { "pitch": "G5", "finger": "5" },
+        "5": { "pitch": "G3", "finger": "5" }
+      }
+    }
+  }
 }

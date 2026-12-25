@@ -9,5 +9,137 @@
   "url": "https://musescore.com/user/9292486/scores/5849868",
   "checkedAgainst": "the Mutopia Project's public-domain edition (piece 203, after the Collection Litolff): https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=203",
   "cutAfterMeasure": null,
-  "removeDirections": []
+  "removeDirections": [],
+  "fingering": {
+    "edition": "G. Schirmer's Library of Musical Classics, Vol. 500 (New York, 1903, plate 14104; edited and fingered by Louis Oesterle, 1854-1932)",
+    "sourceUrl": "https://hdl.handle.net/1802/25365",
+    "verifiedBy": "read from the Sibley Music Library scan and proofread blind by a second reader against the same scan (bar 10 left-hand E4 confirmed as 1 at full zoom)",
+    "notes": {
+      "0": {
+        "1": { "pitch": "A3", "finger": "5" }
+      },
+      "2": {
+        "0": { "pitch": "A4", "finger": "1" }
+      },
+      "3": {
+        "0": { "pitch": "A4", "finger": "1" }
+      },
+      "4": {
+        "0": { "pitch": "D5", "finger": "1" }
+      },
+      "5": {
+        "0": { "pitch": "A5", "finger": "1" }
+      },
+      "6": {
+        "1": { "pitch": "E5", "finger": "3" },
+        "2": { "pitch": "E5", "finger": "2" },
+        "4": { "pitch": "G3", "finger": "5" },
+        "5": { "pitch": "C4", "finger": "2" },
+        "6": { "pitch": "E4", "finger": "1" }
+      },
+      "7": {
+        "0": { "pitch": "D5", "finger": "1" },
+        "2": { "pitch": "D5", "finger": "2" },
+        "3": { "pitch": "G3", "finger": "5" },
+        "4": { "pitch": "B3", "finger": "3" }
+      },
+      "8": {
+        "1": { "pitch": "G5", "finger": "5" },
+        "2": { "pitch": "D5", "finger": "2" }
+      },
+      "9": {
+        "0": { "pitch": "C5", "finger": "1" },
+        "2": { "pitch": "E5", "finger": "5" },
+        "3": { "pitch": "C4", "finger": "2" },
+        "4": { "pitch": "E4", "finger": "1" },
+        "6": { "pitch": "E4", "finger": "1" }
+      },
+      "10": {
+        "0": { "pitch": "C5", "finger": "1" },
+        "3": { "pitch": "C4", "finger": "2" },
+        "4": { "pitch": "E4", "finger": "1" }
+      },
+      "11": {
+        "0": { "pitch": "E5", "finger": "5" },
+        "1": { "pitch": "B4", "finger": "2" },
+        "2": { "pitch": "G#3", "finger": "3" }
+      },
+      "12": {
+        "0": { "pitch": "C5", "finger": "3" },
+        "1": { "pitch": "A4", "finger": "1" },
+        "2": { "pitch": "A3", "finger": "5" }
+      },
+      "13": {
+        "0": { "pitch": "E5", "finger": "5" },
+        "1": { "pitch": "B4", "finger": "2" },
+        "2": { "pitch": "G#3", "finger": "3" }
+      },
+      "14": {
+        "0": { "pitch": "C5", "finger": "3" },
+        "2": { "pitch": "A3", "finger": "5" }
+      },
+      "15": {
+        "1": { "pitch": "E5", "finger": "2" },
+        "2": { "pitch": "C#4", "finger": "3" }
+      },
+      "16": {
+        "0": { "pitch": "F5", "finger": "3" },
+        "1": { "pitch": "E5", "finger": "2" },
+        "2": { "pitch": "D4", "finger": "5" },
+        "7": { "pitch": "G4", "finger": "2" }
+      },
+      "17": {
+        "0": { "pitch": "D5", "finger": "1" },
+        "1": { "pitch": "C5", "finger": "3" },
+        "3": { "pitch": "A4", "finger": "1" },
+        "4": { "pitch": "F4", "finger": "1" },
+        "6": { "pitch": "D4", "finger": "3" },
+        "7": { "pitch": "D#4", "finger": "2" }
+      },
+      "18": {
+        "0": { "pitch": "G#4", "finger": "2" },
+        "1": { "pitch": "E5", "finger": "5" },
+        "2": { "pitch": "E4", "finger": "1" }
+      },
+      "19": {
+        "0": { "pitch": "A4", "finger": "1" }
+      },
+      "20": {
+        "0": { "pitch": "A4", "finger": "1" }
+      },
+      "21": {
+        "0": { "pitch": "D5", "finger": "1" }
+      },
+      "22": {
+        "0": { "pitch": "A5", "finger": "1" }
+      },
+      "23": {
+        "1": { "pitch": "B4", "finger": "3" },
+        "2": { "pitch": "B4", "finger": "2" }
+      },
+      "24": {
+        "2": { "pitch": "E5", "finger": "5" }
+      },
+      "25": {
+        "1": { "pitch": "B4", "finger": "3" },
+        "2": { "pitch": "B4", "finger": "2" }
+      },
+      "27": {
+        "0": { "pitch": "A4", "finger": "1" }
+      },
+      "28": {
+        "0": { "pitch": "D5", "finger": "1" }
+      },
+      "29": {
+        "0": { "pitch": "A5", "finger": "1" }
+      },
+      "30": {
+        "0": { "pitch": "D6", "finger": "1" }
+      },
+      "31": {
+        "0": { "pitch": "E4", "finger": "5" },
+        "6": { "pitch": "E3", "finger": "1" }
+      }
+    }
+  }
 }
