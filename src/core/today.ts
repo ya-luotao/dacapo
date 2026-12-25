@@ -23,6 +23,7 @@ import {
   lessonNumber,
   nextLesson,
   nextRung,
+  nextTechniqueRung,
   OPENS_WITH,
   practised,
   sessionPractice,
@@ -44,7 +45,7 @@ import {
 import { daysBetween } from './review.ts';
 import { isFullKeys, scaleFits, type KeyRange } from './instrument.ts';
 import { playedLately, RECENT_RUNS, scaleProgress, weakestLately } from './scaleRanking.ts';
-import { exerciseKeyParts } from './scaleTypes.ts';
+import { exerciseKeyParts, TECHNIQUE_TYPES } from './scaleTypes.ts';
 import type { Attempt } from './session.ts';
 import { opensEverything, readingFloor, type StartingPoint } from './startingPoint.ts';
 import { addDays, dayKey, type DayKey } from './streak.ts';
@@ -120,8 +121,10 @@ export interface ScalesState {
    * scales in hand have had their work, and a new one joins.
    */
   settled: boolean;
-  /** The next rung of the ladder; null once every rung was played. */
+  /** The next rung of the scale ladder; null once every rung was played. */
   next: string | null;
+  /** The next rung of the technique ladder; null once every rung was played. */
+  nextTechnique: string | null;
 }
 
 /** Where the pieces stand (core/piecesStanding.ts), as Today and Where you are propose them. */
@@ -249,6 +252,7 @@ export function curriculumState(records: TodayRecords, options: StateOptions): C
   const lately = playedLately(progress, today, timeZone);
   const { keys } = options;
   const fits = keys && !isFullKeys(keys) ? (scale: string) => scaleFits(scale, keys) : undefined;
+  const playedExercises = new Set(progress.map((p) => p.exercise));
 
   return {
     lessons: {
@@ -262,7 +266,8 @@ export function curriculumState(records: TodayRecords, options: StateOptions): C
       played: progress.length,
       weakest: weakestLately(progress, today, timeZone, fits),
       settled: lately.every((p) => p.runs >= RECENT_RUNS),
-      next: nextRung(new Set(progress.map((p) => p.exercise)), lessonsDone, fits),
+      next: nextRung(playedExercises, lessonsDone, fits),
+      nextTechnique: nextTechniqueRung(playedExercises, lessonsDone, fits),
     },
     pieces: piecesState(records, options, had),
   };
@@ -350,18 +355,44 @@ export function planOf(state: CurriculumState, options: PlanOptions): TodayPlan 
   const steps: PlanStep[] = [];
   const daysSince = (at: number) => daysBetween(dayKey(at, timeZone), today);
 
-  // Warm-up: the scale to play next by the Scales page's own rule, or the next rung of the ladder
-  // when there is no such scale or the scales in hand have had their work.
-  const { weakest, next, settled } = state.scales;
+  // Warm-up: the scale or technique exercise to play next by the Scales page's own rule, or the
+  // next rung of the scale (or technique) ladder when there is no such exercise or those in hand
+  // have had their work.
+  const { weakest, next, nextTechnique, settled } = state.scales;
   if (state.scales.open) {
-    const scales = [weakest, next].flatMap((exercise) => exercise ?? []);
-    if ((weakest === null || settled) && next !== null) scales.reverse();
-    scales.slice(0, counts.warmup).forEach((exercise, i) => {
+    const weakestIsTechnique = weakest !== null && isTechniqueKey(weakest);
+    const primaryNext =
+      weakestIsTechnique && settled && nextTechnique !== null
+        ? nextTechnique
+        : (next ?? nextTechnique);
+    const warmups: { exercise: string; why: PlanWhy }[] = [];
+    const add = (exercise: string | null, why: PlanWhy) => {
+      if (exercise && !warmups.some((w) => w.exercise === exercise)) {
+        warmups.push({ exercise, why });
+      }
+    };
+    const weakestWhy: PlanWhy = weakestIsTechnique
+      ? { kind: 'weakestTechnique' }
+      : { kind: 'weakest' };
+    const nextWhy = (exercise: string): PlanWhy =>
+      exercise === nextTechnique ? { kind: 'nextTechnique' } : { kind: 'nextScale' };
+
+    if ((weakest === null || settled) && primaryNext !== null) {
+      add(primaryNext, nextWhy(primaryNext));
+      add(weakest, weakestWhy);
+    } else {
+      add(weakest, weakestWhy);
+      if (primaryNext !== null) add(primaryNext, nextWhy(primaryNext));
+    }
+    if (warmups.length < counts.warmup && state.scales.played > 0 && nextTechnique !== null) {
+      add(nextTechnique, { kind: 'nextTechnique' });
+    }
+    warmups.slice(0, counts.warmup).forEach(({ exercise, why }, i) => {
       steps.push({
         kind: 'task',
         id: `warmup-${i + 1}`,
         part: 'warmup',
-        why: { kind: exercise === next ? 'nextScale' : 'weakest' },
+        why,
         task: { kind: 'scale', id: `warmup-${i + 1}`, exercise, click: null, runs: 1 },
       });
     });
@@ -502,11 +533,18 @@ const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number
 /** More steps than any plan has. */
 const MAX_STEPS = 12;
 
+const isTechniqueKey = (exercise: string): boolean => {
+  const type = exerciseKeyParts(exercise)?.type;
+  return type !== undefined && (TECHNIQUE_TYPES as readonly string[]).includes(type);
+};
+
 function readWhy(v: unknown): PlanWhy | null {
   if (!isRecord(v)) return null;
   switch (v.kind) {
     case 'weakest':
+    case 'weakestTechnique':
     case 'nextScale':
+    case 'nextTechnique':
     case 'newPiece':
       return { kind: v.kind };
     case 'inHand':
@@ -581,9 +619,10 @@ function readStage(v: unknown): StageStart | null {
   if (!stage || (v.mode !== 'wait' && v.mode !== 'rhythm')) return null;
   const tempo = v.tempo === null ? null : TEMPOS.find((t) => t === v.tempo);
   if (tempo === undefined) return null;
-  // The whole piece has no bars; a stage of a phrase has its phrase's.
-  const bars = stage === 'whole' ? null : readBars(v.bars);
-  if (stage === 'whole' ? v.bars !== null : bars === null) return null;
+  // The whole piece and expression pass have no bars; a stage of a phrase has its phrase's.
+  const whole = stage === 'whole' || stage === 'expression';
+  const bars = whole ? null : readBars(v.bars);
+  if (whole ? v.bars !== null : bars === null) return null;
   return { stage, bars, hands: v.hands, mode: v.mode, tempo };
 }
 

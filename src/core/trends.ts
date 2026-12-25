@@ -34,7 +34,16 @@ export const SAME_WITHIN = 0.05;
  */
 export const SAME_WITHIN_POINTS = 0.02;
 export type TrendPractice =
-  'reading' | 'sight' | 'theory' | 'ear' | 'rhythmEar' | 'chords' | 'inTime' | 'scales' | 'pieces';
+  | 'reading'
+  | 'sight'
+  | 'theory'
+  | 'ear'
+  | 'rhythmEar'
+  | 'chords'
+  | 'inTime'
+  | 'scales'
+  | 'technique'
+  | 'pieces';
 
 /** In the order the section shows them: reading, then the ear, then playing. */
 export const TREND_PRACTICES: readonly TrendPractice[] = [
@@ -46,6 +55,7 @@ export const TREND_PRACTICES: readonly TrendPractice[] = [
   'chords',
   'inTime',
   'scales',
+  'technique',
   'pieces',
 ];
 
@@ -97,6 +107,8 @@ export const TREND_RULES: Readonly<Record<TrendPractice, TrendRule>> = {
   inTime: { figure: 'median', better: 'lower', unit: 'notes', minimum: 50, ...UNLEVELLED },
   /** Median timing spread of the scale and arpeggio runs, in % of the note length. */
   scales: { figure: 'median', better: 'lower', unit: 'runs', minimum: 3, ...UNLEVELLED },
+  /** Median timing spread of the technique exercise runs, in % of the note length. */
+  technique: { figure: 'median', better: 'lower', unit: 'runs', minimum: 3, ...UNLEVELLED },
   /** Share of the wait-mode steps played without a wrong note. */
   pieces: { figure: 'share', better: 'higher', unit: 'runs', minimum: 3, ...UNLEVELLED },
 };
@@ -242,6 +254,24 @@ export function scaleObservations(sessions: readonly SessionRecord[]): Observati
     for (const run of session.runs) {
       const exercise = parseExerciseKey(run.exercise);
       if (!exercise || isTechnique(exercise.type)) continue;
+      const share = runFigures(run.headline)?.spreadShare;
+      if (share != null) out.push({ at: run.startedAt, value: share, run: run.id });
+    }
+  }
+  return out;
+}
+
+/**
+ * Technique: each technique run's timing spread in % of its note length, kept apart from scales
+ * so Hanon, chords, trills and octaves are tracked over weeks without distorting the scales trend.
+ */
+export function techniqueObservations(sessions: readonly SessionRecord[]): Observation[] {
+  const out: Observation[] = [];
+  for (const session of sessions) {
+    if (session.kind !== 'scale') continue;
+    for (const run of session.runs) {
+      const exercise = parseExerciseKey(run.exercise);
+      if (!exercise || !isTechnique(exercise.type)) continue;
       const share = runFigures(run.headline)?.spreadShare;
       if (share != null) out.push({ at: run.startedAt, value: share, run: run.id });
     }
@@ -597,6 +627,7 @@ export function trends(
       ? trendOf('inTime', [...rhythmLineObservations(fresh), ...recent(loaded.timed)], options)
       : null,
     scales: trendOf('scales', recent(scaleObservations(sessions)), options),
+    technique: trendOf('technique', recent(techniqueObservations(sessions)), options),
     pieces: loaded ? trendOf('pieces', recent(loaded.pieceWait), options) : null,
   };
 }

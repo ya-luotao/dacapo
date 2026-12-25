@@ -1,8 +1,11 @@
+import { useMemo } from 'react';
 import type { CardAction, CardAdvice } from '../../core/advice.ts';
 import { nextEarLevel, parseItem } from '../../core/earItems.ts';
 import type { EarLevelProgress, EarSessionSummary } from '../../core/earSession.ts';
+import { termsForEar } from '../../core/termLinks.ts';
 import { WHOLE_TUNE } from '../../core/tuneList.ts';
 import { useT } from '../../i18n/index.ts';
+import { TermStrip } from '../learn/TermLinks.tsx';
 import { SummaryEnd } from '../SummaryEnd.tsx';
 import { useReadFormat } from '../read/format.ts';
 import { useEarFormat } from './format.ts';
@@ -44,6 +47,7 @@ export function EarSummary({
     const item = parseItem(m.item);
     return item?.family === 'tune' && item.part === WHOLE_TUNE;
   });
+  const glossary = useMemo(() => termsForEar(summary), [summary]);
 
   return (
     <section className="read-summary ear-summary" aria-labelledby="ear-summary-title">
@@ -122,6 +126,8 @@ export function EarSummary({
           <p className="muted">{t('read.summary.none')}</p>
         )}
       </div>
+
+      <TermStrip slugs={glossary} />
 
       <SummaryEnd
         family={summary.family}

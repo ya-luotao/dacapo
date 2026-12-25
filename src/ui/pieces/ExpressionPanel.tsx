@@ -13,8 +13,10 @@ import {
   type ExpressionAnalysis,
   type Melody,
 } from '../../core/expression.ts';
+import { termForDynamicJudgement, termsForDynamics } from '../../core/termLinks.ts';
 import type { HandSelection } from '../../core/score.ts';
 import { useI18n } from '../../i18n/index.ts';
+import { TermLink, TermStrip } from '../learn/TermLinks.tsx';
 import { ArticulationTab } from './ArticulationTab.tsx';
 import { DynamicsChart } from './DynamicsChart.tsx';
 import { JudgedList, LookAtList } from './ExpressionParts.tsx';
@@ -193,6 +195,7 @@ function DynamicsTab({
   const { dynamics, rounds } = analysis;
   const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
   const places = useMemo(() => dynamicsToLookAt(dynamics), [dynamics]);
+  const glossary = useMemo(() => termsForDynamics(dynamics), [dynamics]);
 
   if (!dynamics.velocityMeasured)
     return <p className="expression-note">{t('pieces.expression.noVelocity')}</p>;
@@ -241,7 +244,7 @@ function DynamicsTab({
           <JudgedList
             items={judgements}
             right={(j) => j.verdict === 'right'}
-            what={(j) => words.marking(j)}
+            what={(j) => <TermLink slug={termForDynamicJudgement(j)}>{words.marking(j)}</TermLink>}
             where={(j) => words.bars(j)}
             verdict={(j) => words.verdict(j)}
             folded={(n) =>
@@ -294,6 +297,8 @@ function DynamicsTab({
         none={t('pieces.expression.lookAt.none')}
         onLoopBars={onLoopBars}
       />
+
+      <TermStrip slugs={glossary} className="expression-terms" />
 
       <details className="history-details">
         <summary>{t('pieces.rhythm.table')}</summary>

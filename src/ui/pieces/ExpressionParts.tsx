@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { LookAt } from '../../core/expression.ts';
 import { useI18n } from '../../i18n/index.ts';
 import type { VerdictLabel } from './expressionWords.ts';
@@ -29,7 +30,7 @@ export function JudgedList<T>({
   items: readonly T[];
   /** Played as marked: folded away when there are many. */
   right: (item: T) => boolean;
-  what: (item: T) => string;
+  what: (item: T) => ReactNode;
   where: (item: T) => string;
   verdict: (item: T) => VerdictLabel;
   /** The folded line, for `n` marks played right. */

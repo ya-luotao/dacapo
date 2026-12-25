@@ -17,7 +17,14 @@ import { barHeatmap, barStepsIn, weakestLoop, type BarMetric } from '../../core/
 import { analyzeExpression, type Melody } from '../../core/expression.ts';
 import { leftHandFor, leftHandPatterns, type LeftHandChoice } from '../../core/leadSheet.ts';
 import { parseMeter, tempoForMeter } from '../../core/metronomeSettings.ts';
-import { piecePhrases, piecePlan, stepsPerBar, type StageStart } from '../../core/piecePlan.ts';
+import {
+  hasExpressionMarkings,
+  piecePhrases,
+  piecePlan,
+  stepsPerBar,
+  type StageStart,
+} from '../../core/piecePlan.ts';
+import { termsForScoreMarkings } from '../../core/termLinks.ts';
 import type { PieceSessionRecord } from '../../core/log.ts';
 import { pieceFacts, type PieceFacts, type PracticeMode } from '../../core/pieceRecords.ts';
 import { summarizeRun } from '../../core/pieceRun.ts';
@@ -138,6 +145,7 @@ import {
 } from './WeakBars.tsx';
 import { PlanPanel } from './PlanPanel.tsx';
 import { ExpressionPanel } from './ExpressionPanel.tsx';
+import { TermStrip } from '../learn/TermLinks.tsx';
 import {
   EXPRESSION_ASPECTS,
   readExpressionAspects,
@@ -534,9 +542,14 @@ export function PieceSession({
   // count: a tick comes as a round of the loop is completed, not under the player's hands. (In
   // rhythm mode a time through is told whole from the records, so all of them are taken.)
   const planOf = useMemo(
-    () => ({ phrases: piecePhrases(written, keyboard), barSteps: stepsPerBar(written) }),
+    () => ({
+      phrases: piecePhrases(written, keyboard),
+      barSteps: stepsPerBar(written),
+      hasExpression: hasExpressionMarkings(written),
+    }),
     [written, keyboard],
   );
+  const scoreTerms = useMemo(() => termsForScoreMarkings(score, { transpose }), [score, transpose]);
   const live = recorded.ended ? null : recorded.id;
   const perRound = range ? range.last - range.first + 1 : 0;
   const lead = range ? (range.start ?? range.first) - range.first : 0;
@@ -1896,6 +1909,7 @@ export function PieceSession({
                   {t('pieces.expression.judge.help')}
                 </span>
               </div>
+              <TermStrip slugs={scoreTerms} className="piece-options-terms" />
             </div>
 
             {showSoundGroup && (
@@ -2166,6 +2180,7 @@ export function PieceSession({
               advice={advice}
               review={played?.after.review}
               onAdvice={takeAdvice}
+              markings={scoreTerms}
               expression={expressionPanel(
                 waitExpression,
                 { hands, repeats, loop, tempo, latency: 0, transpose, keys: keyboard },
@@ -2236,6 +2251,7 @@ export function PieceSession({
               advice={advice}
               review={played?.after.review}
               onAdvice={takeAdvice}
+              markings={scoreTerms}
               expression={
                 rhythmSettings &&
                 expressionPanel(rhythmExpression, rhythmSettings, rhythm.take, 'rhythm')

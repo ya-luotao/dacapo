@@ -5,7 +5,9 @@ import {
   type ArticulationSlip,
   type ExpressionAnalysis,
 } from '../../core/expression.ts';
+import { termForTouch, termsForArticulation } from '../../core/termLinks.ts';
 import { useI18n } from '../../i18n/index.ts';
+import { TermLink, TermStrip } from '../learn/TermLinks.tsx';
 import { ArticulationChart } from './ArticulationChart.tsx';
 import { LookAtList, Verdict } from './ExpressionParts.tsx';
 import type { ExpressionWords } from './expressionWords.ts';
@@ -30,6 +32,7 @@ export function ArticulationTab({
   const { articulation, rounds } = analysis;
   const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
   const places = useMemo(() => articulationToLookAt(articulation), [articulation]);
+  const glossary = useMemo(() => termsForArticulation(articulation), [articulation]);
   // What went wrong over the run, by touch and how.
   const slips = useMemo(() => {
     const counts = new Map<string, ArticulationSlip>();
@@ -90,22 +93,31 @@ export function ArticulationTab({
           <p className="expression-note">{t('pieces.expression.articulation.allRight')}</p>
         ) : (
           <ul className="expression-judgements">
-            {slips.map((s) => (
-              <li key={`${s.touch}:${s.verdict}`}>
-                <span className="expression-what">
-                  <span className="expression-marking">{words.touch(s.touch)}</span>
-                  <span className="expression-where">
-                    {t(
-                      s.count === 1
-                        ? 'pieces.expression.articulation.notes.one'
-                        : 'pieces.expression.articulation.notes.other',
-                      { n: s.count },
-                    )}
+            {slips.map((s) => {
+              const slug = termForTouch(s.touch);
+              return (
+                <li key={`${s.touch}:${s.verdict}`}>
+                  <span className="expression-what">
+                    <span className="expression-marking">
+                      {slug ? (
+                        <TermLink slug={slug}>{words.touch(s.touch)}</TermLink>
+                      ) : (
+                        words.touch(s.touch)
+                      )}
+                    </span>
+                    <span className="expression-where">
+                      {t(
+                        s.count === 1
+                          ? 'pieces.expression.articulation.notes.one'
+                          : 'pieces.expression.articulation.notes.other',
+                        { n: s.count },
+                      )}
+                    </span>
                   </span>
-                </span>
-                <Verdict label={words.held(s.verdict)} />
-              </li>
-            ))}
+                  <Verdict label={words.held(s.verdict)} />
+                </li>
+              );
+            })}
           </ul>
         )}
         <p className="help">
@@ -127,6 +139,8 @@ export function ArticulationTab({
           onLoopBars={onLoopBars}
         />
       )}
+
+      <TermStrip slugs={glossary} className="expression-terms" />
 
       <details className="history-details">
         <summary>{t('pieces.rhythm.table')}</summary>

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import type { CardAction, CardAdvice } from '../../core/advice.ts';
 import { nextHarmonyLevel, parseSymbolItem } from '../../core/chordSymbols.ts';
 import {
@@ -6,7 +6,9 @@ import {
   type HarmonyLevelProgress,
   type HarmonySessionSummary,
 } from '../../core/harmonySession.ts';
+import { termsForHarmonyChords } from '../../core/termLinks.ts';
 import { useT } from '../../i18n/index.ts';
+import { TermStrip } from '../learn/TermLinks.tsx';
 import { useNoteNames } from '../noteNames.ts';
 import { SummaryEnd } from '../SummaryEnd.tsx';
 import { useReadFormat } from '../read/format.ts';
@@ -41,6 +43,7 @@ export function ChordsSummary({
   const complete = summary.cards >= summary.length;
   const next = nextHarmonyLevel(summary.level);
   const level = format.level(summary.level);
+  const glossary = useMemo(() => termsForHarmonyChords(summary), [summary]);
 
   return (
     <section className="read-summary harmony-summary" aria-labelledby="harmony-summary-title">
@@ -94,6 +97,8 @@ export function ChordsSummary({
           })}
         </ItemList>
       </div>
+
+      <TermStrip slugs={glossary} />
 
       <SummaryEnd
         family="chordSymbol"

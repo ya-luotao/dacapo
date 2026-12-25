@@ -9,6 +9,8 @@ import { browserClock } from '../../output/scheduler.ts';
 import { useInput } from '../input/context.ts';
 import { hasOpenDialog } from '../dialog.ts';
 import { useNoteNames } from '../noteNames.ts';
+import { saveMidi } from '../pieces/saveMidi.ts';
+import { SaveMidiButton } from '../pieces/SaveMidiButton.tsx';
 import { NotesStaff } from '../staff/GrandStaff.tsx';
 import {
   MAX_PHRASE_MS,
@@ -17,6 +19,7 @@ import {
   buildPhrasePlan,
   createPhraseRecorder,
   formatDuration,
+  phraseToTakeEvents,
   soundingKeysAt,
 } from './phraseRecorder.ts';
 import './playDesk.css';
@@ -167,6 +170,15 @@ export function PlayDesk({ held, lastChord, onMarkedKeys }: PlayDeskProps) {
     onMarkedKeys(EMPTY_KEYS);
   }, [onMarkedKeys, player]);
 
+  const handleSaveMidi = useCallback(() => {
+    if (recorderRef.current !== null || phrase === null) return;
+    saveMidi({
+      title: t('play.desk.midiTitle'),
+      events: phraseToTakeEvents(phrase),
+      startedAt: phrase.startedAt ?? Date.now(),
+    });
+  }, [phrase, t]);
+
   const toggleShowStaff = useCallback((next: boolean) => {
     setShowStaff(next);
     writePref(SHOW_STAFF_PREF, next ? '1' : null);
@@ -292,6 +304,12 @@ export function PlayDesk({ held, lastChord, onMarkedKeys }: PlayDeskProps) {
           >
             {t('play.desk.clear')}
           </button>
+          <SaveMidiButton
+            compact
+            disabled={recording || phrase === null}
+            onClick={handleSaveMidi}
+            help={t('play.desk.saveMidi.help')}
+          />
           <span className="play-phrase-status" data-recording={recording || undefined}>
             {recording && <span className="play-rec-dot" aria-hidden="true" />}
             {statusText}

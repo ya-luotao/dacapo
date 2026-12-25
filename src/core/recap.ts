@@ -23,7 +23,7 @@ import {
 } from './curriculum.ts';
 import type { PieceSessionRecord, SessionRecord } from './log.ts';
 import { reviewSchedule } from './review.ts';
-import { exerciseKeyParts, SCALE_TYPES } from './scaleTypes.ts';
+import { exerciseKeyParts, SCALE_TYPES, TECHNIQUE_TYPES } from './scaleTypes.ts';
 import type { HandSelection } from './score.ts';
 import type { StartingPoint } from './startingPoint.ts';
 import { addDays, dailyTotals, dayOfWeek, weekStart, type DayKey } from './streak.ts';
@@ -87,6 +87,8 @@ export type RecapLine =
   | { kind: 'tempo'; pieces: { id: string; hands: HandSelection; tempo: number }[] }
   /** Scales and arpeggios with their first run ever, in the order first played. */
   | { kind: 'scales'; exercises: string[] }
+  /** Technique exercises with their first run ever, in the order first played. */
+  | { kind: 'technique'; exercises: string[] }
   /** The practice that had most of the week's time. */
   | { kind: 'most'; practice: RecapPractice; ms: number }
   /** A practice that is open and had none of it. */
@@ -104,6 +106,7 @@ export const RECAP_KINDS: readonly RecapKind[] = [
   'reviewBack',
   'tempo',
   'scales',
+  'technique',
   'most',
   'none',
 ];
@@ -293,26 +296,39 @@ function recapOf(
   if (reviewBack.length > 0) lines.push({ kind: 'reviewBack', pieces: reviewBack });
   if (tempo.length > 0) lines.push({ kind: 'tempo', pieces: tempo });
 
-  // Scales and arpeggios played for the first time: a run in the week, and none before it.
-  // Technique is left out, as the scales' trend leaves it out (docs/PROGRESS.md).
+  // Scales, arpeggios and technique exercises played for the first time: a run in the week, and
+  // none before it, kept apart so technique does not mix with scales.
   const known = new Set<string>();
   for (const session of from.records.sessions) {
     if (session.kind === 'scale') for (const run of session.runs) known.add(run.exercise);
   }
-  const first = new Map<string, number>();
+  const firstScales = new Map<string, number>();
+  const firstTechnique = new Map<string, number>();
   for (const session of to.records.sessions) {
     if (session.kind !== 'scale') continue;
     for (const run of session.runs) {
       if (known.has(run.exercise)) continue;
       const type = exerciseKeyParts(run.exercise)?.type;
-      if (!(SCALE_TYPES as readonly (string | undefined)[]).includes(type)) continue;
-      first.set(run.exercise, Math.min(first.get(run.exercise) ?? Infinity, run.startedAt));
+      if ((SCALE_TYPES as readonly (string | undefined)[]).includes(type)) {
+        firstScales.set(
+          run.exercise,
+          Math.min(firstScales.get(run.exercise) ?? Infinity, run.startedAt),
+        );
+      } else if ((TECHNIQUE_TYPES as readonly (string | undefined)[]).includes(type)) {
+        firstTechnique.set(
+          run.exercise,
+          Math.min(firstTechnique.get(run.exercise) ?? Infinity, run.startedAt),
+        );
+      }
     }
   }
-  const exercises = [...first]
-    .sort(([a, at], [b, bt]) => at - bt || (a < b ? -1 : 1))
-    .map(([exercise]) => exercise);
+  const byFirst = (map: Map<string, number>) =>
+    [...map].sort(([a, at], [b, bt]) => at - bt || (a < b ? -1 : 1)).map(([exercise]) => exercise);
+  const exercises = byFirst(firstScales);
   if (exercises.length > 0) lines.push({ kind: 'scales', exercises });
+  const techniqueExercises = byFirst(firstTechnique);
+  if (techniqueExercises.length > 0)
+    lines.push({ kind: 'technique', exercises: techniqueExercises });
 
   // Where the time went: a session's time goes to the day it began, as the practice log has it.
   const time = new Map<RecapPractice, number>();

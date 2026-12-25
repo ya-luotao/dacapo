@@ -4,6 +4,7 @@ import type { BarPrompts } from '../../core/memory.ts';
 import type { RunSummary as Summary } from '../../core/pieceRun.ts';
 import { useT } from '../../i18n/index.ts';
 import { Advice } from '../Advice.tsx';
+import { TermStrip } from '../learn/TermLinks.tsx';
 import { useLogFormat } from '../progress/format.ts';
 import { usePieceAdviceWords } from './adviceWords.ts';
 import { useBeyondWords } from './beyond.ts';
@@ -29,6 +30,8 @@ interface RunSummaryProps {
   onAdvice?: (action: AdviceAction) => void;
   /** The run's Expression panel. */
   expression?: ReactNode;
+  /** Glossary slugs for markings present in the score. */
+  markings?: readonly string[];
   /** Plays the run back (absent when nothing of it was kept). */
   onPlayBack?: () => void;
   /** Saves the run as a MIDI file (absent when nothing of it was kept). */
@@ -48,6 +51,7 @@ export function RunSummary({
   review = null,
   onAdvice,
   expression,
+  markings,
   onPlayBack,
   onSaveMidi,
 }: RunSummaryProps) {
@@ -162,6 +166,7 @@ export function RunSummary({
         {onSaveMidi && <SaveMidiButton onClick={onSaveMidi} />}
       </div>
       <p className="help">{t('pieces.done.saved')}</p>
+      {markings && markings.length > 0 && <TermStrip slugs={markings} />}
       <TodayFlowSlot />
       {expression}
     </section>

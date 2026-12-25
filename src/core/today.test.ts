@@ -16,7 +16,7 @@ import {
   levelsMastered,
   levelsOfFamily,
 } from './assignments.ts';
-import { CURRICULUM_LESSONS, MINOR_LESSON, scaleLadder } from './curriculum.ts';
+import { CURRICULUM_LESSONS, MINOR_LESSON, scaleLadder, techniqueLadder } from './curriculum.ts';
 import { LEVEL_IDS, type LevelId } from './levels.ts';
 import type { PieceSessionRecord, ReadSessionRecord, SessionRecord } from './log.ts';
 import { levelProgress, MASTERY_WINDOW, suggestedLevel } from './mastery.ts';
@@ -244,6 +244,7 @@ describe('where every practice stands', () => {
       weakest: 'major:C:1:left',
       settled: false,
       next: 'major:C:2:both',
+      nextTechnique: 'majorFiveFinger:C:1:right',
     });
     // The Scales page's own rule, on the same records.
     expect(state.scales.weakest).toBe(
@@ -513,18 +514,55 @@ describe('the warm-up', () => {
     expect(warmup(withSessions(...past))).toMatchObject([{ why: { kind: 'nextScale' } }]);
   });
 
-  it('keeps to the scale in hand once the ladder is played through', () => {
+  it('moves on to technique once the scale ladder is played through, and keeps to in-hand once both are done', () => {
     const ladder = scaleLadder(false).map((rung, i) => scales(`l${i}`, rung, -60));
+    const tech = techniqueLadder(false).map((rung, i) => scales(`t${i}`, rung, -50));
     const lately = scales('k1', 'major:Db:2:both', -1, { runs: RECENT_RUNS });
+    // Scale ladder done and recent scale settled: technique ladder joins.
     expect(warmup(withSessions(...ladder, lately))).toMatchObject([
-      { why: { kind: 'weakest' }, task: { exercise: 'major:Db:2:both' } },
+      { why: { kind: 'nextTechnique' }, task: { exercise: 'majorFiveFinger:C:1:right' } },
     ]);
-    // With lesson 9 ticked the ladder goes on into the minors.
+    // With lesson 9 ticked the scale ladder goes on into the minors first.
     expect(
       warmup(withSessions(...ladder, lately), { lessonsDone: ticked(MINOR_LESSON) }),
     ).toMatchObject([{ task: { exercise: 'harmonicMinor:A:1:right' } }]);
-    // Nothing lately and no rung left: no warm-up.
-    expect(warmup(withSessions(...ladder))).toEqual([]);
+    // Once both ladders are played through, the settled scale stays as warm-up.
+    expect(warmup(withSessions(...ladder, ...tech, lately))).toMatchObject([
+      { why: { kind: 'weakest' }, task: { exercise: 'major:Db:2:both' } },
+    ]);
+    // Nothing lately and neither ladder has a rung left: no warm-up.
+    expect(warmup(withSessions(...ladder, ...tech))).toEqual([]);
+  });
+
+  it('tracks recent technique exercises and advances along the technique ladder when settled', () => {
+    const working = [scales('t1', 'hanon:C:2:both:1', -1, { share: 7, runs: 2 })];
+    expect(warmup(withSessions(...working))).toMatchObject([
+      { why: { kind: 'weakestTechnique' }, task: { exercise: 'hanon:C:2:both:1' } },
+    ]);
+    const settled = [scales('t2', 'hanon:C:2:both:1', -1, { share: 5, runs: RECENT_RUNS })];
+    expect(warmup(withSessions(...settled))).toMatchObject([
+      { why: { kind: 'nextTechnique' }, task: { exercise: 'majorFiveFinger:C:1:right' } },
+    ]);
+    // Both new why kinds and the optional expression stage round-trip cleanly through readPlan.
+    const plan = todayPlan(withSessions(...settled), options({ minutes: 45 }));
+    expect(readPlan(JSON.parse(JSON.stringify(plan)))).toEqual(plan);
+    const withExpression: TodayPlan = {
+      day: TODAY,
+      minutes: 20,
+      steps: [
+        {
+          kind: 'piece',
+          id: 'work',
+          part: 'work',
+          why: { kind: 'inHand', days: 1 },
+          piece: MINUET,
+          goal: 'work',
+          step: { stage: 'expression', bars: null, hands: 'both', mode: 'rhythm', tempo: 60 },
+        },
+      ],
+      lessonsDone: [],
+    };
+    expect(readPlan(JSON.parse(JSON.stringify(withExpression)))).toEqual(withExpression);
   });
 
   it('has the other of the two as the second warm-up of the 45-minute plan', () => {
@@ -952,7 +990,14 @@ describe('the plan', () => {
         suggested: null,
         lastAt: at(-1),
       })),
-      scales: { open: true, played: 72, weakest: null, settled: true, next: null },
+      scales: {
+        open: true,
+        played: 72,
+        weakest: null,
+        settled: true,
+        next: null,
+        nextTechnique: null,
+      },
       pieces: { open: true, inReview: 2, due: [], grades: [], inHand: null, next: null },
     };
     for (const minutes of PLAN_MINUTES) {

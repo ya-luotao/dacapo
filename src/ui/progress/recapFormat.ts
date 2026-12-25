@@ -68,6 +68,7 @@ export function useRecapFormat() {
         case 'tempo':
           return count(line.pieces.length);
         case 'scales':
+        case 'technique':
           return count(line.exercises.length);
         case 'most':
           return t('progress.week.most');
@@ -116,6 +117,7 @@ export function useRecapFormat() {
                 });
           });
         case 'scales':
+        case 'technique':
           return line.exercises.map(today.exercise);
         case 'most':
           return [item(practice(line.practice), log.time(line.ms))];

@@ -519,8 +519,9 @@ describe('what happened', () => {
         scale('c', 'major:G:1:right', LAST.mid),
         scale('d', 'majorArpeggio:C:2:both', LAST.first, 18),
         scale('e', 'major:G:1:right', LAST.end),
-        // Technique is left out, as the scales' trend leaves it out.
+        // Technique is tracked separately from scales in its own recap line.
         scale('f', 'majorFiveFinger:C:1:right', LAST.mid),
+        scale('f2', 'hanon:C:2:both:1', LAST.end),
         // This week's first is this week's.
         scale('g', 'major:F:1:right', -1),
       ),
@@ -528,6 +529,10 @@ describe('what happened', () => {
     expect(line(recap, 'scales')).toEqual({
       kind: 'scales',
       exercises: ['majorArpeggio:C:2:both', 'major:G:1:right'],
+    });
+    expect(line(recap, 'technique')).toEqual({
+      kind: 'technique',
+      exercises: ['majorFiveFinger:C:1:right', 'hanon:C:2:both:1'],
     });
   });
 
@@ -670,6 +675,7 @@ describe('the lines of a week', () => {
       'reviewBack',
       'tempo',
       'scales',
+      'technique',
       'most',
       'none',
     ]);

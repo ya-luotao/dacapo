@@ -8,7 +8,9 @@ import {
   type SightLevelProgress,
   type SightSessionSummary,
 } from '../../core/sightRead.ts';
+import { termsForSight } from '../../core/termLinks.ts';
 import { useT } from '../../i18n/index.ts';
+import { TermStrip } from '../learn/TermLinks.tsx';
 import { SummaryEnd } from '../SummaryEnd.tsx';
 import { useReadFormat } from './format.ts';
 import { useRhythmFormat } from './rhythmFormat.ts';
@@ -59,6 +61,7 @@ export function SightSummary({
   const deviations = timed.flatMap((r) => (r.tendency === null ? [] : [r.tendency]));
   const tendency =
     deviations.length === 0 ? null : deviations.reduce((a, b) => a + b, 0) / deviations.length;
+  const glossary = useMemo(() => termsForSight(rows.map((r) => r.drawn)), [rows]);
 
   return (
     <section
@@ -111,6 +114,8 @@ export function SightSummary({
           ))}
         </ol>
       </div>
+
+      <TermStrip slugs={glossary} />
 
       <SummaryEnd
         family="sight"
