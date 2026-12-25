@@ -592,5 +592,17 @@ describe('StrictMode-style remounts', () => {
     expect(midi.deviceName('a')).toBe('InvertedBoard');
     expect(midi.lastSustainFor('InvertedBoard')).toBe(127);
     expect(midi.lastSustainFor('OtherBoard')).toBeNull();
+
+    // Holding sustain down followed by CC 123 (all notes off) or CC 120 (all sound off) clears
+    // cached sustain state so sustainDepth() and refreshSustain() never resurrect a stale pedal.
+    a.send([0xb0, 64, 0]);
+    expect(hub.getState().sustain).toBe(true);
+    expect(midi.sustainDepth()).toBe(127);
+    a.send([0xb0, 123, 0]);
+    expect(hub.getState().sustain).toBe(false);
+    expect(midi.sustainDepth()).toBe(0);
+    expect(midi.lastSustainFor('InvertedBoard')).toBeNull();
+    midi.refreshSustain();
+    expect(hub.getState().sustain).toBe(false);
   });
 });

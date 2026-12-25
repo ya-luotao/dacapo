@@ -41,7 +41,7 @@ import { CopyPracticeLink } from '../CopyPracticeLink.tsx';
 import { hasOpenDialog } from '../dialog.ts';
 import type { MidiStatus } from '../../input/index.ts';
 import { isTextEntry } from '../../input/keyboard.ts';
-import { useHubState, useInput } from '../input/context.ts';
+import { useHubState, useInput, useMidiStatus } from '../input/context.ts';
 import { InputNotice } from '../input/InputNotice.tsx';
 import { LessonLine } from '../learn/LessonLine.tsx';
 import { useMetronome, useMetronomeState } from '../metronome/context.ts';
@@ -60,7 +60,12 @@ import {
   shouldOfferLatencyCalibration,
   type Latency,
 } from '../pieces/rhythmPrefs.ts';
-import { useActiveTouchCalibration } from '../touchCalibration.ts';
+import {
+  mergeRunSource,
+  touchCalibrationForRun,
+  useTouchStore,
+  type RunSourceState,
+} from '../touchCalibration.ts';
 import { useRhythmPlayer } from '../pieces/useRhythmPlayer.ts';
 import { KEEP_AWAKE_IDLE_MS, useKeepAwake } from '../useKeepAwake.ts';
 import { FocusBar, FocusEnter } from '../focus/FocusBar.tsx';
@@ -434,7 +439,9 @@ function ScaleSession({
   const title = useExerciseTitle();
   const focus = useFocusState();
   const [guide, setGuideState] = useState(() => readPref(GUIDE_PREF) !== '0');
-  const { hub, pointer, midi, output } = useInput();
+  const { hub, pointer, midi, output, getLastNoteSource } = useInput();
+  const midiStatus = useMidiStatus();
+  const touchStore = useTouchStore();
   const store = usePracticeStore();
   const { held, sustained } = useHubState();
   const metronome = useMetronome();
@@ -519,7 +526,21 @@ function ScaleSession({
   const [latency, setLatency] = useState<Latency | null>(readLatency);
   const [calibration, setCalibration] = useState<'offer' | 'open' | null>(null);
   const [calibrating, setCalibrating] = useState(false);
-  const touchCalibration = useActiveTouchCalibration();
+  const [runSource, setRunSource] = useState<{
+    startedAt: number | null;
+    source: RunSourceState;
+  }>({ startedAt: null, source: { kind: 'none' } });
+  const activeStartRef = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    activeStartRef.current = run.phase === 'waiting' ? null : run.startedAt;
+  }, [run.phase, run.startedAt]);
+  const touchCalibration = touchCalibrationForRun(
+    run.startedAt !== null && runSource.startedAt === run.startedAt
+      ? runSource.source
+      : { kind: 'none' },
+    midiStatus,
+    touchStore,
+  );
   useEffect(() => onClicking(clicking), [clicking, onClicking]);
   useEffect(() => () => onClicking(false), [onClicking]);
 
@@ -528,9 +549,23 @@ function ScaleSession({
 
   // Keys go to the run; with the click, only those rhythm mode takes as the run's (not the
   // count-in's, not after the last beat), each also timed for the quiet mark.
-  const keysTo = useRef({ click: click !== null, calibrating });
+  const firstMidis = useMemo(
+    () => new Set((run.steps[0]?.notes ?? []).map((n) => run.expected[n]!.midi)),
+    [run.steps, run.expected],
+  );
+  const keysTo = useRef({
+    click: click !== null,
+    calibrating,
+    phase: run.phase,
+    firstMidis,
+  });
   useEffect(() => {
-    keysTo.current = { click: click !== null, calibrating };
+    keysTo.current = {
+      click: click !== null,
+      calibrating,
+      phase: run.phase,
+      firstMidis,
+    };
   });
   useEffect(
     () =>
@@ -550,11 +585,33 @@ function ScaleSession({
                   : { kind: 'extra' },
               );
           }
-          dispatch({ ...event, type: 'on', at: Date.now() });
+          const at = Date.now();
+          const incoming = getLastNoteSource?.() ?? null;
+          if (incoming && keysTo.current.phase !== 'done') {
+            if (activeStartRef.current === null) {
+              if (keysTo.current.firstMidis.has(event.midi)) {
+                activeStartRef.current = at;
+                setRunSource({
+                  startedAt: at,
+                  source: mergeRunSource({ kind: 'none' }, incoming),
+                });
+              }
+            } else {
+              const startedAt = activeStartRef.current;
+              setRunSource((prev) => {
+                const base = prev.startedAt === startedAt ? prev.source : { kind: 'none' as const };
+                const next = mergeRunSource(base, incoming);
+                return prev.startedAt === startedAt && prev.source === next
+                  ? prev
+                  : { startedAt, source: next };
+              });
+            }
+          }
+          dispatch({ ...event, type: 'on', at });
         } else if (event.type === 'off')
           dispatch({ type: 'off', midi: event.midi, time: event.time });
       }),
-    [hub, rhythm],
+    [hub, rhythm, getLastNoteSource],
   );
   const playing = run.phase === 'playing';
   useEffect(() => {

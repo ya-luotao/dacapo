@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { rhythmAdvice, waitAdvice } from '../../core/advice.ts';
 import { analyzeExpression, type Melody } from '../../core/expression.ts';
 import { tempoLadder } from '../../core/tempoLadder.ts';
-import { useActiveTouchCalibration } from '../touchCalibration.ts';
+import { useRunTouchCalibration } from '../touchCalibration.ts';
 import { afterRun, stepHand } from './advice.ts';
 import { recordedRun } from './record.ts';
 import { labelledLoop } from './sessionScore.ts';
@@ -24,6 +24,7 @@ export function usePieceFeedback({
   rhythmState,
   planState,
   reviewOut,
+  ignoringInput = false,
 }: {
   pieceId: string;
   scoreState: PieceScoreState;
@@ -33,12 +34,16 @@ export function usePieceFeedback({
   rhythmState: RhythmSessionState;
   planState: PiecePlanState;
   reviewOut: boolean;
+  ignoringInput?: boolean;
 }) {
   const { writtenFacts, score, hands, twoHands, repeats, loop, keyboard, notesById } = scoreState;
   const { done, run, summary } = waitState;
-  const { rhythm, rhythmSettings, rhythmSummary, latency } = rhythmState;
+  const { rhythm, rhythmSettings, rhythmSummary, latency, calibrating } = rhythmState;
   const { recorded, context, runs, allRecords } = planState;
-  const touchCalibration = useActiveTouchCalibration();
+  const touchCalibration = useRunTouchCalibration(
+    rhythmMode ? rhythm.id : run.id,
+    rhythmMode ? rhythm.status === 'running' : !done && !calibrating && !ignoringInput,
+  );
 
   // The run's expression, from its take (docs/EXPRESSION.md): once it is over, and again as the
   // keys held at the end are let go.

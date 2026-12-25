@@ -1,12 +1,13 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import {
   parseTouchCalibration,
   type PedalCalibration,
   type TouchCalibration,
 } from '../core/touchCalibration.ts';
+import type { NoteSource } from '../input/index.ts';
 import type { MidiStatus } from '../input/webmidi.ts';
 import { readPref, writePref } from '../lib/localPrefs.ts';
-import { useMidiStatus } from './input/context.ts';
+import { useInput, useMidiStatus } from './input/context.ts';
 
 // Per-device touch velocity & sustain pedal calibration kept in this browser (never synced or
 // exported: velocity curves and pedal polarity belong to the physical instrument in front of this
@@ -160,16 +161,73 @@ export function pedalCalibrationForDevice(
     : null;
 }
 
-/** React hook: the active calibration for the currently connected MIDI keyboard (or null). */
-export function useActiveTouchCalibration(): TouchCalibration | null {
-  const status = useMidiStatus();
-  const store = useTouchStore();
-  return activeTouchCalibration(status, store);
+/** Which physical input source(s) played a run (`uncalibrated` when non-MIDI or mixed keyboards). */
+export type RunSourceState =
+  { kind: 'none' } | { kind: 'midi'; device: string } | { kind: 'uncalibrated' };
+
+/** Merges a note-on source into a run's accumulated device attribution. */
+export function mergeRunSource(prev: RunSourceState, incoming: NoteSource): RunSourceState {
+  if (prev.kind === 'uncalibrated' || incoming.kind === 'other') return { kind: 'uncalibrated' };
+  const device = incoming.device.trim();
+  if (prev.kind === 'none') return { kind: 'midi', device };
+  return prev.device === device ? prev : { kind: 'uncalibrated' };
 }
 
-/** React hook: active calibration if connected, or last calibrated device when reviewing offline. */
-export function useFallbackTouchCalibration(): TouchCalibration | null {
+/**
+ * Resolves touch calibration strictly for the MIDI device that actually played a run.
+ * - If the run had notes from a specific MIDI keyboard, uses ONLY that keyboard's calibration
+ *   (returning null if that keyboard is uncalibrated, even when another calibrated keyboard is
+ *   plugged in).
+ * - If the run used computer/on-screen keys or mixed multiple keyboards, returns null.
+ * - If no note source was observed (e.g. synthetic hub events in tests), applies calibration only
+ *   when a single connected MIDI device is unambiguous.
+ */
+export function touchCalibrationForRun(
+  source: RunSourceState,
+  status: MidiStatus,
+  store: StoredTouchCalibrations = readTouchStore(),
+): TouchCalibration | null {
+  if (source.kind === 'uncalibrated') return null;
+  if (source.kind === 'midi') {
+    if (status.state !== 'connected' || !status.names.some((n) => n.trim() === source.device))
+      return null;
+    return Object.prototype.hasOwnProperty.call(store.devices, source.device)
+      ? store.devices[source.device]!
+      : null;
+  }
+  if (status.state !== 'connected' || status.names.length !== 1) return null;
+  const only = status.names[0]!.trim();
+  return Object.prototype.hasOwnProperty.call(store.devices, only) ? store.devices[only]! : null;
+}
+
+/**
+ * React hook: tracks which MIDI keyboard played the active run identified by `runKey` while
+ * `recording` is true, freezing attribution once the run finishes so later input on another
+ * keyboard cannot alter the summary's calibration.
+ */
+export function useRunTouchCalibration(
+  runKey: string | null,
+  recording: boolean,
+): TouchCalibration | null {
+  const { onNoteSource } = useInput();
   const status = useMidiStatus();
   const store = useTouchStore();
-  return fallbackTouchCalibration(status, store);
+  const [attribution, setAttribution] = useState<{
+    key: string | null;
+    source: RunSourceState;
+  }>({ key: runKey, source: { kind: 'none' } });
+
+  useEffect(() => {
+    if (!recording || runKey === null || !onNoteSource) return;
+    return onNoteSource((incoming) => {
+      setAttribution((prev) => {
+        const base = prev.key === runKey ? prev.source : { kind: 'none' as const };
+        const next = mergeRunSource(base, incoming);
+        return prev.key === runKey && prev.source === next ? prev : { key: runKey, source: next };
+      });
+    });
+  }, [recording, runKey, onNoteSource]);
+
+  const source = attribution.key === runKey ? attribution.source : { kind: 'none' as const };
+  return touchCalibrationForRun(source, status, store);
 }

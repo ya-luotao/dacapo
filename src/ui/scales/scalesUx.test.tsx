@@ -117,6 +117,11 @@ function mountWithProviders(
       onInterrupt: () => () => undefined,
     },
     onMidiKey: () => () => undefined,
+    onMidiEvent: () => () => undefined,
+    lastMidiSustain: () => null,
+    sustainDepth: () => 0,
+    getLastNoteSource: () => null,
+    onNoteSource: () => () => undefined,
     pointer: {},
   } as unknown as InputSystem;
 

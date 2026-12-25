@@ -23,6 +23,9 @@ export type { PointerInput } from './pointer.ts';
 export type { InputEvent, NoteEvent, NoteInput, PedalController, PedalEvent } from './types.ts';
 export type { MidiStatus, WebMidiInput } from './webmidi.ts';
 
+/** Which physical source produced a note-on (`midi` with trimmed device name, or computer/screen keys). */
+export type NoteSource = { kind: 'midi'; device: string } | { kind: 'other' };
+
 export interface InputSystem {
   hub: InputHub;
   midi: WebMidiInput;
@@ -55,6 +58,10 @@ export interface InputSystem {
   lastMidiSustain: (device?: string) => number | null;
   /** Current highest normalized sustain depth (0–127, 64+ = down) across connected MIDI ports. */
   sustainDepth: () => number;
+  /** Source of the most recent note-on, or null before any key has been played. */
+  getLastNoteSource: () => NoteSource | null;
+  /** Subscribes to every note-on's originating source (for per-run touch calibration attribution). */
+  onNoteSource: (listener: (source: NoteSource) => void) => () => void;
   /** Starts every source. Returns a function that stops them all; start again afterwards is fine. */
   start: () => () => void;
 }
@@ -83,7 +90,13 @@ export function createInputSystem(): InputSystem {
   const keyboard = createKeyboardInput();
   const pointer = createPointerInput();
   const midiKeys = new Set<(midi: number) => void>();
+  const noteSources = new Set<(source: NoteSource) => void>();
   let lastRawSustain: number | null = null;
+  let lastNoteSource: NoteSource | null = null;
+  const recordNoteSource = (source: NoteSource) => {
+    lastNoteSource = source;
+    for (const listener of [...noteSources]) listener(source);
+  };
   const midiHeard: NoteInput = {
     id: midi.id,
     start: (emit) => {
@@ -91,6 +104,9 @@ export function createInputSystem(): InputSystem {
         if (event.type === 'pedal' && event.controller === 64) lastRawSustain = event.value;
       });
       const stopMidi = midi.start((event, port) => {
+        if (event.type === 'on') {
+          recordNoteSource({ kind: 'midi', device: port ? (midi.deviceName(port) ?? '') : '' });
+        }
         emit(event, port);
         if (event.type === 'on') for (const listener of [...midiKeys]) listener(event.midi);
       });
@@ -100,11 +116,19 @@ export function createInputSystem(): InputSystem {
       };
     },
   };
+  const observeOther = (input: NoteInput): NoteInput => ({
+    id: input.id,
+    start: (emit) =>
+      input.start((event, port) => {
+        if (event.type === 'on') recordNoteSource({ kind: 'other' });
+        emit(event, port);
+      }),
+  });
   // Tapped once: each start adds the same sources again.
   const sources = [
     monitor.tap(midiHeard, 'midi'),
-    monitor.tap(keyboard, 'keys'),
-    monitor.tap(pointer, 'keys'),
+    monitor.tap(observeOther(keyboard), 'keys'),
+    monitor.tap(observeOther(pointer), 'keys'),
   ];
   return {
     hub,
@@ -123,6 +147,11 @@ export function createInputSystem(): InputSystem {
     lastMidiSustain: (device) =>
       device !== undefined ? midi.lastSustainFor(device) : lastRawSustain,
     sustainDepth: () => midi.sustainDepth(),
+    getLastNoteSource: () => lastNoteSource,
+    onNoteSource(listener) {
+      noteSources.add(listener);
+      return () => void noteSources.delete(listener);
+    },
     start() {
       const stops = sources.map((source) => hub.add(source));
       const stopOutput = output.start();

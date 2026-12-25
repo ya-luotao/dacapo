@@ -151,7 +151,7 @@ function Harmony({ search }: { search: string }) {
 
   function startImprov(override?: Partial<typeof improvPrefs>) {
     const nextPrefs = override ? { ...improvPrefs, ...override } : improvPrefs;
-    const sustain = pedals.current[64] ?? sustainDepth();
+    const sustain = pedals.current[64] ?? sustainDepth?.() ?? 0;
     improv.start({
       spec: prefsSpec(nextPrefs),
       click: nextPrefs.click,

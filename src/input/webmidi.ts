@@ -200,6 +200,10 @@ export function createWebMidiInput(
       if (message.type === 'sustain') {
         lastSustain.set(input.id, message.value);
         sustainValue = normalizeSustain(deviceName, message.value);
+      } else if (message.type === 'reset') {
+        // CC 120 / CC 123 releases live sustain in the hub; drop cached raw pedal state too so
+        // `sustainDepth()` and `refreshSustain()` never re-seed a stale pressed pedal.
+        lastSustain.delete(input.id);
       }
       for (const inputEvent of toInputEvents(message, timeStamp, sustainValue))
         emit(inputEvent, input.id);

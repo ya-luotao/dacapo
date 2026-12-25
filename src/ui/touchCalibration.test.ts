@@ -9,11 +9,13 @@ import {
   activeTouchCalibration,
   fallbackTouchCalibration,
   forgetTouchStore,
+  mergeRunSource,
   parseTouchStore,
   pedalCalibrationForDevice,
   readTouchStore,
   removeTouchCalibration,
   TOUCH_CALIBRATION_PREF,
+  touchCalibrationForRun,
   writeTouchCalibration,
 } from './touchCalibration.ts';
 
@@ -106,6 +108,34 @@ describe('touchCalibration persistence', () => {
       devices: {},
       last: null,
     });
+  });
+
+  it('attributes run calibration strictly to the keyboard that played the run', () => {
+    writeTouchCalibration(kawai);
+    const both = { state: 'connected' as const, names: ['Kawai MP11SE', 'Yamaha P-125'] };
+
+    // Run played on uncalibrated Yamaha while calibrated Kawai is also plugged in: stays null!
+    const yamahaRun = mergeRunSource(
+      mergeRunSource({ kind: 'none' }, { kind: 'midi', device: 'Yamaha P-125' }),
+      { kind: 'midi', device: 'Yamaha P-125' },
+    );
+    expect(touchCalibrationForRun(yamahaRun, both)).toBeNull();
+
+    // Run played on calibrated Kawai: gets Kawai's calibration.
+    const kawaiRun = mergeRunSource({ kind: 'none' }, { kind: 'midi', device: 'Kawai MP11SE' });
+    expect(touchCalibrationForRun(kawaiRun, both)).toEqual(kawai);
+
+    // Mixed run (started on Kawai, touched Yamaha) or computer-keyboard run: stays null!
+    const mixedRun = mergeRunSource(kawaiRun, { kind: 'midi', device: 'Yamaha P-125' });
+    expect(touchCalibrationForRun(mixedRun, both)).toBeNull();
+    const computerRun = mergeRunSource({ kind: 'none' }, { kind: 'other' });
+    expect(touchCalibrationForRun(computerRun, both)).toBeNull();
+
+    // Unattributed run: unambiguous with one connected keyboard, never guesses with two.
+    expect(
+      touchCalibrationForRun({ kind: 'none' }, { state: 'connected', names: ['Kawai MP11SE'] }),
+    ).toEqual(kawai);
+    expect(touchCalibrationForRun({ kind: 'none' }, both)).toBeNull();
   });
 
   it('offers latency calibration at most once per uncalibrated browser and never once calibrated', () => {

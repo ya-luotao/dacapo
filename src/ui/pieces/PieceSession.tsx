@@ -111,7 +111,7 @@ export function PieceSession({
   const takeOpenRef = useRef(false);
   const pedalsRef = useRef<LivePedals>({ 64: null, 66: 0, 67: 0 });
   const readPedals = (): PedalPositions => ({
-    64: pedalsRef.current[64] ?? sustainDepth(),
+    64: pedalsRef.current[64] ?? sustainDepth?.() ?? 0,
     66: pedalsRef.current[66],
     67: pedalsRef.current[67],
   });
@@ -186,6 +186,7 @@ export function PieceSession({
     rhythmState,
     planState,
     reviewOut,
+    ignoringInput: playbackState.listening || playbackState.playback !== null,
   });
 
   // Selects take keyboard input; after a choice, the keys play notes again.
