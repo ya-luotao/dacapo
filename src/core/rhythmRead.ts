@@ -7,11 +7,16 @@
 import { activeTime } from './activity.ts';
 import type { PlayResult, RhythmPlan, StepTiming } from './rhythm.ts';
 import {
+  beatTicksOf,
+  cellBeats,
   cellOnsets,
+  fitsMeter,
+  getRhythmLevel,
   parseRhythmItem,
   RHYTHM_LEVELS,
   type RhythmLevel,
   type RhythmLevelId,
+  type RhythmMeter,
 } from './rhythmCells.ts';
 import {
   drawExercise,
@@ -213,6 +218,57 @@ export function judgeCell(
     extras === 0 &&
     deviations.every((line, l) => line.every((d, i) => inTime(d, limits?.[l]?.[i] ?? IN_TIME_MS)))
   );
+}
+
+/**
+ * Tightest possible adaptive in-time limits (ms) for each onset of `cell` in `level`/`meter`
+ * at `bpm`, accounting for the shortest trailing interval any preceding cell in `level` can place
+ * before this cell's first onset and a following note on beat 0 after its last onset.
+ */
+export function cellMinLimits(
+  level: RhythmLevelId,
+  cell: string,
+  meter: RhythmMeter,
+  bpm: number,
+): number[][] {
+  const beat = beatTicksOf(meter);
+  const perTick = msPerTick(meter, bpm);
+  const onsets = cellOnsets(cell, meter);
+  const cellTicks = cellBeats(cell) * beat;
+  const levelCells = getRhythmLevel(level).cells.filter((c) => fitsMeter(c, meter));
+  return onsets.map((line, l) => {
+    let minTailTicks = Infinity;
+    for (const c of levelCells) {
+      const cLine = cellOnsets(c, meter)[l];
+      if (!cLine || cLine.length === 0) continue;
+      const tail = cellBeats(c) * beat - Math.round(cLine.at(-1)! * beat);
+      if (tail < minTailTicks) minTailTicks = tail;
+    }
+    const ticks = line.map((b) => Math.round(b * beat));
+    return ticks.map((tick, i) => {
+      const prevTicks = i > 0 ? tick - ticks[i - 1]! : tick + minTailTicks;
+      const nextTicks = i + 1 < ticks.length ? ticks[i + 1]! - tick : cellTicks - tick;
+      return inTimeWindow(Math.min(prevTicks, nextTicks) * perTick);
+    });
+  });
+}
+
+/**
+ * Whether a stored cell answer's `correct` flag is consistent with its `deviations` and `extras`,
+ * accepting both legacy fixed-50 ms records and adaptive fast-subdivision grading while still
+ * rejecting corrupted or forged correctness flags during backup import and sync.
+ */
+export function validCellCorrect(
+  level: RhythmLevelId,
+  cell: string,
+  meter: RhythmMeter,
+  bpm: number,
+  deviations: readonly (readonly (number | null)[])[],
+  extras: number,
+  correct: boolean,
+): boolean {
+  if (correct) return judgeCell(deviations, extras);
+  return !judgeCell(deviations, extras, cellMinLimits(level, cell, meter, bpm));
 }
 
 export interface RunContext {
