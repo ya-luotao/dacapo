@@ -8,7 +8,7 @@
 //
 // The output is deterministic: rebuilding must give it byte for byte.
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as k from './anatomy/iso-kit.mjs';
@@ -110,6 +110,20 @@ const prismShape = (name, poly, y0, y1, meta = {}) =>
 const ring = (u, y, r, z, steps = 20) => k.ring(-u * MM, y * MM, r * MM, z * MM, P, steps);
 const dot = (u, y, z) => at(W(u, y, z));
 const line = (a, b) => k.segment(W(...a), W(...b), P);
+const O0 = at([0, 0, 0]);
+const defs = [];
+const round1 = (n) => {
+  const r = Math.round(n * 10) / 10;
+  return r === 0 ? '0' : String(r);
+};
+/** Defines a reusable static isometric shape at world (0, 0, z) and returns a `<use>` factory. */
+function sprite(id, svgAtOrigin) {
+  defs.push(`<g id="${id}">${svgAtOrigin}</g>`);
+  return (x, y) => {
+    const [px, py] = at([x, y, 0]);
+    return `<use href="#${id}" x="${round1(px - O0[0])}" y="${round1(py - O0[1])}"/>`;
+  };
+}
 
 // ---------------------------------------------------------------------------------------------
 // The bench.
@@ -117,18 +131,20 @@ const items = [];
 const halo = `<path class="iso-halo" d="${k.haloOf(planOf(BASE, 3), BASE.z0 * MM - 3, (BASE.z1 - BASE.z0) * MM, P)}"/>`;
 function bench() {
   const plan = planOf(BASE, 4);
+  const footUse = sprite(
+    'ft',
+    S(k.cylinder(0, 0, 5, BASE.z0 * MM - 6, 1.4, P, 14), { tone: 'lo' }) +
+      S(k.cylinder(0, 0, 3.8, BASE.z0 * MM - 4.6, 4.6, P, 14), { tone: 'mid' }),
+  );
   const feet = k
     .corners(plan, 10)
     .sort((a, b) => k.depthOf([...a, 0], P) - k.depthOf([...b, 0], P));
   for (const [x, y] of feet) {
     const name = R.nameFor('stand.foot');
-    const svg =
-      S(k.cylinder(x, y, 5, BASE.z0 * MM - 6, 1.4, P, 24), { tone: 'lo' }) +
-      S(k.cylinder(x, y, 3.8, BASE.z0 * MM - 4.6, 4.6, P, 24), { tone: 'mid' });
     R.put({
       name,
       at: [x, y, BASE.z0 * MM - 3],
-      svg,
+      svg: footUse(x, y),
       shapes: [R.solid(A.cylinder(x, y, 5, BASE.z0 * MM - 6, 6, { name, ground: true }))],
       piece: 'stand',
     });
@@ -310,23 +326,23 @@ function rails() {
     { u0: 524, u1: 536, y0: SPAN.y0, y1: SPAN.y1, z0: 28, z1: 33 },
     { tone: 'lo', piece: 'tray' },
   );
-  tray.svg = `<g data-tray>${tray.svg}</g>`;
+  tray.svg = `<g data-tray="">${tray.svg}</g>`;
   for (const y of [24, 140]) {
     const name = R.nameFor('pedal.rod');
-    const svg = S(k.cylinder(-530 * MM, y * MM, 1.4, 0, 28 * MM, P, 16), {
+    const svg = S(k.cylinder(-530 * MM, y * MM, 1.4, 0, 28 * MM, P, 10), {
       tone: 'lo',
       crease: 'none',
     });
     R.put({
       name,
       at: W(530, y, 14),
-      svg: `<g data-tray>${svg}</g>`,
+      svg: `<g data-tray="">${svg}</g>`,
       shapes: [R.solid(A.cylinder(-530 * MM, y * MM, 1.4, 0, 28 * MM, { name }))],
       piece: 'tray',
     });
   }
 }
-const shifts = (item) => ((item.svg = `<g data-shift>${item.svg}</g>`), item);
+const shifts = (item) => ((item.svg = `<g data-shift="">${item.svg}</g>`), item);
 const KEY_REST_BOTTOM = () => M.KEY.bottom - M.KEY.dip * (1 - 24 / M.BALANCE[0]) - 0.2;
 
 // ---------------------------------------------------------------------------------------------
@@ -341,8 +357,8 @@ function action() {
       const shifting = M.shiftsWithKeys(part);
       const wrap = (svg) =>
         shifting
-          ? `<g data-shift><g data-p="${index}"${part.chain === 'key' ? '' : ' data-act'}>${svg}</g></g>`
-          : `<g data-p="${index}" data-act>${svg}</g>`;
+          ? `<g data-shift=""><g data-p="${index}"${part.chain === 'key' ? '' : ' data-act=""'}>${svg}</g></g>`
+          : `<g data-p="${index}" data-act="">${svg}</g>`;
       const piece = part.chain === 'fixed' ? 'action' : part.chain;
       if (part.kind === 'prism') {
         const svg = drawPrism(part, part.poly);
@@ -360,7 +376,7 @@ function action() {
       } else if (part.kind === 'post') {
         const [u, y] = part.at;
         const svg = S(
-          k.cylinder(-u * MM, y * MM, part.r * MM, part.z0 * MM, (part.z1 - part.z0) * MM, P, 16),
+          k.cylinder(-u * MM, y * MM, part.r * MM, part.z0 * MM, (part.z1 - part.z0) * MM, P, 10),
           { tone: part.tone },
         );
         R.put({
@@ -380,7 +396,9 @@ function action() {
       } else {
         const [u, z] = part.at;
         const F = G.frameAlong(W(u, part.y0, z), [0, 1, 0]);
-        const svg = S(G.disc(0, (part.y1 - part.y0) * MM, part.r * MM, F, P), { tone: part.tone });
+        const svg = S(G.disc(0, (part.y1 - part.y0) * MM, part.r * MM, F, P, { steps: 10 }), {
+          tone: part.tone,
+        });
         R.put({
           name,
           at: W(u, (part.y0 + part.y1) / 2, z),
@@ -489,7 +507,8 @@ function frame() {
   }
   // The hitch rail follows the bridge, 40 mm wide.
   const ys = [];
-  for (let y = -16; y <= 180.01; y += 6.5) ys.push(y);
+  for (let y = -16; y <= 180.01; y += 10) ys.push(y);
+  if (ys.at(-1) < 180) ys.push(180);
   const ringPts = [
     ...ys.map((y) => [-hitchFront(y) * MM, y * MM]),
     ...ys
@@ -523,7 +542,7 @@ function frame() {
     [1110, -9, TAIL.z1, M.HITCH.z0],
   ]) {
     const name = R.nameFor('plate.post');
-    const svg = S(k.cylinder(-u * MM, y * MM, 7 * MM, z0 * MM, (z1 - z0) * MM, P, 20), {
+    const svg = S(k.cylinder(-u * MM, y * MM, 7 * MM, z0 * MM, (z1 - z0) * MM, P, 14), {
       tone: 'mid',
     });
     R.put({
@@ -536,7 +555,8 @@ function frame() {
   }
   // The bridge, glued to the soundboard: the strings press on it, and it moves the board.
   const bys = [];
-  for (let y = -1; y <= 166.01; y += 5.5) bys.push(y);
+  for (let y = -1; y <= 166.01; y += 9) bys.push(y);
+  if (bys.at(-1) < 166) bys.push(166);
   const bridgeRing = [
     ...bys.map((y) => [-(M.bridgeU(y) - M.BRIDGE.half) * MM, y * MM]),
     ...bys
@@ -583,29 +603,58 @@ function frame() {
     piece: 'board',
   });
 
-  // Agraffes, tuning pins and hitch pins, one per string or note.
+  // Agraffes, tuning pins and hitch pins, one per string or note (reused via <defs>/<use>).
+  const agraffeUse = sprite(
+    'ag',
+    S(
+      k.slabOf(
+        planOf({ u0: -5, u1: 5, y0: -5, y1: 5, z0: PLATE.z1, z1: 206 }, 1),
+        PLATE.z1 * MM,
+        (206 - PLATE.z1) * MM,
+        P,
+        3,
+        0,
+      ),
+      { tone: 'mid' },
+    ),
+  );
+  const pinCoil0 = [208.5, 210.5, 212.5]
+    .map((z) => k.sideArc(0, 0, 3.4 * MM, z * MM, P, 8))
+    .join('');
+  const pinUse = sprite(
+    'tp',
+    S(k.cylinder(0, 0, 3.4 * MM, PLATE.z1 * MM, (226 - PLATE.z1) * MM, P, 10), {
+      tone: 'mid',
+      inner: L(pinCoil0, { tone: 'lo' }),
+    }),
+  );
+  const hitchPinUse = sprite(
+    'hp',
+    S(k.cylinder(0, 0, 2 * MM, M.HITCH.z1 * MM, (M.HITCH.pin - M.HITCH.z1) * MM, P, 8), {
+      tone: 'mid',
+    }),
+  );
   for (let i = 0; i < M.NOTES; i++) {
     const y = M.noteY(i);
-    block(
-      `plate.agraffe.${i}`,
-      { u0: 385, u1: 395, y0: y - 5, y1: y + 5, z0: PLATE.z1, z1: 206 },
-      { r: 1, steps: 3, tone: 'mid', piece: 'plate' },
-    );
+    const ag = { u0: 385, u1: 395, y0: y - 5, y1: y + 5, z0: PLATE.z1, z1: 206 };
+    const agName = `plate.agraffe.${i}`;
+    R.put({
+      name: agName,
+      at: centreOf(ag),
+      svg: agraffeUse(-390 * MM, y * MM),
+      shapes: [
+        R.solid(A.slab(planOf(ag, 1), ag.z0 * MM, (ag.z1 - ag.z0) * MM, { name: agName }, 3)),
+      ],
+      piece: 'plate',
+    });
     for (let s = 0; s < M.UNISON; s++) {
       const ys = M.stringY(i, s);
       const u = M.PIN_ROWS[s];
       const name = `plate.pin.${i}.${s}`;
-      const coil = [208.5, 210.5, 212.5]
-        .map((z) => k.sideArc(-u * MM, ys * MM, 3.4 * MM, z * MM, P, 12))
-        .join('');
-      const svg = S(
-        k.cylinder(-u * MM, ys * MM, 3.4 * MM, PLATE.z1 * MM, (226 - PLATE.z1) * MM, P, 16),
-        { tone: 'mid', inner: L(coil, { tone: 'lo' }) },
-      );
       R.put({
         name,
         at: W(u, ys, 211),
-        svg,
+        svg: pinUse(-u * MM, ys * MM),
         shapes: [
           R.solid(
             A.cylinder(-u * MM, ys * MM, 3.4 * MM, PLATE.z1 * MM, (226 - PLATE.z1) * MM, { name }),
@@ -618,18 +667,7 @@ function frame() {
       R.put({
         name: hname,
         at: W(hu, ys, 196),
-        svg: S(
-          k.cylinder(
-            -hu * MM,
-            ys * MM,
-            2 * MM,
-            M.HITCH.z1 * MM,
-            (M.HITCH.pin - M.HITCH.z1) * MM,
-            P,
-            12,
-          ),
-          { tone: 'mid' },
-        ),
+        svg: hitchPinUse(-hu * MM, ys * MM),
         shapes: [
           R.solid(
             A.cylinder(
@@ -755,11 +793,102 @@ A.auditOrExit(R, P);
 // ---------------------------------------------------------------------------------------------
 // The drawing, with its own styles: the kit's tones for the light and the dark theme, keyed on the
 // app's `data-theme` when it is inline and on the reader's setting when it is an image.
-const KIT_CSS = readFileSync(join(HERE, 'anatomy/iso.css'), 'utf8').split('\n');
-const rules = KIT_CSS.slice(
-  KIT_CSS.findIndex((line) => line.startsWith('.iso-svg{')),
-  KIT_CSS.findIndex((line) => line.startsWith('.iso-figure{')),
-).join('\n');
+// Compact static SVG paths (relative m/l/h/v commands, lossless at 0.1 SVG-unit precision) and
+// shorten static-only class/attribute combinations while keeping all `.iso-*` rules intact for
+// runtime redraws in `src/ui/learn/grandPiano/draw.ts` and `live.ts`.
+function compactPath(d) {
+  const tokens = d.match(/[MLZ]|-?\d+(?:\.\d+)?/g);
+  if (!tokens) return d;
+  let out = '';
+  let i = 0;
+  let cx = 0;
+  let cy = 0;
+  let sx = 0;
+  let sy = 0;
+  let lastCmd = '';
+  const fmt = (n) => {
+    const r = Math.round(n * 10) / 10;
+    if (r === 0) return '0';
+    let s = String(r);
+    if (s.startsWith('0.')) s = s.slice(1);
+    else if (s.startsWith('-0.')) s = '-' + s.slice(2);
+    return s;
+  };
+  const join = (prev, next) => {
+    if (!prev) return next;
+    const last = prev[prev.length - 1];
+    const first = next[0];
+    if (first === '-' || /[A-Za-z]/.test(last) || /[A-Za-z]/.test(first)) return prev + next;
+    return prev + ' ' + next;
+  };
+  const pair = (a, b) => a + (b[0] === '-' ? '' : ' ') + b;
+  while (i < tokens.length) {
+    const tok = tokens[i++];
+    if (tok === 'Z') {
+      out += 'Z';
+      cx = sx;
+      cy = sy;
+      lastCmd = 'Z';
+    } else if (tok === 'M') {
+      const x = Number(tokens[i++]);
+      const y = Number(tokens[i++]);
+      const abs = 'M' + pair(fmt(x), fmt(y));
+      const rel = out ? 'm' + pair(fmt(x - cx), fmt(y - cy)) : abs;
+      const useRel = out && rel.length < abs.length;
+      out += useRel ? rel : abs;
+      cx = sx = x;
+      cy = sy = y;
+      lastCmd = useRel ? 'm' : 'M';
+    } else if (tok === 'L') {
+      const x = Number(tokens[i++]);
+      const y = Number(tokens[i++]);
+      const dx = Math.round((x - cx) * 10) / 10;
+      const dy = Math.round((y - cy) * 10) / 10;
+      if (dx === 0 && dy === 0) continue;
+      if (dy === 0) {
+        out = join(out, (lastCmd === 'h' ? '' : 'h') + fmt(dx));
+        lastCmd = 'h';
+      } else if (dx === 0) {
+        out = join(out, (lastCmd === 'v' ? '' : 'v') + fmt(dy));
+        lastCmd = 'v';
+      } else {
+        const implicit = lastCmd === 'm' || lastCmd === 'l';
+        out = join(out, (implicit ? '' : 'l') + pair(fmt(dx), fmt(dy)));
+        lastCmd = 'l';
+      }
+      cx = x;
+      cy = y;
+    }
+  }
+  return out;
+}
+
+const COMPACT_RULES = [
+  '.iso-svg{display:block;width:100%;height:auto;overflow:visible}',
+  '.iso-svg path,.iso-svg circle{vector-effect:non-scaling-stroke}',
+  '.iso-fill,.f{fill:var(--anatomy-paper);stroke:none}',
+  '.iso-solid[data-lit]>.iso-fill,.iso-solid[data-lit]>.f{fill:var(--anatomy-face)}',
+  '.iso-shade,.iso-top,.s0,.s1,.s2,.s3,.t{stroke:none}',
+  '.iso-shade[data-shade="0"],.s0{fill:var(--anatomy-shade-0)}',
+  '.iso-shade[data-shade="1"],.s1{fill:var(--anatomy-shade-1)}',
+  '.iso-shade[data-shade="2"],.s2{fill:var(--anatomy-shade-2)}',
+  '.iso-shade[data-shade="3"],.s3{fill:var(--anatomy-shade-3)}',
+  '.iso-top,.t{fill:var(--anatomy-top)}',
+  '.iso-solid[data-lit]>.iso-top,.iso-solid[data-lit]>.t{fill:var(--anatomy-lit-top)}',
+  '.iso-solid[data-lit]>.iso-shade,.iso-solid[data-lit]>.s0,.iso-solid[data-lit]>.s1,.iso-solid[data-lit]>.s2,.iso-solid[data-lit]>.s3{fill:var(--anatomy-lit-shade)}',
+  '.iso-solid[data-lit]>.iso-edge,.iso-solid[data-lit]>.e-hi,.iso-solid[data-lit]>.e-mid,.iso-solid[data-lit]>.e-lo,.iso-solid[data-lit]>.e-faint{stroke:var(--anatomy-lit)}',
+  '.iso-halo{fill:var(--anatomy-halo);stroke:none;filter:blur(9px);opacity:var(--anatomy-halo-opacity);transform:translateY(3px)}',
+  '.iso-line,.pn-string,.l-hi,.l-mid,.l-lo,.l-faint,.c-hi,.c-mid,.c-lo,.c-faint,.e-hi,.e-mid,.e-lo,.e-faint{fill:none;stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight);stroke-linecap:round;stroke-linejoin:round}',
+  '.iso-line[data-tone="hi"],.l-hi,.c-hi,.e-hi{stroke:var(--anatomy-hi)}',
+  '.iso-line[data-tone="mid"],.pn-string[data-tone="mid"],.l-mid,.c-mid,.e-mid{stroke:var(--anatomy-mid)}',
+  '.iso-line[data-tone="lo"],.l-lo,.c-lo,.e-lo{stroke:var(--anatomy-lo)}',
+  '.iso-line[data-tone="faint"],.l-faint,.c-faint,.e-faint{stroke:var(--anatomy-faint)}',
+  '.iso-line[data-tone="lit"],.pn-string[data-tone="lit"]{stroke:var(--anatomy-lit)}',
+  '.iso-dots circle{fill:var(--anatomy-dot);stroke:none;opacity:.32}',
+  '.iso-dots[data-tone="mid"] circle{opacity:.45}',
+  '.iso-dots[data-tone="lo"] circle{opacity:.22}',
+].join('\n');
+
 const LIGHT =
   '--anatomy-paper:var(--surface,#fbfbfa);--anatomy-face:#fff;--anatomy-top:#fff;--anatomy-shade-0:#dcdcd9;--anatomy-shade-1:#e5e5e2;--anatomy-shade-2:#ededea;--anatomy-shade-3:#f4f4f1;--anatomy-lit-top:#fff;--anatomy-lit-shade:#eeeeeb;--anatomy-hi:#26262a;--anatomy-mid:#8a8a8f;--anatomy-lo:#b4b4b8;--anatomy-faint:#d4d4d6;--anatomy-lit:#000;--anatomy-halo:#8a8a80;--anatomy-halo-opacity:.32;--anatomy-dot:#3a3a3e;--anatomy-weight:.6px;--gp-dim-hi:#8a8a8f;--gp-dim-mid:#a9a9ad;--gp-dim-lo:#cacacd;--gp-dim-faint:#e2e2e3';
 const DARK =
@@ -772,12 +901,13 @@ const IVORY_DARK =
   '--anatomy-paper:#cfcfca;--anatomy-face:#d8d8d3;--anatomy-top:#e2e2dd;--anatomy-shade-0:#a9a9a4;--anatomy-shade-1:#b4b4af;--anatomy-shade-2:#bfbfba;--anatomy-shade-3:#c8c8c3;--anatomy-lit-top:#f0f0eb;--anatomy-lit-shade:#c6c6c1;--anatomy-hi:#3a3a3a;--anatomy-lo:#7a7a76;--anatomy-faint:#9a9a96;--anatomy-lit:#000';
 const darkRules = (scope) =>
   `${scope}{${DARK}}${scope} .pn-ebony{${EBONY_DARK}}${scope} .pn-ivory{${IVORY_DARK}}`;
+
 const STYLE = [
   `.gp-svg{${LIGHT}}`,
   `.gp-svg .pn-ebony{${EBONY_LIGHT}}`,
   darkRules(":root[data-theme='dark'] .gp-svg"),
   `@media (prefers-color-scheme:dark){${darkRules(":root:not([data-theme='light']) .gp-svg")}${darkRules('svg.gp-svg:root')}}`,
-  rules,
+  COMPACT_RULES,
   // The note in play keeps its tones; every other note's action steps down one.
   '.gp-svg[data-focus] [data-act]:not([data-on]){--anatomy-hi:var(--gp-dim-hi);--anatomy-mid:var(--gp-dim-mid);--anatomy-lo:var(--gp-dim-lo);--anatomy-faint:var(--gp-dim-faint)}',
   ".gp-svg[data-focus] .pn-string[data-tone='mid']{stroke:var(--anatomy-lo)}",
@@ -785,13 +915,29 @@ const STYLE = [
   '[data-p],[data-pedal]{cursor:pointer}',
 ].join('\n');
 
+const compactBody = (markup) =>
+  markup
+    .replace(/d="([^"]+)"/g, (_, d) => `d="${compactPath(d)}"`)
+    .replace(/class="iso-fill"/g, 'class="f"')
+    .replace(/class="iso-top"/g, 'class="t"')
+    .replace(/class="iso-shade" data-shade="([0-3])"/g, 'class="s$1"')
+    .replace(/class="iso-line iso-crease" data-tone="([a-z]+)"/g, 'class="c-$1"')
+    .replace(/class="iso-line iso-edge" data-tone="([a-z]+)"/g, 'class="e-$1"')
+    .replace(/class="iso-line" data-tone="([a-z]+)"/g, 'class="l-$1"')
+    .replace(/class="iso-line pn-string"/g, 'class="pn-string"');
+
 const svg = k
   .figureSvg({
     width: WIDTH,
     height: HEIGHT,
     label: 'A teaching section of a grand piano, one octave from C4 to B4.',
     className: 'gp-svg',
-    body: [`<style>${STYLE}</style>`, halo, ...R.items.map((item) => item.svg)],
+    body: [
+      `<style>${STYLE}</style>`,
+      `<defs>${compactBody(defs.join(''))}</defs>`,
+      compactBody(halo),
+      ...R.items.map((item) => compactBody(item.svg)),
+    ],
   })
   .replace('<svg ', `<svg data-projection='${JSON.stringify(P)}' `);
 writeFileSync(OUT, svg + '\n');

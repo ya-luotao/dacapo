@@ -85,6 +85,32 @@ describe('filesToStore', () => {
     const loaded = new Set([`${scope}piano/A4-mf.mp3`, 'https://example.org/assets/ja-1111.js']);
     expect(filesToStore(STATUS, scope, loaded, false)).toEqual(['piano/A4-mf.mp3']);
   });
+
+  it('warms active lesson language, lesson figures and deferred notation without Verovio or other languages', () => {
+    const status: OfflineStatus = {
+      version: '222222222222',
+      app: { total: 3, missing: [] },
+      rest: {
+        total: 7,
+        bytes: 10_000_000,
+        missing: [
+          { file: 'assets/verovio-VVVV.mjs', group: 'engraver' },
+          { file: 'assets/vexflow-1111.js', group: 'engraver' },
+          { file: 'assets/bravura-2222.woff2', group: 'engraver' },
+          { file: 'assets/lessons-en-3333.js', group: 'languages' },
+          { file: 'assets/lessons-zh-CN-4444.js', group: 'languages' },
+          { file: 'assets/learn-figures-5555.js', group: 'languages' },
+          { file: 'piano/A4-mf.mp3', group: 'piano' },
+        ],
+      },
+    };
+    expect(filesToStore(status, SCOPE, new Set(), false, 'zh-CN')).toEqual([
+      'assets/vexflow-1111.js',
+      'assets/bravura-2222.woff2',
+      'assets/lessons-zh-CN-4444.js',
+      'assets/learn-figures-5555.js',
+    ]);
+  });
 });
 
 describe('the state Settings shows', () => {

@@ -290,3 +290,34 @@ script. They read every page of the site whole, but at `/`, the most linked addr
   there is no `FAQPage` data (Google shows it only for government and health sites since 2023,
   and the questions are in `llms.txt`); `robots.txt` lets every crawler in, and says nothing of
   AI training either way.
+
+## Conversion, lightweight CSS and caching (2026-12)
+
+- **Static home conversion & JSON-LD**: Non-English static home pages (`/zh-cn/`, `/zh-tw/`,
+  `/ja/`, `/ko/`) and `/`’s `<noscript>` now render Ruby in static mode (`<Ruby still />`,
+  linking to `/start`) and a clickable `Specimen` card (linking to `/read` via a stretched caption
+  link, with zero buttons or scripts). Non-English home pages emit both `WebSite` and
+  `WebApplication` in their JSON-LD `@graph`, matching `index.html`.
+- **Direct exercise links**: Each `.exercise-line` on a static lesson page is now a direct link
+  to the app at that lesson with `?exercise=<n>` (`/#/learn/<slug>?exercise=1`, or
+  `/?lang=<code>#/learn/<slug>?exercise=1`), and `LessonPage` scrolls and focuses the matching
+  exercise once the lesson mounts.
+- **Lesson ↔ piece cross-links & Keeptime placement**: Static lesson pages link to related
+  built-in pieces (`#site-lesson-pieces`), and static piece pages link back to the lessons that
+  prepare for them (`#site-piece-lessons`, marked `lang="en"` from `/ja/` and `/ko/`). Quiet
+  `KeeptimeRecommendation` blocks also appear on the rhythm lessons (`rhythm`, `rhythm-2`) and
+  tempo/metronome glossary pages, and the App Store link carries `?ct=dacapo&mt=8` attribution.
+- **Dedicated hashed static stylesheets**: Shared styles are split out of `src/ui/styles.css` into
+  `src/ui/styles/{tokens,base,content,home,figures,print}.css` with vermilion-aligned tokens (no
+  stale `#a8342b` crimson) and single-source `:root[data-theme='dark']` rules mirrored at
+  transform time into `@media (prefers-color-scheme: dark)` (`darkThemeMirror`, keeping Safari
+  17.0 / iOS 17.0 and no-JS compatibility). The build emits three content-hashed external
+  stylesheets — `assets/site-<hash>.css` (~32 kB), `assets/site-home-<hash>.css` (~9 kB, home
+  pages only) and `assets/site-figures-<hash>.css` (~15 kB, lesson/term pages with figures only) —
+  replacing the app's full stylesheet and the 407 inline `<style>` copies (blocking CSS drops from
+  346 kB to 32–47 kB per page). None of `assets/site*.css` is listed in `sw.js`.
+- **Static HTML caching (`public/_headers`)**: Static HTML routes (`/learn/*`, `/pieces/*`,
+  `/zh-cn/*`, `/zh-tw/*`, `/ja/*`, `/ko/*`) are served with
+  `Cache-Control: public, max-age=3600, stale-while-revalidate=86400`, with `! Cache-Control`
+  detaching that rule before the 7-day media header on `/learn/*.webp`, `/learn/*.svg` and
+  `/pieces/*.svg`. `/` and `/index.html` remain on Cloudflare's default revalidating behavior.

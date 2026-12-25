@@ -42,7 +42,7 @@ export function KeeptimeRecommendation() {
       </div>
       <a
         className="keeptime-store"
-        href="https://apps.apple.com/app/keeptime-metronome/id6832189111"
+        href="https://apps.apple.com/app/keeptime-metronome/id6832189111?ct=dacapo&mt=8"
         target="_blank"
         rel="noopener noreferrer"
       >

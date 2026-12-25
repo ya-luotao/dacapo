@@ -3417,14 +3417,20 @@ export const ja: Dictionary = {
 
   // Pages a search engine can read (docs/SITE.md): what only they say.
   'site.exercise': 'この練習問題はdacapoの中で行います。',
+  'site.exercise.open': 'dacapoで練習する',
+  'site.specimen.note':
+    'dacapoを開くと、画面の鍵盤やMIDIキーボードで弾いた音が五線譜にリアルタイムで表示されます。',
+  'site.specimen.try': 'dacapoで試す',
   'site.lesson.open': 'このレッスンをdacapoで開く',
   'site.lesson.note': 'dacapoの中では、図が音を出して鍵盤に応え、練習問題は弾いた音を確かめます。',
   'site.lesson.terms': 'このレッスンに出てくる用語',
+  'site.lesson.pieces': 'このレッスンと合わせて練習したい曲',
   'site.term.open': 'この用語をdacapoで開く',
   'site.term.note': 'dacapoの中では、図の例を聴いたり用語集全体を検索したりできます。',
   'site.piece.practise': 'dacapoで練習する',
   'site.piece.note':
     'dacapoの中では、楽譜が正しい鍵を待つか拍を刻み、つまずいた小節を覚えておきます。',
+  'site.piece.lessons': '関連レッスン',
   'site.piece.previous': '前の曲',
   'site.piece.next': '次の曲',
   'site.lessons': 'レッスン',

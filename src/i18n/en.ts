@@ -3425,16 +3425,22 @@ export const en = {
 
   // Pages a search engine can read (docs/SITE.md): what only they say.
   'site.exercise': 'This exercise is played in the app.',
+  'site.exercise.open': 'Practise in dacapo',
+  'site.specimen.note':
+    'Open dacapo to play the keys on screen or with a MIDI keyboard and see each note on the staff.',
+  'site.specimen.try': 'Try it in dacapo',
   'site.lesson.open': 'Open this lesson in dacapo',
   'site.lesson.note':
     'In the app the figures sound and answer to your keyboard, and the exercises check what you play.',
   'site.lesson.terms': 'Terms in this lesson',
+  'site.lesson.pieces': 'Pieces to practise this with',
   'site.term.open': 'Open this term in dacapo',
   'site.term.note':
     'In the app you can hear the interactive examples and search the whole glossary.',
   'site.piece.practise': 'Practise it in dacapo',
   'site.piece.note':
     'In the app the score waits for the right keys, or keeps time, and remembers the bars that slow you down.',
+  'site.piece.lessons': 'Related lessons',
   'site.piece.previous': 'Previous piece',
   'site.piece.next': 'Next piece',
   'site.lessons': 'Lessons',

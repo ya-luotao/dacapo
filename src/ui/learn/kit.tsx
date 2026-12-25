@@ -11,19 +11,22 @@ export function LessonProvider({
   slug,
   language,
   staticPage = false,
+  staticExerciseHref,
   children,
 }: {
   slug: string;
   language: LessonLanguage;
-  /** Drawn once for a page without scripts (docs/SITE.md): no controls, no exercises. */
+  /** Drawn once for a page without scripts (docs/SITE.md): no controls, exercises link to app. */
   staticPage?: boolean;
+  /** Returns the direct app link for each exercise in render order on a static page. */
+  staticExerciseHref?: () => string;
   children: ReactNode;
 }) {
   const [active, setActive] = useState<string | null>(null);
   const [demos] = useState(createInputHub);
   const value = useMemo(
-    () => ({ slug, language, active, setActive, staticPage }),
-    [slug, language, active, staticPage],
+    () => ({ slug, language, active, setActive, staticPage, staticExerciseHref }),
+    [slug, language, active, staticPage, staticExerciseHref],
   );
   // A lesson teaches the letters: its text, its figures and their keyboards keep them whatever
   // the note names chosen in Settings (docs/PERSONAL.md).
@@ -97,8 +100,8 @@ export function Picture({ src, alt, caption }: { src: string; alt: string; capti
       <img
         src={`${import.meta.env.BASE_URL}${src}`}
         alt={alt}
-        width={1200}
-        height={800}
+        width={900}
+        height={600}
         loading="lazy"
         decoding="async"
       />

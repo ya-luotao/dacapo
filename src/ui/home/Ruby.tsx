@@ -25,7 +25,7 @@ function show(dialog: HTMLDialogElement | null) {
 
 /** Practice records are the source of truth, even after a restore. Only the outfit and
  * which gifts have been seen belong to this device. */
-export function Ruby() {
+export function Ruby({ still = false }: { still?: boolean }) {
   const t = useT();
   const { ms, hearts, wearing, wear } = useWardrobe();
   const { loaded } = useStorageStatus();
@@ -37,6 +37,21 @@ export function Ruby() {
     setOpen(false);
     setSeen(hearts);
     writePref(SEEN, String(hearts));
+  }
+
+  if (still) {
+    return (
+      <div className="ruby-companion">
+        <PianoCat look="bow" hearts={0} still />
+        <Link className="ruby-tag" href="/start" aria-label={t('home.try')}>
+          <Heart />
+          Ruby
+          <svg className="nav-icon" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="m6 4 4 4-4 4" />
+          </svg>
+        </Link>
+      </div>
+    );
   }
 
   return (

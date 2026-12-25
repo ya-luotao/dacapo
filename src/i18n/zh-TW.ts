@@ -3233,14 +3233,20 @@ export const zhTW: Dictionary = {
 
   // Pages a search engine can read (docs/SITE.md): what only they say.
   'site.exercise': '這個練習要在 dacapo 裡做。',
+  'site.exercise.open': '在 dacapo 裡練習',
+  'site.specimen.note':
+    '打開 dacapo，用螢幕琴鍵、電腦鍵盤或 MIDI 鍵盤彈奏，在五線譜上即時看到每個音。',
+  'site.specimen.try': '在 dacapo 裡試彈',
   'site.lesson.open': '在 dacapo 裡打開這一課',
   'site.lesson.note': '在 dacapo 裡，圖例會發出聲音，會回應你的鍵盤，練習也會檢查你彈的音。',
   'site.lesson.terms': '本課涉及的樂理詞條',
+  'site.lesson.pieces': '適合配合練習的樂曲',
   'site.term.open': '在 dacapo 裡打開這一條',
   'site.term.note': '在 dacapo 裡可以試聽互動圖例，也可以搜尋整部樂理辭典。',
   'site.piece.practise': '在 dacapo 裡練這首曲子',
   'site.piece.note':
     '在 dacapo 裡，樂譜會等你彈對了才往下走，也可以跟著拍子走，並且記下讓你慢下來的小節。',
+  'site.piece.lessons': '相關課程',
   'site.piece.previous': '上一首',
   'site.piece.next': '下一首',
   'site.lessons': '課程',

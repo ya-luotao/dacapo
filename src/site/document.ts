@@ -5,7 +5,16 @@
 
 import type { Locale } from '../i18n/locale.ts';
 import { APP_PATH, type SitePage } from './pages.ts';
-import css from './site.css?inline';
+
+/** Paths below the build's root of the static site's dedicated hashed stylesheets. */
+export interface SiteStylesheets {
+  /** Base stylesheet linked by every static page (`assets/site-<hash>.css`). */
+  base: string;
+  /** Home hero, Ruby and Specimen styles (`assets/site-home-<hash>.css`), linked on home pages. */
+  home: string;
+  /** Interactive-diagram figure styles (`assets/site-figures-<hash>.css`), linked where needed. */
+  figures: string;
+}
 
 /** Where the site is, for the addresses in its pages. */
 export interface Site {
@@ -17,26 +26,46 @@ export interface Site {
   origin: string | null;
   /** The base path, ending in `/`. */
   base: string;
-  /** The app's stylesheets, icons and theme colours: its page's own tags, as built. */
+  /** Icons and theme meta tags shared with the app's page. */
   headTags: readonly string[];
+  /** Dedicated hashed stylesheets built for the static site. */
+  stylesheets: SiteStylesheets;
 }
 
-/** The tags of the app's built page that a page of the site shares: one look, the same icons. */
+/** The tags of the app's built page that a page of the site shares: the same icons and theme. */
 const SHARED_TAG =
-  /<link\b[^>]*\brel="(?:stylesheet|icon|apple-touch-icon)"[^>]*>|<meta\b[^>]*\bname="(?:color-scheme|theme-color)"[^>]*>/g;
+  /<link\b[^>]*\brel="(?:icon|apple-touch-icon)"[^>]*>|<meta\b[^>]*\bname="(?:color-scheme|theme-color)"[^>]*>/g;
 
 /**
- * The site, read from the app's page as the build wrote it (`index.html`): the stylesheet's name
- * has its content's hash in it, so it is taken from there, never guessed. A page without the
- * app's stylesheet would be bare, so that is refused.
+ * The site, read from the app's page (`index.html`) and the paths of the site's dedicated hashed
+ * stylesheets (`assets/site-*.css`). A page without a stylesheet would be bare, so any empty
+ * stylesheet path is refused.
  */
-export function siteOf(appPage: string, base: string, origin: string | null): Site {
-  const headTags = appPage.match(SHARED_TAG) ?? [];
-  if (!headTags.some((tag) => tag.includes('rel="stylesheet"'))) {
-    throw new Error('The app’s page names no stylesheet for the site’s pages to share.');
+export function siteOf(
+  appPage: string,
+  base: string,
+  origin: string | null,
+  stylesheets: SiteStylesheets,
+): Site {
+  const clean = (path: string) => path.trim().replace(/^\/+/, '');
+  const cleaned: SiteStylesheets = {
+    base: clean(stylesheets.base),
+    home: clean(stylesheets.home),
+    figures: clean(stylesheets.figures),
+  };
+  if (!cleaned.base || !cleaned.home || !cleaned.figures) {
+    throw new Error('The site has no stylesheet for its pages to link.');
   }
-  return { origin, base, headTags };
+  const headTags = appPage.match(SHARED_TAG) ?? [];
+  return { origin, base, headTags, stylesheets: cleaned };
 }
+
+/** Classes styled by `figures.css` (piano keyboard, engraved plates, musical diagrams). */
+const FIGURE_CLASS_ATTR =
+  /\bclass="[^"]*\b(?:piano(?!-cat)|key(?:-\w+)?|lk-\w+|plate(?:-\w+)?|act(?:-\w+)?|roadmap(?:-\w+)?|fifths(?:-\w+)?|pedal-\w+|period-\w+|tempo-\w+|form-\w+|finger-\w+|velocity-\w+|touch-\w+|inside(?:-\w+)?|rhythm-\w+|excerpt(?:-\w+)?|degree-\w+|ornament-\w+|grand(?:-\w+)?|scale-steps(?:-\w+)?|plan-\w+|lesson-piano)\b/;
+
+/** Whether a rendered page body uses figure styles from `figures.css`. */
+export const needsFiguresCss = (body: string): boolean => FIGURE_CLASS_ATTR.test(body);
 
 /** A path of the site as a link: below the base path, on the same host. */
 export const href = (site: Site, path: string): string => `${site.base}${path}`;
@@ -75,16 +104,19 @@ export interface Crumb {
 /** What the structured data says of the page itself, beside its trail. */
 export type Thing = Readonly<Record<string, unknown>>;
 
+const isThingList = (value: Thing | readonly Thing[]): value is readonly Thing[] =>
+  Array.isArray(value);
+
 /**
  * The structured data of a page (schema.org, JSON-LD): the thing itself and its trail as a
  * `BreadcrumbList`, every address whole.
  */
 export function structuredData(
   site: Site & { origin: string },
-  thing: Thing,
+  thing: Thing | readonly Thing[],
   crumbs: readonly Crumb[],
 ): Record<string, unknown> {
-  const graph: Thing[] = [thing];
+  const graph: Thing[] = isThingList(thing) ? [...thing] : [thing];
   // A valid BreadcrumbList requires at least two items (Google Search Central); home pages have
   // no parent crumb, so omit the breadcrumb graph node there.
   if (crumbs.length > 1) {
@@ -169,7 +201,14 @@ export function documentOf(
   head.push('<meta name="twitter:card" content="summary_large_image" />');
   head.push(`<script>${THEME_SCRIPT}</script>`);
   head.push(...site.headTags);
-  head.push(`<style>${css}</style>`);
+  const sheets = [site.stylesheets.base];
+  if (page.kind === 'home') sheets.push(site.stylesheets.home);
+  if ((page.kind === 'lesson' || page.kind === 'term') && needsFiguresCss(body)) {
+    sheets.push(site.stylesheets.figures);
+  }
+  for (const sheet of sheets) {
+    head.push(`<link rel="stylesheet" href="${escapeHtml(href(site, sheet))}" />`);
+  }
   if (data) {
     // "<" never as itself: nothing in a title or a note can end the script.
     const json = JSON.stringify(data).replace(/</g, '\\u003c');

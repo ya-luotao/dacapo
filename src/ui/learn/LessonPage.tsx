@@ -70,18 +70,43 @@ function prefersReducedMotion(): boolean {
   return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 }
 
+function exerciseIndexParam(search: string): number | null {
+  const raw = new URLSearchParams(search).get('exercise');
+  if (!raw || !/^[1-9]\d*$/.test(raw)) return null;
+  return Number(raw);
+}
+
 export function LessonPage({ slug }: { slug: string }) {
   const { t, locale } = useI18n();
-  const fromToday = isTodayOrigin(useRouteSearch());
+  const search = useRouteSearch();
+  const fromToday = isTodayOrigin(search);
+  const exerciseTarget = exerciseIndexParam(search);
   const lesson = lessonBySlug(slug);
   const language = lessonLanguage(locale);
   const body = useRef<HTMLDivElement>(null);
+  const jumped = useRef<string | null>(null);
   const { headings, current, collect } = useContents(body);
   const done = useLessonsDone().has(slug);
 
+  const onTextMount = useCallback(() => {
+    collect();
+    if (exerciseTarget === null) return;
+    const key = `${slug}:${language}:${exerciseTarget}`;
+    if (jumped.current === key) return;
+    const frames = body.current?.querySelectorAll<HTMLElement>('.exercise');
+    const target = frames?.[exerciseTarget - 1];
+    if (!target) return;
+    jumped.current = key;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({
+      block: 'center',
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
+  }, [collect, exerciseTarget, language, slug]);
+
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [slug]);
+    if (exerciseTarget === null) window.scrollTo(0, 0);
+  }, [slug, exerciseTarget]);
 
   if (!lesson || !lesson.ready || !LESSON_TEXTS[slug]) return <NotFoundPage />;
 
@@ -169,7 +194,7 @@ export function LessonPage({ slug }: { slug: string }) {
           <div className="lesson-body" ref={body}>
             <LoadBoundary fallback={<p className="help">{t('learn.loadFailed')}</p>}>
               <Suspense fallback={null}>
-                <Mounted key={language} onMount={collect}>
+                <Mounted key={language} onMount={onTextMount}>
                   <Text />
                 </Mounted>
               </Suspense>

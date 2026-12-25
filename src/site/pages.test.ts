@@ -280,6 +280,10 @@ describe('what the pages must not disturb', () => {
 
   it('the offline worker: none of the site’s files is in its list (docs/OFFLINE.md)', () => {
     for (const file of files) expect(groupOf(file), file).toBeNull();
+    // Static site stylesheets are also excluded from sw.js.
+    expect(groupOf('assets/site-AAAA.css')).toBeNull();
+    expect(groupOf('assets/site-home-BBBB.css')).toBeNull();
+    expect(groupOf('assets/site-figures-CCCC.css')).toBeNull();
     // The lessons' pictures live beside the lessons' pages, and stay the worker's.
     expect(groupOf('learn/two-hands-ink.webp')).toBe('pictures');
   });
@@ -340,20 +344,27 @@ describe('what the pages must not disturb', () => {
     }
   });
 
-  it('the Cloudflare _headers file: caches static media without catching any HTML page', () => {
-    const rules: { path: string; headers: Record<string, string> }[] = [];
+  it('the Cloudflare _headers file: caches static HTML (1 h) and media (7 d) without caching /', () => {
+    type Action = { kind: 'set'; name: string; value: string } | { kind: 'detach'; name: string };
+    const rules: { path: string; actions: Action[] }[] = [];
     for (const raw of headersFile.split('\n')) {
       const line = raw.trim();
       if (!line || line.startsWith('#')) continue;
       if (line.startsWith('/')) {
-        rules.push({ path: line, headers: {} });
+        rules.push({ path: line, actions: [] });
+        continue;
+      }
+      const current = rules.at(-1)!;
+      if (line.startsWith('!')) {
+        const name = line.slice(1).trim().toLowerCase();
+        expect(name.length, line).toBeGreaterThan(0);
+        current.actions.push({ kind: 'detach', name });
         continue;
       }
       const sep = line.indexOf(':');
       expect(sep, line).toBeGreaterThan(0);
-      const current = rules.at(-1)!;
       const name = line.slice(0, sep).trim().toLowerCase();
-      current.headers[name] = line.slice(sep + 1).trim();
+      current.actions.push({ kind: 'set', name, value: line.slice(sep + 1).trim() });
     }
     // Cloudflare Workers static assets compiles `*` in `_headers` to `.*` (at most one `*`).
     const toRegex = (pattern: string) => {
@@ -366,15 +377,20 @@ describe('what the pages must not disturb', () => {
       const out: Record<string, string> = {};
       for (const rule of rules) {
         if (!toRegex(rule.path).test(pathname)) continue;
-        for (const [k, v] of Object.entries(rule.headers)) {
-          out[k] = k in out ? `${out[k]}, ${v}` : v;
+        for (const action of rule.actions) {
+          if (action.kind === 'detach') {
+            delete out[action.name];
+          } else {
+            out[action.name] =
+              action.name in out ? `${out[action.name]}, ${action.value}` : action.value;
+          }
         }
       }
       return out;
     };
 
-    // Every site HTML page and the app entry keep Cloudflare's default revalidating Cache-Control.
-    for (const pathname of ['/', '/index.html', ...pages.map((page) => `/${page.path}`)]) {
+    // The app entry stays on Cloudflare's default revalidating Cache-Control.
+    for (const pathname of ['/', '/index.html']) {
       const h = headersFor(pathname);
       expect(h['cache-control'], pathname).toBeUndefined();
       expect(h['x-content-type-options'], pathname).toBe('nosniff');
@@ -386,7 +402,21 @@ describe('what the pages must not disturb', () => {
       expect(h['permissions-policy'], pathname).not.toContain('midi');
     }
 
+    // Static HTML pages carry a 1-hour cache with 24-hour stale-while-revalidate.
+    for (const page of pages) {
+      const pathname = `/${page.path}`;
+      const h = headersFor(pathname);
+      expect(h['cache-control'], pathname).toBe(
+        'public, max-age=3600, stale-while-revalidate=86400',
+      );
+      expect(h['x-content-type-options'], pathname).toBe('nosniff');
+      expect(h['x-frame-options'], pathname).toBe('DENY');
+    }
+
     expect(headersFor('/assets/index-AAAA.js')['cache-control']).toBe(
+      'public, max-age=31536000, immutable',
+    );
+    expect(headersFor('/assets/site-BBBB.css')['cache-control']).toBe(
       'public, max-age=31536000, immutable',
     );
     expect(headersFor('/sw.js')['cache-control']).toBe('no-cache');

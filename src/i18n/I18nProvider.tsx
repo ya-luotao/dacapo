@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import { fillNoteNames, type NoteNaming } from '../core/noteNames.ts';
 import { currentShell } from '../lib/shell.ts';
+import { offline } from '../offline/client.ts';
 import { I18nContext, type I18nContextValue, type Translate } from './context.ts';
 import {
   formatMessage,
@@ -56,7 +57,11 @@ export function I18nProvider({
     let cancelled = false;
     void loadLocale(requested).then(
       (loaded) => {
-        if (!cancelled) setCurrent({ ...loaded, requested });
+        if (!cancelled) {
+          setCurrent({ ...loaded, requested });
+          // Warm the newly selected language's lesson bundle in the offline worker.
+          queueMicrotask(() => void offline.settle());
+        }
       },
       // Not even English could be loaded: the language shown stays.
       () => {},

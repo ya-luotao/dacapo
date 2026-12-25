@@ -98,7 +98,7 @@ export function FirstVisit({ still = false }: { still?: boolean }) {
         </div>
         <div className="home-piano">
           <span />
-          {!still && <Ruby />}
+          <Ruby still={still} />
         </div>
       </section>
 
