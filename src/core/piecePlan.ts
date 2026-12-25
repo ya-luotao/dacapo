@@ -27,8 +27,8 @@ import { SCORE_TEMPO, tempoLadder } from './tempoLadder.ts';
 /** The stages of a phrase, in the order they are worked. */
 export const PHRASE_STAGES = ['right', 'left', 'together', 'inTime'] as const;
 export type PhraseStage = (typeof PHRASE_STAGES)[number];
-/** A stage of the plan: one of a phrase's, or the whole piece after them. */
-export const STAGES = [...PHRASE_STAGES, 'whole'] as const;
+/** A stage of the plan: one of a phrase's, the whole piece, or the optional expression pass. */
+export const STAGES = [...PHRASE_STAGES, 'whole', 'expression'] as const;
 export type Stage = (typeof STAGES)[number];
 
 /**
@@ -62,6 +62,31 @@ export interface PlanSource {
    * of one bar apart (a first ending is a phrase of one bar).
    */
   barSteps: Readonly<Record<HandSelection, BarSteps>>;
+  /** Whether the score carries expression markings (dynamics, hairpins, slurs, articulations, pedal, ornaments). */
+  hasExpression?: boolean;
+}
+
+/**
+ * Whether a score carries expression markings that the Expression panel measures (dynamics,
+ * hairpins, pedal marks, slurs, or articulations, ornaments and grace notes on practised notes).
+ */
+export function hasExpressionMarkings(score: Score): boolean {
+  const { markings, notes } = score;
+  if (
+    markings.dynamics.length > 0 ||
+    markings.hairpins.length > 0 ||
+    markings.pedals.length > 0 ||
+    markings.slurs.length > 0
+  ) {
+    return true;
+  }
+  return notes.some(
+    (n) =>
+      n.hand !== null &&
+      ((n.articulations?.length ?? 0) > 0 ||
+        (n.ornaments?.length ?? 0) > 0 ||
+        (n.graces?.length ?? 0) > 0),
+  );
 }
 
 /** The steps a time through each written bar of a score takes, per hand selection. */
@@ -127,6 +152,7 @@ export function planSource(score: Score, keys?: KeyRange | null): PlanSource {
     phrases: piecePhrases(score, keys),
     facts: pieceFacts(score),
     barSteps: stepsPerBar(score),
+    hasExpression: hasExpressionMarkings(score),
   };
 }
 
@@ -149,9 +175,11 @@ export interface StageStart {
 
 /** A stage of the plan with where it stands. */
 export interface PlanStage extends StageStart {
-  /** Its phrase, by position in the plan's rows; null for the whole piece. */
+  /** Its phrase, by position in the plan's rows; null for the whole piece or expression pass. */
   phrase: number | null;
   done: boolean;
+  /** True for the optional expression stage on pieces with expression markings. */
+  optional?: true;
 }
 
 export interface PiecePlan {
@@ -162,8 +190,15 @@ export interface PiecePlan {
   /** The whole piece: a run to its end, which is also what brings it into review. */
   whole: PlanStage;
   /**
+   * Optional finishing stage for pieces with expression markings: the whole piece in rhythm mode
+   * at the tempo ladder's rung, ticked once a clean rhythm run to the end is recorded. Absent for
+   * pieces without expression markings or with no playable phrase.
+   */
+  expression?: PlanStage;
+  /**
    * The next step: the first stage not done, phrase by phrase (each hand, then together), then
-   * In time phrase by phrase, then the whole piece. Null once every stage is done.
+   * In time phrase by phrase, then the whole piece, then optional expression. Null once every
+   * stage is done.
    */
   next: PlanStage | null;
 }
@@ -263,7 +298,12 @@ export function piecePlan(input: PlanInput): PiecePlan {
   }
   const played = sessions.some((s) => isRunToTheEnd(s, bySession.get(s.id), facts));
   // The rung to take in time: the ladder's next, and the score's tempo once it is climbed.
-  const rung = tempoLadder(pieceId, every, sessions, own, facts).next ?? SCORE_TEMPO;
+  const ladder = tempoLadder(pieceId, every, sessions, own, facts);
+  const rung = ladder.next ?? SCORE_TEMPO;
+  // A clean rhythm run to the end of the piece as written completes the optional expression stage.
+  const expressive =
+    ladder.reached !== null ||
+    (only !== null && tempoLadder(pieceId, 'both', sessions, own, facts).reached !== null);
 
   // A stage is there when its hands have something to play in the phrase, and, on a keyboard
   // with fewer keys, a step of it that the player has a key of: a stage whose every step is the
@@ -320,6 +360,19 @@ export function piecePlan(input: PlanInput): PiecePlan {
     tempo: null,
     done: played,
   };
+  const expression: PlanStage | undefined =
+    input.hasExpression && rows.length > 0
+      ? {
+          stage: 'expression',
+          phrase: null,
+          bars: null,
+          hands: every,
+          mode: 'rhythm',
+          tempo: rung,
+          done: expressive,
+          optional: true,
+        }
+      : undefined;
 
   const open = (wanted: (stage: PlanStage) => boolean): PlanStage | undefined =>
     rows.flatMap((row) => row.stages).find((s) => s !== null && !s.done && wanted(s)) ?? undefined;
@@ -330,8 +383,8 @@ export function piecePlan(input: PlanInput): PiecePlan {
       ? null
       : (open((s) => s.stage !== 'inTime') ??
         open((s) => s.stage === 'inTime') ??
-        (played ? null : whole));
-  return { stages, rows, whole, next };
+        (played ? (expression && !expression.done ? expression : null) : whole));
+  return { stages, rows, whole, ...(expression && { expression }), next };
 }
 
 /**

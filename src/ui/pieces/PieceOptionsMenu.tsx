@@ -5,6 +5,7 @@ import type { TrillStart } from '../../core/ornaments.ts';
 import type { RepeatMode } from '../../core/repeats.ts';
 import { transposedKey, TRANSPOSITIONS } from '../../core/transpose.ts';
 import { useT } from '../../i18n/index.ts';
+import { TermStrip } from '../learn/TermLinks.tsx';
 import { EXPRESSION_ASPECTS, type ExpressionAspect } from './expressionPrefs.ts';
 import type { PieceFormat } from './format.ts';
 import { shiftText, useKeyName } from './keyFormat.ts';
@@ -87,6 +88,7 @@ export function PieceOptionsMenu({
     repeats,
     hasTrill,
     hands,
+    scoreTerms,
   } = scoreState;
   const { weakBars, setWeakBars, planShown, setPlanShown } = planState;
   const { clickMode, setClickMode, volume, setVolume, latency, inTime, setCalibration } =
@@ -285,6 +287,7 @@ export function PieceOptionsMenu({
               {t('pieces.expression.judge.help')}
             </span>
           </div>
+          <TermStrip slugs={scoreTerms} className="piece-options-terms" />
         </div>
 
         {showSoundGroup && (

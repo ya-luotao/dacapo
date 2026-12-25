@@ -77,8 +77,12 @@ export function useTodayFormat() {
       switch (reason.kind) {
         case 'weakest':
           return t('today.why.weakest');
+        case 'weakestTechnique':
+          return t('today.why.weakestTechnique');
         case 'nextScale':
           return t('today.why.nextScale');
+        case 'nextTechnique':
+          return t('today.why.nextTechnique');
         case 'inHand':
           return days(reason.days, 'today.why.inHand.one', 'today.why.inHand.other');
         case 'newPiece':

@@ -206,6 +206,72 @@ export function nextRung(
   );
 }
 
+// --- The technique ladder ------------------------------------------------------------------------
+
+const TECHNIQUE_FOUNDATION: readonly string[] = [
+  'majorFiveFinger:C:1:right',
+  'majorFiveFinger:C:1:left',
+  'majorFiveFinger:C:1:both',
+  'majorBrokenChords:C:1:both',
+  'hanon:C:2:both:1',
+  'majorChords:C:2:both',
+  'hanon:C:2:both:2',
+  'majorFiveFinger:G:1:both',
+  'majorBrokenChords:G:1:both',
+  'hanon:C:2:both:3',
+  'majorChords:G:2:both',
+  'majorFiveFinger:F:1:both',
+  'majorBrokenChords:F:1:both',
+  'hanon:C:2:both:4',
+  'majorChords:F:2:both',
+  'hanon:C:2:both:5',
+  'trill:C:1:right:23-4',
+  'trill:C:1:left:23-4',
+  'repeatedNotes:C:2:both:44',
+  'octaves:C:2:both',
+];
+
+const TECHNIQUE_MINOR: readonly string[] = [
+  'minorFiveFinger:A:1:both',
+  'minorBrokenChords:A:1:both',
+  'minorChords:A:2:both',
+  'minorFiveFinger:E:1:both',
+  'minorBrokenChords:E:1:both',
+  'minorFiveFinger:D:1:both',
+  'minorBrokenChords:D:1:both',
+];
+
+/**
+ * Progressive technique rungs beside the scale ladder: five-finger patterns, broken and block
+ * triads, Hanon Part I staples, trills, repeated notes and octaves. Once the lesson on minor keys
+ * is ticked, relative minor patterns join after the first C-major foundation. Every rung is an
+ * exercise key held to `parseExerciseKey` by test.
+ */
+export function techniqueLadder(minor: boolean): string[] {
+  if (!minor) return [...TECHNIQUE_FOUNDATION];
+  return [
+    ...TECHNIQUE_FOUNDATION.slice(0, 7),
+    ...TECHNIQUE_MINOR,
+    ...TECHNIQUE_FOUNDATION.slice(7),
+  ];
+}
+
+/**
+ * The next technique exercise never played, following `techniqueLadder`; null once every rung
+ * has a recorded run.
+ */
+export function nextTechniqueRung(
+  played: ReadonlySet<string>,
+  lessonsDone: ReadonlySet<string>,
+  fits: (rung: string) => boolean = () => true,
+): string | null {
+  return (
+    techniqueLadder(lessonsDone.has(MINOR_LESSON)).find(
+      (rung) => !played.has(rung) && fits(rung),
+    ) ?? null
+  );
+}
+
 // --- The next piece ------------------------------------------------------------------------------
 
 /** A piece as the curriculum sees it. */

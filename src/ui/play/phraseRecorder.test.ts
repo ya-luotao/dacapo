@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { RELEASE_GAP_MS } from '../../core/playback.ts';
+import { takeMidi } from '../../core/smfWrite.ts';
+import { isTakeEvent } from '../../core/takes.ts';
 import {
   MAX_PHRASE_EVENTS,
   MAX_PHRASE_MS,
@@ -7,6 +9,7 @@ import {
   buildPhrasePlan,
   createPhraseRecorder,
   formatDuration,
+  phraseToTakeEvents,
   soundingKeysAt,
 } from './phraseRecorder.ts';
 
@@ -161,5 +164,28 @@ describe('phraseRecorder', () => {
     expect(formatDuration(4200)).toBe('0:04');
     expect(formatDuration(65_000)).toBe('1:05');
     expect(formatDuration(300_000)).toBe('5:00');
+  });
+
+  it('converts a recorded phrase to TakeEvents that encode into a valid Standard MIDI file', () => {
+    const rec = createPhraseRecorder(() => 1_700_000_000_000);
+    rec.push({ type: 'sustain', down: true, time: 100 });
+    rec.push({ type: 'on', midi: 60, velocity: 92, time: 500 });
+    rec.push({ type: 'on', midi: 64, velocity: 78, time: 600 });
+    rec.push({ type: 'off', midi: 60, velocity: 0, time: 900 });
+    rec.push({ type: 'sustain', down: false, time: 950 });
+    rec.push({ type: 'off', midi: 64, velocity: 0, time: 1000 });
+
+    const phrase = rec.finish(1100);
+    expect(phrase).not.toBeNull();
+    expect(phrase!.startedAt).toBe(1_700_000_000_000);
+
+    const events = phraseToTakeEvents(phrase!);
+    expect(events.length).toBe(6);
+    for (const event of events) expect(isTakeEvent(event)).toBe(true);
+
+    const smf = takeMidi({ title: 'Free play', events });
+    expect(smf).not.toBeNull();
+    expect(new TextDecoder().decode(smf!.bytes.slice(0, 4))).toBe('MThd');
+    expect(new TextDecoder().decode(smf!.bytes.slice(14, 18))).toBe('MTrk');
   });
 });

@@ -22,8 +22,8 @@ export function createPlanWords(t: Translate, locale: Locale, format?: PieceForm
   };
   /** A step inside a sentence: "bars 5–8, left hand". */
   const step = (start: Named): string =>
-    start.stage === 'whole' || !start.bars
-      ? t('pieces.plan.step.whole')
+    start.stage === 'whole' || start.stage === 'expression' || !start.bars
+      ? t(start.stage === 'expression' ? 'pieces.plan.step.expression' : 'pieces.plan.step.whole')
       : t(`pieces.plan.step.${start.stage}`, { bars: bars(start.bars) });
   const capital = (text: string) => text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
   return {

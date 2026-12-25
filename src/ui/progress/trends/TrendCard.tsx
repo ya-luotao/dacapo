@@ -35,6 +35,7 @@ const MIN_SPAN: Record<TrendPractice, number> = {
   chords: 0.1,
   inTime: 10,
   scales: 2,
+  technique: 2,
   pieces: 0.1,
 };
 

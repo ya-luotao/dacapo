@@ -23,6 +23,7 @@ import {
   rhythmLineObservations,
   scaleObservations,
   sightObservations,
+  techniqueObservations,
   theoryObservations,
   trendOf,
   trends,
@@ -648,6 +649,11 @@ describe('observations from the records', () => {
       { at: 100, value: 6, run: 'sc:0' },
       { at: 100, value: 5, run: 'sc:5' },
     ]);
+    // Technique has its own dedicated trend observations, leaving scales untouched.
+    expect(techniqueObservations([session])).toEqual([
+      { at: 100, value: 2, run: 'sc:3' },
+      { at: 100, value: 2, run: 'sc:4' },
+    ]);
   });
 });
 
@@ -661,6 +667,7 @@ describe('every practice at once', () => {
     expect(pending.reading!.weeks.reduce((sum, w) => sum + w.count, 0)).toBe(20);
     expect(pending.reading!.thisWeek).toBe(20);
     expect(pending.scales).toMatchObject({ any: false });
+    expect(pending.technique).toMatchObject({ any: false });
 
     const loaded = trends(
       {

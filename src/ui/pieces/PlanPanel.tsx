@@ -44,7 +44,7 @@ export function PlanPanel({
   // The next step's row is brought into the panel's own view when it changes: a long piece has
   // more phrases than the panel shows at once. The page itself is not scrolled.
   const scroller = useRef<HTMLDivElement>(null);
-  const at = next ? `${next.phrase ?? 'whole'}` : null;
+  const at = next ? `${next.phrase ?? next.stage}` : null;
   useEffect(() => {
     const frame = scroller.current;
     const row = frame?.querySelector<HTMLElement>('tr.is-next');
@@ -135,6 +135,31 @@ export function PlanPanel({
                   </span>
                 </td>
               </tr>
+              {plan.expression && (
+                <tr
+                  role="row"
+                  className={
+                    next === plan.expression
+                      ? 'is-next is-whole is-optional'
+                      : 'is-whole is-optional'
+                  }
+                >
+                  <th role="rowheader" scope="row">
+                    {words.stage('expression')}{' '}
+                    <span className="plan-optional">{t('pieces.plan.optional')}</span>
+                  </th>
+                  <td role="cell" colSpan={plan.stages.length}>
+                    <span className="plan-whole">
+                      <Cell
+                        stage={plan.expression}
+                        next={next === plan.expression}
+                        words={words}
+                        onStart={onStart}
+                      />
+                    </span>
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

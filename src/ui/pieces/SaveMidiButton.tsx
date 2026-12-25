@@ -8,10 +8,12 @@ import { useT } from '../../i18n/index.ts';
 export function SaveMidiButton({
   onClick,
   compact = false,
+  disabled = false,
   help,
 }: {
   onClick: () => void;
   compact?: boolean;
+  disabled?: boolean;
   /** What is saved, for a screen reader; a piece's run when absent. */
   help?: string;
 }) {
@@ -23,6 +25,7 @@ export function SaveMidiButton({
         type="button"
         className={compact ? 'button is-compact play-back save-midi' : 'button play-back save-midi'}
         aria-describedby={id}
+        disabled={disabled}
         onClick={onClick}
       >
         <svg viewBox="0 0 16 16" aria-hidden="true">

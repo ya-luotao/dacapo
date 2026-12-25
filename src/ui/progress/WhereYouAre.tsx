@@ -122,6 +122,13 @@ export function WhereYouAre({ today }: { today: DayKey }) {
                         {format.exercise(state.scales.next)}
                       </Link>,
                     )}
+                  {state.scales.nextTechnique &&
+                    labelled(
+                      t('where.scales.technique'),
+                      <Link href={format.exercisePath(state.scales.nextTechnique)}>
+                        {format.exercise(state.scales.nextTechnique)}
+                      </Link>,
+                    )}
                 </>,
               ),
         },

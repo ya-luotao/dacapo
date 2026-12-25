@@ -80,7 +80,8 @@ export function PieceSheets({
   onCloseTable: () => void;
   onCloseCalibration: () => void;
 }) {
-  const { checksum, leftHand, hands, repeats, loop, transpose, keyboard, scoreIn } = scoreState;
+  const { checksum, leftHand, hands, repeats, loop, transpose, keyboard, scoreIn, scoreTerms } =
+    scoreState;
   const { keysOfPast, barFormat, heat, weakBars, table } = planState;
   const { run, summary, prompts } = waitState;
   const {
@@ -154,6 +155,7 @@ export function PieceSheets({
             advice={advice}
             review={reviewLine}
             onAdvice={onAdvice}
+            markings={scoreTerms}
             expression={expressionPanel(
               waitExpression,
               { hands, repeats, loop, tempo, latency: 0, transpose, keys: keyboard },
@@ -216,6 +218,7 @@ export function PieceSheets({
             advice={advice}
             review={reviewLine}
             onAdvice={onAdvice}
+            markings={scoreTerms}
             expression={
               rhythmSettings &&
               expressionPanel(rhythmExpression, rhythmSettings, rhythm.take, 'rhythm')

@@ -25,10 +25,12 @@ import {
   nextLesson,
   nextPiece,
   nextRung,
+  nextTechniqueRung,
   OPENS_WITH,
   practised,
   scaleLadder,
   sessionPractice,
+  techniqueLadder,
   type CurriculumPiece,
   type Practice,
   type PractisedInput,
@@ -323,6 +325,32 @@ describe('the scale ladder', () => {
       'harmonicMinor:A:1:right',
     );
     expect(nextRung(new Set(scaleLadder(true)), ticked(MINOR_LESSON))).toBeNull();
+  });
+});
+
+describe('the technique ladder', () => {
+  it('names a valid technique exercise on every rung without duplicates', () => {
+    for (const minor of [false, true]) {
+      const ladder = techniqueLadder(minor);
+      expect(ladder.length).toBeGreaterThan(10);
+      for (const rung of ladder) expect(parseExerciseKey(rung), rung).not.toBeNull();
+      expect(new Set(ladder).size).toBe(ladder.length);
+    }
+    expect(techniqueLadder(true).length).toBeGreaterThan(techniqueLadder(false).length);
+  });
+
+  it('proposes the first unplayed technique rung and includes minor patterns after lesson 9', () => {
+    expect(nextTechniqueRung(new Set(), ticked())).toBe('majorFiveFinger:C:1:right');
+    expect(nextTechniqueRung(new Set(['majorFiveFinger:C:1:right']), ticked())).toBe(
+      'majorFiveFinger:C:1:left',
+    );
+    const firstSeven = techniqueLadder(false).slice(0, 7);
+    expect(nextTechniqueRung(new Set(firstSeven), ticked())).toBe('majorFiveFinger:G:1:both');
+    expect(nextTechniqueRung(new Set(firstSeven), ticked(MINOR_LESSON))).toBe(
+      'minorFiveFinger:A:1:both',
+    );
+    expect(nextTechniqueRung(new Set(techniqueLadder(false)), ticked())).toBeNull();
+    expect(nextTechniqueRung(new Set(techniqueLadder(true)), ticked(MINOR_LESSON))).toBeNull();
   });
 });
 

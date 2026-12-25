@@ -5,6 +5,7 @@ import {
   type DemoNote,
   type DemoPlan,
 } from '../../core/playback.ts';
+import { TAKE_OFF, TAKE_ON, TAKE_PEDALS, type TakeEvent } from '../../core/takes.ts';
 import type { InputEvent } from '../../input/types.ts';
 
 /** Safety bound on recorded input events per scratch phrase. */
@@ -21,6 +22,8 @@ export interface RecordedPhrase {
   notes: DemoNote[];
   controls: DemoControl[];
   length: number;
+  /** Epoch ms when the phrase's first note was struck, for exported MIDI timestamps. */
+  startedAt?: number;
 }
 
 /** Stateful recorder that accumulates hub input events relative to first note onset. */
@@ -40,8 +43,9 @@ interface OpenNote {
  * Create a pure in-memory scratch phrase recorder.
  * Trims dead silence before the first played note and ignores empty takes.
  */
-export function createPhraseRecorder(): PhraseRecorder {
+export function createPhraseRecorder(wallNow: () => number = () => Date.now()): PhraseRecorder {
   let firstOn: number | null = null;
+  let startedAt: number | null = null;
   let lastTime = 0;
   let eventCount = 0;
   let finished = false;
@@ -88,6 +92,7 @@ export function createPhraseRecorder(): PhraseRecorder {
         case 'on': {
           if (firstOn === null) {
             firstOn = event.time;
+            startedAt = wallNow();
             lastTime = event.time;
             if (preOnsetSustain) {
               recordSustain(true, 0);
@@ -162,7 +167,12 @@ export function createPhraseRecorder(): PhraseRecorder {
         .map((c) => ({ ...c, at: Math.min(c.at, maxControlAt) }))
         .sort((a, b) => a.at - b.at);
 
-      return { notes: separated, controls, length };
+      return {
+        notes: separated,
+        controls,
+        length,
+        ...(startedAt !== null && { startedAt }),
+      };
     },
 
     elapsed(now: number): number {
@@ -223,6 +233,35 @@ export function formatDuration(ms: number): string {
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
+}
+
+/**
+ * Convert a recorded free-play phrase into `TakeEvent`s ready for `saveMidi` / `takeMidi`
+ * (docs/PIECES.md, "A take as a MIDI file"). Preserves each note's onset, release, velocity and
+ * pedal changes at real-time milliseconds.
+ */
+export function phraseToTakeEvents(phrase: RecordedPhrase): TakeEvent[] {
+  interface Tagged {
+    ms: number;
+    rank: number;
+    event: TakeEvent;
+  }
+  const tagged: Tagged[] = [];
+  for (const control of phrase.controls) {
+    if (!(TAKE_PEDALS as readonly number[]).includes(control.controller)) continue;
+    const ms = Math.max(0, Math.round(control.at));
+    const value = Math.max(0, Math.min(127, Math.round(control.value)));
+    tagged.push({ ms, rank: 0, event: [ms, control.controller, value] });
+  }
+  for (const note of phrase.notes) {
+    const on = Math.max(0, Math.round(note.on));
+    const off = Math.max(on + 1, Math.round(note.off));
+    const velocity = Math.max(1, Math.min(127, Math.round(note.velocity ?? DEMO_VELOCITY)));
+    tagged.push({ ms: on, rank: 2, event: [on, TAKE_ON, note.midi, velocity, -1] });
+    tagged.push({ ms: off, rank: 1, event: [off, TAKE_OFF, note.midi] });
+  }
+  tagged.sort((a, b) => a.ms - b.ms || a.rank - b.rank);
+  return tagged.map((entry) => entry.event);
 }
 
 function separateRepeatedKeys(source: readonly DemoNote[], loopLength: number | null): DemoNote[] {

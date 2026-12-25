@@ -51,8 +51,12 @@ export type PlanPart = (typeof PLAN_PARTS)[number];
 export type PlanWhy =
   /** The least even of the scales played lately. */
   | { kind: 'weakest' }
-  /** The next rung of the ladder. */
+  /** The least even of the technique exercises played lately. */
+  | { kind: 'weakestTechnique' }
+  /** The next rung of the scale ladder. */
   | { kind: 'nextScale' }
+  /** The next rung of the technique ladder. */
+  | { kind: 'nextTechnique' }
   /** The piece in hand: days since it was last practised. */
   | { kind: 'inHand'; days: number }
   | { kind: 'newPiece' }

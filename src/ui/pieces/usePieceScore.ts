@@ -4,6 +4,7 @@ import { leftHandFor, leftHandPatterns, type LeftHandChoice } from '../../core/l
 import { isProgressionPieceId } from '../../core/progressions.ts';
 import { playOrder, type RepeatMode } from '../../core/repeats.ts';
 import { buildSteps, keyRange, type HandSelection, type Score } from '../../core/score.ts';
+import { termsForScoreMarkings } from '../../core/termLinks.ts';
 import { pieceKey } from '../../core/transpose.ts';
 import { firstWaited, waitRange, type BarLoop } from '../../core/wait.ts';
 import { useInstrumentKeys } from '../instrument.ts';
@@ -131,6 +132,7 @@ export function usePieceScore({
     [score, keyboard],
   );
   const notesById = useMemo(() => new Map(score.notes.map((n) => [n.id, n])), [score]);
+  const scoreTerms = useMemo(() => termsForScoreMarkings(score, { transpose }), [score, transpose]);
 
   // The library's line for the piece counts its steady bars without opening the file: it is
   // told the checksum and the bars of the piece with this left hand.
@@ -194,6 +196,7 @@ export function usePieceScore({
     whites,
     beyond,
     notesById,
+    scoreTerms,
     setHands,
     setLeftHand,
     setTranspose,

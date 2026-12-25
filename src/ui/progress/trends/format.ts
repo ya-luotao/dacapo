@@ -26,6 +26,7 @@ export function useTrendFormat() {
         case 'inTime':
           return t('scales.result.ms', { ms: Math.round(v) });
         case 'scales':
+        case 'technique':
           // A spread share is in % already; a tenth shows a change of 5 % of it.
           return tenth.format(v / 100);
         default:
@@ -56,7 +57,9 @@ export function useTrendFormat() {
 
     /** An axis tick: as `value`, a whole spread share without its tenth. */
     const tick = (practice: TrendPractice, v: number): string =>
-      practice === 'scales' && Number.isInteger(v) ? whole.format(v / 100) : value(practice, v);
+      (practice === 'scales' || practice === 'technique') && Number.isInteger(v)
+        ? whole.format(v / 100)
+        : value(practice, v);
 
     return {
       value,

@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import type { CardAction, CardAdvice } from '../../core/advice.ts';
+import { termsForTheory } from '../../core/termLinks.ts';
 import { nextTheoryLevel } from '../../core/theoryItems.ts';
 import {
   THEORY_MASTERY_WINDOW,
@@ -7,6 +8,7 @@ import {
   type TheorySessionSummary,
 } from '../../core/theorySession.ts';
 import { useT } from '../../i18n/index.ts';
+import { TermStrip } from '../learn/TermLinks.tsx';
 import { SummaryEnd } from '../SummaryEnd.tsx';
 import { useReadFormat } from './format.ts';
 import { useTheoryFormat } from './theoryFormat.ts';
@@ -38,6 +40,7 @@ export function TheorySummary({
   const complete = summary.cards >= summary.length;
   const next = nextTheoryLevel(summary.level);
   const level = format.level(summary.level);
+  const glossary = useMemo(() => termsForTheory(summary), [summary]);
 
   return (
     <section className="read-summary theory-summary" aria-labelledby="theory-summary-title">
@@ -84,6 +87,8 @@ export function TheorySummary({
           ))}
         </ItemList>
       </div>
+
+      <TermStrip slugs={glossary} />
 
       <SummaryEnd
         family={summary.family}

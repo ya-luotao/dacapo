@@ -13,6 +13,7 @@ import { InputContext } from '../input/context.ts';
 import { PlayPage } from '../pages/PlayPage.tsx';
 import { PracticeContext } from '../practice/context.ts';
 import { createPracticeStore } from '../practice/store.ts';
+import { NoteReadout } from './NoteReadout.tsx';
 import { PlayDesk } from './PlayDesk.tsx';
 
 vi.mock('../staff/font.ts', () => ({
@@ -482,5 +483,106 @@ describe('PlayDesk', () => {
       buttonByText('Pause').click();
     });
     expect(host.querySelector('[data-midi="60"]')?.classList.contains('is-marked')).toBe(false);
+  });
+
+  it('enables Save as MIDI after recording and downloads a Standard MIDI file', () => {
+    const harness = createHarness();
+    const created: Blob[] = [];
+    const createSpy = vi
+      .spyOn(URL, 'createObjectURL')
+      .mockImplementation((obj: Blob | MediaSource) => {
+        if (obj instanceof Blob) created.push(obj);
+        return 'blob:free-play-midi';
+      });
+    const revokeSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    const clickSpy = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
+
+    try {
+      renderDesk(harness);
+      expect(buttonByText('Save as MIDI').disabled).toBe(true);
+
+      act(() => {
+        buttonByText('Record').click();
+      });
+      expect(buttonByText('Save as MIDI').disabled).toBe(true);
+
+      act(() => {
+        harness.emit({ type: 'on', midi: 60, velocity: 90, time: performance.now() });
+        vi.advanceTimersByTime(250);
+        harness.emit({ type: 'off', midi: 60, velocity: 0, time: performance.now() });
+        buttonByText('Stop').click();
+      });
+
+      const saveBtn = buttonByText('Save as MIDI');
+      expect(saveBtn.disabled).toBe(false);
+
+      act(() => {
+        saveBtn.click();
+      });
+
+      expect(created).toHaveLength(1);
+      expect(created[0]!.type).toBe('audio/midi');
+      expect(created[0]!.size).toBeGreaterThan(20);
+      expect(clickSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      clickSpy.mockRestore();
+      createSpy.mockRestore();
+      revokeSpy.mockRestore();
+    }
+  });
+});
+
+describe('NoteReadout', () => {
+  it('shows real-time chord symbol and touch velocity meter, and dims after release', () => {
+    const wrap = (held: ReadonlyMap<number, number>, lastChord: readonly number[]) => (
+      <I18nProvider initial={locale} chosen="en">
+        <NoteReadout held={held} lastChord={lastChord} />
+      </I18nProvider>
+    );
+
+    // Empty state: no chord, no velocity bar.
+    act(() => {
+      root.render(wrap(new Map(), []));
+    });
+    expect(host.querySelector('.readout-chord')).toBeNull();
+    expect(host.querySelector('[role="meter"]')).toBeNull();
+
+    // Single note: velocity bar appears, no chord yet.
+    act(() => {
+      root.render(wrap(new Map([[60, 64]]), [60]));
+    });
+    expect(host.querySelector('.readout-chord')).toBeNull();
+    const meter = host.querySelector('[role="meter"]');
+    expect(meter?.getAttribute('aria-valuenow')).toBe('64');
+    expect(host.querySelector('.readout-velocity')?.classList.contains('is-live')).toBe(true);
+
+    // C major triad with higher velocity: chord symbol and velocity update.
+    act(() => {
+      root.render(
+        wrap(
+          new Map([
+            [60, 80],
+            [64, 84],
+            [67, 98],
+          ]),
+          [60, 64, 67],
+        ),
+      );
+    });
+    const chordEl = host.querySelector('.readout-chord');
+    expect(chordEl).not.toBeNull();
+    expect(chordEl?.getAttribute('aria-label')).toBe('Chord: C');
+    expect(chordEl?.classList.contains('is-live')).toBe(true);
+    expect(host.querySelector('[role="meter"]')?.getAttribute('aria-valuenow')).toBe('98');
+
+    // Released: chord and velocity remain visible as dimmed last-played readout.
+    act(() => {
+      root.render(wrap(new Map(), [60, 64, 67]));
+    });
+    expect(host.querySelector('.readout-chord')?.classList.contains('is-live')).toBe(false);
+    expect(host.querySelector('.readout-velocity')?.classList.contains('is-live')).toBe(false);
+    expect(host.querySelector('[role="meter"]')?.getAttribute('aria-valuenow')).toBe('98');
   });
 });

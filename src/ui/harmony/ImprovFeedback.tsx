@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { classifyNote, loopBars, type ImprovPlan, type NoteClass } from '../../core/improv.ts';
 import { readFigures, type ImprovSession, type PlayedNote } from '../../core/improvFigures.ts';
 import { steadyGrid } from '../../core/smfWrite.ts';
+import { termsForImprov } from '../../core/termLinks.ts';
 import { useT } from '../../i18n/index.ts';
 import { useInput } from '../input/context.ts';
+import { TermStrip } from '../learn/TermLinks.tsx';
 import { saveMidi } from '../pieces/saveMidi.ts';
 import { SaveMidiButton } from '../pieces/SaveMidiButton.tsx';
 import { useLogFormat } from '../progress/format.ts';
@@ -38,6 +40,7 @@ export function ImprovFeedback({
   const { session, plan } = view;
   const spec = plan!.spec;
   const playing = view.playback?.sessionId === session?.id && session !== null;
+  const glossary = useMemo(() => termsForImprov(spec.key), [spec.key]);
 
   return (
     <section className="read-summary improv-feedback" aria-labelledby="improv-feedback-title">
@@ -62,6 +65,7 @@ export function ImprovFeedback({
       ) : (
         <p className="improv-nothing">{t('harmony.improv.nothing')}</p>
       )}
+      <TermStrip slugs={glossary} />
       <div className="actions">
         {session && (
           <PlayBackButton

@@ -16,6 +16,7 @@ import {
   type PracticeMode,
 } from './pieceRecords.ts';
 import {
+  hasExpressionMarkings,
   piecePhrases,
   piecePlan,
   planSource,
@@ -651,5 +652,87 @@ describe('the library’s pieces', () => {
     const p = piecePlan({ pieceId: 'trad-twinkle-twinkle', ...source, sessions: [], steps: [] });
     expect(p.stages).toEqual(['right', 'inTime']);
     expect(p.whole.hands).toBe('right');
+    expect(p.expression).toBeUndefined();
+  });
+});
+
+describe('optional expression stage', () => {
+  it('detects scores with expression markings and leaves unmarked scores without the stage', () => {
+    expect(hasExpressionMarkings(TWO_HANDS)).toBe(false);
+    expect(plan([]).expression).toBeUndefined();
+
+    const marked: Score = {
+      ...TWO_HANDS,
+      markings: {
+        ...TWO_HANDS.markings,
+        dynamics: [{ part: 0, staff: 1, measure: 0, tick: 0, dynamic: 'p' }],
+      },
+    };
+    expect(hasExpressionMarkings(marked)).toBe(true);
+    const markedSource = planSource(marked);
+    expect(markedSource.hasExpression).toBe(true);
+
+    const furEliseScore = readXml(furElise);
+    expect(hasExpressionMarkings(furEliseScore)).toBe(true);
+    const furPlan = piecePlan({
+      pieceId: 'beethoven-fur-elise',
+      ...planSource(furEliseScore),
+      sessions: [],
+      steps: [],
+    });
+    expect(furPlan.expression).toMatchObject({
+      stage: 'expression',
+      phrase: null,
+      bars: null,
+      hands: 'both',
+      mode: 'rhythm',
+      tempo: LADDER_START,
+      done: false,
+      optional: true,
+    });
+  });
+
+  it('offers optional expression after whole piece and ticks it on a clean rhythm run to the end', () => {
+    const marked: Score = {
+      ...TWO_HANDS,
+      markings: {
+        ...TWO_HANDS.markings,
+        slurs: [{ part: 0, staff: 1, voice: '1', from: 'n0', to: 'n1' }],
+      },
+    };
+    const markedSource = planSource(marked);
+    const piece = { score: marked, source: markedSource };
+    const hands = (b: [number, number], id: string) => [
+      ...thrice(`${id}r`, { hands: 'right', bars: b }, piece),
+      ...thrice(`${id}l`, { hands: 'left', bars: b }, piece),
+      ...thrice(`${id}b`, { bars: b }, piece),
+    ];
+    const ready = [
+      ...hands([0, 3], 'a'),
+      ...hands([4, 7], 'b'),
+      run('t1', { bars: [0, 3], mode: 'rhythm', tempo: 60 }, piece),
+      run('t2', { bars: [4, 7], mode: 'rhythm', tempo: 60 }, piece),
+    ];
+    // Before whole is done, next is still whole (not expression).
+    expect(plan(ready, markedSource).next?.stage).toBe('whole');
+
+    // After wait-mode whole run: whole is done, optional expression is next.
+    const withWhole = [...ready, run('w', {}, piece)];
+    const afterWhole = plan(withWhole, markedSource);
+    expect(afterWhole.whole.done).toBe(true);
+    expect(afterWhole.expression).toMatchObject({
+      stage: 'expression',
+      done: false,
+      optional: true,
+      mode: 'rhythm',
+      tempo: LADDER_START,
+    });
+    expect(afterWhole.next?.stage).toBe('expression');
+
+    // A clean rhythm run to the end ticks expression and completes the plan.
+    const withExpression = [...withWhole, run('exp', { mode: 'rhythm', tempo: 60 }, piece)];
+    const finished = plan(withExpression, markedSource);
+    expect(finished.expression?.done).toBe(true);
+    expect(finished.next).toBeNull();
   });
 });

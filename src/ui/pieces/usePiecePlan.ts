@@ -2,7 +2,12 @@ import { useCallback, useMemo, useState } from 'react';
 import { barHeatmap, barStepsIn, weakestLoop, type BarMetric } from '../../core/barHeatmap.ts';
 import type { KeyRange } from '../../core/instrument.ts';
 import type { PieceSessionRecord } from '../../core/log.ts';
-import { piecePhrases, piecePlan, stepsPerBar } from '../../core/piecePlan.ts';
+import {
+  hasExpressionMarkings,
+  piecePhrases,
+  piecePlan,
+  stepsPerBar,
+} from '../../core/piecePlan.ts';
 import { keysOfRun } from '../../core/runKeys.ts';
 import type { TakeEvent } from '../../core/takes.ts';
 import { readPref, writePref } from '../../lib/localPrefs.ts';
@@ -171,7 +176,11 @@ export function usePiecePlan({
   // count: a tick comes as a round of the loop is completed, not under the player's hands. (In
   // rhythm mode a time through is told whole from the records, so all of them are taken.)
   const planOf = useMemo(
-    () => ({ phrases: piecePhrases(written, keyboard), barSteps: stepsPerBar(written) }),
+    () => ({
+      phrases: piecePhrases(written, keyboard),
+      barSteps: stepsPerBar(written),
+      hasExpression: hasExpressionMarkings(written),
+    }),
     [written, keyboard],
   );
   const live = recorded.ended ? null : recorded.id;
