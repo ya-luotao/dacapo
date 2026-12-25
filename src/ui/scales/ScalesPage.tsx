@@ -557,13 +557,15 @@ function ScaleSession({
     click: click !== null,
     calibrating,
     phase: run.phase,
+    hasGrid: run.grid !== null,
     firstMidis,
   });
-  useEffect(() => {
+  useLayoutEffect(() => {
     keysTo.current = {
       click: click !== null,
       calibrating,
       phase: run.phase,
+      hasGrid: run.grid !== null,
       firstMidis,
     };
   });
@@ -587,10 +589,17 @@ function ScaleSession({
           }
           const at = Date.now();
           const incoming = getLastNoteSource?.() ?? null;
-          if (incoming && keysTo.current.phase !== 'done') {
-            if (activeStartRef.current === null) {
+          // Mirror `sessionStep`: a done free-tempo run automatically starts the next repetition
+          // when a first-scale key is played, while all other post-run keys are ignored.
+          const autoRestart =
+            keysTo.current.phase === 'done' &&
+            !keysTo.current.hasGrid &&
+            keysTo.current.firstMidis.has(event.midi);
+          if (incoming && (keysTo.current.phase !== 'done' || autoRestart)) {
+            if (autoRestart || activeStartRef.current === null) {
               if (keysTo.current.firstMidis.has(event.midi)) {
                 activeStartRef.current = at;
+                keysTo.current.phase = 'playing';
                 setRunSource({
                   startedAt: at,
                   source: mergeRunSource({ kind: 'none' }, incoming),
