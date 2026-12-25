@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { lessonLinks } from '../../core/lessonLinks.ts';
+import { LOCALES } from '../../i18n/locale.ts';
 import {
   EXTRAS,
   LESSON_LANGUAGES,
@@ -93,10 +94,10 @@ describe('the lessons', () => {
     }
   });
 
-  it('give the figures the same words in every language: the same keys and placeholders', () => {
-    expect(Object.keys(LESSON_WORDS).sort()).toEqual(WRITTEN);
+  it('give the figures the same words in all five languages: the same keys and placeholders', () => {
+    expect(Object.keys(LESSON_WORDS).sort()).toEqual([...LOCALES].sort());
     const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
-    for (const language of LESSON_LANGUAGES) {
+    for (const language of LOCALES) {
       const words = LESSON_WORDS[language];
       expect(Object.keys(words), language).toEqual(Object.keys(LESSON_WORDS.en));
       for (const [key, value] of Object.entries(LESSON_WORDS.en)) {
@@ -108,6 +109,9 @@ describe('the lessons', () => {
     for (const word of Object.values(LESSON_WORDS['zh-TW'])) {
       expect(word).not.toMatch(SIMPLIFIED);
       expect(word).not.toMatch(/[“”]/u);
+    }
+    for (const word of Object.values(LESSON_WORDS.ja)) {
+      expect(word).not.toMatch(/[“”‘’]/u);
     }
   });
 

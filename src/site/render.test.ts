@@ -528,7 +528,7 @@ describe('a lesson’s page', () => {
     expect(jaLessonLink.getAttribute('lang')).toBe('en');
   });
 
-  it('gives every glossary term page a way into the app', () => {
+  it('gives every glossary term page a way into the app and keeps ja/ko nav & languages intact', () => {
     for (const page of pages.filter((p) => p.kind === 'term')) {
       const doc = read(page);
       const open = doc.querySelector<HTMLAnchorElement>('.site-open a')!;
@@ -538,6 +538,26 @@ describe('a lesson’s page', () => {
         `/${appPath(page.locale, `/learn/terms/${page.id!}`)}`,
       );
     }
+    const jaTerms = read(pages.find((p) => p.path === 'ja/learn/terms/')!);
+    expect(jaTerms.querySelector('h1')?.textContent).toBe('用語集');
+    expect(all(jaTerms, '.terms-row')).toHaveLength(TERMS.length);
+    expect(all(jaTerms, '.site-languages li')).toHaveLength(5);
+    const jaTempo = read(pages.find((p) => p.path === 'ja/learn/terms/tempo')!);
+    expect(jaTempo.querySelector('.term-body .plate-number')?.textContent?.trim()).toBe('図');
+    expect(
+      jaTempo.querySelector('.term-links [aria-labelledby="term-lessons"] a')?.getAttribute('lang'),
+    ).toBe('en');
+    const koTempo = read(pages.find((p) => p.path === 'ko/learn/terms/tempo')!);
+    expect(koTempo.querySelector('.term-body .plate-number')?.textContent?.trim()).toBe('그림');
+    expect(all(koTempo, '.site-languages li')).toHaveLength(5);
+    expect(
+      read(pages.find((p) => p.path === 'ja/')!).querySelector('.nav a[href="/ja/learn/terms/"]')
+        ?.textContent,
+    ).toBe('用語集');
+    expect(
+      read(pages.find((p) => p.path === 'ko/')!).querySelector('.nav a[href="/ko/learn/terms/"]')
+        ?.textContent,
+    ).toBe('용어 사전');
   });
 
   it('finds the sections of a text as it is drawn', () => {
@@ -812,9 +832,11 @@ describe('llms.txt', () => {
   const text = () => byPath.get('llms.txt')!;
   const links = () => [...text().matchAll(/\]\((https:[^)]+)\)/g)].map((match) => match[1]!);
 
-  it('names every English lesson, term and piece by its page, the glossary hub, and every other language’s home', () => {
+  it('names every English lesson, term and piece by its page, the glossary hub, and every other language’s home and glossary', () => {
     const named = new Set(links());
     expect(named.has(`${ORIGIN}/learn/terms/`)).toBe(true);
+    expect(named.has(`${ORIGIN}/ja/learn/terms/`)).toBe(true);
+    expect(named.has(`${ORIGIN}/ko/learn/terms/`)).toBe(true);
     for (const page of pages) {
       const english =
         page.locale === 'en' &&

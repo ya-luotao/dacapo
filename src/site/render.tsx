@@ -960,7 +960,7 @@ function renderPiece(page: SitePage, site: Site, piece: BuiltInPiece, sheet: Pie
 // --- The glossary -----------------------------------------------------------------------------
 
 function renderTerms(page: SitePage, site: Site): string {
-  const language = page.locale as LessonLanguage;
+  const language = page.locale;
   const t = translator(language);
   return finish(
     page,
@@ -990,12 +990,12 @@ function renderTerms(page: SitePage, site: Site): string {
 
 /** Each group's texts, per language: the modules the app loads when a term is opened. */
 const TERM_TEXTS = import.meta.glob<{ default: TermTexts }>(
-  '../ui/learn/terms/*.{en,zh-CN,zh-TW}.tsx',
+  '../ui/learn/terms/*.{en,zh-CN,zh-TW,ja,ko}.tsx',
   { eager: true },
 );
 
 /** A term's text, drawn as its page shows it; null for a term not yet written. */
-export function termBody(site: Site, term: TermInfo, language: LessonLanguage): string | null {
+export function termBody(site: Site, term: TermInfo, language: Locale): string | null {
   const texts = TERM_TEXTS[`../ui/learn/terms/${term.group}.${language}.tsx`]?.default;
   if (!texts) throw new Error(`The glossary's ${term.group} has no texts in ${language}.`);
   const Text = texts[term.slug];
@@ -1010,9 +1010,10 @@ export function termBody(site: Site, term: TermInfo, language: LessonLanguage): 
 }
 
 function renderTerm(page: SitePage, site: Site, term: TermInfo): string {
-  const language = page.locale as LessonLanguage;
+  const language = page.locale;
   const t = translator(language);
   const body = termBody(site, term, language);
+  const also = term.also?.[language];
   return finish(
     page,
     site,
@@ -1021,7 +1022,7 @@ function renderTerm(page: SitePage, site: Site, term: TermInfo): string {
     (at) => ({
       '@type': 'DefinedTerm',
       name: term.title[language],
-      ...(term.also ? { alternateName: term.also[language] } : {}),
+      ...(also && also.length > 0 ? { alternateName: also } : {}),
       description: term.summary[language],
       url: absolute(at, page.path),
       inLanguage: language,

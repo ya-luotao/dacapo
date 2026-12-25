@@ -60,17 +60,17 @@ describe('the pages', () => {
     expect(byKind('pieces')).toHaveLength(LOCALES.length);
   });
 
-  it('have the glossary and every term in every language the lessons are written in, once', () => {
-    for (const language of LESSON_LANGUAGES) {
-      expect(at(`${localePrefix(language)}learn/terms/`)).toHaveLength(1);
+  it('have the glossary and every term in each of the five languages, once', () => {
+    for (const locale of LOCALES) {
+      expect(at(`${localePrefix(locale)}learn/terms/`)).toHaveLength(1);
       for (const term of TERMS) {
-        const found = at(`${localePrefix(language)}learn/terms/${term.slug}`);
-        expect(found, `${language} ${term.slug}`).toHaveLength(1);
-        expect(found[0]).toMatchObject({ kind: 'term', locale: language, id: term.slug });
+        const found = at(`${localePrefix(locale)}learn/terms/${term.slug}`);
+        expect(found, `${locale} ${term.slug}`).toHaveLength(1);
+        expect(found[0]).toMatchObject({ kind: 'term', locale, id: term.slug });
       }
     }
-    expect(byKind('term')).toHaveLength(TERMS.length * LESSON_LANGUAGES.length);
-    expect(byKind('terms')).toHaveLength(LESSON_LANGUAGES.length);
+    expect(byKind('term')).toHaveLength(TERMS.length * LOCALES.length);
+    expect(byKind('terms')).toHaveLength(LOCALES.length);
   });
 
   it('have a home page in every language but English, whose home is the app', () => {
@@ -83,7 +83,7 @@ describe('the pages', () => {
       LOCALES.length -
         1 +
         (siteLessons().length + 1) * LESSON_LANGUAGES.length +
-        (TERMS.length + 1) * LESSON_LANGUAGES.length +
+        (TERMS.length + 1) * LOCALES.length +
         (BUILT_IN.length + 1) * LOCALES.length,
     );
   });
@@ -134,9 +134,12 @@ describe('the pages', () => {
     }
   });
 
-  it('exist in the languages their text does: a lesson in three, a piece and a home in five', () => {
+  it('exist in the languages their text does: a lesson in three, a term, piece and home in five', () => {
     const codes = (page: SitePage) => page.alternates.map((a) => a.hreflang);
     expect(codes(at('learn/staff')[0]!)).toEqual(['en', 'zh-CN', 'zh-TW', 'x-default']);
+    expect(codes(at('learn/terms/')[0]!)).toEqual([...LOCALES, 'x-default']);
+    expect(codes(at('ja/learn/terms/tempo')[0]!)).toEqual([...LOCALES, 'x-default']);
+    expect(codes(at('ko/learn/terms/circle-of-fifths')[0]!)).toEqual([...LOCALES, 'x-default']);
     expect(codes(at('ja/pieces/bach-prelude-in-c')[0]!)).toEqual([...LOCALES, 'x-default']);
     expect(codes(at('ko/')[0]!)).toEqual([...LOCALES, 'x-default']);
     expect(homeAlternates().map((a) => a.path)).toEqual(['', 'zh-cn/', 'zh-tw/', 'ja/', 'ko/', '']);
@@ -257,9 +260,11 @@ describe('the app’s side', () => {
     expect(pageForRoute('zh-TW', '/pieces/bach-prelude-in-c')).toBe(
       'zh-tw/pieces/bach-prelude-in-c',
     );
-    // Japanese and Korean read the English lessons, and their own pieces.
+    // Japanese and Korean read the English lessons, and their own glossary and pieces.
     expect(pageForRoute('ja', '/learn')).toBe('learn/');
     expect(pageForRoute('ko', '/learn/inside')).toBe('learn/inside');
+    expect(pageForRoute('ja', '/learn/terms')).toBe('ja/learn/terms/');
+    expect(pageForRoute('ko', '/learn/terms/tempo')).toBe('ko/learn/terms/tempo');
     expect(pageForRoute('ja', '/pieces')).toBe('ja/pieces/');
     expect(pageForRoute('ja', '/')).toBe('ja/');
     // The rest is the app's.

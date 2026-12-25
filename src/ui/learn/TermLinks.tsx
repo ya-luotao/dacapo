@@ -1,7 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { Link } from 'wouter';
 import { useI18n } from '../../i18n/index.ts';
-import { lessonLanguage } from '../../learn/lessons.ts';
 import { termBySlug } from '../../learn/terms.ts';
 
 /**
@@ -21,14 +20,13 @@ export function TermLink({
   const { locale } = useI18n();
   const term = termBySlug(slug);
   if (!term) return <>{children ?? slug}</>;
-  const language = lessonLanguage(locale);
   return (
     <Link
       href={`/learn/terms/${term.slug}`}
       className={className ? `term-link ${className}` : 'term-link'}
-      title={term.summary[language]}
+      title={term.summary[locale]}
     >
-      {children ?? term.title[language]}
+      {children ?? term.title[locale]}
     </Link>
   );
 }
@@ -39,7 +37,6 @@ export function TermLink({
  */
 export function TermStrip({ slugs, className }: { slugs: readonly string[]; className?: string }) {
   const { t, locale } = useI18n();
-  const language = lessonLanguage(locale);
   const terms = [...new Set(slugs)]
     .map(termBySlug)
     .filter((term): term is NonNullable<typeof term> => term !== undefined);
@@ -58,9 +55,9 @@ export function TermStrip({ slugs, className }: { slugs: readonly string[]; clas
           <Link
             href={`/learn/terms/${term.slug}`}
             className="term-link"
-            title={term.summary[language]}
+            title={term.summary[locale]}
           >
-            {term.title[language]}
+            {term.title[locale]}
           </Link>
         </Fragment>
       ))}

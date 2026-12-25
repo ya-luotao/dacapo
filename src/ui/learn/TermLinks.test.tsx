@@ -12,12 +12,16 @@ import { TermLink, TermStrip } from './TermLinks.tsx';
 
 let enLocale: LoadedLocale;
 let zhLocale: LoadedLocale;
+let jaLocale: LoadedLocale;
+let koLocale: LoadedLocale;
 let host: HTMLDivElement;
 let root: Root;
 
 beforeAll(async () => {
   enLocale = await loadLocale('en');
   zhLocale = await loadLocale('zh-CN');
+  jaLocale = await loadLocale('ja');
+  koLocale = await loadLocale('ko');
 });
 
 beforeEach(() => {
@@ -75,5 +79,41 @@ describe('TermLink and TermStrip', () => {
     ]);
     expect(host.textContent).toContain('乐理词典：');
     expect(host.textContent).toContain('fallback');
+  });
+
+  it('uses Japanese glossary titles and summaries in ja', () => {
+    act(() => {
+      root.render(
+        <I18nProvider initial={jaLocale} chosen="ja">
+          <Router hook={memoryLocation({ path: '/read' }).hook}>
+            <TermStrip slugs={['circle-of-fifths', 'relative-keys', 'parallel-keys']} />
+          </Router>
+        </I18nProvider>,
+      );
+    });
+    expect([...host.querySelectorAll('a')].map((a) => a.textContent)).toEqual([
+      '五度圏',
+      '平行調',
+      '同主調',
+    ]);
+    expect(host.querySelector('a')?.getAttribute('title')).toContain('12の長調');
+  });
+
+  it('uses Korean glossary titles and summaries in ko', () => {
+    act(() => {
+      root.render(
+        <I18nProvider initial={koLocale} chosen="ko">
+          <Router hook={memoryLocation({ path: '/read' }).hook}>
+            <TermStrip slugs={['circle-of-fifths', 'relative-keys', 'parallel-keys']} />
+          </Router>
+        </I18nProvider>,
+      );
+    });
+    expect([...host.querySelectorAll('a')].map((a) => a.textContent)).toEqual([
+      '5도권',
+      '나란한조',
+      '같은으뜸음조',
+    ]);
+    expect(host.querySelector('a')?.getAttribute('title')).toContain('12개의 장조');
   });
 });

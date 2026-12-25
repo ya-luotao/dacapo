@@ -39,7 +39,7 @@ const ENGLISH = /(?:^|[\\/])en\.ts$/;
 const LESSON_TEXT = /(?:^|[\\/])src[\\/]ui[\\/]learn[\\/]lessons[\\/][^\\/]+\.tsx$/;
 const TERM_TEXT = /(?:^|[\\/])src[\\/]ui[\\/]learn[\\/]terms[\\/][^\\/]+\.tsx$/;
 const LEARN_FIGURES =
-  /(?:^|[\\/])src[\\/]ui[\\/]learn[\\/](?!lessons[\\/]|terms[\\/]|(?:LearnPage|LessonPage|TermsPage|LoadBoundary|LessonLine|PracticeLinks|kit)\.tsx$|(?:progress|lesson|lessonWords\.zh-TW)\.ts$)/;
+  /(?:^|[\\/])src[\\/]ui[\\/]learn[\\/](?!lessons[\\/]|terms[\\/]|(?:LearnPage|LessonPage|TermsPage|LoadBoundary|LessonLine|PracticeLinks|kit)\.tsx$|(?:progress|lesson|lessonWords\.(?:zh-TW|ja|ko))\.ts$)/;
 const ART = /(?:^|[\\/])src[\\/]ui[\\/]art[\\/]/;
 const LARGE_ICONS = new Set(['icons/icon-512.png', 'icons/icon-maskable-512.png']);
 

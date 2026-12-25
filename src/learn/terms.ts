@@ -1,28 +1,49 @@
 import { TEMPO_NAMES, tempoRange, tempoWord, type TempoName } from '../core/tempoNames.ts';
-import type { LessonLanguage } from './lessons.ts';
+import type { Locale } from '../i18n/locale.ts';
 
 // The glossary (docs/GLOSSARY.md): a short entry for each word of music theory a beginner meets in
-// a score or a lesson, in the lessons' languages. Here is what the list, the site and llms.txt
-// need without loading an entry: its group, its name and other names, its one-line definition,
-// and where it leads. Each entry's text is in ui/learn/terms/<group>.<language>.tsx.
+// a score or a lesson, in all five languages of the app. Here is what the list, the site and
+// llms.txt need without loading an entry: its group, its name and other names, its one-line
+// definition, and where it leads. Each entry's text is in ui/learn/terms/<group>.<locale>.tsx.
 
 export type TermGroup = 'intervals' | 'keys' | 'roadmap' | 'tempo';
 
-type Words = Readonly<Record<LessonLanguage, string>>;
+type Words = Readonly<Record<Locale, string>>;
 
 export const TERM_GROUPS: readonly { id: TermGroup; title: Words }[] = [
-  { id: 'intervals', title: { en: 'Intervals', 'zh-CN': '音程', 'zh-TW': '音程' } },
+  {
+    id: 'intervals',
+    title: { en: 'Intervals', 'zh-CN': '音程', 'zh-TW': '音程', ja: '音程', ko: '음정' },
+  },
   {
     id: 'keys',
-    title: { en: 'Keys and key signatures', 'zh-CN': '调与调号', 'zh-TW': '調與調號' },
+    title: {
+      en: 'Keys and key signatures',
+      'zh-CN': '调与调号',
+      'zh-TW': '調與調號',
+      ja: '調と調号',
+      ko: '조와 조표',
+    },
   },
   {
     id: 'roadmap',
-    title: { en: 'Finding your way in a score', 'zh-CN': '乐谱上的路标', 'zh-TW': '樂譜上的路標' },
+    title: {
+      en: 'Finding your way in a score',
+      'zh-CN': '乐谱上的路标',
+      'zh-TW': '樂譜上的路標',
+      ja: '楽譜の進行記号',
+      ko: '악보의 진행 기호',
+    },
   },
   {
     id: 'tempo',
-    title: { en: 'Tempo and expression', 'zh-CN': '速度与表情', 'zh-TW': '速度與表情' },
+    title: {
+      en: 'Tempo and expression',
+      'zh-CN': '速度与表情',
+      'zh-TW': '速度與表情',
+      ja: 'テンポと表現',
+      ko: '빠르기와 표현',
+    },
   },
 ];
 
@@ -31,7 +52,7 @@ export interface TermInfo {
   group: TermGroup;
   title: Words;
   /** Other names and signs it goes by, which a reader may search for. */
-  also?: Readonly<Record<LessonLanguage, readonly string[]>>;
+  also?: Readonly<Partial<Record<Locale, readonly string[]>>>;
   /** What it is, in one sentence: the entry's first line and its page's description. */
   summary: Words;
   /** The lessons that teach it, by slug. */
@@ -40,7 +61,13 @@ export interface TermInfo {
   see: readonly string[];
 }
 
-const same = (...names: string[]) => ({ en: names, 'zh-CN': names, 'zh-TW': names });
+const same = (...names: string[]): Readonly<Record<Locale, readonly string[]>> => ({
+  en: names,
+  'zh-CN': names,
+  'zh-TW': names,
+  ja: names,
+  ko: names,
+});
 
 // --- Intervals --------------------------------------------------------------------------------
 
@@ -48,11 +75,13 @@ const INTERVALS: readonly TermInfo[] = [
   {
     slug: 'interval',
     group: 'intervals',
-    title: { en: 'Interval', 'zh-CN': '音程', 'zh-TW': '音程' },
+    title: { en: 'Interval', 'zh-CN': '音程', 'zh-TW': '音程', ja: '音程', ko: '음정' },
     summary: {
       en: 'The distance between two notes, counted in letters with both ends included: C up to E is a third.',
       'zh-CN': '两个音之间的距离，按字母数，两头都算：从 C 数到 E 是三度。',
       'zh-TW': '兩個音之間的距離，按字母數，兩頭都算：從 C 數到 E 是三度。',
+      ja: '2つの音の高さの隔たり。両端を含めて音名で数え、CからEまでは3度です。',
+      ko: '두 음 사이의 거리로, 양끝 음을 모두 포함해 음이름으로 세며 C에서 E까지는 3도예요.',
     },
     lessons: ['landmarks', 'chords'],
     see: ['interval-quality', 'half-step', 'interval-inversion'],
@@ -60,12 +89,20 @@ const INTERVALS: readonly TermInfo[] = [
   {
     slug: 'half-step',
     group: 'intervals',
-    title: { en: 'Half step', 'zh-CN': '半音', 'zh-TW': '半音' },
-    also: { en: ['semitone'], 'zh-CN': ['小二度'], 'zh-TW': ['小二度'] },
+    title: { en: 'Half step', 'zh-CN': '半音', 'zh-TW': '半音', ja: '半音', ko: '반음' },
+    also: {
+      en: ['semitone'],
+      'zh-CN': ['小二度'],
+      'zh-TW': ['小二度'],
+      ja: ['短2度'],
+      ko: ['단2도'],
+    },
     summary: {
       en: 'The smallest step on the keyboard: from one key to the very next, black or white, as E to F or C to C♯.',
       'zh-CN': '键盘上最小的一步：从一个键到紧挨着的下一个键，不分黑白，比如 E 到 F、C 到 C♯。',
       'zh-TW': '鍵盤上最小的一步：從一個鍵到緊挨著的下一個鍵，不分黑白，比如 E 到 F、C 到 C♯。',
+      ja: '鍵盤上でいちばん狭い歩幅。白鍵・黒鍵を問わずすぐ隣の鍵盤への隔たりで、EとFやCとC♯が半音です。',
+      ko: '건반에서 가장 좁은 간격으로, 흰건반과 검은건반을 가리지 않고 바로 옆 건반(E–F, C–C♯ 등)까지의 거리예요.',
     },
     lessons: ['sharps-and-flats'],
     see: ['whole-step', 'minor-second', 'enharmonic'],
@@ -73,12 +110,20 @@ const INTERVALS: readonly TermInfo[] = [
   {
     slug: 'whole-step',
     group: 'intervals',
-    title: { en: 'Whole step', 'zh-CN': '全音', 'zh-TW': '全音' },
-    also: { en: ['whole tone', 'tone'], 'zh-CN': ['大二度'], 'zh-TW': ['大二度'] },
+    title: { en: 'Whole step', 'zh-CN': '全音', 'zh-TW': '全音', ja: '全音', ko: '온음' },
+    also: {
+      en: ['whole tone', 'tone'],
+      'zh-CN': ['大二度'],
+      'zh-TW': ['大二度'],
+      ja: ['長2度'],
+      ko: ['장2도'],
+    },
     summary: {
       en: 'Two half steps, with one key skipped between: C to D, or E to F♯.',
       'zh-CN': '两个半音，中间隔一个键：C 到 D，或 E 到 F♯。',
       'zh-TW': '兩個半音，中間隔一個鍵：C 到 D，或 E 到 F♯。',
+      ja: '半音2つ分の隔たりで、間に鍵盤を1つ挟みます。CからD、またはEからF♯が全音です。',
+      ko: '반음 2개만큼의 간격으로, 사이에 건반을 하나 건너뛴 C에서 D 또는 E에서 F♯까지의 거리예요.',
     },
     lessons: ['sharps-and-flats', 'major-scale'],
     see: ['half-step', 'major-second'],
@@ -86,12 +131,26 @@ const INTERVALS: readonly TermInfo[] = [
   {
     slug: 'enharmonic',
     group: 'intervals',
-    title: { en: 'Enharmonic notes', 'zh-CN': '等音', 'zh-TW': '同音異名' },
-    also: { en: ['enharmonic equivalents'], 'zh-CN': ['同音异名'], 'zh-TW': ['等音'] },
+    title: {
+      en: 'Enharmonic notes',
+      'zh-CN': '等音',
+      'zh-TW': '同音異名',
+      ja: '異名同音',
+      ko: '딴이름한소리',
+    },
+    also: {
+      en: ['enharmonic equivalents'],
+      'zh-CN': ['同音异名'],
+      'zh-TW': ['等音'],
+      ja: ['エンハーモニック'],
+      ko: ['이명동음', '엔하모닉'],
+    },
     summary: {
       en: 'Two names for one key, such as F♯ and G♭, or E and F♭.',
       'zh-CN': '同一个键的两个名字，比如 F♯ 和 G♭，或者 E 和 F♭。',
       'zh-TW': '同一個鍵的兩個名字，比如 F♯ 和 G♭，或者 E 和 F♭。',
+      ja: 'F♯とG♭、あるいはEとF♭のように、同じ鍵盤・同じ高さの音を別の音名で表したものです。',
+      ko: 'F♯과 G♭, 또는 E와 F♭처럼 같은 건반과 같은 소리를 서로 다른 음이름으로 적는 것을 말해요.',
     },
     lessons: ['sharps-and-flats'],
     see: ['half-step', 'tritone'],
@@ -99,16 +158,26 @@ const INTERVALS: readonly TermInfo[] = [
   {
     slug: 'interval-quality',
     group: 'intervals',
-    title: { en: 'Interval quality', 'zh-CN': '音程的性质', 'zh-TW': '音程的性質' },
+    title: {
+      en: 'Interval quality',
+      'zh-CN': '音程的性质',
+      'zh-TW': '音程的性質',
+      ja: '音程の種類',
+      ko: '음정의 성질',
+    },
     also: {
       en: ['perfect', 'major', 'minor', 'augmented', 'diminished'],
       'zh-CN': ['纯', '大', '小', '增', '减'],
       'zh-TW': ['純', '大', '小', '增', '減'],
+      ja: ['完全', '長', '短', '増', '減'],
+      ko: ['완전', '장', '단', '증', '감'],
     },
     summary: {
       en: 'The word before an interval’s number (perfect, major, minor, augmented or diminished), set by how many half steps it spans.',
       'zh-CN': '音程度数前面的那个字：纯、大、小、增、减，由它跨过几个半音决定。',
       'zh-TW': '音程度數前面的那個字：純、大、小、增、減，由它跨過幾個半音決定。',
+      ja: '度数の前につく「完全・長・短・増・減」の区分で、半音いくつ分の広さかによって決まります。',
+      ko: '도수 앞에 붙는 완전·장·단·증·감의 구분으로, 두 음 사이에 반음이 몇 개인지에 따라 정해져요.',
     },
     lessons: ['chords', 'minor-keys'],
     see: ['interval', 'perfect-fifth', 'major-third', 'tritone'],
@@ -116,12 +185,14 @@ const INTERVALS: readonly TermInfo[] = [
   {
     slug: 'minor-second',
     group: 'intervals',
-    title: { en: 'Minor second', 'zh-CN': '小二度', 'zh-TW': '小二度' },
+    title: { en: 'Minor second', 'zh-CN': '小二度', 'zh-TW': '小二度', ja: '短2度', ko: '단2도' },
     also: same('m2'),
     summary: {
       en: 'An interval of one half step, as from E up to F or B up to C.',
       'zh-CN': '相距一个半音的音程，比如 E 到 F、B 到 C。',
       'zh-TW': '相距一個半音的音程，比如 E 到 F、B 到 C。',
+      ja: '半音1つ分の音程。EからF、あるいはBからCへの隔たりです。',
+      ko: '반음 1개 간격의 음정으로, E에서 F 또는 B에서 C까지의 거리예요.',
     },
     lessons: ['sharps-and-flats'],
     see: ['half-step', 'major-second', 'major-seventh'],
@@ -129,12 +200,14 @@ const INTERVALS: readonly TermInfo[] = [
   {
     slug: 'major-second',
     group: 'intervals',
-    title: { en: 'Major second', 'zh-CN': '大二度', 'zh-TW': '大二度' },
+    title: { en: 'Major second', 'zh-CN': '大二度', 'zh-TW': '大二度', ja: '長2度', ko: '장2도' },
     also: same('M2'),
     summary: {
       en: 'An interval of two half steps, as from C up to D: a whole step.',
       'zh-CN': '相距两个半音的音程，比如 C 到 D，也就是一个全音。',
       'zh-TW': '相距兩個半音的音程，比如 C 到 D，也就是一個全音。',
+      ja: '半音2つ分の音程。CからDへの隔たりで、全音1つにあたります。',
+      ko: '반음 2개 간격의 음정으로, C에서 D까지 즉 온음 하나에 해당해요.',
     },
     lessons: ['sharps-and-flats', 'major-scale'],
     see: ['whole-step', 'minor-second', 'minor-seventh'],
@@ -142,12 +215,14 @@ const INTERVALS: readonly TermInfo[] = [
   {
     slug: 'minor-third',
     group: 'intervals',
-    title: { en: 'Minor third', 'zh-CN': '小三度', 'zh-TW': '小三度' },
+    title: { en: 'Minor third', 'zh-CN': '小三度', 'zh-TW': '小三度', ja: '短3度', ko: '단3도' },
     also: same('m3'),
     summary: {
       en: 'An interval of three half steps, as from A up to C: the third of a minor chord.',
       'zh-CN': '相距三个半音的音程，比如 A 到 C，小三和弦里的那个三度。',
       'zh-TW': '相距三個半音的音程，比如 A 到 C，小三和弦裡的那個三度。',
+      ja: '半音3つ分の音程。AからCへの隔たりで、短三和音の土台になる3度です。',
+      ko: '반음 3개 간격의 음정으로, A에서 C까지이며 단3화음의 아래쪽을 이루는 3도예요.',
     },
     lessons: ['minor-keys', 'chords'],
     see: ['major-third', 'major-sixth', 'parallel-keys'],
@@ -155,12 +230,14 @@ const INTERVALS: readonly TermInfo[] = [
   {
     slug: 'major-third',
     group: 'intervals',
-    title: { en: 'Major third', 'zh-CN': '大三度', 'zh-TW': '大三度' },
+    title: { en: 'Major third', 'zh-CN': '大三度', 'zh-TW': '大三度', ja: '長3度', ko: '장3도' },
     also: same('M3'),
     summary: {
       en: 'An interval of four half steps, as from C up to E: the third of a major chord.',
       'zh-CN': '相距四个半音的音程，比如 C 到 E，大三和弦里的那个三度。',
       'zh-TW': '相距四個半音的音程，比如 C 到 E，大三和弦裡的那個三度。',
+      ja: '半音4つ分の音程。CからEへの隔たりで、長三和音の土台になる3度です。',
+      ko: '반음 4개 간격의 음정으로, C에서 E까지이며 장3화음의 아래쪽을 이루는 3도예요.',
     },
     lessons: ['chords', 'minor-keys'],
     see: ['minor-third', 'minor-sixth', 'interval-quality'],
@@ -168,12 +245,20 @@ const INTERVALS: readonly TermInfo[] = [
   {
     slug: 'perfect-fourth',
     group: 'intervals',
-    title: { en: 'Perfect fourth', 'zh-CN': '纯四度', 'zh-TW': '純四度' },
+    title: {
+      en: 'Perfect fourth',
+      'zh-CN': '纯四度',
+      'zh-TW': '純四度',
+      ja: '完全4度',
+      ko: '완전4도',
+    },
     also: same('P4'),
     summary: {
       en: 'An interval of five half steps, as from C up to F: the first leap of Amazing Grace.',
       'zh-CN': '相距五个半音的音程，比如 C 到 F。《奇异恩典》第一个跳进就是它。',
       'zh-TW': '相距五個半音的音程，比如 C 到 F。〈奇異恩典〉第一個跳進就是它。',
+      ja: '半音5つ分の音程。CからFへの隔たりで、『アメイジング・グレイス』冒頭の跳躍がこの音程です。',
+      ko: '반음 5개 간격의 음정으로, C에서 F까지이며 「어메이징 그레이스」의 첫 도약이 바로 이 음정이에요.',
     },
     lessons: ['landmarks'],
     see: ['perfect-fifth', 'tritone', 'interval-inversion'],
@@ -181,16 +266,20 @@ const INTERVALS: readonly TermInfo[] = [
   {
     slug: 'tritone',
     group: 'intervals',
-    title: { en: 'Tritone', 'zh-CN': '三全音', 'zh-TW': '三全音' },
+    title: { en: 'Tritone', 'zh-CN': '三全音', 'zh-TW': '三全音', ja: '三全音', ko: '트라이톤' },
     also: {
       en: ['augmented fourth', 'diminished fifth', 'TT'],
       'zh-CN': ['增四度', '减五度'],
       'zh-TW': ['增四度', '減五度'],
+      ja: ['増4度', '減5度', 'トライトーン', 'TT'],
+      ko: ['삼온음', '증4도', '감5도', 'TT'],
     },
     summary: {
       en: 'An interval of six half steps, as from F up to B: half an octave, written as an augmented fourth or a diminished fifth.',
       'zh-CN': '相距六个半音的音程，比如 F 到 B。正好半个八度，写作增四度或减五度。',
       'zh-TW': '相距六個半音的音程，比如 F 到 B。正好半個八度，寫作增四度或減五度。',
+      ja: '半音6つ分の音程。FからBへの隔たりでちょうどオクターブの半分にあたり、増4度または減5度と書かれます。',
+      ko: '반음 6개 간격의 음정으로, F에서 B까지 정확히 옥타브의 절반이며 증4도나 감5도로 적어요.',
     },
     lessons: ['chords'],
     see: ['perfect-fourth', 'perfect-fifth', 'consonance-and-dissonance'],
@@ -198,12 +287,20 @@ const INTERVALS: readonly TermInfo[] = [
   {
     slug: 'perfect-fifth',
     group: 'intervals',
-    title: { en: 'Perfect fifth', 'zh-CN': '纯五度', 'zh-TW': '純五度' },
+    title: {
+      en: 'Perfect fifth',
+      'zh-CN': '纯五度',
+      'zh-TW': '純五度',
+      ja: '完全5度',
+      ko: '완전5도',
+    },
     also: same('P5'),
     summary: {
       en: 'An interval of seven half steps, as from C up to G: the leap at the start of Twinkle, Twinkle.',
       'zh-CN': '相距七个半音的音程，比如 C 到 G。《小星星》开头那一跳就是它。',
       'zh-TW': '相距七個半音的音程，比如 C 到 G。〈小星星〉開頭那一跳就是它。',
+      ja: '半音7つ分の音程。CからGへの隔たりで、『きらきら星』冒頭の跳躍がこの音程です。',
+      ko: '반음 7개 간격의 음정으로, C에서 G까지이며 「반짝반짝 작은 별」 첫머리의 도약이 바로 이 음정이에요.',
     },
     lessons: ['landmarks', 'chords'],
     see: ['perfect-fourth', 'circle-of-fifths', 'tritone'],
@@ -211,12 +308,14 @@ const INTERVALS: readonly TermInfo[] = [
   {
     slug: 'minor-sixth',
     group: 'intervals',
-    title: { en: 'Minor sixth', 'zh-CN': '小六度', 'zh-TW': '小六度' },
+    title: { en: 'Minor sixth', 'zh-CN': '小六度', 'zh-TW': '小六度', ja: '短6度', ko: '단6도' },
     also: same('m6'),
     summary: {
       en: 'An interval of eight half steps, as from E up to C: a major third turned upside down.',
       'zh-CN': '相距八个半音的音程，比如 E 到 C，也就是大三度倒过来。',
       'zh-TW': '相距八個半音的音程，比如 E 到 C，也就是大三度倒過來。',
+      ja: '半音8つ分の音程。Eから上のCへの隔たりで、長3度を転回した形です。',
+      ko: '반음 8개 간격의 음정으로, E에서 위쪽 C까지이며 장3도를 자리바꿈한 음정이에요.',
     },
     lessons: ['chords'],
     see: ['major-sixth', 'major-third', 'interval-inversion'],
@@ -224,12 +323,14 @@ const INTERVALS: readonly TermInfo[] = [
   {
     slug: 'major-sixth',
     group: 'intervals',
-    title: { en: 'Major sixth', 'zh-CN': '大六度', 'zh-TW': '大六度' },
+    title: { en: 'Major sixth', 'zh-CN': '大六度', 'zh-TW': '大六度', ja: '長6度', ko: '장6도' },
     also: same('M6'),
     summary: {
       en: 'An interval of nine half steps, as from C up to A: a minor third turned upside down.',
       'zh-CN': '相距九个半音的音程，比如 C 到 A，也就是小三度倒过来。',
       'zh-TW': '相距九個半音的音程，比如 C 到 A，也就是小三度倒過來。',
+      ja: '半音9つ分の音程。Cから上のAへの隔たりで、短3度を転回した形です。',
+      ko: '반음 9개 간격의 음정으로, C에서 위쪽 A까지이며 단3도를 자리바꿈한 음정이에요.',
     },
     lessons: ['chords'],
     see: ['minor-sixth', 'minor-third', 'interval-inversion'],
@@ -237,12 +338,14 @@ const INTERVALS: readonly TermInfo[] = [
   {
     slug: 'minor-seventh',
     group: 'intervals',
-    title: { en: 'Minor seventh', 'zh-CN': '小七度', 'zh-TW': '小七度' },
+    title: { en: 'Minor seventh', 'zh-CN': '小七度', 'zh-TW': '小七度', ja: '短7度', ko: '단7도' },
     also: same('m7'),
     summary: {
       en: 'An interval of ten half steps, as from G up to F: the seventh of a dominant seventh chord.',
       'zh-CN': '相距十个半音的音程，比如 G 到 F，属七和弦里的那个七度。',
       'zh-TW': '相距十個半音的音程，比如 G 到 F，屬七和弦裡的那個七度。',
+      ja: '半音10個分の音程。Gから上のFへの隔たりで、属七の和音に含まれる7度です。',
+      ko: '반음 10개 간격의 음정으로, G에서 위쪽 F까지이며 딸림7화음에 들어 있는 7도예요.',
     },
     lessons: ['chords'],
     see: ['major-seventh', 'major-second', 'scale-degrees'],
@@ -250,12 +353,14 @@ const INTERVALS: readonly TermInfo[] = [
   {
     slug: 'major-seventh',
     group: 'intervals',
-    title: { en: 'Major seventh', 'zh-CN': '大七度', 'zh-TW': '大七度' },
+    title: { en: 'Major seventh', 'zh-CN': '大七度', 'zh-TW': '大七度', ja: '長7度', ko: '장7도' },
     also: same('M7'),
     summary: {
       en: 'An interval of eleven half steps, as from C up to B: a half step short of the octave.',
       'zh-CN': '相距十一个半音的音程，比如 C 到 B，比八度少一个半音。',
       'zh-TW': '相距十一個半音的音程，比如 C 到 B，比八度少一個半音。',
+      ja: '半音11個分の音程。CからBへの隔たりで、オクターブより半音1つ狭い音程です。',
+      ko: '반음 11개 간격의 음정으로, C에서 B까지이며 옥타브보다 반음 하나 좁은 간격이에요.',
     },
     lessons: ['chords'],
     see: ['minor-seventh', 'octave', 'minor-second'],
@@ -263,12 +368,20 @@ const INTERVALS: readonly TermInfo[] = [
   {
     slug: 'octave',
     group: 'intervals',
-    title: { en: 'Octave', 'zh-CN': '八度', 'zh-TW': '八度' },
-    also: { en: ['P8', 'perfect octave'], 'zh-CN': ['纯八度', 'P8'], 'zh-TW': ['純八度', 'P8'] },
+    title: { en: 'Octave', 'zh-CN': '八度', 'zh-TW': '八度', ja: 'オクターブ', ko: '옥타브' },
+    also: {
+      en: ['P8', 'perfect octave'],
+      'zh-CN': ['纯八度', 'P8'],
+      'zh-TW': ['純八度', 'P8'],
+      ja: ['完全8度', 'P8'],
+      ko: ['완전8도', 'P8'],
+    },
     summary: {
       en: 'An interval of twelve half steps, from a note to the next one of the same letter, as C4 to C5.',
       'zh-CN': '相距十二个半音的音程，从一个音到下一个同名的音，比如 C4 到 C5。',
       'zh-TW': '相距十二個半音的音程，從一個音到下一個同名的音，比如 C4 到 C5。',
+      ja: '半音12個分の音程。C4からC5のように、ある音から次の同じ音名までの隔たりです。',
+      ko: '반음 12개 간격의 음정으로, C4에서 C5처럼 한 음에서 다음 같은 음이름까지의 거리예요.',
     },
     lessons: ['keyboard', 'landmarks'],
     see: ['compound-interval', 'ottava', 'perfect-fifth'],
@@ -276,12 +389,26 @@ const INTERVALS: readonly TermInfo[] = [
   {
     slug: 'interval-inversion',
     group: 'intervals',
-    title: { en: 'Inverting an interval', 'zh-CN': '音程转位', 'zh-TW': '音程轉位' },
-    also: { en: ['inversion'], 'zh-CN': ['转位'], 'zh-TW': ['轉位'] },
+    title: {
+      en: 'Inverting an interval',
+      'zh-CN': '音程转位',
+      'zh-TW': '音程轉位',
+      ja: '音程の転回',
+      ko: '음정의 자리바꿈',
+    },
+    also: {
+      en: ['inversion'],
+      'zh-CN': ['转位'],
+      'zh-TW': ['轉位'],
+      ja: ['転回音程', '転回'],
+      ko: ['음정 전위', '자리바꿈'],
+    },
     summary: {
       en: 'Turning an interval upside down by moving its lower note up an octave: a third becomes a sixth, and major becomes minor.',
       'zh-CN': '把下面的音移高一个八度，音程就倒了过来：三度变成六度，大变成小。',
       'zh-TW': '把下面的音移高一個八度，音程就倒了過來：三度變成六度，大變成小。',
+      ja: '下の音を1オクターブ上に移して上下を入れ替えること。3度は6度に、長は短になります。',
+      ko: '아래 음을 한 옥타브 위로 올려 두 음의 위아래를 뒤집는 것으로, 3도는 6도가 되고 장은 단으로 바뀌어요.',
     },
     lessons: ['chords'],
     see: ['interval-quality', 'major-third', 'minor-sixth'],
@@ -289,12 +416,26 @@ const INTERVALS: readonly TermInfo[] = [
   {
     slug: 'compound-interval',
     group: 'intervals',
-    title: { en: 'Compound interval', 'zh-CN': '复音程', 'zh-TW': '複音程' },
-    also: { en: ['ninth', 'tenth'], 'zh-CN': ['九度', '十度'], 'zh-TW': ['九度', '十度'] },
+    title: {
+      en: 'Compound interval',
+      'zh-CN': '复音程',
+      'zh-TW': '複音程',
+      ja: '複音程',
+      ko: '겹음정',
+    },
+    also: {
+      en: ['ninth', 'tenth'],
+      'zh-CN': ['九度', '十度'],
+      'zh-TW': ['九度', '十度'],
+      ja: ['9度', '10度'],
+      ko: ['9도', '10도'],
+    },
     summary: {
       en: 'An interval wider than an octave, such as a ninth: an octave and a second.',
       'zh-CN': '超过八度的音程，比如九度，就是一个八度加一个二度。',
       'zh-TW': '超過八度的音程，比如九度，就是一個八度加一個二度。',
+      ja: 'オクターブより広い音程。たとえば9度は、1オクターブと2度を合わせた隔たりです。',
+      ko: '옥타브보다 넓은 음정으로, 예를 들어 9도는 한 옥타브에 2도를 더한 간격이에요.',
     },
     lessons: ['chords'],
     see: ['octave', 'interval'],
@@ -306,11 +447,15 @@ const INTERVALS: readonly TermInfo[] = [
       en: 'Consonance and dissonance',
       'zh-CN': '协和与不协和音程',
       'zh-TW': '協和與不協和音程',
+      ja: '協和音程と不協和音程',
+      ko: '어울림음정과 안어울림음정',
     },
     also: {
       en: ['consonant', 'dissonant'],
       'zh-CN': ['协和音程', '不协和音程'],
       'zh-TW': ['協和音程', '不協和音程'],
+      ja: ['協和音程', '不協和音程'],
+      ko: ['협화음정', '불협화음정'],
     },
     summary: {
       en: 'How settled two notes sound together: thirds, sixths and perfect intervals rest; seconds, sevenths and the tritone pull towards a resolution.',
@@ -318,6 +463,8 @@ const INTERVALS: readonly TermInfo[] = [
         '两个音一起响时听起来稳不稳：三度、六度和纯音程是稳的；二度、七度和三全音有张力，想往下一个和弦走。',
       'zh-TW':
         '兩個音一起響時聽起來穩不穩：三度、六度和純音程是穩的；二度、七度和三全音有張力，想往下一個和弦走。',
+      ja: '2つの音を同時に鳴らしたときの安定感。3度・6度・完全音程は落ち着いて響き、2度・7度・三全音は解決を求める緊張を生みます。',
+      ko: '두 음을 함께 울렸을 때의 안정감으로, 3도·6도·완전음정은 편안하게 머물고 2도·7도·트라이톤은 해결을 향해 끌려가요.',
     },
     lessons: ['chords'],
     see: ['tritone', 'interval-quality'],
@@ -330,12 +477,20 @@ const KEYS: readonly TermInfo[] = [
   {
     slug: 'key',
     group: 'keys',
-    title: { en: 'Key', 'zh-CN': '调', 'zh-TW': '調' },
-    also: { en: ['tonality'], 'zh-CN': ['调性'], 'zh-TW': ['調性'] },
+    title: { en: 'Key', 'zh-CN': '调', 'zh-TW': '調', ja: '調', ko: '조' },
+    also: {
+      en: ['tonality'],
+      'zh-CN': ['调性'],
+      'zh-TW': ['調性'],
+      ja: ['調性'],
+      ko: ['조성'],
+    },
     summary: {
       en: 'The scale a piece is built on, named by its home note and whether it is major or minor: G major, D minor.',
       'zh-CN': '一首曲子所用的音阶，用它的主音和大小来称呼：G 大调、D 小调。',
       'zh-TW': '一首曲子所用的音階，用它的主音和大小來稱呼：G 大調、D 小調。',
+      ja: '曲の土台となる音階で、中心となる主音と長調・短調の別によってG長調、D短調のように呼びます。',
+      ko: '곡의 바탕이 되는 음계로, 중심이 되는 으뜸음과 장조·단조의 구분에 따라 G장조, D단조처럼 불러요.',
     },
     lessons: ['major-scale', 'minor-keys'],
     see: ['key-signature', 'scale-degrees', 'modulation'],
@@ -343,11 +498,13 @@ const KEYS: readonly TermInfo[] = [
   {
     slug: 'key-signature',
     group: 'keys',
-    title: { en: 'Key signature', 'zh-CN': '调号', 'zh-TW': '調號' },
+    title: { en: 'Key signature', 'zh-CN': '调号', 'zh-TW': '調號', ja: '調号', ko: '조표' },
     summary: {
       en: 'The sharps or flats written at the start of every line, which apply to every note of those letters in every octave.',
       'zh-CN': '每行谱开头写的升号或降号，对所有八度里同名的音都有效。',
       'zh-TW': '每行譜開頭寫的升記號或降記號，對所有八度裡同名的音都有效。',
+      ja: '各段の冒頭に置かれるシャープやフラットで、すべてのオクターブの該当する音名に効きます。',
+      ko: '악보 각 줄 맨 앞에 적는 올림표나 내림표로, 모든 옥타브의 해당 음이름에 똑같이 적용돼요.',
     },
     lessons: ['major-scale', 'minor-keys'],
     see: ['order-of-sharps-and-flats', 'circle-of-fifths', 'relative-keys'],
@@ -359,12 +516,22 @@ const KEYS: readonly TermInfo[] = [
       en: 'Order of sharps and flats',
       'zh-CN': '升降号的顺序',
       'zh-TW': '升降記號的順序',
+      ja: '調号のつく順番',
+      ko: '조표 붙는 순서',
     },
-    also: same('FCGDAEB', 'BEADGCF'),
+    also: {
+      en: ['FCGDAEB', 'BEADGCF'],
+      'zh-CN': ['FCGDAEB', 'BEADGCF'],
+      'zh-TW': ['FCGDAEB', 'BEADGCF'],
+      ja: ['FCGDAEB', 'BEADGCF', 'シャープとフラットの順番'],
+      ko: ['FCGDAEB', 'BEADGCF', '올림표와 내림표 순서'],
+    },
     summary: {
       en: 'Sharps are always added in the order F C G D A E B, and flats in the reverse order, B E A D G C F.',
       'zh-CN': '升号总是按 F C G D A E B 的顺序加上去，降号顺序正好相反：B E A D G C F。',
       'zh-TW': '升記號總是按 F C G D A E B 的順序加上去，降記號順序正好相反：B E A D G C F。',
+      ja: 'シャープは必ずF・C・G・D・A・E・Bの順で増え、フラットはその逆のB・E・A・D・G・C・Fの順で増えます。',
+      ko: '올림표는 항상 F C G D A E B 순서로, 내림표는 그 반대인 B E A D G C F 순서로 붙어요.',
     },
     lessons: ['major-scale'],
     see: ['key-signature', 'circle-of-fifths'],
@@ -372,12 +539,21 @@ const KEYS: readonly TermInfo[] = [
   {
     slug: 'circle-of-fifths',
     group: 'keys',
-    title: { en: 'Circle of fifths', 'zh-CN': '五度圈', 'zh-TW': '五度圈' },
+    title: {
+      en: 'Circle of fifths',
+      'zh-CN': '五度圈',
+      'zh-TW': '五度圈',
+      ja: '五度圏',
+      ko: '5도권',
+    },
+    also: { ja: ['5度圏'], ko: ['오도권'] },
     summary: {
       en: 'The twelve major keys in a ring, each a fifth above the one before: every step clockwise adds a sharp or takes away a flat.',
       'zh-CN': '十二个大调排成一圈，每个比前一个高五度：顺时针每走一步，多一个升号或少一个降号。',
       'zh-TW':
         '十二個大調排成一圈，每個比前一個高五度：順時針每走一步，多一個升記號或少一個降記號。',
+      ja: '12の長調を5度ずつ輪に並べた図。時計回りに1つ進むごとにシャープが1つ増えるかフラットが1つ減ります。',
+      ko: '12개의 장조를 완전5도 간격으로 원형으로 배열한 표로, 시계 방향으로 한 칸 갈 때마다 올림표가 하나 늘거나 내림표가 하나 줄어요.',
     },
     lessons: ['major-scale', 'minor-keys', 'chords'],
     see: ['key-signature', 'relative-keys', 'closely-related-keys', 'perfect-fifth'],
@@ -385,16 +561,26 @@ const KEYS: readonly TermInfo[] = [
   {
     slug: 'relative-keys',
     group: 'keys',
-    title: { en: 'Relative keys', 'zh-CN': '关系大小调', 'zh-TW': '關係大小調' },
+    title: {
+      en: 'Relative keys',
+      'zh-CN': '关系大小调',
+      'zh-TW': '關係大小調',
+      ja: '平行調',
+      ko: '나란한조',
+    },
     also: {
       en: ['relative minor', 'relative major'],
       'zh-CN': ['关系小调', '关系大调'],
       'zh-TW': ['關係小調', '關係大調'],
+      ja: ['平行短調', '平行長調'],
+      ko: ['나란한 단조', '나란한 장조', '관계조'],
     },
     summary: {
       en: 'A major and a minor key with the same key signature: C major and A minor, G major and E minor.',
       'zh-CN': '调号相同的一对大调和小调：C 大调和 A 小调，G 大调和 E 小调。',
       'zh-TW': '調號相同的一對大調和小調：C 大調和 A 小調，G 大調和 E 小調。',
+      ja: '同じ調号を共有する長調と短調の組み合わせ。C長調とA短調、G長調とE短調などが平行調です。',
+      ko: '같은 조표를 쓰는 장조와 단조의 짝으로, C장조와 A단조, G장조와 E단조가 이에 해당해요.',
     },
     lessons: ['minor-keys'],
     see: ['parallel-keys', 'circle-of-fifths', 'key-signature'],
@@ -402,16 +588,26 @@ const KEYS: readonly TermInfo[] = [
   {
     slug: 'parallel-keys',
     group: 'keys',
-    title: { en: 'Parallel keys', 'zh-CN': '同主音大小调', 'zh-TW': '同主音大小調' },
+    title: {
+      en: 'Parallel keys',
+      'zh-CN': '同主音大小调',
+      'zh-TW': '同主音大小調',
+      ja: '同主調',
+      ko: '같은으뜸음조',
+    },
     also: {
       en: ['parallel minor', 'tonic minor'],
       'zh-CN': ['同主音小调'],
       'zh-TW': ['平行小調', '同主音小調'],
+      ja: ['同主短調', '同主長調'],
+      ko: ['동주조', '같은으뜸음 단조'],
     },
     summary: {
       en: 'A major and a minor key on the same home note, such as C major and C minor, three flats apart in their signatures.',
       'zh-CN': '主音相同的一对大调和小调，比如 C 大调和 C 小调，调号相差三个降号。',
       'zh-TW': '主音相同的一對大調和小調，比如 C 大調和 C 小調，調號相差三個降記號。',
+      ja: 'C長調とC短調のように同じ主音をもつ長調と短調の組み合わせで、調号はフラット3つ分だけ異なります。',
+      ko: 'C장조와 C단조처럼 같은 으뜸음을 쓰는 장조와 단조의 짝으로, 조표는 내림표 3개만큼 차이가 나요.',
     },
     lessons: ['minor-keys'],
     see: ['relative-keys', 'minor-third', 'key'],
@@ -419,11 +615,13 @@ const KEYS: readonly TermInfo[] = [
   {
     slug: 'scale-degrees',
     group: 'keys',
-    title: { en: 'Scale degrees', 'zh-CN': '音级', 'zh-TW': '音級' },
+    title: { en: 'Scale degrees', 'zh-CN': '音级', 'zh-TW': '音級', ja: '音度', ko: '음도' },
     also: {
       en: ['tonic', 'dominant', 'subdominant', 'leading note'],
       'zh-CN': ['主音', '属音', '下属音', '导音'],
       'zh-TW': ['主音', '屬音', '下屬音', '導音'],
+      ja: ['主音', '属音', '下属音', '導音', '音階固有音'],
+      ko: ['으뜸음', '딸림음', '버금딸림음', '이끈음'],
     },
     summary: {
       en: 'The notes of a scale by their place in it: the tonic first, then the supertonic, mediant, subdominant, dominant, submediant and leading note.',
@@ -431,6 +629,8 @@ const KEYS: readonly TermInfo[] = [
         '按在音阶里的位置给每个音起的名字：第一个是主音，然后是上主音、中音、下属音、属音、下中音和导音。',
       'zh-TW':
         '按在音階裡的位置給每個音起的名字：第一個是主音，然後是上主音、中音、下屬音、屬音、下中音和導音。',
+      ja: '音階の中の順番による各音の名前。第1音から順に主音、上主音、中音、下属音、属音、下中音、導音と呼びます。',
+      ko: '음계 안의 위치에 따라 각 음에 붙인 이름으로, 첫째 음부터 으뜸음, 웃으뜸음, 가온음, 버금딸림음, 딸림음, 버금가온음, 이끈음이에요.',
     },
     lessons: ['major-scale', 'chords'],
     see: ['key', 'interval'],
@@ -438,12 +638,20 @@ const KEYS: readonly TermInfo[] = [
   {
     slug: 'transposition',
     group: 'keys',
-    title: { en: 'Transposition', 'zh-CN': '移调', 'zh-TW': '移調' },
-    also: { en: ['transpose'], 'zh-CN': ['转调演奏'], 'zh-TW': ['移調演奏'] },
+    title: { en: 'Transposition', 'zh-CN': '移调', 'zh-TW': '移調', ja: '移調', ko: '조옮김' },
+    also: {
+      en: ['transpose'],
+      'zh-CN': ['转调演奏'],
+      'zh-TW': ['移調演奏'],
+      ja: ['トランスポーズ'],
+      ko: ['이조'],
+    },
     summary: {
       en: 'Moving a whole piece up or down by one interval, so that it sounds the same in another key.',
       'zh-CN': '把整首曲子按同一个音程整体移高或移低，听起来一样，只是换了调。',
       'zh-TW': '把整首曲子按同一個音程整體移高或移低，聽起來一樣，只是換了調。',
+      ja: '曲全体の音を同じ音程だけ上下に移し、曲の響きの関係を保ったまま別の調にすることです。',
+      ko: '곡 전체의 모든 음을 같은 음정만큼 위나 아래로 옮겨, 선율의 느낌은 그대로 둔 채 다른 조로 바꾸는 것이에요.',
     },
     lessons: ['major-scale'],
     see: ['modulation', 'key', 'interval'],
@@ -451,11 +659,14 @@ const KEYS: readonly TermInfo[] = [
   {
     slug: 'modulation',
     group: 'keys',
-    title: { en: 'Modulation', 'zh-CN': '转调', 'zh-TW': '轉調' },
+    title: { en: 'Modulation', 'zh-CN': '转调', 'zh-TW': '轉調', ja: '転調', ko: '조바꿈' },
+    also: { ko: ['전조'] },
     summary: {
       en: 'A change of key inside a piece, most often to a closely related key, made through a chord the two keys share.',
       'zh-CN': '曲子中间换了调，最常见的是换到近关系调，通过两个调共有的和弦过去。',
       'zh-TW': '曲子中間換了調，最常見的是換到近關係調，通過兩個調共有的和弦過去。',
+      ja: '曲の途中で別の調へ移ること。多くの場合、2つの調に共通する和音を介して近親調へ進みます。',
+      ko: '곡 도중에 다른 조로 옮겨 가는 것으로, 대개 두 조가 함께 쓰는 화음을 거쳐 가까운조로 넘어가요.',
     },
     lessons: ['chords', 'styles'],
     see: ['closely-related-keys', 'transposition', 'key'],
@@ -463,11 +674,20 @@ const KEYS: readonly TermInfo[] = [
   {
     slug: 'closely-related-keys',
     group: 'keys',
-    title: { en: 'Closely related keys', 'zh-CN': '近关系调', 'zh-TW': '近關係調' },
+    title: {
+      en: 'Closely related keys',
+      'zh-CN': '近关系调',
+      'zh-TW': '近關係調',
+      ja: '近親調',
+      ko: '가까운조',
+    },
+    also: { ja: ['関係調'], ko: ['근친조'] },
     summary: {
       en: 'The keys a piece most often moves to: one step either way round the circle of fifths, and their relative keys.',
       'zh-CN': '曲子最常转去的那几个调：五度圈上左右相邻的调，加上它们的关系大小调。',
       'zh-TW': '曲子最常轉去的那幾個調：五度圈上左右相鄰的調，加上它們的關係大小調。',
+      ja: '曲でもっとも転調しやすい調の集まり。五度圏で左右に隣り合う調と、それらの平行調を合わせた5つです。',
+      ko: '곡에서 가장 자주 옮겨 가는 조들로, 5도권에서 양옆에 맞닿은 조와 그들의 나란한조를 합친 다섯 조를 말해요.',
     },
     lessons: ['chords'],
     see: ['circle-of-fifths', 'relative-keys', 'modulation'],
@@ -480,16 +700,20 @@ const ROADMAP: readonly TermInfo[] = [
   {
     slug: 'barline',
     group: 'roadmap',
-    title: { en: 'Barline', 'zh-CN': '小节线', 'zh-TW': '小節線' },
+    title: { en: 'Barline', 'zh-CN': '小节线', 'zh-TW': '小節線', ja: '小節線', ko: '세로줄' },
     also: {
       en: ['double barline', 'final barline'],
       'zh-CN': ['双小节线', '终止线'],
       'zh-TW': ['雙小節線', '終止線'],
+      ja: ['複縦線', '終止線'],
+      ko: ['겹세로줄', '끝세로줄', '마디줄'],
     },
     summary: {
       en: 'The vertical line that ends a bar. A double barline ends a section; a thin line and a thick one end the piece.',
       'zh-CN': '结束一个小节的竖线。两条细线表示一段结束，一细一粗表示全曲结束。',
       'zh-TW': '結束一個小節的豎線。兩條細線表示一段結束，一細一粗表示全曲結束。',
+      ja: '小節を区切る縦の線。細い2本線（複縦線）は段落の終わり、細い線と太い線（終止線）は曲の終わりを示します。',
+      ko: '마디를 구분하는 세로 선이에요. 가는 두 줄(겹세로줄)은 단락의 끝을, 가는 줄과 굵은 줄(끝세로줄)은 곡의 끝을 나타내요.',
     },
     lessons: ['rhythm', 'sharps-and-flats'],
     see: ['repeat-sign', 'fine'],
@@ -497,16 +721,26 @@ const ROADMAP: readonly TermInfo[] = [
   {
     slug: 'repeat-sign',
     group: 'roadmap',
-    title: { en: 'Repeat sign', 'zh-CN': '反复记号', 'zh-TW': '反覆記號' },
+    title: {
+      en: 'Repeat sign',
+      'zh-CN': '反复记号',
+      'zh-TW': '反覆記號',
+      ja: '反復記号',
+      ko: '도돌이표',
+    },
     also: {
       en: ['repeat barline', 'repeat dots'],
       'zh-CN': ['反复小节线'],
       'zh-TW': ['反覆小節線'],
+      ja: ['リピート記号', 'くり返し記号'],
+      ko: ['반복 기호'],
     },
     summary: {
       en: 'A double barline with two dots: play the music between a pair of them again, or from the beginning when there is only the closing one.',
       'zh-CN': '带两个点的双小节线：一对记号之间的音乐再弹一遍；只有结尾那一个时，从头再弹。',
       'zh-TW': '帶兩個點的雙小節線：一對記號之間的音樂再彈一遍；只有結尾那一個時，從頭再彈。',
+      ja: '2つの点がついた複縦線。一対の記号に挟まれた区間をくり返し、閉じ記号だけのときは曲の最初から弾き直します。',
+      ko: '점 두 개가 붙은 겹세로줄로, 한 쌍의 기호 사이를 다시 연주하고 닫는 기호만 있으면 곡의 처음부터 다시 쳐요.',
     },
     lessons: ['styles'],
     see: ['first-and-second-endings', 'da-capo', 'barline'],
@@ -518,16 +752,22 @@ const ROADMAP: readonly TermInfo[] = [
       en: 'First and second endings',
       'zh-CN': '第一结尾与第二结尾',
       'zh-TW': '第一結尾與第二結尾',
+      ja: '1番カッコと2番カッコ',
+      ko: '1번 괄호와 2번 괄호',
     },
     also: {
       en: ['volta', '1st and 2nd time bars'],
       'zh-CN': ['一房', '二房'],
       'zh-TW': ['一房', '二房'],
+      ja: ['1番括弧', '2番括弧', 'ヴォルタ'],
+      ko: ['볼타', '1번·2번 괄호'],
     },
     summary: {
       en: 'Brackets numbered 1. and 2. over the last bars of a repeat: play the first ending the first time, then skip it and play the second after the repeat.',
       'zh-CN': '反复段末尾标着 1. 和 2. 的括线：第一遍弹第一结尾，反复之后跳过它，改弹第二结尾。',
       'zh-TW': '反覆段末尾標著 1. 和 2. 的括線：第一遍彈第一結尾，反覆之後跳過它，改彈第二結尾。',
+      ja: '反復の終わりに1.と2.で示された括弧。1回目は1番カッコを弾き、くり返した2回目は1番カッコを飛ばして2番カッコへ進みます。',
+      ko: '도돌이 구간의 끝에 1.과 2.로 적힌 괄호예요. 처음에는 1번 괄호를 치고, 되돌아온 뒤에는 1번을 건너뛰고 2번 괄호로 넘어가요.',
     },
     lessons: ['styles'],
     see: ['repeat-sign', 'coda'],
@@ -535,7 +775,13 @@ const ROADMAP: readonly TermInfo[] = [
   {
     slug: 'da-capo',
     group: 'roadmap',
-    title: { en: 'Da capo (D.C.)', 'zh-CN': 'D.C.（从头反复）', 'zh-TW': 'D.C.（從頭反覆）' },
+    title: {
+      en: 'Da capo (D.C.)',
+      'zh-CN': 'D.C.（从头反复）',
+      'zh-TW': 'D.C.（從頭反覆）',
+      ja: 'ダ・カーポ（D.C.）',
+      ko: '다 카포 (D.C.)',
+    },
     also: same('D.C.', 'D.C. al Fine', 'D.C. al Coda', 'da capo'),
     summary: {
       en: 'Italian for “from the head”: go back to the beginning. D.C. al Fine then plays to the word Fine; D.C. al Coda to the jump to the coda.',
@@ -543,6 +789,8 @@ const ROADMAP: readonly TermInfo[] = [
         '意大利语“从头”：回到曲子开头。D.C. al Fine 是从头弹到 Fine 为止；D.C. al Coda 是从头弹到跳往尾声的地方。',
       'zh-TW':
         '義大利文「從頭」：回到曲子開頭。D.C. al Fine 是從頭彈到 Fine 為止；D.C. al Coda 是從頭彈到跳往尾聲的地方。',
+      ja: 'イタリア語で「頭から」。曲の最初に戻ります。D.C. al FineはFineまで、D.C. al Codaはコーダへ飛ぶ箇所まで弾きます。',
+      ko: '이탈리아어로 “처음부터”라는 뜻이에요. 곡 맨 앞으로 돌아가며, D.C. al Fine는 Fine까지, D.C. al Coda는 코다로 건너뛰는 곳까지 연주해요.',
     },
     lessons: ['styles'],
     see: ['dal-segno', 'fine', 'coda'],
@@ -554,14 +802,24 @@ const ROADMAP: readonly TermInfo[] = [
       en: 'Dal segno (D.S.)',
       'zh-CN': 'D.S.（从记号处反复）',
       'zh-TW': 'D.S.（從記號處反覆）',
+      ja: 'ダル・セーニョ（D.S.）',
+      ko: '달 세뇨 (D.S.)',
     },
-    also: same('D.S.', 'D.S. al Fine', 'D.S. al Coda', 'segno'),
+    also: {
+      en: ['D.S.', 'D.S. al Fine', 'D.S. al Coda', 'segno'],
+      'zh-CN': ['D.S.', 'D.S. al Fine', 'D.S. al Coda', 'segno'],
+      'zh-TW': ['D.S.', 'D.S. al Fine', 'D.S. al Coda', 'segno'],
+      ja: ['D.S.', 'D.S. al Fine', 'D.S. al Coda', 'セーニョ', 'segno'],
+      ko: ['D.S.', 'D.S. al Fine', 'D.S. al Coda', '세뇨', 'segno'],
+    },
     summary: {
       en: 'Italian for “from the sign”: go back to the segno, an S crossed by a slash with two dots, rather than to the beginning, and play on from there.',
       'zh-CN':
         '意大利语“从记号处”：回到 segno 记号（一个带斜线和两点的 S），而不是回到开头，从那里接着弹。',
       'zh-TW':
         '義大利文「從記號處」：回到 segno 記號（一個帶斜線和兩點的 S），而不是回到開頭，從那裡接著彈。',
+      ja: 'イタリア語で「記号から」。曲の頭ではなくセーニョ記号（斜線と2つの点がついたS）に戻り、そこから弾き続けます。',
+      ko: '이탈리아어로 “기호부터”라는 뜻이에요. 곡의 처음이 아니라 세뇨 기호(빗금과 점 두 개가 붙은 S)로 돌아가 거기서부터 이어서 연주해요.',
     },
     lessons: ['styles'],
     see: ['da-capo', 'coda', 'fine'],
@@ -569,11 +827,19 @@ const ROADMAP: readonly TermInfo[] = [
   {
     slug: 'fine',
     group: 'roadmap',
-    title: { en: 'Fine', 'zh-CN': 'Fine（结束）', 'zh-TW': 'Fine（結束）' },
+    title: {
+      en: 'Fine',
+      'zh-CN': 'Fine（结束）',
+      'zh-TW': 'Fine（結束）',
+      ja: 'フィーネ（Fine）',
+      ko: '피네 (Fine)',
+    },
     summary: {
       en: 'Italian for “end”: where the piece stops after a D.C. or a D.S., though there is more music written after it.',
       'zh-CN': '意大利语“结束”：D.C. 或 D.S. 回去之后，曲子在这里停，尽管后面还写着音乐。',
       'zh-TW': '義大利文「結束」：D.C. 或 D.S. 回去之後，曲子在這裡停，儘管後面還寫著音樂。',
+      ja: 'イタリア語で「終わり」。D.C.やD.S.で戻ってきたあとに曲を終了する地点を示し、その先に楽譜が続いていてもここで終わります。',
+      ko: '이탈리아어로 “끝”이라는 뜻이에요. D.C.나 D.S.로 되돌아온 뒤, 뒤에 악보가 더 적혀 있더라도 여기서 곡을 마쳐요.',
     },
     lessons: ['styles'],
     see: ['da-capo', 'dal-segno'],
@@ -581,14 +847,28 @@ const ROADMAP: readonly TermInfo[] = [
   {
     slug: 'coda',
     group: 'roadmap',
-    title: { en: 'Coda', 'zh-CN': 'Coda（尾声）', 'zh-TW': 'Coda（尾聲）' },
-    also: same('To Coda', 'coda sign'),
+    title: {
+      en: 'Coda',
+      'zh-CN': 'Coda（尾声）',
+      'zh-TW': 'Coda（尾聲）',
+      ja: 'コーダ（Coda）',
+      ko: '코다 (Coda)',
+    },
+    also: {
+      en: ['To Coda', 'coda sign'],
+      'zh-CN': ['To Coda', 'coda sign'],
+      'zh-TW': ['To Coda', 'coda sign'],
+      ja: ['To Coda', 'コーダ記号', 'Coda'],
+      ko: ['To Coda', '코다 기호', 'Coda'],
+    },
     summary: {
       en: 'A closing section marked with the coda sign, a circle crossed by two lines. After a jump back, “To Coda” shows where to leave the music and skip to it.',
       'zh-CN':
         '用 coda 记号（一个被十字线穿过的圆圈）标出的结尾段落。跳回去重弹时，看到 To Coda 就离开，直接跳到尾声。',
       'zh-TW':
         '用 coda 記號（一個被十字線穿過的圓圈）標出的結尾段落。跳回去重彈時，看到 To Coda 就離開，直接跳到尾聲。',
+      ja: '十字の線が重なる丸印（コーダ記号）で示される終結部。戻って弾く際に「To Coda」へ来たら途中を飛ばしてコーダへ進みます。',
+      ko: '십자선이 겹친 동그라미(코다 기호)로 표시하는 끝맺음 부분이에요. 되돌아와 치다가 “To Coda”를 만나면 거기서 바로 코다로 건너뛰어요.',
     },
     lessons: ['styles'],
     see: ['da-capo', 'dal-segno', 'first-and-second-endings'],
@@ -596,12 +876,26 @@ const ROADMAP: readonly TermInfo[] = [
   {
     slug: 'ottava',
     group: 'roadmap',
-    title: { en: 'Ottava (8va)', 'zh-CN': '8va（移八度记号）', 'zh-TW': '8va（移八度記號）' },
-    also: same('8va', '8vb', '15ma', 'ottava'),
+    title: {
+      en: 'Ottava (8va)',
+      'zh-CN': '8va（移八度记号）',
+      'zh-TW': '8va（移八度記號）',
+      ja: 'オッターヴァ（8va）',
+      ko: '옥타바 (8va)',
+    },
+    also: {
+      en: ['8va', '8vb', '15ma', 'ottava'],
+      'zh-CN': ['8va', '8vb', '15ma', 'ottava'],
+      'zh-TW': ['8va', '8vb', '15ma', 'ottava'],
+      ja: ['8va', '8vb', '15ma', 'オクターブ記号'],
+      ko: ['8va', '8vb', '15ma', '옥타브 기호'],
+    },
     summary: {
       en: '8va over the notes: play them an octave higher than written. 8vb under them: an octave lower. 15ma: two octaves higher.',
       'zh-CN': '音符上方写 8va：比写的高一个八度弹。下方写 8vb：低一个八度。15ma：高两个八度。',
       'zh-TW': '音符上方寫 8va：比寫的高一個八度彈。下方寫 8vb：低一個八度。15ma：高兩個八度。',
+      ja: '音符の上の8vaは記譜より1オクターブ高く、下の8vbは1オクターブ低く弾く指示です。15maは2オクターブ高く弾きます。',
+      ko: '음표 위의 8va는 적힌 것보다 한 옥타브 높게, 아래의 8vb는 한 옥타브 낮게, 15ma는 두 옥타브 높게 연주하라는 기호예요.',
     },
     lessons: ['staff', 'landmarks'],
     see: ['octave'],
@@ -611,22 +905,36 @@ const ROADMAP: readonly TermInfo[] = [
 // --- Tempo and expression ---------------------------------------------------------------------
 
 /** A tempo mark's entry: its range is the metronome's own (core/tempoNames.ts). */
-function tempoMark(name: TempoName, zhCN: string, zhTW: string, meaning: Words): TermInfo {
+function tempoMark(
+  name: TempoName,
+  names: { 'zh-CN': string; 'zh-TW': string; ja: string; ko: string },
+  meaning: Words,
+): TermInfo {
   const { from, to } = tempoRange(name);
   const word = tempoWord(name);
   const range = {
     en: to === null ? `from about ${from} beats a minute` : `about ${from} to ${to} beats a minute`,
     'zh-CN': to === null ? `每分钟约 ${from} 拍以上` : `每分钟约 ${from}–${to} 拍`,
     'zh-TW': to === null ? `每分鐘約 ${from} 拍以上` : `每分鐘約 ${from}–${to} 拍`,
+    ja: to === null ? `1分間に約${from}拍以上` : `1分間に約${from}〜${to}拍`,
+    ko: to === null ? `분당 약 ${from}박 이상` : `분당 약 ${from}–${to}박`,
   };
   return {
     slug: name,
     group: 'tempo',
-    title: { en: word, 'zh-CN': `${word}（${zhCN}）`, 'zh-TW': `${word}（${zhTW}）` },
+    title: {
+      en: word,
+      'zh-CN': `${word}（${names['zh-CN']}）`,
+      'zh-TW': `${word}（${names['zh-TW']}）`,
+      ja: `${word}（${names.ja}）`,
+      ko: `${word} (${names.ko})`,
+    },
     summary: {
       en: `${meaning.en}, ${range.en}.`,
       'zh-CN': `${meaning['zh-CN']}，${range['zh-CN']}。`,
       'zh-TW': `${meaning['zh-TW']}，${range['zh-TW']}。`,
+      ja: `${meaning.ja}、${range.ja}。`,
+      ko: `${meaning.ko}, ${range.ko}이에요.`,
     },
     lessons: ['practising'],
     see: [
@@ -643,12 +951,26 @@ const TEMPO: readonly TermInfo[] = [
   {
     slug: 'tempo',
     group: 'tempo',
-    title: { en: 'Tempo', 'zh-CN': '速度', 'zh-TW': '速度' },
-    also: { en: ['tempo marking'], 'zh-CN': ['速度记号'], 'zh-TW': ['速度記號'] },
+    title: {
+      en: 'Tempo',
+      'zh-CN': '速度',
+      'zh-TW': '速度',
+      ja: 'テンポ',
+      ko: '빠르기 (템포)',
+    },
+    also: {
+      en: ['tempo marking'],
+      'zh-CN': ['速度记号'],
+      'zh-TW': ['速度記號'],
+      ja: ['速度記号'],
+      ko: ['템포', '빠르기말'],
+    },
     summary: {
       en: 'How fast the beat goes, given as an Italian word, a number of beats a minute, or both.',
       'zh-CN': '拍子走得多快，用一个意大利语词、每分钟的拍数，或者两者一起标出。',
       'zh-TW': '拍子走得多快，用一個義大利文詞、每分鐘的拍數，或者兩者一起標出。',
+      ja: '拍が進む速さのこと。イタリア語の速度記号や1分間の拍数、あるいはその両方で示されます。',
+      ko: '박이 흘러가는 속도로, 이탈리아어 빠르기말이나 분당 박수, 또는 두 가지를 함께 적어 나타내요.',
     },
     lessons: ['practising', 'rhythm'],
     see: ['metronome-mark', 'andante', 'allegro', 'ritardando'],
@@ -656,70 +978,146 @@ const TEMPO: readonly TermInfo[] = [
   {
     slug: 'metronome-mark',
     group: 'tempo',
-    title: { en: 'Metronome mark', 'zh-CN': '节拍器标记', 'zh-TW': '節拍器記號' },
+    title: {
+      en: 'Metronome mark',
+      'zh-CN': '节拍器标记',
+      'zh-TW': '節拍器記號',
+      ja: 'メトロノーム記号',
+      ko: '메트로놈 기호',
+    },
     also: same('BPM', '♩ = 120', 'M.M.'),
     summary: {
       en: '♩ = 120 at the top of a piece: 120 quarter-note beats a minute, as a metronome counts them.',
       'zh-CN': '曲子开头写的 ♩ = 120：每分钟 120 个四分音符拍，节拍器就按这个数打拍子。',
       'zh-TW': '曲子開頭寫的 ♩ = 120：每分鐘 120 個四分音符拍，節拍器就按這個數打拍子。',
+      ja: '曲の冒頭に書かれる♩ = 120のような表記。メトロノームで1分間に4分音符120拍の速さを示します。',
+      ko: '곡 맨 앞에 적힌 ♩ = 120 같은 표기로, 메트로놈이 세는 분당 4분음표 120박의 빠르기를 뜻해요.',
     },
     lessons: ['practising', 'rhythm'],
     see: ['tempo', 'moderato'],
   },
-  tempoMark('grave', '庄板', '莊板', {
-    en: 'Very slow and solemn',
-    'zh-CN': '极慢而庄严',
-    'zh-TW': '極慢而莊嚴',
-  }),
-  tempoMark('largo', '广板', '廣板', {
-    en: 'Broad and slow',
-    'zh-CN': '宽广而缓慢',
-    'zh-TW': '寬廣而緩慢',
-  }),
-  tempoMark('larghetto', '小广板', '小廣板', {
-    en: 'A little less slow than largo',
-    'zh-CN': '比广板稍快',
-    'zh-TW': '比廣板稍快',
-  }),
-  tempoMark('adagio', '柔板', '慢板', {
-    en: 'Slow and at ease',
-    'zh-CN': '缓慢、从容',
-    'zh-TW': '緩慢、從容',
-  }),
-  tempoMark('andante', '行板', '行板', {
-    en: 'At a walking pace',
-    'zh-CN': '步行的速度',
-    'zh-TW': '步行的速度',
-  }),
-  tempoMark('moderato', '中板', '中板', {
-    en: 'At a moderate speed',
-    'zh-CN': '中等速度',
-    'zh-TW': '中等速度',
-  }),
-  tempoMark('allegro', '快板', '快板', {
-    en: 'Fast and bright',
-    'zh-CN': '快速而活泼',
-    'zh-TW': '快速而活潑',
-  }),
-  tempoMark('presto', '急板', '急板', {
-    en: 'Very fast',
-    'zh-CN': '非常快',
-    'zh-TW': '非常快',
-  }),
-  tempoMark('prestissimo', '最急板', '最急板', {
-    en: 'As fast as possible',
-    'zh-CN': '尽可能快',
-    'zh-TW': '盡可能快',
-  }),
+  tempoMark(
+    'grave',
+    { 'zh-CN': '庄板', 'zh-TW': '莊板', ja: 'グラーヴェ', ko: '그라베' },
+    {
+      en: 'Very slow and solemn',
+      'zh-CN': '极慢而庄严',
+      'zh-TW': '極慢而莊嚴',
+      ja: '重々しく、きわめてゆっくりと',
+      ko: '아주 느리고 장중하게',
+    },
+  ),
+  tempoMark(
+    'largo',
+    { 'zh-CN': '广板', 'zh-TW': '廣板', ja: 'ラルゴ', ko: '라르고' },
+    {
+      en: 'Broad and slow',
+      'zh-CN': '宽广而缓慢',
+      'zh-TW': '寬廣而緩慢',
+      ja: '幅広く、ゆるやかに',
+      ko: '아주 느리고 폭넓게',
+    },
+  ),
+  tempoMark(
+    'larghetto',
+    { 'zh-CN': '小广板', 'zh-TW': '小廣板', ja: 'ラルゲット', ko: '라르게토' },
+    {
+      en: 'A little less slow than largo',
+      'zh-CN': '比广板稍快',
+      'zh-TW': '比廣板稍快',
+      ja: 'ラルゴより少し速く',
+      ko: '라르고보다 조금 빠르게',
+    },
+  ),
+  tempoMark(
+    'adagio',
+    { 'zh-CN': '柔板', 'zh-TW': '慢板', ja: 'アダージョ', ko: '아다지오' },
+    {
+      en: 'Slow and at ease',
+      'zh-CN': '缓慢、从容',
+      'zh-TW': '緩慢、從容',
+      ja: 'ゆるやかに、落ち着いて',
+      ko: '느리고 여유 있게',
+    },
+  ),
+  tempoMark(
+    'andante',
+    { 'zh-CN': '行板', 'zh-TW': '行板', ja: 'アンダンテ', ko: '안단테' },
+    {
+      en: 'At a walking pace',
+      'zh-CN': '步行的速度',
+      'zh-TW': '步行的速度',
+      ja: '歩くような速さで',
+      ko: '걷는 빠르기로',
+    },
+  ),
+  tempoMark(
+    'moderato',
+    { 'zh-CN': '中板', 'zh-TW': '中板', ja: 'モデラート', ko: '모데라토' },
+    {
+      en: 'At a moderate speed',
+      'zh-CN': '中等速度',
+      'zh-TW': '中等速度',
+      ja: '中くらいの速さで',
+      ko: '보통 빠르기로',
+    },
+  ),
+  tempoMark(
+    'allegro',
+    { 'zh-CN': '快板', 'zh-TW': '快板', ja: 'アレグロ', ko: '알레그로' },
+    {
+      en: 'Fast and bright',
+      'zh-CN': '快速而活泼',
+      'zh-TW': '快速而活潑',
+      ja: '速く、快活に',
+      ko: '빠르고 경쾌하게',
+    },
+  ),
+  tempoMark(
+    'presto',
+    { 'zh-CN': '急板', 'zh-TW': '急板', ja: 'プレスト', ko: '프레스토' },
+    {
+      en: 'Very fast',
+      'zh-CN': '非常快',
+      'zh-TW': '非常快',
+      ja: '急速に',
+      ko: '매우 빠르게',
+    },
+  ),
+  tempoMark(
+    'prestissimo',
+    { 'zh-CN': '最急板', 'zh-TW': '最急板', ja: 'プレスティッシモ', ko: '프레스티시모' },
+    {
+      en: 'As fast as possible',
+      'zh-CN': '尽可能快',
+      'zh-TW': '盡可能快',
+      ja: 'できるかぎり速く',
+      ko: '가능한 한 빠르게',
+    },
+  ),
   {
     slug: 'ritardando',
     group: 'tempo',
-    title: { en: 'Ritardando (rit.)', 'zh-CN': '渐慢（rit.）', 'zh-TW': '漸慢（rit.）' },
-    also: same('rit.', 'ritard.', 'rall.', 'rallentando'),
+    title: {
+      en: 'Ritardando (rit.)',
+      'zh-CN': '渐慢（rit.）',
+      'zh-TW': '漸慢（rit.）',
+      ja: 'リタルダンド（rit.）',
+      ko: '리타르단도 (rit.)',
+    },
+    also: {
+      en: ['rit.', 'ritard.', 'rall.', 'rallentando'],
+      'zh-CN': ['rit.', 'ritard.', 'rall.', 'rallentando'],
+      'zh-TW': ['rit.', 'ritard.', 'rall.', 'rallentando'],
+      ja: ['rit.', 'ritard.', 'rall.', 'ラレンタンド', 'rallentando'],
+      ko: ['rit.', 'ritard.', 'rall.', '랄렌탄도', 'rallentando', '점점 느리게'],
+    },
     summary: {
       en: 'Gradually slower, until a tempo or the end. Rallentando (rall.) means the same.',
       'zh-CN': '逐渐放慢，直到 a tempo 或曲子结束。rallentando（rall.）意思一样。',
       'zh-TW': '逐漸放慢，直到 a tempo 或曲子結束。rallentando（rall.）意思一樣。',
+      ja: 'a tempoの指示や曲の終わりまで次第に遅くすること。rallentando（rall.）も同じ意味です。',
+      ko: 'a tempo가 나오거나 곡이 끝날 때까지 점점 느리게 연주하라는 뜻으로, rallentando (rall.)도 같아요.',
     },
     lessons: ['styles'],
     see: ['accelerando', 'a-tempo', 'fermata'],
@@ -727,12 +1125,26 @@ const TEMPO: readonly TermInfo[] = [
   {
     slug: 'accelerando',
     group: 'tempo',
-    title: { en: 'Accelerando (accel.)', 'zh-CN': '渐快（accel.）', 'zh-TW': '漸快（accel.）' },
-    also: same('accel.'),
+    title: {
+      en: 'Accelerando (accel.)',
+      'zh-CN': '渐快（accel.）',
+      'zh-TW': '漸快（accel.）',
+      ja: 'アッチェレランド（accel.）',
+      ko: '아첼레란도 (accel.)',
+    },
+    also: {
+      en: ['accel.'],
+      'zh-CN': ['accel.'],
+      'zh-TW': ['accel.'],
+      ja: ['accel.'],
+      ko: ['accel.', '점점 빠르게'],
+    },
     summary: {
       en: 'Gradually faster, until a new tempo is reached or a tempo brings the old one back.',
       'zh-CN': '逐渐加快，直到新的速度，或者看到 a tempo 回到原速。',
       'zh-TW': '逐漸加快，直到新的速度，或者看到 a tempo 回到原速。',
+      ja: '新しいテンポに達するか、a tempoで元の速さに戻るまで次第に速くすることです。',
+      ko: '새 빠르기에 이르거나 a tempo로 원래 빠르기로 돌아갈 때까지 점점 빠르게 연주하라는 뜻이에요.',
     },
     lessons: ['practising'],
     see: ['ritardando', 'a-tempo'],
@@ -740,12 +1152,26 @@ const TEMPO: readonly TermInfo[] = [
   {
     slug: 'a-tempo',
     group: 'tempo',
-    title: { en: 'A tempo', 'zh-CN': 'A tempo（回原速）', 'zh-TW': 'A tempo（回原速）' },
-    also: same('a tempo', 'tempo primo', 'Tempo I'),
+    title: {
+      en: 'A tempo',
+      'zh-CN': 'A tempo（回原速）',
+      'zh-TW': 'A tempo（回原速）',
+      ja: 'ア・テンポ（a tempo）',
+      ko: '아 템포 (a tempo)',
+    },
+    also: {
+      en: ['a tempo', 'tempo primo', 'Tempo I'],
+      'zh-CN': ['a tempo', 'tempo primo', 'Tempo I'],
+      'zh-TW': ['a tempo', 'tempo primo', 'Tempo I'],
+      ja: ['a tempo', 'tempo primo', 'Tempo I', '元の速さで'],
+      ko: ['a tempo', 'tempo primo', 'Tempo I', '본디 빠르기로'],
+    },
     summary: {
       en: 'Back to the tempo of before, after a rit., an accel. or a rubato.',
       'zh-CN': '在 rit.、accel. 或 rubato 之后，回到原来的速度。',
       'zh-TW': '在 rit.、accel. 或 rubato 之後，回到原來的速度。',
+      ja: 'rit.やaccel.、ルバートのあとで、直前の元の速さに戻す指示です。',
+      ko: 'rit.나 accel., 루바토 뒤에 직전의 원래 빠르기로 되돌아가라는 지시예요.',
     },
     lessons: ['styles'],
     see: ['ritardando', 'accelerando', 'rubato'],
@@ -753,12 +1179,26 @@ const TEMPO: readonly TermInfo[] = [
   {
     slug: 'rubato',
     group: 'tempo',
-    title: { en: 'Rubato', 'zh-CN': 'Rubato（弹性速度）', 'zh-TW': 'Rubato（彈性速度）' },
-    also: { en: ['tempo rubato'], 'zh-CN': ['自由速度'], 'zh-TW': ['自由速度'] },
+    title: {
+      en: 'Rubato',
+      'zh-CN': 'Rubato（弹性速度）',
+      'zh-TW': 'Rubato（彈性速度）',
+      ja: 'ルバート（Rubato）',
+      ko: '루바토 (Rubato)',
+    },
+    also: {
+      en: ['tempo rubato'],
+      'zh-CN': ['自由速度'],
+      'zh-TW': ['自由速度'],
+      ja: ['tempo rubato', 'テンポ・ルバート'],
+      ko: ['tempo rubato', '템포 루바토'],
+    },
     summary: {
       en: 'Time taken from some notes and given to others, so that a phrase can breathe while the pulse goes on underneath.',
       'zh-CN': '有的音拉长一点，有的赶一点，让乐句有呼吸，底下的拍子照样往前走。',
       'zh-TW': '有的音拉長一點，有的趕一點，讓樂句有呼吸，底下的拍子照樣往前走。',
+      ja: '土台の拍の流れを保ちながら、ある音から時間を借りて別の音に譲り、フレーズに呼吸を与える弾き方です。',
+      ko: '바탕의 박 흐름은 유지하면서 어떤 음을 조금 늘리고 다른 음을 당겨 악구가 자연스럽게 숨 쉬도록 하는 연주법이에요.',
     },
     lessons: ['styles'],
     see: ['a-tempo', 'espressivo'],
@@ -766,14 +1206,28 @@ const TEMPO: readonly TermInfo[] = [
   {
     slug: 'fermata',
     group: 'tempo',
-    title: { en: 'Fermata', 'zh-CN': '延长记号', 'zh-TW': '延長記號' },
-    also: same('pause', 'birdseye'),
+    title: {
+      en: 'Fermata',
+      'zh-CN': '延长记号',
+      'zh-TW': '延長記號',
+      ja: 'フェルマータ',
+      ko: '페르마타 (늘임표)',
+    },
+    also: {
+      en: ['pause', 'birdseye'],
+      'zh-CN': ['pause', 'birdseye'],
+      'zh-TW': ['pause', 'birdseye'],
+      ja: ['Fermata', '延長記号'],
+      ko: ['Fermata', '늘임표'],
+    },
     summary: {
       en: 'An arc with a dot under it, over a note or a rest: hold it longer than written, for as long as feels right, then go on.',
       'zh-CN':
         '写在音符或休止符上方、下面带一个点的半圆弧：比写的时值多停一会儿，停多久凭感觉，然后接着弹。',
       'zh-TW':
         '寫在音符或休止符上方、下面帶一個點的半圓弧：比寫的時值多停一會兒，停多久憑感覺，然後接著彈。',
+      ja: '音符や休符の上に書かれる弧と点の記号。記譜の長さより心地よいだけ十分に伸ばしてから先へ進みます。',
+      ko: '음표나 쉼표 위에 적는 반원과 점 기호로, 적힌 길이보다 자연스럽게 느껴질 만큼 충분히 늘인 뒤 이어서 연주해요.',
     },
     lessons: ['ornaments'],
     see: ['ritardando', 'fine'],
@@ -781,12 +1235,26 @@ const TEMPO: readonly TermInfo[] = [
   {
     slug: 'dynamic-marks',
     group: 'tempo',
-    title: { en: 'Dynamics', 'zh-CN': '力度记号', 'zh-TW': '力度記號' },
-    also: same('pp', 'p', 'mp', 'mf', 'f', 'ff', 'piano', 'forte'),
+    title: {
+      en: 'Dynamics',
+      'zh-CN': '力度记号',
+      'zh-TW': '力度記號',
+      ja: '強弱記号',
+      ko: '셈여림표',
+    },
+    also: {
+      en: ['pp', 'p', 'mp', 'mf', 'f', 'ff', 'piano', 'forte'],
+      'zh-CN': ['pp', 'p', 'mp', 'mf', 'f', 'ff', 'piano', 'forte'],
+      'zh-TW': ['pp', 'p', 'mp', 'mf', 'f', 'ff', 'piano', 'forte'],
+      ja: ['pp', 'p', 'mp', 'mf', 'f', 'ff', 'piano', 'forte', 'ダイナミクス'],
+      ko: ['pp', 'p', 'mp', 'mf', 'f', 'ff', 'piano', 'forte', '다이내믹'],
+    },
     summary: {
       en: 'How loud or soft to play, written as letters from pp, very soft, to ff, very loud.',
       'zh-CN': '弹多响或多轻，用字母标出：从 pp（很弱）到 ff（很强）。',
       'zh-TW': '彈多響或多輕，用字母標出：從 pp（很弱）到 ff（很強）。',
+      ja: '音の強さや弱さを示す記号。きわめて弱いppからきわめて強いffまで文字で表されます。',
+      ko: '소리의 크고 여림을 나타내는 기호로, 아주 여린 pp부터 아주 센 ff까지 알파벳으로 적어요.',
     },
     lessons: ['dynamics'],
     see: ['crescendo', 'diminuendo'],
@@ -794,12 +1262,26 @@ const TEMPO: readonly TermInfo[] = [
   {
     slug: 'crescendo',
     group: 'tempo',
-    title: { en: 'Crescendo (cresc.)', 'zh-CN': '渐强（cresc.）', 'zh-TW': '漸強（cresc.）' },
-    also: same('cresc.', '<'),
+    title: {
+      en: 'Crescendo (cresc.)',
+      'zh-CN': '渐强（cresc.）',
+      'zh-TW': '漸強（cresc.）',
+      ja: 'クレッシェンド（cresc.）',
+      ko: '크레셴도 (cresc.)',
+    },
+    also: {
+      en: ['cresc.', '<'],
+      'zh-CN': ['cresc.', '<'],
+      'zh-TW': ['cresc.', '<'],
+      ja: ['cresc.', '<'],
+      ko: ['cresc.', '<', '점점 세게'],
+    },
     summary: {
       en: 'Gradually louder, written cresc. or as a hairpin that opens, <.',
       'zh-CN': '逐渐变强，写作 cresc.，或者一个张开的发夹符号 <。',
       'zh-TW': '逐漸變強，寫作 cresc.，或者一個張開的漸強符號 <。',
+      ja: '次第に強くすること。cresc.の文字、または開いていく松葉記号（<）で書かれます。',
+      ko: '점점 세게 연주하라는 지시로, cresc. 또는 점점 벌어지는 쐐기 기호(<)로 적어요.',
     },
     lessons: ['dynamics'],
     see: ['diminuendo', 'dynamic-marks'],
@@ -807,12 +1289,26 @@ const TEMPO: readonly TermInfo[] = [
   {
     slug: 'diminuendo',
     group: 'tempo',
-    title: { en: 'Diminuendo (dim.)', 'zh-CN': '渐弱（dim.）', 'zh-TW': '漸弱（dim.）' },
-    also: same('dim.', 'decresc.', 'decrescendo', '>'),
+    title: {
+      en: 'Diminuendo (dim.)',
+      'zh-CN': '渐弱（dim.）',
+      'zh-TW': '漸弱（dim.）',
+      ja: 'ディミヌエンド（dim.）',
+      ko: '디미누엔도 (dim.)',
+    },
+    also: {
+      en: ['dim.', 'decresc.', 'decrescendo', '>'],
+      'zh-CN': ['dim.', 'decresc.', 'decrescendo', '>'],
+      'zh-TW': ['dim.', 'decresc.', 'decrescendo', '>'],
+      ja: ['dim.', 'decresc.', 'デクレッシェンド', 'decrescendo', '>'],
+      ko: ['dim.', 'decresc.', '데크레셴도', 'decrescendo', '>', '점점 여리게'],
+    },
     summary: {
       en: 'Gradually softer, written dim., decresc. or as a hairpin that closes, >.',
       'zh-CN': '逐渐变弱，写作 dim.、decresc.，或者一个合拢的发夹符号 >。',
       'zh-TW': '逐漸變弱，寫作 dim.、decresc.，或者一個合攏的漸弱符號 >。',
+      ja: '次第に弱くすること。dim.やdecresc.の文字、または閉じていく松葉記号（>）で書かれます。',
+      ko: '점점 여리게 연주하라는 지시로, dim.이나 decresc., 또는 점점 좁아지는 쐐기 기호(>)로 적어요.',
     },
     lessons: ['dynamics'],
     see: ['crescendo', 'dynamic-marks'],
@@ -820,12 +1316,26 @@ const TEMPO: readonly TermInfo[] = [
   {
     slug: 'legato',
     group: 'tempo',
-    title: { en: 'Legato', 'zh-CN': 'Legato（连奏）', 'zh-TW': 'Legato（連奏）' },
-    also: { en: ['slur'], 'zh-CN': ['连线', '圆滑线'], 'zh-TW': ['連線', '圓滑線'] },
+    title: {
+      en: 'Legato',
+      'zh-CN': 'Legato（连奏）',
+      'zh-TW': 'Legato（連奏）',
+      ja: 'レガート（Legato）',
+      ko: '레가토 (Legato)',
+    },
+    also: {
+      en: ['slur'],
+      'zh-CN': ['连线', '圆滑线'],
+      'zh-TW': ['連線', '圓滑線'],
+      ja: ['Legato', 'スラー'],
+      ko: ['Legato', '이음줄'],
+    },
     summary: {
       en: 'Smoothly joined: each note held until the next begins. A slur over the notes asks for it.',
       'zh-CN': '连贯地弹：每个音一直按到下一个音响起。音符上的连线就是要求连奏。',
       'zh-TW': '連貫地彈：每個音一直按到下一個音響起。音符上的連線就是要求連奏。',
+      ja: '音と音をなめらかにつなげて弾くこと。次の音が鳴るまで前の音を保ち、音符の上のスラーで示されます。',
+      ko: '음과 음을 매끄럽게 이어서 연주하는 것으로, 다음 음이 시작될 때까지 앞 음을 유지하며 음표 위의 이음줄로 나타내요.',
     },
     lessons: ['dynamics'],
     see: ['staccato', 'cantabile'],
@@ -833,12 +1343,26 @@ const TEMPO: readonly TermInfo[] = [
   {
     slug: 'staccato',
     group: 'tempo',
-    title: { en: 'Staccato', 'zh-CN': 'Staccato（跳音）', 'zh-TW': 'Staccato（斷奏）' },
-    also: { en: ['staccato dot'], 'zh-CN': ['断奏'], 'zh-TW': ['跳音'] },
+    title: {
+      en: 'Staccato',
+      'zh-CN': 'Staccato（跳音）',
+      'zh-TW': 'Staccato（斷奏）',
+      ja: 'スタッカート（Staccato）',
+      ko: '스타카토 (Staccato)',
+    },
+    also: {
+      en: ['staccato dot'],
+      'zh-CN': ['断奏'],
+      'zh-TW': ['跳音'],
+      ja: ['Staccato', 'スタッカート記号'],
+      ko: ['Staccato', '스타카토 점'],
+    },
     summary: {
       en: 'Short and detached: a dot over or under a note, played for about half its value.',
       'zh-CN': '短而分开：音符上方或下方的一个点，只弹大约一半时值。',
       'zh-TW': '短而分開：音符上方或下方的一個點，只彈大約一半時值。',
+      ja: '音を短く切って弾く奏法。音符の上または下の点で示され、元の長さのおよそ半分ほどで離します。',
+      ko: '음을 짧게 끊어 치는 주법으로, 음표 위나 아래의 점으로 표시하며 원래 길이의 약 절반 정도만 울려요.',
     },
     lessons: ['dynamics'],
     see: ['legato'],
@@ -846,11 +1370,19 @@ const TEMPO: readonly TermInfo[] = [
   {
     slug: 'dolce',
     group: 'tempo',
-    title: { en: 'Dolce', 'zh-CN': 'Dolce（柔和地）', 'zh-TW': 'Dolce（柔和地）' },
+    title: {
+      en: 'Dolce',
+      'zh-CN': 'Dolce（柔和地）',
+      'zh-TW': 'Dolce（柔和地）',
+      ja: 'ドルチェ（Dolce）',
+      ko: '돌체 (Dolce)',
+    },
     summary: {
       en: 'Sweetly: soft and gentle in tone, with no edge to the sound.',
       'zh-CN': '甜美地：音色柔和、温和，声音不带棱角。',
       'zh-TW': '甜美地：音色柔和、溫和，聲音不帶稜角。',
+      ja: '甘く柔らかく。角のない穏やかな音色で優しく弾く指示です。',
+      ko: '달콤하고 부드럽게 연주하라는 뜻으로, 모나지 않은 온화한 음색으로 여리게 쳐요.',
     },
     lessons: ['dynamics'],
     see: ['cantabile', 'espressivo'],
@@ -858,11 +1390,19 @@ const TEMPO: readonly TermInfo[] = [
   {
     slug: 'cantabile',
     group: 'tempo',
-    title: { en: 'Cantabile', 'zh-CN': 'Cantabile（如歌地）', 'zh-TW': 'Cantabile（如歌地）' },
+    title: {
+      en: 'Cantabile',
+      'zh-CN': 'Cantabile（如歌地）',
+      'zh-TW': 'Cantabile（如歌地）',
+      ja: 'カンタービレ（Cantabile）',
+      ko: '칸타빌레 (Cantabile)',
+    },
     summary: {
       en: 'In a singing way: the tune smooth and carried over what is under it.',
       'zh-CN': '像唱歌一样：旋律连贯，浮在伴奏之上。',
       'zh-TW': '像唱歌一樣：旋律連貫，浮在伴奏之上。',
+      ja: '歌うように。伴奏の上で旋律をなめらかに浮かび上がらせて弾く指示です。',
+      ko: '노래하듯이 연주하라는 뜻으로, 반주 위로 선율이 매끄럽게 떠오르도록 이어 가요.',
     },
     lessons: ['dynamics'],
     see: ['legato', 'dolce'],
@@ -874,12 +1414,22 @@ const TEMPO: readonly TermInfo[] = [
       en: 'Espressivo (espress.)',
       'zh-CN': 'Espressivo（有表情地）',
       'zh-TW': 'Espressivo（有表情地）',
+      ja: 'エスプレッシーヴォ（espress.）',
+      ko: '에스프레시보 (espress.)',
     },
-    also: same('espress.', 'espr.'),
+    also: {
+      en: ['espress.', 'espr.'],
+      'zh-CN': ['espress.', 'espr.'],
+      'zh-TW': ['espress.', 'espr.'],
+      ja: ['Espressivo', 'espress.', 'espr.'],
+      ko: ['Espressivo', 'espress.', 'espr.', '표정을 살려'],
+    },
     summary: {
       en: 'With expression: each phrase shaped more than usual, in loudness and in time.',
       'zh-CN': '有表情地：每个乐句的强弱和快慢都比平常起伏更大。',
       'zh-TW': '有表情地：每個樂句的強弱和快慢都比平常起伏更大。',
+      ja: '表情豊かに。強弱や間の取り方に普段以上の抑揚をつけて各フレーズを形づくります。',
+      ko: '표정을 살려 연주하라는 뜻으로, 셈여림과 시간의 흐름에 평소보다 풍부한 굴곡을 주어 악구를 빚어내요.',
     },
     lessons: ['dynamics'],
     see: ['rubato', 'dolce'],
@@ -891,6 +1441,8 @@ const TEMPO: readonly TermInfo[] = [
       en: 'Molto, poco, più, meno',
       'zh-CN': 'Molto、poco、più、meno',
       'zh-TW': 'Molto、poco、più、meno',
+      ja: 'molto、poco、più、meno',
+      ko: 'molto, poco, più, meno',
     },
     also: same('molto', 'poco', 'più', 'meno', 'sempre', 'subito', 'poco a poco', 'non troppo'),
     summary: {
@@ -899,6 +1451,8 @@ const TEMPO: readonly TermInfo[] = [
         '修饰别的词的意大利语小词：molto（很）、poco（稍微）、più（更）、meno（较少）、sempre（始终）、subito（突然）。',
       'zh-TW':
         '修飾別的詞的義大利文小詞：molto（很）、poco（稍微）、più（更）、meno（較少）、sempre（始終）、subito（突然）。',
+      ja: 'ほかの用語を修飾するイタリア語の副詞：molto（非常に）、poco（少し）、più（より多く）、meno（より少なく）、sempre（常に）、subito（急に）。',
+      ko: '다른 용어를 꾸미는 이탈리아어 부사로, molto(매우), poco(조금), più(더), meno(덜), sempre(항상), subito(갑자기)가 있어요.',
     },
     lessons: ['dynamics'],
     see: ['allegro', 'crescendo', 'ritardando'],

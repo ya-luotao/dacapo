@@ -1,6 +1,6 @@
 import { useId, useMemo, useState, type ReactNode } from 'react';
 import { createInputHub } from '../../input/hub.ts';
-import type { LessonLanguage } from '../../learn/lessons.ts';
+import type { Locale } from '../../i18n/locale.ts';
 import { LetterNames } from '../LetterNames.tsx';
 import { LessonContext, LessonDemos, useCopy, useStaticPage } from './lesson.ts';
 
@@ -15,7 +15,7 @@ export function LessonProvider({
   children,
 }: {
   slug: string;
-  language: LessonLanguage;
+  language: Locale;
   /** Drawn once for a page without scripts (docs/SITE.md): no controls, exercises link to app. */
   staticPage?: boolean;
   /** Returns the direct app link for each exercise in render order on a static page. */

@@ -107,24 +107,28 @@ export function sitePages(): SitePage[] {
         alternates: alternates(LESSON_LANGUAGES, (l) => lessonPath(l, lesson.slug)),
       });
     }
+  }
+
+  for (const locale of LOCALES) {
+    const t = translator(locale);
     pages.push({
       kind: 'terms',
-      path: termsPath(language),
-      locale: language,
+      path: termsPath(locale),
+      locale,
       id: null,
       title: t('site.title.terms'),
       description: t('terms.intro'),
-      alternates: alternates(LESSON_LANGUAGES, termsPath),
+      alternates: alternates(LOCALES, termsPath),
     });
     for (const term of TERMS) {
       pages.push({
         kind: 'term',
-        path: termPath(language, term.slug),
-        locale: language,
+        path: termPath(locale, term.slug),
+        locale,
         id: term.slug,
-        title: t('site.title.term', { title: term.title[language] }),
-        description: term.summary[language],
-        alternates: alternates(LESSON_LANGUAGES, (l) => termPath(l, term.slug)),
+        title: t('site.title.term', { title: term.title[locale] }),
+        description: term.summary[locale],
+        alternates: alternates(LOCALES, (l) => termPath(l, term.slug)),
       });
     }
   }

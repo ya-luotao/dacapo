@@ -15,11 +15,13 @@ import { isPianoKey, midiName } from '../../core/note.ts';
 import { createInputHub, type HubEvent, type InputHub } from '../../input/hub.ts';
 import type { PedalEvent } from '../../input/types.ts';
 import { createPointerInput, POINTER_VELOCITY } from '../../input/pointer.ts';
-import type { LessonLanguage } from '../../learn/lessons.ts';
+import type { Locale } from '../../i18n/locale.ts';
 import { formatMessage } from '../../i18n/locale.ts';
 import { useHubState, useInput } from '../input/context.ts';
 import { usePracticeStore } from '../practice/context.ts';
 import { writeReturning } from '../today/prefs.ts';
+import { LESSON_WORDS_JA } from './lessonWords.ja.ts';
+import { LESSON_WORDS_KO } from './lessonWords.ko.ts';
 import { LESSON_WORDS_ZH_TW } from './lessonWords.zh-TW.ts';
 
 // What every lesson's figures share: the lesson's language and the words they use, a way to hear
@@ -171,16 +173,20 @@ const WRITTEN_HERE = {
 export type LessonCopyKey = keyof (typeof WRITTEN_HERE)['en'];
 
 /**
- * The figures' words in every language the lessons are written in, the same keys in each.
- * Taiwan's are in a file of their own (lessonWords.zh-TW.ts), which takes the keys from here.
+ * The figures' words in every language the app supports, the same keys in each.
+ * Taiwan's, Japanese and Korean are in files of their own (`lessonWords.<locale>.ts`), which take
+ * the keys from here.
  */
-export const LESSON_WORDS: Readonly<
-  Record<LessonLanguage, Readonly<Record<LessonCopyKey, string>>>
-> = { ...WRITTEN_HERE, 'zh-TW': LESSON_WORDS_ZH_TW };
+export const LESSON_WORDS: Readonly<Record<Locale, Readonly<Record<LessonCopyKey, string>>>> = {
+  ...WRITTEN_HERE,
+  'zh-TW': LESSON_WORDS_ZH_TW,
+  ja: LESSON_WORDS_JA,
+  ko: LESSON_WORDS_KO,
+};
 
 export interface LessonContextValue {
   slug: string;
-  language: LessonLanguage;
+  language: Locale;
   /** The active exercise, or null: only it hears the keys. */
   active: string | null;
   setActive: (id: string | null) => void;
@@ -204,7 +210,7 @@ export const LessonContext = createContext<LessonContextValue>({
 /** The notes a lesson's figures play, for their keyboards and drawings. */
 export const LessonDemos = createContext(createInputHub());
 
-export function useLessonLanguage(): LessonLanguage {
+export function useLessonLanguage(): Locale {
   return useContext(LessonContext).language;
 }
 
