@@ -33,6 +33,16 @@ import {
   type Step,
 } from './score.ts';
 import { TAKE_OFF, TAKE_ON, type TakeEvent, type TakePedal } from './takes.ts';
+import {
+  calibratedAccentStep,
+  calibratedBalanceStep,
+  calibratedDynamicStep,
+  isPedalDown,
+  pedalDepth,
+  pedalThresholdDepth,
+  type PedalCalibration,
+  type TouchCalibration,
+} from './touchCalibration.ts';
 import type { BarLoop } from './wait.ts';
 
 // --- Constants ------------------------------------------------------------------------------------
@@ -119,6 +129,11 @@ export interface ExpressionInput {
    * instrument's keys"): the notes beyond it were the app's, and nothing is judged of them.
    */
   keys?: KeyRange | null;
+  /**
+   * Per-device touch velocity & pedal calibration, when calibrated on this keyboard.
+   * Replaces provisional dynamic/accent/balance steps and hardcoded CC 64 >= 64 polarity.
+   */
+  calibration?: TouchCalibration | null;
 }
 
 // --- Output ---------------------------------------------------------------------------------------
@@ -451,6 +466,11 @@ export interface PedalBar {
 export interface PedalAnalysis {
   /** The take has the sustain pedal (CC 64) in it; without it nothing is drawn or judged. */
   used: boolean;
+  /**
+   * Normalized depth (0–127) where a calibrated sustain pedal counts as down, for the chart's
+   * cutoff line; absent on uncalibrated runs (defaults to `PEDAL_DOWN`).
+   */
+  threshold?: number;
   /** Each pedal as played over the beats of the run; sostenuto and una corda only when used. */
   lines: {
     sustain: PedalPoint[];
@@ -664,13 +684,14 @@ export function playedNotes(
   events: readonly TakeEvent[],
   clock: RunClock | null,
   latency = 0,
+  pedal?: PedalCalibration | null,
 ): PlayedNote[] {
   const byId = new Map(score.notes.map((n) => [n.id, n]));
   const out: (PlayedNote | null)[] = [];
   /** Index in `out` of the key's note while it is down; -1 for a key not matched. */
   const down = new Map<number, number>();
   const occurrence = new Map<string, number>();
-  let sustain = 0;
+  let sustain = pedal?.rest ?? 0;
   let round = 0;
   let lastStep = -1;
 
@@ -680,7 +701,7 @@ export function playedNotes(
     const note = index === undefined || index < 0 ? null : out[index];
     if (note && note.off === null) {
       note.off = time;
-      note.pedalled = sustain >= PEDAL_DOWN;
+      note.pedalled = isPedalDown(sustain, pedal);
     }
   };
 
@@ -1033,10 +1054,9 @@ function stepPeaks(notes: readonly PlayedNote[]) {
 function judgeAccents(
   ctx: Context,
   accents: readonly Accent[],
-  range: Loudness | null,
+  needed: number,
   rounds: readonly number[],
 ): AccentJudgement[] {
-  const needed = stepOf(range, ACCENT_STEP, ACCENT_STEP_MIN);
   const peaks = stepPeaks(ctx.notes);
   const accented = new Set(accents.map((a) => `${a.step}:${a.hand}`));
   const out: AccentJudgement[] = [];
@@ -1162,6 +1182,7 @@ function judgeLevels(
   accents: readonly Accent[],
   range: Loudness | null,
   step: number,
+  calibratedSpan: number | null = null,
 ): LevelJudgement[] {
   const { score } = ctx;
   const parts = new Set(score.notes.filter((n) => ctx.practised(n.hand)).map((n) => n.part));
@@ -1188,7 +1209,7 @@ function judgeLevels(
     .filter((m, k) => k === inForce || (m.at > ctx.from && m.at <= ctx.to))
     .map((m) => m.level);
   const span = Math.max(...levelsMarked) - Math.min(...levelsMarked);
-  const width = range ? range.high - range.low : 0;
+  const width = Math.max(range ? range.high - range.low : 0, calibratedSpan ?? 0);
   for (let k = 1; k < marks.length; k++) {
     const a = marks[k - 1]!;
     const b = marks[k]!;
@@ -1553,11 +1574,14 @@ function pedalValues(events: readonly TakeEvent[], controller: TakePedal) {
 }
 
 /** Where the pedal changed from up to down and back; it starts up. */
-function transitionsOf(values: readonly { time: number; value: number }[]): Transition[] {
+function transitionsOf(
+  values: readonly { time: number; value: number }[],
+  pedal?: PedalCalibration | null,
+): Transition[] {
   const out: Transition[] = [];
   let down = false;
   for (const { time, value } of values) {
-    if (value >= PEDAL_DOWN === down) continue;
+    if (isPedalDown(value, pedal) === down) continue;
     down = !down;
     out.push({ time, down });
   }
@@ -1740,10 +1764,11 @@ function analyzePedal(
   notes: readonly PlayedNote[],
   slots: readonly BeatSlot[],
   times: RunTimes,
+  pedal?: PedalCalibration | null,
 ): PedalAnalysis {
   const { score, order, steps } = ctx;
   const values = pedalValues(events, 64);
-  const tr = transitionsOf(values);
+  const tr = transitionsOf(values, pedal);
   const used = values.length > 0;
   const ends = events.map((e) => e[0]!);
   const end = ends.length > 0 ? Math.max(...ends) : 0;
@@ -1855,20 +1880,24 @@ function analyzePedal(
 
   // The lines, from the run's first key, placed in the score.
   const first = notes.length > 0 ? Math.min(...notes.map((n) => n.on)) : 0;
-  const lineOf = (own: readonly { time: number; value: number }[]): PedalPoint[] => {
+  const lineOf = (
+    own: readonly { time: number; value: number }[],
+    cal?: PedalCalibration | null,
+  ): PedalPoint[] => {
     const start = slots[0];
     if (!start) return [];
+    const rest = cal?.rest ?? 0;
     const points: PedalPoint[] = [
       {
         round: start.round,
         tick: start.tick,
-        value: own.findLast((v) => v.time <= first)?.value ?? 0,
+        value: pedalDepth(own.findLast((v) => v.time <= first)?.value ?? rest, cal),
       },
     ];
     for (const { time, value } of own) {
       if (time <= first) continue;
       const at = times.place(time);
-      if (at) points.push({ ...at, value });
+      if (at) points.push({ ...at, value: pedalDepth(value, cal) });
     }
     return points;
   };
@@ -1914,8 +1943,9 @@ function analyzePedal(
   const lastOff = notes.length > 0 ? Math.max(...notes.map((n) => n.off ?? n.on)) : first;
   return {
     used,
+    ...(pedal && { threshold: pedalThresholdDepth(pedal) }),
     lines: {
-      sustain: used ? lineOf(values) : [],
+      sustain: used ? lineOf(values, pedal) : [],
       sostenuto: sostenuto.length > 0 ? lineOf(sostenuto) : null,
       unaCorda: unaCorda.length > 0 ? lineOf(unaCorda) : null,
     },
@@ -2089,9 +2119,11 @@ export function ornamentsToLookAt(o: OrnamentsAnalysis): LookAt<OrnamentJudgemen
 
 export function analyzeExpression(input: ExpressionInput): ExpressionAnalysis {
   const { score, hands, repeats, loop, mode, events } = input;
+  const velCal = input.calibration?.velocity ?? null;
+  const pedCal = input.calibration?.pedal ?? null;
   const { order, steps, first, last } = runSteps(score, hands, repeats, loop, input.keys);
   const clock = mode === 'rhythm' ? runClock(score, order, loop, input.scale ?? 1) : null;
-  const notes = playedNotes(score, steps, events, clock, input.latency ?? 0);
+  const notes = playedNotes(score, steps, events, clock, input.latency ?? 0, pedCal);
   const rounds = [...new Set(notes.map((n) => n.round))].sort((a, b) => a - b);
   const measured = velocityMeasured(events);
   const velocities = notes.map((n) => n.velocity);
@@ -2113,7 +2145,16 @@ export function analyzeExpression(input: ExpressionInput): ExpressionAnalysis {
     byId: new Map(score.notes.map((n) => [n.id, n])),
   };
   const slots = beatSlots(ctx);
-  const step = stepOf(range, DYNAMIC_STEP, DYNAMIC_STEP_MIN);
+  const step = velCal
+    ? calibratedDynamicStep(velCal)
+    : stepOf(range, DYNAMIC_STEP, DYNAMIC_STEP_MIN);
+  const accentStep = velCal
+    ? calibratedAccentStep(velCal)
+    : stepOf(range, ACCENT_STEP, ACCENT_STEP_MIN);
+  const balanceStep = velCal
+    ? calibratedBalanceStep(velCal)
+    : stepOf(range, BALANCE_STEP, BALANCE_STEP_MIN);
+  const calibratedSpan = velCal ? velCal.f - velCal.p : null;
   const accents = accentsOf(ctx);
   const hairpins = hairpinsOf(ctx);
   const parts = new Set(score.notes.filter((n) => ctx.practised(n.hand)).map((n) => n.part));
@@ -2153,12 +2194,12 @@ export function analyzeExpression(input: ExpressionInput): ExpressionAnalysis {
   const marked = changes || marks.dynamics.some((d) => d.tick <= ctx.to);
   const judgements: DynamicsJudgement[] = range
     ? [
-        ...judgeLevels(ctx, hairpins, accents, range, step),
+        ...judgeLevels(ctx, hairpins, accents, range, step, calibratedSpan),
         ...judgeHairpins(ctx, hairpins, accents, step),
-        ...judgeAccents(ctx, accents, range, rounds),
+        ...judgeAccents(ctx, accents, accentStep, rounds),
       ].sort((a, b) => a.tick - b.tick)
     : [];
-  const balanceStep = stepOf(range, BALANCE_STEP, BALANCE_STEP_MIN);
+  const times = runTimes(notes, clock, input.latency ?? 0);
   return {
     version: ANALYSIS_VERSION,
     mode,
@@ -2166,19 +2207,13 @@ export function analyzeExpression(input: ExpressionInput): ExpressionAnalysis {
     rounds: Math.max(1, rounds.length),
     slots,
     articulation: analyzeArticulation(ctx, clock, slots),
-    pedal: analyzePedal(ctx, events, notes, slots, runTimes(notes, clock, input.latency ?? 0)),
-    ornaments: analyzeOrnaments(
-      ctx,
-      events,
-      notes,
-      clock,
-      runTimes(notes, clock, input.latency ?? 0),
-    ),
+    pedal: analyzePedal(ctx, events, notes, slots, times, pedCal),
+    ornaments: analyzeOrnaments(ctx, events, notes, clock, times),
     dynamics: {
       velocityMeasured: measured,
       range,
       step,
-      accentStep: stepOf(range, ACCENT_STEP, ACCENT_STEP_MIN),
+      accentStep,
       balanceStep,
       curve: range ? loudnessCurve(slots, notes) : { right: [], left: [] },
       bars: range ? barLoudness(slots, notes) : [],

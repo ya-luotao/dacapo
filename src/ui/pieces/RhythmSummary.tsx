@@ -145,7 +145,7 @@ export function RhythmSummary({
           <dd>{share(summary.hits)}</dd>
         </div>
         <div>
-          <dt>{t('pieces.rhythm.inTime', { ms: IN_TIME_MS })}</dt>
+          <dt>{t('pieces.rhythm.inTime', { ms: summary.inTimeMs ?? IN_TIME_MS })}</dt>
           <dd>{share(summary.inTime)}</dd>
         </div>
         <div>

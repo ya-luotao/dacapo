@@ -7,6 +7,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
+import { Link } from 'wouter';
 import {
   dynamicsToLookAt,
   MELODIES,
@@ -39,6 +40,8 @@ interface ExpressionPanelProps {
   melody: Melody;
   /** The aspects judged (a per-browser choice); at least one. */
   aspects: readonly ExpressionAspect[];
+  /** Whether the current device has completed touch & pedal calibration. */
+  touchCalibrated?: boolean;
   /** Changes the piece's melody (for the balance); absent: not offered. */
   onMelody?: (melody: Melody) => void;
   /** Loops written bars; absent: the bars are listed without a button. */
@@ -53,6 +56,7 @@ export function ExpressionPanel({
   hands,
   melody,
   aspects,
+  touchCalibrated = true,
   onMelody,
   onLoopBars,
   footer,
@@ -109,6 +113,8 @@ export function ExpressionPanel({
   }
 
   if (!aspect) return null;
+  const showCalibrationHint =
+    !touchCalibrated && (analysis.dynamics.velocityMeasured || analysis.pedal.used);
   return (
     <section className="expression" aria-labelledby={`${id}-title`}>
       <div className="expression-head">
@@ -140,6 +146,12 @@ export function ExpressionPanel({
           ))}
         </div>
       </div>
+      {showCalibrationHint && (
+        <p className="help expression-calibration-hint">
+          {t('touchCalibration.hint.expression')}{' '}
+          <Link href="/settings">{t('touchCalibration.hint.link')}</Link>
+        </p>
+      )}
       <div
         role="tabpanel"
         id={`${id}-panel-${aspect}`}

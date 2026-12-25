@@ -39,7 +39,7 @@ import {
   type PlacedNote,
 } from './rhythmExercise.ts';
 import { judgeCell, wholeMs } from './rhythmRead.ts';
-import { TENDENCY_TRIM } from './rhythmRun.ts';
+import { IN_TIME_MS, inTimeWindow, TENDENCY_TRIM } from './rhythmRun.ts';
 import { trimmedMean } from './robust.ts';
 import { median, TIMEOUT_MS } from './session.ts';
 import {
@@ -480,7 +480,13 @@ export function judgeTaps(
   const struck = barSound(bar, meter).map(([tick]) => tick);
   const onsets = struck.map((tick, step) => {
     const raw = byStep.get(step)?.notes[0]?.deviation;
-    return { tick, deviation: raw === undefined || raw === null ? null : wholeMs(raw) };
+    const prevGap = step > 0 ? (tick - struck[step - 1]!) * perTick : Infinity;
+    const nextGap = step + 1 < struck.length ? (struck[step + 1]! - tick) * perTick : Infinity;
+    return {
+      tick,
+      deviation: raw === undefined || raw === null ? null : wholeMs(raw),
+      limitMs: inTimeWindow(Math.min(prevGap, nextGap)),
+    };
   });
   const starts = cellStarts(bar).map((b) => b * beat);
   // Whole ms, as stored, so an import places a tap in the same cell.
@@ -497,7 +503,9 @@ export function judgeTaps(
     const from = starts[index]!;
     const to = from + cellBeats(key) * beat;
     const prompt = cellOnsets(key, meter)[0]!;
-    const deviations = onsets.filter((o) => o.tick >= from && o.tick < to).map((o) => o.deviation);
+    const cellOns = onsets.filter((o) => o.tick >= from && o.tick < to);
+    const deviations = cellOns.map((o) => o.deviation);
+    const limits = cellOns.map((o) => o.limitMs ?? IN_TIME_MS);
     const own = extras.filter((e) => e.cell === index).map((e) => wholeMs(e.time - from * perTick));
     return {
       cell: index,
@@ -505,7 +513,7 @@ export function judgeTaps(
       prompt,
       deviations,
       extras: own,
-      correct: judgeCell([deviations], own.length),
+      correct: judgeCell([deviations], own.length, [limits]),
     };
   });
   const played = onsets.map((o) => o.deviation).filter((d) => d !== null);
@@ -679,6 +687,14 @@ export const RHYTHM_EAR_TARGET_MS = RHYTHM_TARGET_MS;
 /** Answers whose time says something about hearing: a bar chosen right at once, within 30 s. */
 export function isTimedRhythmEar(answer: RhythmEarAnswer): answer is RhythmEarChoiceAnswer {
   return answer.by === 'name' && answer.correct && answer.replays === 0 && answer.ms <= TIMEOUT_MS;
+}
+
+/** Trimmed-mean timing tendency (early −, late +) over tapped-back answers; null with none. */
+export function rhythmEarTendency(answers: readonly RhythmEarAnswer[]): number | null {
+  const played = answers
+    .flatMap((a) => (a.by === 'play' ? a.answer.deviations : []))
+    .filter((d): d is number => d !== null);
+  return trimmedMean(played, TENDENCY_TRIM);
 }
 
 /** The median time of the timed answers among `answers`; null with none. */

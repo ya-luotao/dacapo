@@ -45,7 +45,7 @@ import {
   type RhythmEarLevelId,
 } from './rhythmEar.ts';
 import { RHYTHM_MASTERY_WINDOW, rhythmLevelProgress } from './rhythmRead.ts';
-import { IN_TIME_MS } from './rhythmRun.ts';
+import { isDeviationInTime } from './rhythmRun.ts';
 import { buildSteps, type HandSelection, type Score } from './score.ts';
 import type { Attempt } from './session.ts';
 import { SIGHT_LEVEL_IDS, type SightLevelId } from './sightLevels.ts';
@@ -233,14 +233,27 @@ const ratio = (n: number, of: number): number | null => (of > 0 ? rounded(n / of
 function passFigures(session: PieceSessionRecord, steps: readonly PieceStep[]): PieceRunFigures {
   const at = steps.at(-1)?.at ?? session.endedAt;
   if (session.mode === 'rhythm') {
-    const notes = steps.flatMap((s) => s.notes ?? []);
-    const hits = notes.filter((n) => n.deviation !== null);
-    const inTime = hits.filter((n) => Math.abs(n.deviation!) <= IN_TIME_MS);
+    let notes = 0;
+    let hits = 0;
+    let inTime = 0;
+    for (let i = 0; i < steps.length; i++) {
+      const step = steps[i]!;
+      const cur = step.ms > 0 ? step.ms : Infinity;
+      const prevMs = i > 0 ? steps[i - 1]!.ms : 0;
+      const prev = prevMs > 0 ? prevMs : Infinity;
+      const gap = Math.min(prev, cur);
+      for (const n of step.notes ?? []) {
+        notes++;
+        if (n.deviation === null) continue;
+        hits++;
+        if (isDeviationInTime(n.deviation, gap)) inTime++;
+      }
+    }
     return {
       at,
       tempo: session.tempo,
-      right: ratio(hits.length, notes.length),
-      inTime: ratio(inTime.length, notes.length),
+      right: ratio(hits, notes),
+      inTime: ratio(inTime, notes),
     };
   }
   // Of the steps the player had a key of: a step passed is the app's (docs/PERSONAL.md, G6c).

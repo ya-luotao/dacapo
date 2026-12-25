@@ -364,6 +364,8 @@ export const en = {
   'read.advice.mastered': '{level} is mastered.',
   'read.advice.next': 'Next: {family}.',
   'read.advice.tooFar': '{percent} right, and “{below}” is not mastered yet: that first.',
+  'read.advice.slowerTempo': '{percent} right at ♩ = {bpm}: take it at ♩ = {lower} first.',
+  'read.advice.againAtBpm': 'Again at ♩ = {bpm}',
   'read.noteOnStaff': '{note} ({staff})',
   'read.seconds': '{value} s',
   'read.none': '—',
@@ -1042,6 +1044,19 @@ export const en = {
   'harmony.improv.playBack.none': 'This improvisation’s take is not on this device.',
   'harmony.improv.saveMidi.help': 'Saves what you played as a MIDI file. The backing is not in it.',
   'harmony.improv.again': 'Again',
+  'harmony.improv.advice.calls':
+    'You answered {answered} of {calls} calls: leave the call bars open and answer on the next bar.',
+  'harmony.improv.advice.outside':
+    '{percent} of your notes fell outside the scale: slow down and stay inside the scale tones.',
+  'harmony.improv.advice.strongBeats':
+    'Only {percent} of notes on beats 1 and 3 were chord tones: aim for a chord tone as each bar changes.',
+  'harmony.improv.advice.weakBar':
+    'Bar {bar} ({chord}) had only {percent} chord tones: target its chord tones as that bar arrives.',
+  'harmony.improv.advice.space':
+    'Only {percent} silence between phrases: leave a beat or two to breathe between ideas.',
+  'harmony.improv.advice.motif':
+    'No phrase repeated across {bars} bars: play a short four-note idea and echo or vary it.',
+  'harmony.improv.advice.tryCall': 'Try call and response',
   'harmony.improv.change': 'Change the backing',
   'harmony.improv.yours': 'Your improvisations',
   'harmony.improv.yours.empty': 'Nothing yet: start a backing and play over it.',
@@ -2331,6 +2346,26 @@ export const en = {
     '{ms} ms early throughout: place each note a little later, on the click rather than before it.',
   'pieces.advice.inTime.next': 'Clean and in time at {tempo}: next, {next}.',
   'pieces.advice.inTime.score': 'Clean and in time at the score’s tempo.',
+  'pieces.advice.expression.pedal.blur':
+    '{n} of {total} pedal marks blurred (including {bars}): lift just after the new note and loop {bars}.',
+  'pieces.advice.expression.pedal.gap':
+    '{n} of {total} pedal marks left a gap (including {bars}): hold until the next note lands and loop {bars}.',
+  'pieces.advice.expression.pedal.missed':
+    '{n} of {total} pedal marks were missed (including {bars}): loop {bars} with the pedal.',
+  'pieces.advice.expression.dynamics':
+    '{n} of {total} dynamic markings did not come through (starting at {bars}): loop {bars} and widen the contrast.',
+  'pieces.advice.expression.balance':
+    'Melody on top in {percent} of places (covered in {bar}): loop {bar} and lighten the accompaniment.',
+  'pieces.advice.expression.articulation.broken':
+    '{percent} articulated as written (broken legato in {bar}): loop {bar} and join each key into the next.',
+  'pieces.advice.expression.articulation.smudged':
+    '{percent} articulated as written (smudged legato in {bar}): loop {bar} and release each key as the next lands.',
+  'pieces.advice.expression.articulation.long':
+    '{percent} articulated as written (staccato held too long in {bar}): loop {bar} with a crisper release.',
+  'pieces.advice.expression.articulation.short':
+    '{percent} articulated as written (tenuto not held in {bar}): loop {bar} and hold each note its full length.',
+  'pieces.advice.expression.articulation.cut-short':
+    '{percent} articulated as written (notes cut short in {bar}): loop {bar} and hold each note to the next.',
   'pieces.advice.review.new': 'It is in review now and comes back tomorrow.',
   'pieces.advice.review.better.one': 'Reviewed: it went well, so it comes back tomorrow.',
   'pieces.advice.review.better.other': 'Reviewed: it went well, so it comes back in {n} days.',
@@ -2708,6 +2743,41 @@ export const en = {
   'calibration.none': 'Not calibrated in this browser yet: rhythm mode assumes 0 ms.',
   'calibration.noAudio': 'This browser cannot play the click (it has no Web Audio).',
   'calibration.reset': 'Forget',
+  'touchCalibration.title': 'Touch and pedal calibration',
+  'touchCalibration.help':
+    'Play 5 soft (p), 5 medium (mf) and 5 loud (f) notes, then press and release the sustain pedal once. Takes about 15 seconds and tailors dynamics, pedal polarity and technique advice to this keyboard.',
+  'touchCalibration.start': 'Calibrate touch & pedal',
+  'touchCalibration.again': 'Calibrate again',
+  'touchCalibration.step.soft': 'Step 1 of 4: play 5 soft notes (p) — {n} of {total}',
+  'touchCalibration.step.medium': 'Step 2 of 4: play 5 medium notes (mf) — {n} of {total}',
+  'touchCalibration.step.loud': 'Step 3 of 4: play 5 loud notes (f) — {n} of {total}',
+  'touchCalibration.step.pedal': 'Step 4 of 4: press and release your sustain pedal once',
+  'touchCalibration.step.pedalRelease': 'Pedal detected — now release it completely',
+  'touchCalibration.lastVelocity': 'velocity {v}',
+  'touchCalibration.skipPedal': 'Skip pedal',
+  'touchCalibration.connectMidi':
+    'Connect a MIDI keyboard to measure touch velocity and pedal polarity.',
+  'touchCalibration.pedal.normal': 'normal pedal',
+  'touchCalibration.pedal.inverted': 'inverted-polarity pedal',
+  'touchCalibration.pedal.skipped': 'pedal skipped',
+  'touchCalibration.saved':
+    'Saved (p {p} · mf {mf} · f {f} · {pedal}). Expression and technique advice unlocked for this keyboard.',
+  'touchCalibration.failed.flat':
+    'Every note arrived at almost the same velocity. Check that your keyboard is not set to fixed touch and try again.',
+  'touchCalibration.failed.order':
+    'The three levels overlapped. Try again with a clearer step from soft (p) to medium (mf) to loud (f).',
+  'touchCalibration.current': '{device}: p {p} · mf {mf} · f {f} · {pedal}, measured on {date}.',
+  'touchCalibration.noneDevice':
+    '{device} is not calibrated yet: expression and technique advice stays quiet until calibrated.',
+  'touchCalibration.offlineSaved':
+    'Last calibrated: {device} on {date}. Connect a MIDI keyboard to recalibrate.',
+  'touchCalibration.none':
+    'Not calibrated yet: connect a MIDI keyboard to calibrate touch velocity and sustain pedal polarity.',
+  'touchCalibration.hint.expression':
+    'Calibrate touch and pedal for this keyboard to tailor these thresholds and unlock expression advice.',
+  'touchCalibration.hint.scales':
+    'Calibrate touch and pedal for this keyboard to unlock loudness, legato, trill and chord advice.',
+  'touchCalibration.hint.link': 'Calibrate in Settings',
   'scales.title': 'Scales',
   'scales.pick.type': 'Exercise',
   'scales.pick.tonic': 'Key',
@@ -3002,6 +3072,30 @@ export const en = {
   'scales.advice.even.click': 'Even at ♩ = {bpm}: next, ♩ = {next}.',
   'scales.advice.even': 'Even. Next, with the click.',
   'scales.advice.click': 'Click at {tempo}',
+  'scales.advice.trill.uneven':
+    'One finger lingers after {key} by {ms} ms: practise slower with the click and release each key cleanly.',
+  'scales.advice.trill.unevenPlain':
+    'The two fingers of the trill are uneven: practise slower with the click and release each key cleanly.',
+  'scales.advice.trill.drift':
+    'The trill did not hold its rate: practise slower with the click to keep an even pace.',
+  'scales.advice.chords.broken':
+    'Some chords landed broken instead of together: slow down and drop all fingers as one unit.',
+  'scales.advice.chords.topUnder':
+    'The top note of your chords sat under the rest: lean slightly toward the top finger to voice the melody.',
+  'scales.advice.repeats.tight':
+    'Key barely rose before {key} ({ms} ms): slow down and let the key rebound before the next finger strikes.',
+  'scales.advice.repeats.tightPlain':
+    'Keys barely rose between repeats: slow down and let each key rebound fully.',
+  'scales.advice.connection.gaps':
+    'Legato broke around {key}: loop slowly and hold each key until the next lands.',
+  'scales.advice.connection.gapsPlain':
+    'Legato broke between keys: slow down and hold each key until the next lands.',
+  'scales.advice.connection.detached':
+    'The keys were detached throughout: slow down and transfer weight smoothly from finger to finger.',
+  'scales.advice.loudness.accents':
+    'Accents stood out on {keys}: keep the wrist level and play each note with even weight.',
+  'scales.advice.loudness.accentsPlain':
+    'Unintended accents stood out: keep the wrist level and play each note with even weight.',
   'scales.step.prev': 'Previous key or exercise',
   'scales.step.next': 'Next key or exercise',
   'scales.summary.nextKey': 'Next: {name}',

@@ -1,13 +1,15 @@
+import { isPedalDown } from '../core/touchCalibration.ts';
 import { audioContext, unlockOnGesture } from '../output/audio.ts';
 import { createEchoGuard } from '../output/echo.ts';
 import { createKeyMonitor, type KeyMonitor } from '../output/monitor.ts';
 import { createMidiOutput, isBuiltin, type MidiOutput } from '../output/output.ts';
 import { createPiano, readPianoVolume, type Piano } from '../output/piano.ts';
 import { createSampleBank, type SampleBank } from '../output/pianoSamples.ts';
+import { pedalCalibrationForDevice, subscribeTouchStore } from '../ui/touchCalibration.ts';
 import { createInputHub, type InputHub } from './hub.ts';
 import { createKeyboardInput, type KeyboardInput } from './keyboard.ts';
 import { createPointerInput, type PointerInput } from './pointer.ts';
-import type { NoteInput } from './types.ts';
+import type { InputEvent, NoteInput } from './types.ts';
 import {
   browserMidiAccess,
   createWebMidiInput,
@@ -40,6 +42,13 @@ export interface InputSystem {
    * here. Returns a function that stops listening.
    */
   onMidiKey: (listener: (midi: number) => void) => () => void;
+  /**
+   * Raw MIDI input events alone (notes with velocity, raw CC 64 pedal values), unmerged with the
+   * computer keyboard or on-screen keys: used by touch & pedal calibration in Settings.
+   */
+  onMidiEvent: (listener: (event: InputEvent) => void) => () => void;
+  /** Last raw CC 64 value received from a MIDI keyboard, or null if none yet. */
+  lastMidiSustain: () => number | null;
   /** Starts every source. Returns a function that stops them all; start again afterwards is fine. */
   start: () => () => void;
 }
@@ -50,7 +59,9 @@ export function createInputSystem(): InputSystem {
   const access = browser && shareMidiAccess(browser);
   const guard = createEchoGuard();
   const hub = createInputHub();
-  const midi = createWebMidiInput(access, guard.isEcho);
+  const midi = createWebMidiInput(access, guard.isEcho, (name, value) =>
+    isPedalDown(value, pedalCalibrationForDevice(name)),
+  );
   const samples = createSampleBank({ base: import.meta.env.BASE_URL });
   const piano = createPiano({
     bank: samples,
@@ -66,12 +77,16 @@ export function createInputSystem(): InputSystem {
   const keyboard = createKeyboardInput();
   const pointer = createPointerInput();
   const midiKeys = new Set<(midi: number) => void>();
+  const midiEvents = new Set<(event: InputEvent) => void>();
+  let lastSustain: number | null = null;
   const midiHeard: NoteInput = {
     id: midi.id,
     start: (emit) =>
       midi.start((event, port) => {
+        if (event.type === 'pedal' && event.controller === 64) lastSustain = event.value;
         emit(event, port);
         if (event.type === 'on') for (const listener of [...midiKeys]) listener(event.midi);
+        for (const listener of [...midiEvents]) listener(event);
       }),
   };
   // Tapped once: each start adds the same sources again.
@@ -93,10 +108,16 @@ export function createInputSystem(): InputSystem {
       midiKeys.add(listener);
       return () => void midiKeys.delete(listener);
     },
+    onMidiEvent(listener) {
+      midiEvents.add(listener);
+      return () => void midiEvents.delete(listener);
+    },
+    lastMidiSustain: () => lastSustain,
     start() {
       const stops = sources.map((source) => hub.add(source));
       const stopOutput = output.start();
       const stopMonitor = monitor.start();
+      const stopTouch = subscribeTouchStore(() => midi.refreshSustain());
       // Hidden, the player's keys stop sounding too (the output silences the rest).
       const offHidden = output.onInterrupt((reason) => {
         if (reason === 'hidden') piano.keys.silence();
@@ -115,6 +136,7 @@ export function createInputSystem(): InputSystem {
       });
       return () => {
         unsubscribe();
+        stopTouch();
         stopUnlock();
         offHidden();
         stopMonitor();

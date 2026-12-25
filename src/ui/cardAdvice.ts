@@ -62,6 +62,12 @@ export interface SessionFigures {
   complete: boolean;
   /** The items "Practise these" would take; empty where it is not offered. */
   practise?: readonly string[];
+  /** Optional timing tendency (ms, early −, late +) for timed rhythm/sight sessions. */
+  tendency?: number | null;
+  /** Whether latency calibration exists in this browser. */
+  calibrated?: boolean;
+  /** Tempo (BPM) and minimum allowed BPM, for slower-tempo advice when under 80% right. */
+  tempo?: { bpm: number; minBpm: number; step?: number } | null;
   familyAfter: (family: LevelFamily) => Next;
 }
 
@@ -84,6 +90,9 @@ export function sessionAdvice(figures: SessionFigures): CardAdvice | null {
     complete: figures.complete,
     below: below === null ? null : { level: below, mastered: figures.isMastered(below) },
     practise: figures.practise ?? [],
+    tendency: figures.tendency,
+    calibrated: figures.calibrated,
+    tempo: figures.tempo,
   });
 }
 
@@ -110,9 +119,15 @@ export function takeAdvice(
   action: CardAction,
   level: (id: string) => void,
   practise: (items: Practise) => void,
+  extra?: {
+    onCalibrate?: () => void;
+    onTempo?: (bpm: number) => void;
+  },
 ): void {
   if (action.kind === 'family') {
     navigate(levelStartPath(pageOfFamily(action.family), action));
   } else if (action.kind === 'level') level(action.level);
-  else practise(action);
+  else if (action.kind === 'practise') practise(action);
+  else if (action.kind === 'calibrate') extra?.onCalibrate?.();
+  else if (action.kind === 'tempo') extra?.onTempo?.(action.bpm);
 }

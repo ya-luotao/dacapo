@@ -365,6 +365,9 @@ export const ja: Dictionary = {
   'read.advice.next': '次は{family}です。',
   'read.advice.tooFar':
     '正答率は{percent}で、「{below}」はまだ習得していません。まずはそちらから。',
+  'read.advice.slowerTempo':
+    '♩ = {bpm} で正答率 {percent} でした。まずは ♩ = {lower} で安定させましょう。',
+  'read.advice.againAtBpm': '♩ = {bpm} でもう一度',
   'read.noteOnStaff': '{note}（{staff}）',
   'read.seconds': '{value}秒',
   'read.none': '—',
@@ -1035,6 +1038,19 @@ export const ja: Dictionary = {
   'harmony.improv.playBack.none': 'この即興のテイクはこの端末にありません。',
   'harmony.improv.saveMidi.help': '弾いた内容をMIDIファイルとして保存します。伴奏は入りません。',
   'harmony.improv.again': 'もう一度',
+  'harmony.improv.advice.calls':
+    'コール {calls} 回のうち {answered} 回に答えました。コールの小節は空けて、次の小節で返しましょう。',
+  'harmony.improv.advice.outside':
+    'スケール外の音が {percent} ありました。テンポを落としてスケール内の音に絞りましょう。',
+  'harmony.improv.advice.strongBeats':
+    '1・3 拍目のコードトーンは {percent} でした。コードの変わり目でコードトーンを狙いましょう。',
+  'harmony.improv.advice.weakBar':
+    '{bar} 小節目（{chord}）のコードトーンは {percent} でした。その小節でコードトーンを意識しましょう。',
+  'harmony.improv.advice.space':
+    '無音の割合は {percent} でした。フレーズの間に 1〜2 拍の休符を入れて間を作りましょう。',
+  'harmony.improv.advice.motif':
+    '{bars} 小節の中で反復フレーズがありませんでした。短い 4 音のモチーフを作って変化させてみましょう。',
+  'harmony.improv.advice.tryCall': 'コール＆レスポンスを試す',
   'harmony.improv.change': '伴奏を変える',
   'harmony.improv.yours': 'これまでの即興演奏',
   'harmony.improv.yours.empty': 'まだありません。伴奏を始めて、その上で弾いてみましょう。',
@@ -2327,6 +2343,26 @@ export const ja: Dictionary = {
     '全体に{ms}ミリ秒早くなっています。クリックの前ではなくクリックに重なるように、どの音も少し遅めに。',
   'pieces.advice.inTime.next': '{tempo}でミスなく、拍どおりに弾けました。次は{next}です。',
   'pieces.advice.inTime.score': '楽譜のテンポでミスなく、拍どおりに弾けました。',
+  'pieces.advice.expression.pedal.blur':
+    'ペダル記号 {total} 箇所のうち {n} 箇所で濁りました（{bars} を含む）。新しい音を弾いた直後に踏み替え、{bars} をループ練習しましょう。',
+  'pieces.advice.expression.pedal.gap':
+    'ペダル記号 {total} 箇所のうち {n} 箇所で音が途切れました（{bars} を含む）。次の音が鳴ってから踏み替え、{bars} をループ練習しましょう。',
+  'pieces.advice.expression.pedal.missed':
+    'ペダル記号 {total} 箇所のうち {n} 箇所を踏み忘れました（{bars} を含む）。ペダルを付けて {bars} をループ練習しましょう。',
+  'pieces.advice.expression.dynamics':
+    '強弱記号 {total} 箇所のうち {n} 箇所で差が不十分でした（{bars} から）。{bars} をループして強弱の幅を広げましょう。',
+  'pieces.advice.expression.balance':
+    'メロディが前に出たのは {percent} でした（{bar} で伴奏に埋もれています）。{bar} をループして伴奏を軽く弾きましょう。',
+  'pieces.advice.expression.articulation.broken':
+    'アーティキュレーション一致率 {percent}（{bar} でレガートが切れています）。{bar} をループし、次の音が入るまで鍵盤を保ちましょう。',
+  'pieces.advice.expression.articulation.smudged':
+    'アーティキュレーション一致率 {percent}（{bar} で音が重なりすぎています）。{bar} をループし、次の音と同時に指を離しましょう。',
+  'pieces.advice.expression.articulation.long':
+    'アーティキュレーション一致率 {percent}（{bar} のスタッカートが長めです）。{bar} をループして歯切れよく離しましょう。',
+  'pieces.advice.expression.articulation.short':
+    'アーティキュレーション一致率 {percent}（{bar} のテヌートが短めです）。{bar} をループして音価を十分に保ちましょう。',
+  'pieces.advice.expression.articulation.cut-short':
+    'アーティキュレーション一致率 {percent}（{bar} で音が短く切れています）。{bar} をループして次の音まで保ちましょう。',
   'pieces.advice.review.new': '復習に入りました。次は明日です。',
   'pieces.advice.review.better.one': '復習しました。よく弾けたので、次は明日です。',
   'pieces.advice.review.better.other': '復習しました。よく弾けたので、次は{n}日後です。',
@@ -2701,6 +2737,41 @@ export const ja: Dictionary = {
   'calibration.noAudio':
     'このブラウザではクリック音を鳴らせません（Web Audioに対応していません）。',
   'calibration.reset': 'リセット',
+  'touchCalibration.title': 'タッチとペダルの調整',
+  'touchCalibration.help':
+    '弱く（p）5 回、中くらい（mf）5 回、強く（f）5 回弾いたあと、サステインペダルを 1 回踏んで離します。約 15 秒で鍵盤の特性とペダル極性に合わせ、表現・テクニックのアドバイスを有効にします。',
+  'touchCalibration.start': 'タッチとペダルを調整',
+  'touchCalibration.again': 'もう一度調整',
+  'touchCalibration.step.soft': 'ステップ 1/4：弱く（p）5 回弾いてください — {n}/{total}',
+  'touchCalibration.step.medium': 'ステップ 2/4：中くらい（mf）5 回弾いてください — {n}/{total}',
+  'touchCalibration.step.loud': 'ステップ 3/4：強く（f）5 回弾いてください — {n}/{total}',
+  'touchCalibration.step.pedal': 'ステップ 4/4：サステインペダルを 1 回踏んで離してください',
+  'touchCalibration.step.pedalRelease': 'ペダルを検知しました — 完全に離してください',
+  'touchCalibration.lastVelocity': 'ベロシティ {v}',
+  'touchCalibration.skipPedal': 'ペダルをスキップ',
+  'touchCalibration.connectMidi':
+    'タッチとペダル極性を測るには MIDI キーボードを接続してください。',
+  'touchCalibration.pedal.normal': '通常極性ペダル',
+  'touchCalibration.pedal.inverted': '反転極性ペダル',
+  'touchCalibration.pedal.skipped': 'ペダル未設定',
+  'touchCalibration.saved':
+    '保存しました（p {p} · mf {mf} · f {f} · {pedal}）。この鍵盤で表現・テクニックのアドバイスが有効になりました。',
+  'touchCalibration.failed.flat':
+    'すべての音の強さがほぼ同じでした。キーボードが固定タッチ設定になっていないか確認してやり直してください。',
+  'touchCalibration.failed.order':
+    'p・mf・f の強さが重なりました。弱→中→強の差をはっきり付けてやり直してください。',
+  'touchCalibration.current': '{device}：p {p} · mf {mf} · f {f} · {pedal}（{date} に測定）。',
+  'touchCalibration.noneDevice':
+    '{device} は未調整です。調整するまで強弱やテクニックの推測アドバイスは表示しません。',
+  'touchCalibration.offlineSaved':
+    '前回の調整：{device}（{date}）。再調整するには MIDI キーボードを接続してください。',
+  'touchCalibration.none':
+    '未調整です。MIDI キーボードを接続してタッチ強弱とペダル極性を調整できます。',
+  'touchCalibration.hint.expression':
+    'この鍵盤のタッチとペダルを調整すると、しきい値が最適化され表現アドバイスが有効になります。',
+  'touchCalibration.hint.scales':
+    'この鍵盤のタッチとペダルを調整すると、強弱・レガート・トリル・和音のアドバイスが有効になります。',
+  'touchCalibration.hint.link': '設定で調整する',
   'scales.title': 'スケール',
   'scales.pick.type': '種類',
   'scales.pick.tonic': '主音',
@@ -2986,6 +3057,30 @@ export const ja: Dictionary = {
   'scales.advice.even.click': '♩ = {bpm}で粒がそろっています。次は♩ = {next}です。',
   'scales.advice.even': '粒がそろっています。次はクリックに合わせて。',
   'scales.advice.click': 'クリック（{tempo}）',
+  'scales.advice.trill.uneven':
+    '{key} のあとが {ms} ms 長くなっています。遅めのクリックで 1 音ずつすっきり離しましょう。',
+  'scales.advice.trill.unevenPlain':
+    'トリルの 2 本の指が不均一です。遅めのクリックで 1 音ずつすっきり離しましょう。',
+  'scales.advice.trill.drift':
+    'トリルの速さが一定しませんでした。遅めのクリックで均等な速さを保ちましょう。',
+  'scales.advice.chords.broken':
+    '和音がばらけて着地しました。テンポを落とし、すべての指を同時に下ろしましょう。',
+  'scales.advice.chords.topUnder':
+    '和音のトップ音が埋もれています。高音側の指に少し重心を乗せて響かせましょう。',
+  'scales.advice.repeats.tight':
+    '{key} の前で鍵盤の戻りが {ms} ms しかありませんでした。遅めにして鍵盤が戻るのを待ちましょう。',
+  'scales.advice.repeats.tightPlain':
+    '連打の間に鍵盤が十分に戻っていません。遅めにして毎回しっかり戻しましょう。',
+  'scales.advice.connection.gaps':
+    '{key} 付近でレガートが切れています。ゆっくりループして次の音が入るまで保ちましょう。',
+  'scales.advice.connection.gapsPlain':
+    '音と音の間でレガートが切れています。遅めにして次の音まで保ちましょう。',
+  'scales.advice.connection.detached':
+    '全体が切れ気味です。遅めのテンポで指から指へ滑らかに重みを移しましょう。',
+  'scales.advice.loudness.accents':
+    '{keys} に意図しないアクセントが出ています。手首を安定させて均等な重みで弾きましょう。',
+  'scales.advice.loudness.accentsPlain':
+    '意図しないアクセントが出ています。手首を安定させて均等な重みで弾きましょう。',
   'scales.step.prev': '前の調または練習',
   'scales.step.next': '次の調または練習',
   'scales.summary.nextKey': '次：{name}',

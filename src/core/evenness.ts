@@ -22,6 +22,11 @@ import {
   type Direction,
   type ScaleNote,
 } from './scaleTypes.ts';
+import {
+  calibratedBalanceStep,
+  calibratedScaleAccent,
+  type TouchCalibration,
+} from './touchCalibration.ts';
 
 /** One key of the run, in the order played. Held keys from before the run are not in it. */
 export interface PlayedNote {
@@ -47,6 +52,8 @@ export interface RunInput {
     /** Ms on the run's clock. */
     changes: readonly { down: boolean; time: number }[];
   };
+  /** Per-device touch calibration, replacing hardcoded `ACCENT_VELOCITY` and `BALANCE_SHARE`. */
+  calibration?: TouchCalibration | null;
 }
 
 // --- Constants ------------------------------------------------------------------------------------
@@ -799,7 +806,10 @@ function analyzeHand(
   const velocityResidual = input.velocityMeasured
     ? localResiduals(velocity, turn, 2 * VELOCITY_NEIGHBOURS + 1, (_xs, ys) => quantile(ys, 0.5))
     : velocity.map(() => null);
-  const accent = velocityResidual.map((r, j) => r !== null && j !== turn && r >= ACCENT_VELOCITY);
+  const accentThreshold = input.calibration?.velocity
+    ? calibratedScaleAccent(input.calibration.velocity)
+    : ACCENT_VELOCITY;
+  const accent = velocityResidual.map((r, j) => r !== null && j !== turn && r >= accentThreshold);
 
   // Each key's release against the next key's onset, the turn included (see `NoteFigures.overlap`).
   const join = (a: number, b: number): number | null => {
@@ -917,7 +927,13 @@ function summarizeChords(
     input.velocityMeasured && velocities.length > 0
       ? quantile(velocities, 0.95)! - quantile(velocities, 0.05)!
       : null;
-  const step = range === null ? null : Math.max(BALANCE_FLOOR, BALANCE_SHARE * range);
+  const step = !input.velocityMeasured
+    ? null
+    : input.calibration?.velocity
+      ? calibratedBalanceStep(input.calibration.velocity)
+      : range === null
+        ? null
+        : Math.max(BALANCE_FLOOR, BALANCE_SHARE * range);
   const balanced = whole.filter((f) => f.chord!.balance !== null);
   return {
     chords: whole.length,

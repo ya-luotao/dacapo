@@ -12,7 +12,7 @@ import {
 } from 'react';
 import { Link } from 'wouter';
 import { KNOWN_SCALE_RUNS } from '../../core/curriculum.ts';
-import { analyzeRun, type RunAnalysis } from '../../core/evenness.ts';
+import { analyzeRun } from '../../core/evenness.ts';
 import { parseMusicXml } from '../../core/musicxml.ts';
 import { summarizeRhythm } from '../../core/rhythmRun.ts';
 import {
@@ -54,7 +54,13 @@ import { Piano } from '../piano/Piano.tsx';
 import { keyboardRange, whiteKeys } from '../piano/range.ts';
 import { CalibrationSheet, TimingMark } from '../pieces/RhythmParts.tsx';
 import type { LastNote } from '../pieces/rhythm.ts';
-import { readLatency, type Latency } from '../pieces/rhythmPrefs.ts';
+import {
+  markLatencyCalibrationOffered,
+  readLatency,
+  shouldOfferLatencyCalibration,
+  type Latency,
+} from '../pieces/rhythmPrefs.ts';
+import { useActiveTouchCalibration } from '../touchCalibration.ts';
 import { useRhythmPlayer } from '../pieces/useRhythmPlayer.ts';
 import { KEEP_AWAKE_IDLE_MS, useKeepAwake } from '../useKeepAwake.ts';
 import { FocusBar, FocusEnter } from '../focus/FocusBar.tsx';
@@ -511,8 +517,9 @@ function ScaleSession({
   const clicking = beat.state !== 'stopped';
   const [last, setLast] = useState<LastNote | null>(null);
   const [latency, setLatency] = useState<Latency | null>(readLatency);
-  const [calibration, setCalibration] = useState<'open' | null>(null);
+  const [calibration, setCalibration] = useState<'offer' | 'open' | null>(null);
   const [calibrating, setCalibrating] = useState(false);
+  const touchCalibration = useActiveTouchCalibration();
   useEffect(() => onClicking(clicking), [clicking, onClicking]);
   useEffect(() => () => onClicking(false), [onClicking]);
 
@@ -582,6 +589,11 @@ function ScaleSession({
       rhythm.stop();
       return;
     }
+    if (shouldOfferLatencyCalibration()) {
+      markLatencyCalibrationOffered();
+      setCalibration('offer');
+      return;
+    }
     startClicked();
   }
 
@@ -624,7 +636,11 @@ function ScaleSession({
     return () => clearTimeout(id);
   }, [startNow, onStartNow, click]);
 
-  const analysis = useMemo(() => (run.phase === 'done' ? analyze(run) : null), [run]);
+  const analysis = useMemo(
+    () =>
+      run.phase === 'done' ? analyzeRun({ ...runInput(run), calibration: touchCalibration }) : null,
+    [run, touchCalibration],
+  );
   const ok = analysis?.quality === 'ok';
   // With the click, the run against it, recomputed from its keys as its record would give it.
   const clickResult = useMemo((): ClickResult | null => {
@@ -883,7 +899,7 @@ function ScaleSession({
 
       {calibration && (
         <CalibrationSheet
-          offer={false}
+          offer={calibration === 'offer'}
           onCalibrate={() => setCalibration('open')}
           onStart={startClicked}
           onRunning={setCalibrating}
@@ -902,6 +918,7 @@ function ScaleSession({
           advise={{
             perBeat: gridPerBeat,
             calibrated: latency !== null,
+            touchCalibrated: touchCalibration !== null,
             onClick: onClickAt,
             onHands,
             onCalibrate: () => setCalibration('open'),
@@ -920,10 +937,6 @@ function ScaleSession({
       {import.meta.env.DEV && run.phase === 'done' && <SaveRun exercise={exercise} run={run} />}
     </div>
   );
-}
-
-function analyze(run: ScaleRunState): RunAnalysis {
-  return analyzeRun(runInput(run));
 }
 
 /**

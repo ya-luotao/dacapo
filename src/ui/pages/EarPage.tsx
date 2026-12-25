@@ -28,9 +28,11 @@ import { practiceLevelItems } from '../../core/practiceLevels.ts';
 import { isTuneId } from '../../core/tuneList.ts';
 import { getTune, tuneKey } from '../../core/tunes.ts';
 import { noteWeight } from '../../core/weakness.ts';
+import { RHYTHM_MIN_BPM } from '../../core/rhythmCells.ts';
 import {
   nextRhythmEarLevel,
   rhythmEarLevelProgress,
+  rhythmEarTendency,
   RHYTHM_EAR_LEVEL_IDS,
   summarizeRhythmEar,
   suggestedRhythmEarLevel,
@@ -64,7 +66,14 @@ import { InputNotice } from '../input/InputNotice.tsx';
 import { LessonLine } from '../learn/LessonLine.tsx';
 import { useMetronome } from '../metronome/context.ts';
 import { useOutputSound } from '../output/context.ts';
-import { readClickVolume, readLatency } from '../pieces/rhythmPrefs.ts';
+import { CalibrationSheet } from '../pieces/RhythmParts.tsx';
+import {
+  markLatencyCalibrationOffered,
+  readClickVolume,
+  readLatency,
+  shouldOfferLatencyCalibration,
+  type Latency,
+} from '../pieces/rhythmPrefs.ts';
 import { createRhythmPlayer } from '../pieces/useRhythmPlayer.ts';
 import { usePractice, usePracticeStore, useStorageStatus } from '../practice/context.ts';
 import { readRhythmPrefs, tempoOf, withTempo, writeRhythmPrefs } from '../read/rhythmPrefs.ts';
@@ -144,6 +153,11 @@ function Ear({ search }: { search: string }) {
     return found ? { ...stored, family: found } : stored;
   });
   const [rhythmPrefs, setRhythmPrefs] = useState(readRhythmPrefs);
+  const [latency, setLatency] = useState<Latency | null>(readLatency);
+  const [calibration, setCalibration] = useState<{
+    mode: 'offer' | 'open';
+    level: RhythmEarLevelId;
+  } | null>(null);
   const progress = useMemo(
     () =>
       new Map<EarLevelId, EarLevelProgress>(
@@ -269,14 +283,24 @@ function Ear({ search }: { search: string }) {
     });
   }
 
-  function startRhythm(id: RhythmEarLevelId) {
+  function startRhythm(id: RhythmEarLevelId, bpmOverride?: number) {
+    setCalibration(null);
     setRhythmPicked(id);
     rhythmController.start({
       level: id,
       by: prefs.rhythmBy,
-      bpm: tempoOf(rhythmPrefs, id),
+      bpm: bpmOverride ?? tempoOf(rhythmPrefs, id),
       length: prefs.rhythmLength,
     });
+  }
+
+  function requestRhythm(id: RhythmEarLevelId) {
+    if (prefs.rhythmBy === 'play' && shouldOfferLatencyCalibration()) {
+      markLatencyCalibrationOffered();
+      setCalibration({ mode: 'offer', level: id });
+      return;
+    }
+    startRhythm(id);
   }
 
   // "Practise these" (docs/ADVICE.md), where a session draws its items by weight: intervals
@@ -359,22 +383,28 @@ function Ear({ search }: { search: string }) {
         familyAfter: after,
       })
     : null;
-  const rhythmAdvice = rhythmSummary
-    ? sessionAdvice({
-        family: 'rhythmEar',
-        level: rhythmSummary.level,
-        ...sessionMastery(
-          rhythmAnswers,
-          (a) => a.sessionId === rhythmSummary.id,
-          (of) => rhythmEarLevelProgress(of, rhythmSummary.level).mastered,
-        ),
-        isMastered: (id) => rhythmProgress.get(id as RhythmEarLevelId)?.mastered === true,
-        answers: rhythmSummary.items,
-        correct: rhythmSummary.correct,
-        complete: rhythmSummary.questions >= rhythmSummary.length,
-        familyAfter: after,
-      })
-    : null;
+  const rhythmAdvice = useMemo(() => {
+    if (!rhythmSummary) return null;
+    const sessionAnswers = rhythmAnswers.filter((a) => a.sessionId === rhythmSummary.id);
+    const tendency = rhythmSummary.by === 'play' ? rhythmEarTendency(sessionAnswers) : null;
+    return sessionAdvice({
+      family: 'rhythmEar',
+      level: rhythmSummary.level,
+      ...sessionMastery(
+        rhythmAnswers,
+        (a) => a.sessionId === rhythmSummary.id,
+        (of) => rhythmEarLevelProgress(of, rhythmSummary.level).mastered,
+      ),
+      isMastered: (id) => rhythmProgress.get(id as RhythmEarLevelId)?.mastered === true,
+      answers: rhythmSummary.items,
+      correct: rhythmSummary.correct,
+      complete: rhythmSummary.questions >= rhythmSummary.length,
+      tendency,
+      calibrated: latency !== null || readLatency() !== null,
+      tempo: { bpm: rhythmSummary.bpm, minBpm: RHYTHM_MIN_BPM },
+      familyAfter: after,
+    });
+  }, [rhythmSummary, rhythmAnswers, rhythmProgress, latency, after]);
 
   /** Again: a tune in the key it was just played in, its own or another one drawn anew. */
   function again(summary: { level: EarLevelId; key?: { tonic: string } }) {
@@ -416,28 +446,49 @@ function Ear({ search }: { search: string }) {
           {t('storage.loading')}
         </p>
       ) : rhythmSummary ? (
-        <RhythmEarSummary
-          summary={rhythmSummary}
-          progress={rhythmProgress.get(rhythmSummary.level)!}
-          onAgain={() => startRhythm(rhythmSummary.level)}
-          onNextLevel={() => {
-            const next = nextRhythmEarLevel(rhythmSummary.level) ?? rhythmSummary.level;
-            keepLevel('rhythmEar', next);
-            startRhythm(next);
-          }}
-          onChooseLevel={rhythmController.close}
-          advice={rhythmAdvice}
-          onAdvice={(action) =>
-            takeAdvice(
-              action,
-              (id) => {
-                keepLevel('rhythmEar', id);
-                startRhythm(id as RhythmEarLevelId);
-              },
-              () => undefined,
-            )
-          }
-        />
+        <>
+          <RhythmEarSummary
+            summary={rhythmSummary}
+            progress={rhythmProgress.get(rhythmSummary.level)!}
+            onAgain={() => startRhythm(rhythmSummary.level)}
+            onNextLevel={() => {
+              const next = nextRhythmEarLevel(rhythmSummary.level) ?? rhythmSummary.level;
+              keepLevel('rhythmEar', next);
+              startRhythm(next);
+            }}
+            onChooseLevel={rhythmController.close}
+            advice={rhythmAdvice}
+            onAdvice={(action) =>
+              takeAdvice(
+                action,
+                (id) => {
+                  keepLevel('rhythmEar', id);
+                  startRhythm(id as RhythmEarLevelId);
+                },
+                () => undefined,
+                {
+                  onCalibrate: () => setCalibration({ mode: 'open', level: rhythmSummary.level }),
+                  onTempo: (bpm) => {
+                    const next = withTempo(readRhythmPrefs(), rhythmSummary.level, bpm);
+                    setRhythmPrefs(next);
+                    writeRhythmPrefs(next);
+                    startRhythm(rhythmSummary.level, bpm);
+                  },
+                },
+              )
+            }
+          />
+          {calibration && (
+            <CalibrationSheet
+              offer={calibration.mode === 'offer'}
+              onCalibrate={() => setCalibration((c) => (c ? { ...c, mode: 'open' } : null))}
+              onStart={() => startRhythm(calibration.level)}
+              onRunning={() => undefined}
+              onChange={setLatency}
+              onClose={() => setCalibration(null)}
+            />
+          )}
+        </>
       ) : summary ? (
         <EarSummary
           summary={summary}
@@ -484,7 +535,7 @@ function Ear({ search }: { search: string }) {
             }}
             onStart={(next) => {
               if (sound === 'none') return;
-              if (prefs.family === 'rhythmEar') startRhythm(rhythmLevel);
+              if (prefs.family === 'rhythmEar') requestRhythm(rhythmLevel);
               else start(next ?? level);
             }}
             startDisabled={sound === 'none'}
@@ -497,7 +548,7 @@ function Ear({ search }: { search: string }) {
                 keepLevel('rhythmEar', id);
               },
               onStart: (next) => {
-                if (sound !== 'none') startRhythm(next ?? rhythmLevel);
+                if (sound !== 'none') requestRhythm(next ?? rhythmLevel);
               },
               startDisabled: sound === 'none',
               bpm: tempoOf(rhythmPrefs, rhythmLevel),
@@ -508,6 +559,16 @@ function Ear({ search }: { search: string }) {
               },
             }}
           />
+          {calibration && (
+            <CalibrationSheet
+              offer={calibration.mode === 'offer'}
+              onCalibrate={() => setCalibration((c) => (c ? { ...c, mode: 'open' } : null))}
+              onStart={() => startRhythm(calibration.level)}
+              onRunning={() => undefined}
+              onChange={setLatency}
+              onClose={() => setCalibration(null)}
+            />
+          )}
         </>
       )}
     </section>

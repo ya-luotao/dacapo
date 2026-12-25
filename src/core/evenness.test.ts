@@ -806,3 +806,49 @@ describe('contrary motion', () => {
     expect(lh.timing.spread).toBeLessThan(2);
   });
 });
+
+describe('touch-calibrated thresholds', () => {
+  it('scales accent detection to the calibrated p-to-f span instead of hardcoded ACCENT_VELOCITY', () => {
+    const notes = cMajor(2, 'right');
+    // Note 5 is +15 above neighbours (would trip hardcoded ACCENT_VELOCITY = 12).
+    const played = notes.map((n, i) => ({
+      midi: n.midi,
+      on: 250 * i,
+      off: 250 * i + 200,
+      velocity: i === 5 ? 85 : 70,
+    }));
+    // Sensitive controller (p 15, mf 65, f 115 -> span 100 -> accent threshold 20): +15 is not an accent.
+    const sensitive = analyzeRun({
+      expected: notes,
+      played,
+      velocityMeasured: true,
+      calibration: {
+        velocity: { p: 15, mf: 65, f: 115 },
+        pedal: null,
+        device: 'Sensitive',
+        at: 1,
+      },
+    });
+    expect(sensitive.hands[0]!.loudness!.accents).toEqual([]);
+
+    // Stiff keyboard (p 50, mf 60, f 70 -> span 20 -> accent threshold 6): +8 IS an accent.
+    const subtlePlayed = notes.map((n, i) => ({
+      midi: n.midi,
+      on: 250 * i,
+      off: 250 * i + 200,
+      velocity: i === 5 ? 78 : 70,
+    }));
+    const stiff = analyzeRun({
+      expected: notes,
+      played: subtlePlayed,
+      velocityMeasured: true,
+      calibration: {
+        velocity: { p: 50, mf: 60, f: 70 },
+        pedal: null,
+        device: 'Stiff',
+        at: 1,
+      },
+    });
+    expect(stiff.hands[0]!.loudness!.accents).toEqual([5]);
+  });
+});

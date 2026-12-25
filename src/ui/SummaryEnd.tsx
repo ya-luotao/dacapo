@@ -71,25 +71,51 @@ export function SummaryEnd({
         ].join(SENTENCE_GAP[locale])
       : say?.rule === 'tooFar'
         ? t('read.advice.tooFar', { percent, below: levelName(say.below) })
-        : revisit
-          ? t('coach.revisit', { note: revisit })
-          : null;
-  // The sentence's button: the next level, the family to go on with, or the level below.
+        : say?.rule === 'tendency'
+          ? say.action
+            ? t('pieces.advice.late.calibrate', { ms: Math.round(Math.abs(say.ms)) })
+            : t(say.ms > 0 ? 'pieces.advice.late' : 'pieces.advice.early', {
+                ms: Math.round(Math.abs(say.ms)),
+              })
+          : say?.rule === 'slowerTempo'
+            ? t('read.advice.slowerTempo', {
+                percent,
+                bpm: say.bpm,
+                lower: say.action.bpm,
+              })
+            : revisit
+              ? t('coach.revisit', { note: revisit })
+              : null;
+  // The sentence's button: the next level, the family to go on with, the level below,
+  // latency calibration, or a slower tempo.
   const lead =
     action === null
       ? null
-      : masteredNow
-        ? action.kind === 'family'
-          ? familyName(action.family)
-          : nextLabel
-        : levelName(action.level);
+      : action.kind === 'calibrate'
+        ? t('pieces.latency.calibrate')
+        : action.kind === 'tempo'
+          ? t('read.advice.againAtBpm', { bpm: action.bpm })
+          : masteredNow
+            ? action.kind === 'family'
+              ? familyName(action.family)
+              : nextLabel
+            : levelName(action.level);
   const practise = advice && onAdvice ? advice.practise : null;
 
   return (
     <div className="summary-end">
       <div className="coach-recap">
         <Coach
-          mood={masteredNow ? 'done' : say?.rule === 'tooFar' || revisit ? 'listening' : 'correct'}
+          mood={
+            masteredNow
+              ? 'done'
+              : say?.rule === 'tooFar' ||
+                  say?.rule === 'tendency' ||
+                  say?.rule === 'slowerTempo' ||
+                  revisit
+                ? 'listening'
+                : 'correct'
+          }
         />
         <div>
           <strong className="coach-name">{t('coach.name')}</strong>

@@ -7,6 +7,7 @@ import type { ClickMode } from '../../output/rhythm.ts';
 const CLICK_PREF = 'dacapo.click';
 const VOLUME_PREF = 'dacapo.click.volume';
 const LATENCY_PREF = 'dacapo.latency';
+const LATENCY_OFFERED_PREF = 'dacapo.latency.offered';
 
 export const CLICK_MODES: readonly ClickMode[] = ['on', 'countIn', 'off'];
 export const DEFAULT_VOLUME = 70;
@@ -61,4 +62,17 @@ export function readLatency(): Latency | null {
 
 export function writeLatency(latency: Latency | null): void {
   writePref(LATENCY_PREF, latency && JSON.stringify(latency));
+}
+
+/**
+ * True before the first timed run in this browser when latency has never been calibrated and the
+ * one-time calibration offer has not yet been shown.
+ */
+export function shouldOfferLatencyCalibration(): boolean {
+  return readLatency() === null && readPref(LATENCY_OFFERED_PREF) !== '1';
+}
+
+/** Records that the one-time latency calibration offer has been shown in this browser. */
+export function markLatencyCalibrationOffered(): void {
+  writePref(LATENCY_OFFERED_PREF, '1');
 }

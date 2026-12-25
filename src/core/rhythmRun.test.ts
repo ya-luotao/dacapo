@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { sampleHeader, sampleRhythmStep, T0 } from '../storage/fixtures.ts';
 import { pieceSession, rhythmCounts } from './pieceRecords.ts';
 import type { StepTiming } from './rhythm.ts';
-import { IN_TIME_MS, summarizeRhythm } from './rhythmRun.ts';
+import { judgeTaps, rhythmEarTendency } from './rhythmEar.ts';
+import { buildExercise, exerciseSteps } from './rhythmExercise.ts';
+import { judgeRhythmRun } from './rhythmRead.ts';
+import { IN_TIME_MS, inTimeWindow, MIN_IN_TIME_MS, summarizeRhythm } from './rhythmRun.ts';
 
 /** Quarter notes at ♩ = 90, four per bar, over `bars` bars; `dev(n)` per note (null: missed). */
 function timings(bars: number, dev: (n: number) => number | null, rounds = 1): StepTiming[] {
@@ -104,5 +107,99 @@ describe('rhythm sessions', () => {
       endedAt: T0 + 9 * 667 + 667,
       rhythm: { notes: 20, hits: 18 },
     });
+  });
+});
+
+describe('adaptive in-time window on fast subdivisions', () => {
+  it('stays 50 ms at moderate tempos and converges cleanly below half-interval on fast sixteenths', () => {
+    expect(inTimeWindow(null)).toBe(IN_TIME_MS);
+    expect(inTimeWindow(500)).toBe(50); // quarter @ 120 BPM
+    expect(inTimeWindow(250)).toBe(50); // eighth @ 120 BPM
+    expect(inTimeWindow(150)).toBe(50); // sixteenth @ 100 BPM
+    expect(inTimeWindow(125)).toBe(44); // sixteenth @ 120 BPM (< 62.5 ms)
+    expect(inTimeWindow(93.75)).toBe(33); // sixteenth @ 160 BPM (< 46.9 ms)
+    expect(inTimeWindow(75)).toBe(26); // sixteenth @ 200 BPM (< 37.5 ms)
+    expect(inTimeWindow(40)).toBe(MIN_IN_TIME_MS); // floored at 25 ms
+  });
+
+  it('applies converged window in summarizeRhythm and rhythmCounts for 160 BPM sixteenth notes', () => {
+    // 16th notes at 160 BPM: 93.75 ms apart -> window = 33 ms (45 ms off is NOT in time!).
+    const fast: StepTiming[] = [0, 30, 33, 45, -45, -20].map((dev, n) => ({
+      step: n,
+      round: 0,
+      measure: 0,
+      pass: 1,
+      played: 0,
+      due: n * 93.75,
+      slot: 93.75,
+      notes: [{ midi: 60 + n, deviation: dev }],
+      extra: 0,
+    }));
+    const s = summarizeRhythm(fast);
+    expect(s.inTimeMs).toBe(33);
+    expect(s.inTime).toBe(4); // 0, 30, 33, -20 (45 and -45 rejected!)
+
+    const counts = rhythmCounts(fast.map((t) => ({ ms: Math.round(t.slot), notes: t.notes })));
+    expect(counts).toEqual({ notes: 6, hits: 6, inTime: 4 });
+  });
+
+  it('applies converged window in Read Rhythm (judgeRhythmRun) and Rhythm Dictation (judgeTaps)', () => {
+    // R4 four-sixteenths cell ('ssss') at 160 BPM: onsets 93.75 ms apart -> window = 33 ms.
+    const exercise = buildExercise('R4', '4/4', ['ssss', 'q', 'q', 'q']);
+    const steps = exerciseSteps(exercise);
+    const timingsFor = (dev: number): StepTiming[] =>
+      steps.map((s) => ({
+        step: s.index,
+        round: 0,
+        measure: 0,
+        pass: 1,
+        played: 0,
+        due: s.tick,
+        slot: 93.75,
+        notes: s.midis.map((midi) => ({ midi, deviation: dev })),
+        extra: 0,
+      }));
+    // 45 ms off on 160 BPM sixteenths fails the converged 33 ms window (passes at 60 BPM = 250 ms gap!).
+    expect(judgeRhythmRun(exercise, 160, timingsFor(45), []).cells[0]!.correct).toBe(false);
+    expect(judgeRhythmRun(exercise, 160, timingsFor(30), []).cells[0]!.correct).toBe(true);
+    expect(judgeRhythmRun(exercise, 60, timingsFor(45), []).cells[0]!.correct).toBe(true);
+
+    // Same for Rhythm Dictation tap-back (`judgeTaps`).
+    const bar = ['ssss', 'q', 'q', 'q'];
+    const tapTimings = (dev: number): StepTiming[] =>
+      Array.from({ length: 7 }, (_, i) => ({
+        step: i,
+        round: 0,
+        measure: 2,
+        pass: 1,
+        played: 2,
+        due: i * 93.75,
+        slot: 93.75,
+        notes: [{ midi: 64, deviation: dev }],
+        extra: 0,
+      }));
+    expect(judgeTaps(bar, '4/4', 160, tapTimings(45), []).cells[0]!.correct).toBe(false);
+    expect(judgeTaps(bar, '4/4', 160, tapTimings(30), []).cells[0]!.correct).toBe(true);
+
+    // `rhythmEarTendency` computes trimmed mean over tap-back deviations and ignores choice answers.
+    expect(
+      rhythmEarTendency([
+        {
+          id: '1',
+          sessionId: 's',
+          family: 'rhythmEar',
+          level: 'R1',
+          item: 'rhythmEar:q:4/4',
+          bpm: 80,
+          question: 0,
+          replays: 0,
+          at: 1,
+          by: 'play',
+          prompt: [0],
+          answer: { deviations: [25, 25, 25, 25, -90], extras: [] },
+          correct: true,
+        },
+      ]),
+    ).toBe(25);
   });
 });

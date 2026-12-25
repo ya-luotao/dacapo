@@ -5,12 +5,39 @@ import { findDrift, type DriftDirection, type TimedHit } from './drift.ts';
 import type { StepTiming } from './rhythm.ts';
 import { trimmedMean } from './robust.ts';
 
-/** "In time": within this of the beat. Around the smallest asynchrony a listener notices. */
+/** "In time": at most this far from the beat. Around the smallest asynchrony a listener notices. */
 export const IN_TIME_MS = 50;
+/** Floor for the adaptive in-time window on the fastest subdivisions. */
+export const MIN_IN_TIME_MS = 25;
+/**
+ * On fast subdivisions (e.g. sixteenth notes at high BPM), "in time" converges to this share of
+ * the local note interval so it stays well below half the gap between consecutive notes.
+ */
+export const IN_TIME_SLOT_SHARE = 0.35;
 /** A tendency smaller than this is "on the beat". */
 export const TENDENCY_MS = 10;
 /** The tendency ignores this share of notes at each end, so a slip does not make it. */
 export const TENDENCY_TRIM = 0.2;
+
+/**
+ * Adaptive in-time tolerance in ms for a note separated by `intervalMs` from its neighbours:
+ * stays `IN_TIME_MS` (50 ms) at moderate tempos and converges down to `MIN_IN_TIME_MS` (25 ms)
+ * on fast subdivisions (e.g. 33 ms for 16th notes at 160 BPM, where the interval is 94 ms).
+ */
+export function inTimeWindow(intervalMs?: number | null): number {
+  if (intervalMs == null || !Number.isFinite(intervalMs) || intervalMs <= 0) return IN_TIME_MS;
+  return Math.round(
+    Math.min(IN_TIME_MS, Math.max(MIN_IN_TIME_MS, intervalMs * IN_TIME_SLOT_SHARE)),
+  );
+}
+
+/** Whether `deviation` (ms) falls within the converged in-time window for `intervalMs`. */
+export function isDeviationInTime(
+  deviation: number | null,
+  intervalMs?: number | null,
+): deviation is number {
+  return deviation !== null && Math.abs(deviation) <= inTimeWindow(intervalMs);
+}
 
 /** One note of the run for the chart and its table, in the order due. */
 export interface RunNote {
@@ -36,10 +63,15 @@ export interface RhythmStretch {
 }
 
 export interface RhythmSummary {
-  /** Notes due, and of those: played in their window, within `IN_TIME_MS`, missed. */
+  /** Notes due, and of those: played in their window, within the in-time window, missed. */
   notes: number;
   hits: number;
   inTime: number;
+  /**
+   * Effective in-time window in ms when fast subdivisions tightened it below `IN_TIME_MS`;
+   * absent when the standard `IN_TIME_MS` (50 ms) held throughout.
+   */
+  inTimeMs?: number;
   missed: number;
   extra: number;
   /** Trimmed mean deviation of the notes played (early −, late +); null without any. */
@@ -73,7 +105,10 @@ export function summarizeRhythm(timings: readonly StepTiming[]): RhythmSummary {
   const barKeys: string[] = [];
   const bars: { measure: number; round: number; first: number; last: number }[] = [];
   let extra = 0;
-  for (const t of ordered) {
+  let inTime = 0;
+  let tightest = IN_TIME_MS;
+  for (let i = 0; i < ordered.length; i++) {
+    const t = ordered[i]!;
     const key = `${t.round}:${t.played}`;
     const time = t.due - origin;
     if (barKeys.at(-1) !== key) {
@@ -82,6 +117,11 @@ export function summarizeRhythm(timings: readonly StepTiming[]): RhythmSummary {
     }
     bars.at(-1)!.last = time;
     extra += t.extra;
+    const prevGap = i > 0 ? t.due - ordered[i - 1]!.due : Infinity;
+    const nextGap =
+      t.slot > 0 ? t.slot : i + 1 < ordered.length ? ordered[i + 1]!.due - t.due : Infinity;
+    const stepWindow = inTimeWindow(Math.min(prevGap, nextGap));
+    if (stepWindow < tightest) tightest = stepWindow;
     for (const note of t.notes) {
       timeline.push({
         time: t.due - origin,
@@ -91,15 +131,18 @@ export function summarizeRhythm(timings: readonly StepTiming[]): RhythmSummary {
         midi: note.midi,
         deviation: note.deviation,
       });
-      if (note.deviation !== null)
+      if (note.deviation !== null) {
         hits.push({ bar: bars.length - 1, time: t.due - origin, deviation: note.deviation });
+        if (Math.abs(note.deviation) <= stepWindow) inTime++;
+      }
     }
   }
   const drift = findDrift(hits);
   return {
     notes: timeline.length,
     hits: hits.length,
-    inTime: hits.filter((h) => Math.abs(h.deviation) <= IN_TIME_MS).length,
+    inTime,
+    ...(tightest < IN_TIME_MS && { inTimeMs: tightest }),
     missed: timeline.length - hits.length,
     extra,
     tendency: trimmedMean(

@@ -16,6 +16,7 @@ import { Calibration } from '../pieces/Calibration.tsx';
 import { readClickVolume, writeClickVolume } from '../pieces/rhythmPrefs.ts';
 import { sharedClickTrack } from '../pieces/useRhythmPlayer.ts';
 import { KeyboardBlock } from './KeyboardBlock.tsx';
+import { TouchCalibrationBlock } from './TouchCalibrationBlock.tsx';
 
 const AUTO = 'auto';
 const BUILTIN = 'builtin';
@@ -274,6 +275,7 @@ export function SoundSection() {
       </div>
 
       <Calibration />
+      <TouchCalibrationBlock />
     </section>
   );
 }

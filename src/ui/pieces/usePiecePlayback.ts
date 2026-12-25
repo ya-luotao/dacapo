@@ -14,6 +14,7 @@ import { createDemoPlayer } from '../../output/demo.ts';
 import type { MidiOutput } from '../../output/output.ts';
 import { browserClock, type Scheduler } from '../../output/scheduler.ts';
 import { ACCOMPANIMENT_LEVELS, readAccompanimentLevel } from '../output/prefs.ts';
+import { useFallbackTouchCalibration } from '../touchCalibration.ts';
 import type { CompareChoice } from './PlaybackBar.tsx';
 import { NO_KEYS, saveRunMidi, type OpenPlayback, type PlaybackSource } from './sessionScore.ts';
 import type { PieceScoreState } from './usePieceScore.ts';
@@ -36,6 +37,7 @@ export function usePiecePlayback({
 }) {
   const { score, scoreIn, order, steps, hands, loop, startBar } = scoreState;
   const t = useT();
+  const touchCalibration = useFallbackTouchCalibration();
   const [player] = useState(() =>
     createDemoPlayer(output.scheduler, browserClock, output.onInterrupt),
   );
@@ -138,6 +140,7 @@ export function usePiecePlayback({
       // The notes the app played for the player sound as the other hand does.
       keys: source.settings.keys,
       givenVelocity: ACCOMPANIMENT_LEVELS[readAccompanimentLevel()],
+      pedal: touchCalibration?.pedal ?? null,
     };
     return compare === 'off' ? takePlayback(input) : comparePlayback(input, compare);
   }

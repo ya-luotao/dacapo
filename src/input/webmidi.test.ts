@@ -535,4 +535,40 @@ describe('StrictMode-style remounts', () => {
     expect(errors).toHaveBeenCalledTimes(1);
     expect(String(errors.mock.calls[0]?.[0])).toContain('second listener');
   });
+
+  it('uses custom sustain polarity filter and refreshes sustain state when polarity changes', async () => {
+    const { access, request, resolve } = deferredAccess();
+    const a = new FakeInput('a', 'InvertedBoard');
+    access.inputs.set('a', a);
+    let inverted = false;
+    const hub = track(createInputHub());
+    const midi = createWebMidiInput(
+      request,
+      () => false,
+      (_name, value) => (inverted ? value <= 63 : value >= 64),
+    );
+    const events: HubEvent[] = [];
+    hub.onEvent((e) => events.push(e));
+    hub.add(midi);
+    resolve();
+    await flush();
+
+    // Before calibration: resting 127 looks down under default polarity.
+    a.send([0xb0, 64, 127]);
+    expect(hub.getState().sustain).toBe(true);
+
+    // After calibrating inverted polarity, refreshSustain releases the stuck sustain immediately.
+    inverted = true;
+    midi.refreshSustain();
+    expect(hub.getState().sustain).toBe(false);
+
+    // Pressing inverted pedal (value 0) engages sustain; raw CC 64 stays 0.
+    a.send([0xb0, 64, 0]);
+    expect(hub.getState().sustain).toBe(true);
+    expect(events.findLast((e) => e.type === 'pedal')).toMatchObject({ controller: 64, value: 0 });
+
+    // Releasing (value 127) disengages sustain.
+    a.send([0xb0, 64, 127]);
+    expect(hub.getState().sustain).toBe(false);
+  });
 });

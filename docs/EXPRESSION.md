@@ -57,14 +57,31 @@ recomputed from, and what "Play back your run" (PIECES.md) plays:
 - A take is written as the run goes (a chunk when it fills, the rest when the run ends), like the
   step records.
 
-## Loudness is relative
+## Loudness is relative — and calibrated per keyboard
 
-Velocity curves differ between instruments and settings, so nothing is judged on an absolute
-velocity. A run's **range** is its velocities' 5th to 95th percentile; every threshold below is a
-fraction of that range (at least a floor in velocity units), and a comparison is between passages
-or notes of the same run. The fractions are provisional (as S1's are) until runs recorded on real
-instruments set them: they sit in `core/expression.ts` with an `ANALYSIS_VERSION`, and the Pieces
-page has the development-only "Save this run" button that Scales has.
+Velocity curves differ between instruments and settings, so nothing is ever judged on a fixed
+universal velocity. On an **uncalibrated** keyboard, a run's **range** is its velocities' 5th to
+95th percentile and thresholds stay relative shares of that run's own range (with floors); advice
+from loudness, pedal and articulation stays quiet rather than guessing.
+
+In `Settings → Sound`, a ~15-second **Touch and pedal calibration** (`core/touchCalibration.ts`,
+stored locally per MIDI device under `dacapo.touch`, never synced or exported) collects 5 soft
+(`p`), 5 medium (`mf`) and 5 loud (`f`) strokes plus one sustain pedal press-and-release (or skip):
+
+- **Velocity anchors (`p < mf < f`).** Rejects flat/fixed-touch or overlapping inputs. When
+  calibrated for the connected device, `DYNAMIC_STEP`, `ACCENT_STEP`, `BALANCE_STEP` (in
+  `core/expression.ts`) and `ACCENT_VELOCITY` / chord balance (in `core/evenness.ts`) derive from
+  the instrument's real `p`-to-`f` span (`calibratedDynamicStep`, `calibratedAccentStep`,
+  `calibratedBalanceStep`, `calibratedScaleAccent`), preventing a flat run from lowering its own
+  bar or a hypersensitive controller from producing false accents.
+- **Pedal polarity and threshold (`rest`, `pressed`, `inverted`, `threshold`).** Supports both
+  switch pedals and continuous half-pedals, normal (`rest ~0, pressed ~127`) and **inverted
+  polarity** (`rest ~127, pressed ~0`). Live Web MIDI input (`input/webmidi.ts`), expression
+  analysis (`core/expression.ts`), improvisation playback (`core/improvFigures.ts`) and take
+  playback (`core/takePlayback.ts`) interpret CC 64 through `isPedalDown` / `pedalDepth`, while
+  raw CC 64 values remain preserved in takes.
+- **Advice unlocking.** Only a calibrated keyboard unlocks expression and technique advice in
+  `core/advice.ts` (and pedal advice additionally requires the pedal step not to have been skipped).
 
 ## Dynamics and balance (X1)
 
@@ -347,10 +364,12 @@ page has the development-only "Save this run" button that Scales has.
 
 ## Clarifications (decided during X3)
 
-- **The pedal line** is the take's CC 64 as played, raw (0–127), down from 64 (`PEDAL_DOWN`); a
-  half pedal is drawn and counts as up. Placed in the score by the run's own times: in rhythm
-  mode by its clock (the latency added back, since a take's times are raw), in wait mode by each
-  step's first key per round, a moment between two steps shared out by their ticks (`runTimes`).
+- **The pedal line** is the take's CC 64 as played (raw values 0–127 are preserved in the take;
+  when calibrated, `pedalDepth` maps normal, half-range or inverted-polarity pedals onto 0–127
+  with the threshold line at the calibrated cutoff, defaulting to `PEDAL_DOWN = 64`). Placed in the
+  score by the run's own times: in rhythm mode by its clock (the latency added back, since a take's
+  times are raw), in wait mode by each step's first key per round, a moment between two steps shared
+  out by their ticks (`runTimes`).
 - **No pedal in the take**: a take without any CC 64 event (none connected, or never touched)
   draws nothing and judges nothing, and the tab says so, as Dynamics does without velocities; a
   pedal that moved but never went down is used, and its marks are missed. The same holds for una

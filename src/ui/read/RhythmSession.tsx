@@ -35,7 +35,13 @@ import { ScoreView, type ScoreStatus } from '../notation/ScoreView.tsx';
 import type { Engraving } from '../notation/verovio.ts';
 import { CalibrationSheet, TimingMark } from '../pieces/RhythmParts.tsx';
 import type { LastNote } from '../pieces/rhythm.ts';
-import { readClickVolume, readLatency, type Latency } from '../pieces/rhythmPrefs.ts';
+import {
+  markLatencyCalibrationOffered,
+  readClickVolume,
+  readLatency,
+  shouldOfferLatencyCalibration,
+  type Latency,
+} from '../pieces/rhythmPrefs.ts';
 import { useRhythmPlayer } from '../pieces/useRhythmPlayer.ts';
 import { useEscapeToStop } from '../useEscapeToStop.ts';
 import { lineGeometry, type LineGeometry } from './rhythmLine.ts';
@@ -106,7 +112,7 @@ export function RhythmSession({ session, controller, prefs, onPrefs }: RhythmSes
   const [ended, setEnded] = useState<'stopped' | 'interrupted' | null>(null);
   const [last, setLast] = useState<LastNote | null>(null);
   const [latency, setLatency] = useState<Latency | null>(readLatency);
-  const [calibration, setCalibration] = useState<'open' | null>(null);
+  const [calibration, setCalibration] = useState<'offer' | 'open' | null>(null);
   const [calibrating, setCalibrating] = useState(false);
   // A run started again hides the last one's result until it has one of its own; one stopped
   // leaves none.
@@ -191,6 +197,11 @@ export function RhythmSession({ session, controller, prefs, onPrefs }: RhythmSes
   function onStart() {
     if (player.getSnapshot().state !== 'stopped') {
       player.stop();
+      return;
+    }
+    if (shouldOfferLatencyCalibration()) {
+      markLatencyCalibrationOffered();
+      setCalibration('offer');
       return;
     }
     begin();
@@ -386,7 +397,7 @@ export function RhythmSession({ session, controller, prefs, onPrefs }: RhythmSes
 
       {calibration && (
         <CalibrationSheet
-          offer={false}
+          offer={calibration === 'offer'}
           onCalibrate={() => setCalibration('open')}
           onStart={begin}
           onRunning={setCalibrating}

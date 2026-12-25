@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { rhythmAdvice, waitAdvice } from '../../core/advice.ts';
 import { analyzeExpression, type Melody } from '../../core/expression.ts';
 import { tempoLadder } from '../../core/tempoLadder.ts';
+import { useActiveTouchCalibration } from '../touchCalibration.ts';
 import { afterRun, stepHand } from './advice.ts';
 import { recordedRun } from './record.ts';
 import { labelledLoop } from './sessionScore.ts';
@@ -37,6 +38,7 @@ export function usePieceFeedback({
   const { done, run, summary } = waitState;
   const { rhythm, rhythmSettings, rhythmSummary, latency } = rhythmState;
   const { recorded, context, runs, allRecords } = planState;
+  const touchCalibration = useActiveTouchCalibration();
 
   // The run's expression, from its take (docs/EXPRESSION.md): once it is over, and again as the
   // keys held at the end are let go.
@@ -53,9 +55,10 @@ export function usePieceFeedback({
             events: waitTake.events,
             melody,
             keys: keyboard,
+            calibration: touchCalibration,
           })
         : null,
-    [waitTake, score, hands, repeats, loop, melody, keyboard],
+    [waitTake, score, hands, repeats, loop, melody, keyboard, touchCalibration],
   );
 
   const rhythmTake = rhythmSummary ? rhythm.take : null;
@@ -73,9 +76,10 @@ export function usePieceFeedback({
             events: rhythmTake.events,
             melody,
             keys: rhythmSettings.keys,
+            calibration: touchCalibration,
           })
         : null,
-    [rhythmTake, rhythmSettings, score, melody],
+    [rhythmTake, rhythmSettings, score, melody, touchCalibration],
   );
 
   // What to work on next (docs/ADVICE.md): the run just played, as its records will have it,
@@ -108,6 +112,9 @@ export function usePieceFeedback({
   const advice = useMemo(() => {
     if (!played) return null;
     const { after } = played;
+    const touchCalibrated = touchCalibration !== null;
+    const pedalCalibrated =
+      touchCalibration?.pedal !== null && touchCalibration?.pedal !== undefined;
     if (rhythmSummary)
       return rhythmAdvice({
         tempo: played.run.session.tempo,
@@ -115,6 +122,9 @@ export function usePieceFeedback({
         calibrated: latency !== null,
         whole: after.whole,
         next: after.ladder.next,
+        expression: rhythmExpression,
+        touchCalibrated,
+        pedalCalibrated,
       });
     if (!summary) return null;
     return waitAdvice({
@@ -134,8 +144,23 @@ export function usePieceFeedback({
       notes: after.notes,
       whole: after.whole,
       next: after.ladder.next,
+      expression: waitExpression,
+      touchCalibrated,
+      pedalCalibrated,
     });
-  }, [played, rhythmSummary, summary, latency, run, hands, twoHands, notesById]);
+  }, [
+    played,
+    rhythmSummary,
+    summary,
+    latency,
+    run,
+    hands,
+    twoHands,
+    notesById,
+    rhythmExpression,
+    waitExpression,
+    touchCalibration,
+  ]);
 
   // The rung reached with these hands, marked in the tempo control.
   const reached = useMemo(
@@ -146,6 +171,7 @@ export function usePieceFeedback({
   return {
     waitExpression,
     rhythmExpression,
+    touchCalibrated: touchCalibration !== null,
     played,
     advice,
     reached,

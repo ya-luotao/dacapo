@@ -23,9 +23,15 @@ and a word when a level is mastered. It is rule-based: no model, nothing sent an
   their reason.
 - **No new thresholds.** The rules use the lines the app already draws: the review's
   (`CLEAN_NOTES`: at most 1 wrong in 50; `POOR_NOTES`: more than 1 in 10; `IN_TIME_SHARE`: 80 %
-  within ±50 ms; `SLOW_BAR`: a bar at twice the run's median step), rhythm mode's `TENDENCY_MS`,
-  a level's mastery, and the Scales page's own verdict. Nothing is advised from loudness, pedal
-  or articulation figures while their thresholds are provisional (EXPRESSION.md, SCALES.md S1).
+  within the in-time window; `SLOW_BAR`: a bar at twice the run's median step), rhythm mode's
+  `TENDENCY_MS`, a level's mastery, and the Scales page's own verdict. Loudness, pedal,
+  articulation and technique (trills, block chords, repeated notes) advice is unlocked **only
+  after per-device touch and pedal calibration** (`Settings → Sound`, `core/touchCalibration.ts`);
+  uncalibrated devices stay quiet on those aspects rather than guessing.
+- **Adaptive in-time window on fast subdivisions.** At moderate tempos "in time" is ±50 ms
+  (`IN_TIME_MS`). When consecutive notes sit closer together (for example sixteenth notes at high
+  BPM), `inTimeWindow` (`core/rhythmRun.ts`) converges to 35 % of the local note interval, floored
+  at ±25 ms (`MIN_IN_TIME_MS`), so the window stays well below half the gap between notes.
 - **Plain words, no praise and no blame**, as the summaries already speak; in every language.
 - `core/advice.ts`, pure: each summary's figures in, one `Advice` out (a rule's name, the values
   its sentence takes, and the action as data) or null. The UI turns it into words and a button.
@@ -76,8 +82,15 @@ In this order; the first that applies:
    the computer's — calibrate it." — **Calibrate**; when it was, "{ms} ms late throughout: place
    each note a little earlier, on the click rather than after it." (no button; early: likewise).
 5. **Clean and in time** (the review's _better_), a run to the end: under 100 %, "Clean and in time
-   at {tempo} %: next, {next} %." — **Again at {next} %**; at 100 % or more, "Clean and in time at
-   the score's tempo." and, when the piece was not yet in review, the review line below.
+   at {tempo} %: next, {next} %." — **Again at {next} %**; at 100 % or more (or on a clean looped
+   run), **calibrated expression advice** runs first if the keyboard is calibrated and has pedal
+   blurs/gaps/missed marks (requires pedal calibration), dynamic contrast misses, melody balance
+   under 80 %, or articulation under 80 % — each naming its figure and offering **Loop {bars}**.
+   Otherwise, at 100 % or more: "Clean and in time at the score's tempo." and, when the piece was
+   not yet in review, the review line below. In wait mode, clean looped runs and clean runs after
+   the score's tempo is reached likewise check calibrated expression advice. On uncalibrated
+   devices, expression advice stays off and the Expression panel offers a quiet link to calibrate
+   in `Settings → Sound`.
 
 ### What the run did to the review
 
@@ -102,8 +115,19 @@ advice, by what it says:
 | Before or after the click                          | as rhythm mode's tendency, with the calibration when it was never done                            | Calibrate                             |
 | Even throughout (no problem found)                 | with the click: "Even at ♩ = {bpm}: next, ♩ = {bpm + 8}."; without: "Even. Next, with the click." | the click at that tempo               |
 
-A trill's, a chord's and repeated notes' verdicts get no advice yet (their thresholds are
-provisional).
+Once the connected MIDI keyboard has completed **touch and pedal calibration** (`Settings → Sound`,
+`core/touchCalibration.ts`), deterministic technique advice unlocks for that keyboard (uncalibrated
+keyboards stay silent on these findings and show a quiet link to Settings):
+
+| Calibrated finding                               | Advice                                                                                     | Action                               |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------ | ------------------------------------ |
+| Trill: one finger lingers (`trillUneven`)        | "One finger lingers after {key} by {ms} ms: practise slower with the click…"               | the click, 20 % slower               |
+| Trill: slowed down or hurried (`trillDrift`)     | "With the click at ♩ = {bpm}, {n} a beat: the tempo you started at." (or slower if faster) | the click at start (or slower) tempo |
+| Block chords: landed broken (`chordsBroken`)     | "Some chords landed broken instead of together: slow down and drop all fingers as one…"    | the click, 20 % slower               |
+| Block chords: top note buried (`chordTopUnder`)  | "The top note of your chords sat under the rest: lean slightly toward the top finger…"     | the click, 20 % slower               |
+| Repeated notes: key barely rose (`repeatsTight`) | "Key barely rose before {key} ({ms} ms): slow down and let the key rebound…"               | the click, 20 % slower               |
+| Scale: broken legato / detached (`connection`)   | "Legato broke around {key}: loop slowly…" / "The keys were detached throughout…"           | Loop around {key} or slower click    |
+| Scale: unintended accents (`loudnessAccents`)    | "Accents stood out on {keys}: keep the wrist level and play each note with even weight."   | Loop around {key} or slower click    |
 
 ## Cards (Read, Ear, Harmony)
 
@@ -124,6 +148,36 @@ provisional).
   button does; `ui/startParams.ts`).
 - **A level too far.** When under 60 % of a session's answers were right and the level below is
   not mastered: "{percent} % right, and {below} is not mastered yet: that first." — **{below}**.
+  Sight-reading counts its timed fragments' first runs (`inTime` of `notes`), matching the summary's
+  "Right and in time" figure.
+- **Timed rhythm, rhythm dictation and sight-reading.** When neither _mastered just now_ nor _a
+  level too far_ applies:
+  1. **Always early or late** (`|tendency| >= TENDENCY_MS`): offers **Calibrate** when late and
+     never calibrated, otherwise notes the steady shift.
+  2. **Under 80 % right** with a slower tempo available (`minBpm` = 40): advises stepping down 10 BPM
+     — **Again at ♩ = {lower}**.
+- **First-run latency calibration offer.** Before a player's first timed run in this browser (Pieces
+  rhythm mode, Scales with click, Read rhythm, timed Sight-reading, or tap-back Rhythm dictation)
+  when latency has never been calibrated, `CalibrationSheet` offers calibration once (`dacapo.latency.offered`
+  remembers it so it never nags again).
+
+## Improvise (Harmony)
+
+After an improvisation loop with at least 8 notes over 2 bars (`improvAdvice` in `core/advice.ts`),
+at most one sentence resting on the summary's own figures, in fixed order:
+
+1. **Missed calls** (call-and-response mode, `answered < calls`): leave the call bars open and
+   answer on the next bar.
+2. **Many outside notes** (> 25 % outside the scale): slow down (`IMPROV_TEMPOS` one step lower)
+   and stay inside the scale tones.
+3. **Weak strong beats** (< 50 % chord tones on beats 1 and 3, with ≥ 4 strong-beat notes): aim for
+   a chord tone as each bar changes (one tempo step lower when available).
+4. **A single weak bar** (a bar with ≥ 4 notes and < 25 % chord tones while overall chord tones ≥
+   40 %): target that bar's chord tones as it arrives (one tempo step lower when available).
+5. **Too little space** (< 12 % silence over ≥ 4 bars): leave a beat or two between phrases —
+   **Try call and response** when not already enabled.
+6. **No recurring motif** (0 % repeated four-note figures across ≥ 16 melody notes): echo or vary a
+   short four-note idea.
 
 ## Records, sync, export
 
@@ -259,13 +313,12 @@ sessions and their figures, and a session of chosen items is stored as a session
   the sentence stands alone. Scales and Pieces are not families of cards and are not proposed
   here.
 - **A level too far.** "Right" is the summary's own figure (cards; cells for Read's rhythm; cells
-  tapped or bars chosen for rhythm dictation; melodies for Echo), and under 60 % means under:
-  6 of 10 is not (`TOO_FAR_SHARE`). The level below is the one before it in its family. It is
-  said of a session played to its end, or stopped with at least ten answers, the shortest
-  session's length (`TOO_FAR_MIN_ANSWERS`): a session stopped after two cards says nothing of the
-  level. The button is the level's name; it starts that level with the setup's settings and
-  keeps it as the level picked. Sight-reading has no such figure, and a tune no level below:
-  neither is told.
+  tapped or bars chosen for rhythm dictation; melodies for Echo; first-run notes right and in time
+  for Sight-reading), and under 60 % means under: 6 of 10 is not (`TOO_FAR_SHARE`). The level below
+  is the one before it in its family. It is said of a session played to its end, or stopped with at
+  least ten answers, the shortest session's length (`TOO_FAR_MIN_ANSWERS`): a session stopped after
+  two cards says nothing of the level. The button is the level's name; it starts that level with
+  the setup's settings and keeps it as the level picked. A tune has no level below and is not told.
 - **Practise these: something to practise.** The summary always lists its three slowest items,
   however fast they were, so the list alone offers nothing. The button is there when the session
   has a missed item, or an item that was slow in fact: its slowest timed answer not under the
@@ -309,3 +362,6 @@ sessions and their figures, and a session of chosen items is stored as a session
    review line, the ladder on the card and in the tempo control.
 2. ✓ **G2b Scales** — the advice for a run's verdict.
 3. ✓ **G2c Cards** — mastered just now, Practise these, the buttons on Progress, a level too far.
+4. ✓ **B1 Touch & pedal calibration, unlocked advice & blind spots** — per-device touch/pedal
+   calibration (`core/touchCalibration.ts`), calibrated expression & technique advice, sight/rhythm/
+   dictation/improv advice rules, first-run latency offer, adaptive `inTimeWindow`.

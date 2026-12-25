@@ -58,7 +58,7 @@ export function parseMidiMessage(data: ArrayLike<number> | null | undefined): Mi
 }
 
 /** The hub's events for a message: the sustain pedal's raw value first, then down or up. */
-function toInputEvents(message: MidiMessage, time: number): InputEvent[] {
+function toInputEvents(message: MidiMessage, time: number, sustainDown?: boolean): InputEvent[] {
   switch (message.type) {
     case 'on':
     case 'off':
@@ -66,7 +66,7 @@ function toInputEvents(message: MidiMessage, time: number): InputEvent[] {
     case 'sustain':
       return [
         { type: 'pedal', controller: CC_SUSTAIN, value: message.value, time },
-        { type: 'sustain', down: message.down, time },
+        { type: 'sustain', down: sustainDown ?? message.down, time },
       ];
     case 'pedal':
       return [{ type: 'pedal', controller: message.controller, value: message.value, time }];
@@ -81,6 +81,8 @@ export interface WebMidiInput extends NoteInput {
   subscribeStatus: (onChange: () => void) => () => void;
   /** Asks for access again, e.g. after the user allowed MIDI in the site settings. */
   retry: () => void;
+  /** Re-evaluates each connected port's last CC 64 value (e.g. after pedal polarity changes). */
+  refreshSustain: () => void;
 }
 
 export type RequestMidiAccess = () => Promise<MIDIAccess>;
@@ -111,6 +113,11 @@ export function shareMidiAccess(request: RequestMidiAccess): RequestMidiAccess {
 /** Echo protection: tells whether a note-on from a device is one of our own coming back. */
 export type EchoFilter = (deviceName: string, midi: number, time: number) => boolean;
 
+/** Interprets raw CC 64 values for a device (supports calibrated normal and inverted pedals). */
+export type SustainDownFilter = (deviceName: string, value: number) => boolean;
+
+const DEFAULT_SUSTAIN_DOWN: SustainDownFilter = (_deviceName, value) => value >= 64;
+
 // Development guard: which live listener owns each MIDI port id, across all instances.
 const portOwners = new Map<string, object>();
 
@@ -132,6 +139,7 @@ function sameStatus(a: MidiStatus, b: MidiStatus): boolean {
 export function createWebMidiInput(
   requestAccess: RequestMidiAccess | null = browserMidiAccess(),
   isEcho: EchoFilter = () => false,
+  isSustainDown: SustainDownFilter = DEFAULT_SUSTAIN_DOWN,
 ): WebMidiInput {
   const owner = {};
   let status: MidiStatus = requestAccess ? { state: 'pending' } : { state: 'unsupported' };
@@ -141,6 +149,7 @@ export function createWebMidiInput(
   let emit: Emit | null = null;
   let generation = 0;
   const attached = new Map<string, { input: MIDIInput; listener: (e: Event) => void }>();
+  const lastSustain = new Map<string, number>();
 
   function setStatus(next: MidiStatus) {
     if (sameStatus(status, next)) return;
@@ -162,9 +171,15 @@ export function createWebMidiInput(
       const { data, timeStamp } = event as MIDIMessageEvent;
       const message = parseMidiMessage(data);
       if (!message || !emit) return;
-      if (message.type === 'on' && isEcho(input.name?.trim() ?? '', message.midi, timeStamp))
-        return;
-      for (const event of toInputEvents(message, timeStamp)) emit(event, input.id);
+      const deviceName = input.name?.trim() ?? '';
+      if (message.type === 'on' && isEcho(deviceName, message.midi, timeStamp)) return;
+      let sustainDown: boolean | undefined;
+      if (message.type === 'sustain') {
+        lastSustain.set(input.id, message.value);
+        sustainDown = isSustainDown(deviceName, message.value);
+      }
+      for (const inputEvent of toInputEvents(message, timeStamp, sustainDown))
+        emit(inputEvent, input.id);
     };
     input.addEventListener('midimessage', listener);
     attached.set(input.id, { input, listener });
@@ -177,6 +192,7 @@ export function createWebMidiInput(
     if (!entry) return;
     entry.input.removeEventListener('midimessage', entry.listener);
     attached.delete(id);
+    lastSustain.delete(id);
     if (import.meta.env.DEV && portOwners.get(id) === owner) portOwners.delete(id);
     emit?.({ type: 'reset', time }, id);
   }
@@ -244,6 +260,16 @@ export function createWebMidiInput(
     retry() {
       if (!requestAccess || !emit || status.state !== 'no-permission') return;
       connect(requestAccess, generation);
+    },
+    refreshSustain() {
+      if (!emit) return;
+      const time = performance.now();
+      for (const [id, value] of lastSustain) {
+        const entry = attached.get(id);
+        if (!entry) continue;
+        const deviceName = entry.input.name?.trim() ?? '';
+        emit({ type: 'sustain', down: isSustainDown(deviceName, value), time }, id);
+      }
     },
   };
 }

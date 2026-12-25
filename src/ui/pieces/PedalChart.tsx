@@ -96,7 +96,7 @@ export function PedalChart({
   ).flatMap(([key, points, label]) => (points ? [{ key, points, label }] : []));
   const height = bottom + 6 + lanes.length * (LANE_HEIGHT + LANE_GAP);
   const sustain = area(grid, pedal.lines.sustain, PLOT_TOP, bottom);
-  const threshold = bottom - (PEDAL_DOWN / 127) * PLOT_HEIGHT;
+  const threshold = bottom - ((pedal.threshold ?? PEDAL_DOWN) / 127) * PLOT_HEIGHT;
   const byBar = new Map(pedal.bars.map((b) => [`${b.round}:${b.played}`, b]));
 
   // The bracket of each round, as the edition draws it: a hook down at a start, a notch at each

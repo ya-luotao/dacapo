@@ -126,7 +126,7 @@ export function SightSummary({
             ? t('read.summary.mastered', { level })
             : t('read.summary.progress', { level, stats: format.stats(progress) }),
         }}
-        percent={''}
+        percent={notes > 0 ? read.percent(inTime / notes) : ''}
         advice={advice}
         onAdvice={onAdvice}
         onAgain={onAgain}

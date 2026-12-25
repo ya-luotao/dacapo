@@ -3,7 +3,7 @@
 // ms.
 
 import { IDLE_MS } from './activity.ts';
-import { IN_TIME_MS } from './rhythmRun.ts';
+import { isDeviationInTime } from './rhythmRun.ts';
 import type { NoteTiming } from './rhythm.ts';
 import type { RepeatMode } from './repeats.ts';
 import { performanceOrder, playOrder } from './repeats.ts';
@@ -200,13 +200,22 @@ export function pieceSession(
   };
 }
 
-export function rhythmCounts(steps: readonly Pick<PieceStep, 'notes'>[]): RhythmCounts {
+export function rhythmCounts(
+  steps: readonly (Pick<PieceStep, 'notes'> & Partial<Pick<PieceStep, 'ms'>>)[],
+): RhythmCounts {
   const counts = { notes: 0, hits: 0, inTime: 0 };
-  for (const note of steps.flatMap((s) => s.notes ?? [])) {
-    counts.notes++;
-    if (note.deviation === null) continue;
-    counts.hits++;
-    if (Math.abs(note.deviation) <= IN_TIME_MS) counts.inTime++;
+  for (let i = 0; i < steps.length; i++) {
+    const step = steps[i]!;
+    const cur = step.ms !== undefined && step.ms > 0 ? step.ms : Infinity;
+    const prevMs = i > 0 ? steps[i - 1]!.ms : undefined;
+    const prev = prevMs !== undefined && prevMs > 0 ? prevMs : Infinity;
+    const gap = Math.min(prev, cur);
+    for (const note of step.notes ?? []) {
+      counts.notes++;
+      if (note.deviation === null) continue;
+      counts.hits++;
+      if (isDeviationInTime(note.deviation, gap)) counts.inTime++;
+    }
   }
   return counts;
 }

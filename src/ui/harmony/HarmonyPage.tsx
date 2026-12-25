@@ -7,7 +7,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import { sessionMastery, toPractise } from '../../core/advice.ts';
+import { sessionMastery, toPractise, type ImprovAction } from '../../core/advice.ts';
 import { isChordSymbolAnswer } from '../../core/answers.ts';
 import {
   HARMONY_LEVEL_IDS,
@@ -47,6 +47,7 @@ import { useMetronome } from '../metronome/context.ts';
 import { useOutputSound, useOutputState } from '../output/context.ts';
 import { ACCOMPANIMENT_LEVELS, readAccompanimentLevel } from '../output/prefs.ts';
 import { readLatency } from '../pieces/rhythmPrefs.ts';
+import { useActiveTouchCalibration } from '../touchCalibration.ts';
 import { sharedClickTrack } from '../pieces/useRhythmPlayer.ts';
 import { usePractice, usePracticeStore, useStorageStatus } from '../practice/context.ts';
 import { KEEP_AWAKE_IDLE_MS, useKeepAwake } from '../useKeepAwake.ts';
@@ -144,20 +145,30 @@ function Harmony({ search }: { search: string }) {
     writeImprovPrefs(next);
   }
 
+  const touchCalibration = useActiveTouchCalibration();
+
   /** The level the backing plays at (Settings) and the channel it goes on (a MIDI port's). */
   const improvSound = {
     level: ACCOMPANIMENT_LEVELS[readAccompanimentLevel()],
     channel: selected && !isBuiltin(selected) ? improvPrefs.channel : 0,
+    pedal: touchCalibration?.pedal ?? null,
   };
 
-  function startImprov() {
+  function startImprov(override?: Partial<typeof improvPrefs>) {
+    const nextPrefs = override ? { ...improvPrefs, ...override } : improvPrefs;
     improv.start({
-      spec: prefsSpec(improvPrefs),
-      click: improvPrefs.click,
+      spec: prefsSpec(nextPrefs),
+      click: nextPrefs.click,
       ...improvSound,
       latency: readLatency()?.offset ?? 0,
       pedals: pedals.current,
     });
+  }
+
+  function takeImprovAdvice(action: ImprovAction) {
+    const patch = action.kind === 'slower' ? { bpm: action.bpm } : { call: true };
+    changeImprovPrefs(patch);
+    startImprov(patch);
   }
 
   useEffect(() => () => controller.dispose(), [controller]);
@@ -275,8 +286,9 @@ function Harmony({ search }: { search: string }) {
           view={improvView}
           controller={improv}
           sound={improvSound}
-          onAgain={startImprov}
+          onAgain={() => startImprov()}
           onChange={improv.close}
+          onAdvice={takeImprovAdvice}
         />
       ) : summary ? (
         <ChordsSummary

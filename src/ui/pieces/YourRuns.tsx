@@ -15,6 +15,7 @@ import { RunList } from './RunList.tsx';
 import { SaveMidiButton } from './SaveMidiButton.tsx';
 import { usePieceRuns, useRunFacts, useRunTake } from './runs.ts';
 import { usePracticeStore } from '../practice/context.ts';
+import { useFallbackTouchCalibration } from '../touchCalibration.ts';
 
 /** What playing a past run back needs of its take. */
 export interface PastTake {
@@ -214,6 +215,7 @@ function PastRun({
 }) {
   const t = useT();
   const take = useRunTake(run.id, checksum);
+  const touchCalibration = useFallbackTouchCalibration();
   const analysis = useMemo(
     () =>
       take.state === 'ready' && score
@@ -229,9 +231,10 @@ function PastRun({
             melody,
             // The notes the app played for the player are none of the run's to judge.
             keys: keysOf(run, take.events),
+            calibration: touchCalibration,
           })
         : null,
-    [take, score, run, melody, keysOf],
+    [take, score, run, melody, keysOf, touchCalibration],
   );
   if (otherLeftHand) return <p className="muted">{t('pieces.runs.otherLeftHand')}</p>;
   if (take.state === 'loading') return <p className="muted">{t('pieces.runs.loading')}</p>;
@@ -268,6 +271,7 @@ function PastRun({
         hands={run.hands}
         melody={melody}
         aspects={aspects}
+        touchCalibrated={touchCalibration !== null}
         onMelody={onMelody}
         onLoopBars={onLoopBars}
       />

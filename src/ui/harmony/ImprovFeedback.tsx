@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
+import { improvAdvice, type ImprovAction } from '../../core/advice.ts';
 import { classifyNote, loopBars, type ImprovPlan, type NoteClass } from '../../core/improv.ts';
 import { readFigures, type ImprovSession, type PlayedNote } from '../../core/improvFigures.ts';
 import { steadyGrid } from '../../core/smfWrite.ts';
 import { termsForImprov } from '../../core/termLinks.ts';
 import { useT } from '../../i18n/index.ts';
+import { Advice } from '../Advice.tsx';
 import { useInput } from '../input/context.ts';
 import { TermStrip } from '../learn/TermLinks.tsx';
 import { saveMidi } from '../pieces/saveMidi.ts';
@@ -24,6 +26,8 @@ interface ImprovFeedbackProps {
   sound: { level: number; channel: number };
   onAgain: () => void;
   onChange: () => void;
+  /** Runs the improv advice action (slower tempo or turn on call and response). */
+  onAdvice?: (action: ImprovAction) => void;
 }
 
 /** After a loop: how it was played, in words and bar by bar, and the take played back. */
@@ -33,14 +37,71 @@ export function ImprovFeedback({
   sound,
   onAgain,
   onChange,
+  onAdvice,
 }: ImprovFeedbackProps) {
   const t = useT();
   const format = useImprovFormat();
   const log = useLogFormat();
+  const read = useReadFormat();
+  const harmony = useHarmonyFormat();
   const { session, plan } = view;
   const spec = plan!.spec;
   const playing = view.playback?.sessionId === session?.id && session !== null;
   const glossary = useMemo(() => termsForImprov(spec.key), [spec.key]);
+
+  const advice = useMemo(() => {
+    if (!session || !plan) return null;
+    const reading = readFigures(session.figures, plan.barMs);
+    return improvAdvice({
+      figures: session.figures,
+      reading,
+      bpm: spec.bpm,
+      call: spec.call,
+    });
+  }, [session, plan, spec.bpm, spec.call]);
+
+  const adviceText = useMemo(() => {
+    if (!advice || !plan) return null;
+    switch (advice.rule) {
+      case 'calls':
+        return t('harmony.improv.advice.calls', {
+          answered: advice.answered,
+          calls: advice.calls,
+        });
+      case 'outside':
+        return t('harmony.improv.advice.outside', {
+          percent: read.percent(advice.outside / advice.notes),
+        });
+      case 'strongBeats':
+        return t('harmony.improv.advice.strongBeats', {
+          percent: read.percent(advice.strongChord / advice.strong),
+        });
+      case 'weakBar': {
+        const chord = plan.chords[advice.bar];
+        return t('harmony.improv.advice.weakBar', {
+          bar: advice.bar + 1,
+          chord: chord ? harmony.words(chord.symbol) : '',
+          percent: read.percent(advice.chord / advice.notes),
+        });
+      }
+      case 'space':
+        return t('harmony.improv.advice.space', {
+          percent: read.percent(advice.silence),
+        });
+      case 'motif':
+        return t('harmony.improv.advice.motif', { bars: advice.bars });
+    }
+  }, [advice, plan, t, read, harmony]);
+
+  const adviceAction = useMemo(() => {
+    if (!advice?.action || !onAdvice) return null;
+    const action = advice.action;
+    const label =
+      action.kind === 'slower'
+        ? t('read.advice.againAtBpm', { bpm: action.bpm })
+        : t('harmony.improv.advice.tryCall');
+    return { label, onClick: () => onAdvice(action) };
+  }, [advice, onAdvice, t]);
 
   return (
     <section className="read-summary improv-feedback" aria-labelledby="improv-feedback-title">
@@ -57,6 +118,7 @@ export function ImprovFeedback({
       {session ? (
         <>
           <Figures session={session} plan={plan!} />
+          <Advice text={adviceText} action={adviceAction} compact />
           <BarChart session={session} plan={plan!} />
           {playing && view.playback && (
             <PlaybackStage playback={view.playback} controller={controller} />
@@ -77,7 +139,11 @@ export function ImprovFeedback({
           />
         )}
         {session && <SaveImprovMidi session={session} controller={controller} />}
-        <button type="button" className="button button-primary" onClick={onAgain}>
+        <button
+          type="button"
+          className={adviceAction ? 'button' : 'button button-primary'}
+          onClick={onAgain}
+        >
           {t('harmony.improv.again')}
         </button>
         <button type="button" className="button" onClick={onChange}>

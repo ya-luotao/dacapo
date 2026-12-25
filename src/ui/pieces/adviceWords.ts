@@ -106,6 +106,38 @@ export function usePieceAdviceWords(format: PieceFormat): {
           });
         case 'scoreTempo':
           return t('pieces.advice.inTime.score');
+        case 'expressionPedal': {
+          const { from, to } = advice.action;
+          const bars = from === to ? format.barTitle(from) : format.barSpan(from, to);
+          return t(`pieces.advice.expression.pedal.${advice.issue}`, {
+            n: advice.count,
+            total: advice.total,
+            bars,
+          });
+        }
+        case 'expressionDynamics': {
+          const { from, to } = advice.action;
+          const bars = from === to ? format.barTitle(from) : format.barSpan(from, to);
+          return t('pieces.advice.expression.dynamics', {
+            n: advice.off,
+            total: advice.total,
+            bars,
+          });
+        }
+        case 'expressionBalance':
+          return t('pieces.advice.expression.balance', {
+            percent: t('pieces.rhythm.percent', {
+              percent: whole.format((100 * advice.balanced) / advice.groups),
+            }),
+            bar: format.barTitle(advice.measure),
+          });
+        case 'expressionArticulation':
+          return t(`pieces.advice.expression.articulation.${advice.slip}`, {
+            percent: t('pieces.rhythm.percent', {
+              percent: whole.format((100 * advice.right) / advice.judged),
+            }),
+            bar: format.barTitle(advice.measure),
+          });
       }
     }
 
