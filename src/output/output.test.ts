@@ -362,6 +362,21 @@ describe('the built-in piano as the output', () => {
     expect(sent.mock.calls.every(([name]) => name === '')).toBe(true);
   });
 
+  it('auto: never Linux’s Midi Through, which is listed first as input and output', async () => {
+    const { access, output } = withPiano();
+    access.inputs.set('t-in', new FakeInput('t-in', 'Midi Through Port-0'));
+    access.outputs.set('t-out', new FakeOutput('t-out', 'Midi Through Port-0'));
+    output.start();
+    await flush();
+    expect(output.getState().selected).toEqual(BUILTIN_OUTPUT);
+    mp11(access);
+    access.change();
+    expect(output.getState().selected?.name).toBe('MP11SE');
+    // Still there for those who choose it.
+    output.choose({ kind: 'port', name: 'Midi Through Port-0' });
+    expect(output.getState().selected?.id).toBe('t-out');
+  });
+
   it('auto: a keyboard with an output takes over from the piano, which is silenced', async () => {
     const { access, output, piano, interrupts } = withPiano();
     output.start();

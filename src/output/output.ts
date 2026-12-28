@@ -3,7 +3,7 @@
 // goes away, the page is hidden or left. The built-in piano (piano.ts) is one more output: chosen,
 // or taken by "auto" when no connected keyboard has an output of its own.
 
-import type { RequestMidiAccess } from '../input/webmidi.ts';
+import { keyboardNames, type RequestMidiAccess } from '../input/webmidi.ts';
 import { readPref, writePref } from '../lib/localPrefs.ts';
 import type { EchoGuard } from './echo.ts';
 import {
@@ -183,17 +183,14 @@ export function createMidiOutput(options: MidiOutputOptions): MidiOutput {
   function sync(choice: OutputChoice = state.choice) {
     outputs.clear();
     const ports: OutputPort[] = [];
-    const inputNames: string[] = [];
     if (access) {
       access.outputs.forEach((output) => {
         if (output.state !== 'connected') return;
         outputs.set(output.id, output);
         ports.push({ id: output.id, name: output.name?.trim() ?? '' });
       });
-      access.inputs.forEach((input) => {
-        if (input.state === 'connected') inputNames.push(input.name?.trim() ?? '');
-      });
     }
+    const inputNames = access ? keyboardNames(access) : [];
     const piano =
       active && builtin && (settled || choice.kind === 'builtin') ? BUILTIN_OUTPUT : null;
     setState({ ports, choice, selected: resolveOutput(ports, inputNames, choice, piano) });

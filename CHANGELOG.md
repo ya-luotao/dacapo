@@ -180,6 +180,9 @@ version 10). Version 1 to 9 files still import.
 
 ### Small fixes
 
+- **Linux: Midi Through is not taken for a keyboard.** ALSA's loopback port is always there and
+  listed first, so "Automatic" sent demos and the other hand to it, where nothing sounds, instead
+  of to the connected keyboard or the built-in piano. It can still be chosen in Settings → Sound.
 - **No MIDI on a phone or a tablet**: the help under "MIDI is not available in this browser"
   (Play, Settings → Sound, the start page) names the keys on the screen, not a computer
   keyboard the device does not have. On a computer it reads as before.
