@@ -135,6 +135,7 @@ function mount(node: ReactNode, store: PracticeStore = seededStore()) {
     ports: [BUILTIN_OUTPUT],
     choice: { kind: 'auto' },
     selected: BUILTIN_OUTPUT,
+    auto: BUILTIN_OUTPUT,
   };
   const input = {
     hub: {

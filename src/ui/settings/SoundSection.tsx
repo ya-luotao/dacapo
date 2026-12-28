@@ -38,7 +38,7 @@ export function SoundSection() {
   const t = useT();
   const id = useId();
   const { output, piano, samples, monitor } = useInput();
-  const { ports, choice, selected } = useOutputState();
+  const { ports, choice, selected, auto } = useOutputState();
   const status = useSampleStatus();
   const monitored = useMonitorSettings();
   const [level, setLevel] = useState<AccompanimentLevel>(readAccompanimentLevel);
@@ -95,11 +95,7 @@ export function SoundSection() {
   const chosenMissing = choice.kind === 'port' && !ports.some((p) => p.name === choice.name);
   const builtin = isBuiltin(selected);
   const autoName =
-    choice.kind !== 'auto' || !selected
-      ? undefined
-      : builtin
-        ? t('settings.output.builtin')
-        : selected.name || t('midi.unnamedDevice');
+    auto && (isBuiltin(auto) ? t('settings.output.builtin') : auto.name || t('midi.unnamedDevice'));
   const pianoLoading = status === 'loading';
 
   function onChoose(value: string) {

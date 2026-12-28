@@ -81,6 +81,7 @@ function createMockInput({
     ports: [BUILTIN_OUTPUT],
     choice: { kind: 'auto' },
     selected: BUILTIN_OUTPUT,
+    auto: BUILTIN_OUTPUT,
   },
 }: {
   status?: MidiStatus;
@@ -275,7 +276,7 @@ describe('InstrumentChip', () => {
   it('opens popover, supports Escape and outside pointerdown, and exposes retry when denied', () => {
     const mock = createMockInput({
       status: { state: 'no-permission' },
-      outputState: { ports: [], choice: { kind: 'none' }, selected: null },
+      outputState: { ports: [], choice: { kind: 'none' }, selected: null, auto: null },
     });
     const loc = memoryLocation({ path: '/', record: true });
 
@@ -337,6 +338,7 @@ describe('InstrumentChip', () => {
         ports: [{ id: 'out-1', name: 'Roland FP-30X' }],
         choice: { kind: 'port', name: 'Roland FP-30X' },
         selected: { id: 'out-1', name: 'Roland FP-30X' },
+        auto: null,
       },
     });
     const loc = memoryLocation({ path: '/' });

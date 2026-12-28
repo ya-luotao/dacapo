@@ -183,6 +183,7 @@ describe('createMidiOutput', () => {
       ],
       choice: { kind: 'auto' },
       selected: { id: 'out-1', name: 'MP11SE' },
+      auto: { id: 'out-1', name: 'MP11SE' },
     });
     expect(out.opened).toBe(1);
   });
@@ -202,6 +203,26 @@ describe('createMidiOutput', () => {
     output.choose({ kind: 'auto' });
     expect(prefs.has(OUTPUT_PREF)).toBe(false);
     expect(output.getState().selected?.name).toBe('MP11SE');
+  });
+
+  it('says where "auto" would play, whatever is chosen', async () => {
+    const { access, output } = setup('none');
+    const changed = vi.fn();
+    output.subscribe(changed);
+    output.start();
+    await flush();
+    expect(output.getState()).toMatchObject({ selected: null, auto: null });
+    const { input, out } = mp11(access);
+    access.change();
+    expect(output.getState()).toMatchObject({ selected: null, auto: { name: 'MP11SE' } });
+    output.choose({ kind: 'port', name: 'MP11SE' });
+    expect(output.getState().auto?.name).toBe('MP11SE');
+    // Without an input of that name "auto" has nowhere to go, though the chosen output stays.
+    changed.mockClear();
+    input.state = 'disconnected';
+    access.change();
+    expect(output.getState()).toMatchObject({ selected: { id: out.id }, auto: null });
+    expect(changed).toHaveBeenCalledTimes(1);
   });
 
   it('starts from the stored choice', async () => {
@@ -428,6 +449,13 @@ describe('the built-in piano as the output', () => {
     expect(output.getState().selected?.name).toBe('MP11SE');
     output.choose({ kind: 'builtin' });
     expect(prefs.get(OUTPUT_PREF)).toBe('builtin');
+  });
+
+  it('"auto" names the piano too while something else is chosen', async () => {
+    const { output } = withPiano('none');
+    output.start();
+    await flush();
+    expect(output.getState()).toMatchObject({ selected: null, auto: BUILTIN_OUTPUT });
   });
 
   it('is silenced like any output when the page is hidden, and let go when stopped', async () => {
