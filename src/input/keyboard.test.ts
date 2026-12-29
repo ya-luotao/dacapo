@@ -10,6 +10,7 @@ import {
   MIN_OCTAVE,
   noteForKey,
   type KeyLike,
+  printedKey,
 } from './keyboard.ts';
 
 function key(code: string, extra: Partial<KeyLike> = {}): KeyLike {
@@ -236,5 +237,14 @@ describe('createKeyboardInput', () => {
   it('does nothing without a target (no window)', () => {
     const keyboard = createKeyboardInput(null);
     expect(() => createInputHub().add(keyboard)()).not.toThrow();
+  });
+});
+
+describe('printedKey', () => {
+  it('names a key by what the reader’s keyboard prints: a German one swaps Y and Z', () => {
+    expect(printedKey('Y', 'de')).toBe('Z');
+    expect(printedKey('Z', 'de')).toBe('Y');
+    expect(printedKey('X', 'de')).toBe('X');
+    expect(printedKey('Y', 'en')).toBe('Y');
   });
 });

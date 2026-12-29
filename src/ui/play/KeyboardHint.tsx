@@ -1,5 +1,5 @@
-import { useT } from '../../i18n/index.ts';
-import { NOTE_KEYS, noteForKey } from '../../input/keyboard.ts';
+import { useI18n, useT } from '../../i18n/index.ts';
+import { NOTE_KEYS, noteForKey, printedKey } from '../../input/keyboard.ts';
 import { useKeyboardOctave } from '../input/context.ts';
 import { useNoteNames } from '../noteNames.ts';
 
@@ -37,7 +37,7 @@ function keysAt(octave: number) {
  * its note sounds.
  */
 export function Keycaps({ held }: { held?: ReadonlyMap<number, number> }) {
-  const t = useT();
+  const { t, locale } = useI18n();
   const { midiName } = useNoteNames();
   const octave = useKeyboardOctave();
 
@@ -53,7 +53,7 @@ export function Keycaps({ held }: { held?: ReadonlyMap<number, number> }) {
             }
             style={{ gridColumn: `${column} / span 2`, gridRow: row }}
           >
-            <kbd>{letter}</kbd>
+            <kbd>{printedKey(letter, locale)}</kbd>
             {midi === null ? (
               <span className="keycap-note" title={t('keys.offPiano')}>
                 <span aria-hidden="true">—</span>
@@ -67,7 +67,7 @@ export function Keycaps({ held }: { held?: ReadonlyMap<number, number> }) {
       </div>
       <p className="keys-octave">
         <span>
-          <kbd>Z</kbd> {t('keys.octaveDown')}
+          <kbd>{printedKey('Z', locale)}</kbd> {t('keys.octaveDown')}
         </span>
         <span className="keys-octave-value">
           {t('keys.octave')} <strong>{octave}</strong>
