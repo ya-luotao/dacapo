@@ -123,6 +123,18 @@ export function shareMidiAccess(request: RequestMidiAccess): RequestMidiAccess {
   };
 }
 
+/**
+ * Names of the connected keyboards, trimmed. Not ALSA's loopback port ("Midi Through Port-0"):
+ * Linux always has it, as an input and as an output, and lists it before any real device.
+ */
+export function keyboardNames(access: MIDIAccess): string[] {
+  const names = new Set<string>();
+  access.inputs.forEach((input) => {
+    if (input.state === 'connected') names.add(input.name?.trim() ?? '');
+  });
+  return [...names].filter((name) => !/^midi through\b/i.test(name));
+}
+
 /** Echo protection: tells whether a note-on from a device is one of our own coming back. */
 export type EchoFilter = (deviceName: string, midi: number, time: number) => boolean;
 
@@ -235,7 +247,8 @@ export function createWebMidiInput(
       if (connected.get(id) !== input) detach(id, time);
     }
     for (const [id, input] of connected) if (!attached.has(id)) attach(input);
-    const names = [...new Set([...connected.values()].map((input) => input.name?.trim() ?? ''))];
+    // Midi Through is listened to all the same: another program may send notes through it.
+    const names = keyboardNames(access);
     setStatus(names.length > 0 ? { state: 'connected', names } : { state: 'no-device' });
   }
 

@@ -246,6 +246,24 @@ describe('createWebMidiInput', () => {
     expect(midi.getStatus()).toEqual({ state: 'no-device' });
   });
 
+  it('does not count Linux’s Midi Through as a keyboard, but still listens to it', async () => {
+    const { access, request, resolve } = deferredAccess();
+    const through = new FakeInput('t', 'Midi Through Port-0');
+    access.inputs.set('t', through);
+    const { hub, midi, events } = hubWithMidi(request);
+    hub.add(midi);
+    resolve();
+    await flush();
+    expect(midi.getStatus()).toEqual({ state: 'no-device' });
+    through.send([0x90, 60, 80]);
+    expect(events).toMatchObject([{ type: 'on', midi: 60 }]);
+    access.plug(new FakeInput('k', 'USB func for MIDI MIDI OUT 1'));
+    expect(midi.getStatus()).toEqual({
+      state: 'connected',
+      names: ['USB func for MIDI MIDI OUT 1'],
+    });
+  });
+
   it('reports no-permission when access is refused, and retry asks again', async () => {
     const first = deferredAccess();
     const second = deferredAccess();
