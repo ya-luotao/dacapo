@@ -9,19 +9,24 @@ import {
   PIANO_LOWEST,
   pitchId,
   type Accidental,
+  type Letter,
   type Pitch,
 } from './note.ts';
 import {
   createNoteNames,
+  intervalShorthand,
   fillNoteNames,
   isNoteNaming,
   isNotePlaceholder,
   NOTE_NAMINGS,
   noteName,
+  rootName,
+  symbolName,
+  tonicName,
   WORD_JOINER,
 } from './noteNames.ts';
 
-const LOCALES = ['en', 'zh-CN', 'zh-TW', 'ja', 'ko'] as const;
+const LOCALES = ['en', 'zh-CN', 'zh-TW', 'ja', 'ko', 'de'] as const;
 const ACCIDENTALS: readonly Accidental[] = [-1, 0, 1];
 /** A name as it is seen: without the joiners that keep a Japanese name on one line. */
 const seen = (name: string) => name.replaceAll(WORD_JOINER, '');
@@ -38,7 +43,7 @@ describe('noteName', () => {
   });
 
   it('keeps the letters in every language', () => {
-    for (const locale of LOCALES) {
+    for (const locale of LOCALES.filter((l) => l !== 'de')) {
       expect(LETTERS.map((letter) => noteName({ letter, alter: 0 }, 'letters', locale))).toEqual([
         ...LETTERS,
       ]);
@@ -95,8 +100,8 @@ describe('createNoteNames', () => {
     ),
   );
 
-  it('in letters names every pitch and key as core/note.ts does, in every language', () => {
-    for (const locale of LOCALES) {
+  it('in letters names every pitch and key as core/note.ts does, in every language but German', () => {
+    for (const locale of LOCALES.filter((l) => l !== 'de')) {
       const names = createNoteNames('letters', locale);
       for (const pitch of pitches) {
         expect(names.formatPitch(pitch)).toBe(formatPitch(pitch));
@@ -193,5 +198,84 @@ describe('isNoteNaming', () => {
     expect(isNoteNaming('numbers')).toBe(false);
     expect(isNoteNaming(null)).toBe(false);
     expect(isNoteNaming(undefined)).toBe(false);
+  });
+});
+
+describe('German names', () => {
+  const name = (letter: Letter, alter: number) => noteName({ letter, alter }, 'letters', 'de');
+
+  it('call B natural H and B flat B, and write the sign into the name', () => {
+    expect(LETTERS.map((letter) => name(letter, 0))).toEqual(['C', 'D', 'E', 'F', 'G', 'A', 'H']);
+    expect(LETTERS.map((letter) => name(letter, 1))).toEqual([
+      'Cis',
+      'Dis',
+      'Eis',
+      'Fis',
+      'Gis',
+      'Ais',
+      'His',
+    ]);
+    expect(LETTERS.map((letter) => name(letter, -1))).toEqual([
+      'Ces',
+      'Des',
+      'Es',
+      'Fes',
+      'Ges',
+      'As',
+      'B',
+    ]);
+    expect(LETTERS.map((letter) => name(letter, 2))).toEqual([
+      'Cisis',
+      'Disis',
+      'Eisis',
+      'Fisis',
+      'Gisis',
+      'Aisis',
+      'Hisis',
+    ]);
+    expect(LETTERS.map((letter) => name(letter, -2))).toEqual([
+      'Ceses',
+      'Deses',
+      'Eses',
+      'Feses',
+      'Geses',
+      'Asas',
+      'Heses',
+    ]);
+  });
+
+  it('keep the octave, and leave do re mi and the dictionary’s placeholders to follow', () => {
+    const names = createNoteNames('letters', 'de');
+    expect(names.midiName(59)).toBe('H3');
+    expect(names.midiName(58, 'flat')).toBe('B3');
+    expect(names.midiName(66)).toBe('Fis4');
+    expect(createNoteNames('solfege', 'de').midiName(59)).toBe('Si3');
+    expect(fillNoteNames('{B}, {Bb}, {Fs3}', 'letters', 'de')).toBe('H, B, Fis3');
+  });
+
+  it('name a major key by a capital and a minor key by a small letter', () => {
+    expect(tonicName('Bb', 'major', 'de')).toBe('B');
+    expect(tonicName('B', 'major', 'de')).toBe('H');
+    expect(tonicName('B', 'minor', 'de')).toBe('h');
+    expect(tonicName('F#', 'minor', 'de')).toBe('fis');
+    expect(tonicName('F#', 'minor', 'en')).toBe('F♯');
+  });
+
+  it('change one letter of a chord’s symbol, and never print a bare B', () => {
+    expect(symbolName('Bm7', 'de')).toBe('Hm7');
+    expect(symbolName('G/B', 'de')).toBe('G/H');
+    expect(symbolName('B/D♯', 'de')).toBe('H/D♯');
+    expect(symbolName('B♭7', 'de')).toBe('B♭7');
+    expect(symbolName('Gm/B♭', 'de')).toBe('Gm/B♭');
+    expect(symbolName('F♯m7♭5', 'de')).toBe('F♯m7♭5');
+    expect(symbolName('Bm7', 'en')).toBe('Bm7');
+    expect(rootName({ step: 'B', alter: -1 }, 'de')).toBe('B');
+  });
+
+  it('write an interval by klein, groß, rein, vermindert and übermäßig', () => {
+    expect(
+      ['m3', 'M6', 'P5', 'd5', 'A4', 'P12', 'TT'].map((n) => intervalShorthand(n, 'de')),
+    ).toEqual(['k3', 'g6', 'r5', 'v5', 'ü4', 'r12', 'TT']);
+    expect(intervalShorthand('m3', 'en')).toBe('m3');
   });
 });
