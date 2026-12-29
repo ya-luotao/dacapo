@@ -698,6 +698,11 @@ The octave stays the number of scientific pitch notation: H3, B3, Fis4, middle C
 `core/noteNames.ts` writes them (the lessons' figures too, through `useLessonNames`), so a note placeholder needs nothing: `{B}` reads H, `{Bb}` reads B.
 With do re mi chosen, notes are Do Re Mi Fa Sol La Si, as in English.
 
+`src/i18n/german.test.ts` holds the rules a pattern can check, in the dictionary, the lessons and the
+glossary: no English note, key or chord names, no string left in English, the words of the table
+below that are easily mixed up. It also fails when a component takes the name of a note or a chord
+from the English functions in `core/`. When proofreading settles on a word, add it to its list.
+
 **Keys** are written with a hyphen, major with a capital and minor with a small letter: C-Dur, B-Dur,
 H-Dur, Es-Dur, a-Moll, h-Moll, b-Moll, fis-Moll. The app hands `{tonic}` over already in the right
 case, so a template is `{tonic}-Dur` or `{tonic}-Moll`.
