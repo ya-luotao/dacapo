@@ -34,7 +34,7 @@ import { TICKS_PER_QUARTER } from './score.ts';
 import { emptyStats, updateStats } from './weakness.ts';
 
 const Q = TICKS_PER_QUARTER;
-const WORDS = { trip: 'trip', let: 'let' };
+const WORDS = { trip: 'trip', let: 'let', last: 'a' };
 
 describe('cells', () => {
   it('are whole beats of their meter, triplets and sixteenths in exact ticks', () => {
@@ -441,7 +441,7 @@ describe('counts', () => {
 
   it('say the triplet in the words given', () => {
     const e = buildExercise('R6', '2/4', ['trip', 'q']);
-    expect(exerciseCounts(e, { trip: '连', let: '音' }).map((c) => c.text)).toEqual([
+    expect(exerciseCounts(e, { trip: '连', let: '音', last: 'a' }).map((c) => c.text)).toEqual([
       '1',
       '连',
       '音',

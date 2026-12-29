@@ -1,3 +1,5 @@
+import type { CountWords } from '../../core/rhythmExercise.ts';
+
 import type { Duration } from './EngravedStaff.tsx';
 
 // The time of a rhythm written on one line (`RhythmLine.tsx`): notes as the lessons spell them,
@@ -87,18 +89,13 @@ export function soundingTicks(placed: readonly Placed[], i: number): number {
 }
 
 /** The count said at a tick of a beat, when the beat is divided into `step` ticks. */
-function countText(
-  meter: Meter,
-  tick: number,
-  step: number,
-  words: { trip: string; let: string },
-): string {
+function countText(meter: Meter, tick: number, step: number, words: CountWords): string {
   const inBar = tick % meter.bar;
   if (inBar % meter.count === 0) return String(inBar / meter.count + 1);
   if (meter.compound) return '&';
   const offset = inBar % meter.count;
   if (step === 4) return offset === 4 ? words.trip : words.let;
-  if (step === 3) return offset === 3 ? 'e' : offset === 6 ? '&' : 'a';
+  if (step === 3) return offset === 3 ? 'e' : offset === 6 ? '&' : words.last;
   return '&';
 }
 
@@ -113,7 +110,7 @@ export function countLabels(
   meter: Meter,
   bars: number,
   bracket: boolean,
-  words: { trip: string; let: string },
+  words: CountWords,
 ): { tick: number; text: string; held: boolean }[] {
   const struck = new Set(placed.filter((b) => !b.rest && !b.held).map((b) => b.at));
   const starts = placed.map((b) => b.at);

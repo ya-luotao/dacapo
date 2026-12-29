@@ -45,7 +45,7 @@ import {
 import { useRhythmPlayer } from '../pieces/useRhythmPlayer.ts';
 import { useEscapeToStop } from '../useEscapeToStop.ts';
 import { lineGeometry, type LineGeometry } from './rhythmLine.ts';
-import { useRhythmFormat } from './rhythmFormat.ts';
+import { countWords, useRhythmFormat } from './rhythmFormat.ts';
 import type { RhythmController } from './rhythmController.ts';
 import type { RhythmPrefs } from './rhythmPrefs.ts';
 import { CountDots, TapPads } from './RhythmPads.tsx';
@@ -95,10 +95,7 @@ export function RhythmSession({ session, controller, prefs, onPrefs }: RhythmSes
     [xml, exercise],
   );
   const plan = useMemo(() => exercisePlan(exercise, bpm), [exercise, bpm]);
-  const counts = useMemo(
-    () => exerciseCounts(exercise, { trip: t('rhythm.count.trip'), let: t('rhythm.count.let') }),
-    [exercise, t],
-  );
+  const counts = useMemo(() => exerciseCounts(exercise, countWords(t)), [exercise, t]);
   const [status, setStatus] = useState<ScoreStatus>({ state: 'loading' });
 
   // Rhythm mode's player: the count-in, the click, the taps against the plan; the metronome

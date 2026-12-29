@@ -522,6 +522,7 @@ export const zhCN: Dictionary = {
   'rhythm.finish': '结束',
   'rhythm.count.trip': '连',
   'rhythm.count.let': '音',
+  'rhythm.count.last': 'a',
   'rhythm.item': '{cell}（{meter}）',
   'rhythm.cell.hands': '右手{right}，左手{left}',
   'rhythm.cell.q': '四分音符',

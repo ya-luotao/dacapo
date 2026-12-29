@@ -543,6 +543,7 @@ export const en = {
   'rhythm.finish': 'Finish',
   'rhythm.count.trip': 'trip',
   'rhythm.count.let': 'let',
+  'rhythm.count.last': 'a',
   'rhythm.item': '{cell} in {meter}',
   'rhythm.cell.hands': 'right hand {right}, left hand {left}',
   'rhythm.cell.q': 'quarter',

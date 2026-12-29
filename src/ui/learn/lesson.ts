@@ -75,6 +75,7 @@ const WRITTEN_HERE = {
     wholeStep: 'Whole step',
     countTrip: 'trip',
     countLet: 'let',
+    countLast: 'a',
     skip: 'Skip',
     fixedTouch:
       'The computer keyboard, a click or a tap always plays at the same loudness, 96 of 127. A MIDI keyboard that senses touch shows how hard you play.',
@@ -145,6 +146,7 @@ const WRITTEN_HERE = {
     wholeStep: '全音',
     countTrip: '连',
     countLet: '音',
+    countLast: 'a',
     skip: '跳过',
     fixedTouch:
       '电脑键盘、点击或轻触永远用同一个力度弹，是 127 里的 96。能感应触键的 MIDI 键盘，才能显示你弹得多重。',

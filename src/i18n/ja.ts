@@ -547,6 +547,7 @@ export const ja: Dictionary = {
   'rhythm.finish': '終わる',
   'rhythm.count.trip': 'trip',
   'rhythm.count.let': 'let',
+  'rhythm.count.last': 'a',
   'rhythm.item': '{cell}（{meter}）',
   'rhythm.cell.hands': '右手{right}、左手{left}',
   'rhythm.cell.q': '4分音符',

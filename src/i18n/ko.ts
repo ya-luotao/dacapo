@@ -543,6 +543,7 @@ export const ko: Dictionary = {
   'rhythm.finish': '끝내기',
   'rhythm.count.trip': 'trip',
   'rhythm.count.let': 'let',
+  'rhythm.count.last': 'a',
   'rhythm.item': '{cell} ({meter})',
   'rhythm.cell.hands': '오른손 {right}, 왼손 {left}',
   'rhythm.cell.q': '4분음표',

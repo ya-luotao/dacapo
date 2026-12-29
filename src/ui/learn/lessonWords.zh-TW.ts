@@ -49,6 +49,7 @@ export const LESSON_WORDS_ZH_TW: Record<LessonCopyKey, string> = {
   wholeStep: '全音',
   countTrip: '連',
   countLet: '音',
+  countLast: 'a',
   skip: '跳過',
   fixedTouch:
     '電腦鍵盤、點按或觸控永遠用同一個力度彈，是 127 裡的 96。能感應觸鍵的 MIDI 鍵盤，才能顯示你彈得多重。',
