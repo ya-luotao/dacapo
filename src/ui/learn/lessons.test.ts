@@ -19,8 +19,8 @@ const WRITTEN = [...LOCALES].sort();
 /** The lessons and extras that are written: the ones that can be opened. */
 const WRITTEN_SLUGS = [...LESSONS, ...EXTRAS].filter((l) => l.ready).map((l) => l.slug);
 
-/** Every lesson's text as it is written, by its file. */
-const FILES = import.meta.glob<string>('./lessons/*.tsx', {
+/** Every lesson's text as it is written, by its file. German is not offered yet. */
+const FILES = import.meta.glob<string>(['./lessons/*.tsx', '!./lessons/*.de.tsx'], {
   query: '?raw',
   import: 'default',
   eager: true,
