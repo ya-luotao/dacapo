@@ -12,7 +12,7 @@ import {
 import { isSeventh } from '../../core/earItems.ts';
 import { midiOf } from '../../core/musicxml.ts';
 import { LETTERS, pitchClass, type Letter } from '../../core/note.ts';
-import { rootName } from '../../core/noteNames.ts';
+import { namesNotesInGerman, qualityLetter, rootName } from '../../core/noteNames.ts';
 import { signatureTonic, tonicPitch } from '../../core/keys.ts';
 import {
   chordAnswerName,
@@ -51,6 +51,8 @@ import {
   chordKey,
   chordShortcut,
   intervalShortcut,
+  pickRoot,
+  type RootChoice,
   type TheoryShortcut,
 } from './theoryShortcuts.ts';
 
@@ -332,7 +334,7 @@ function IntervalNames({
   chosen,
   onChoose,
 }: NamesProps & { numberOnly: boolean }) {
-  const t = useT();
+  const { t, locale } = useI18n();
   const format = useTheoryFormat();
   const [{ quality, number }, picked, setPicked] = useSelection<{
     quality: Quality | null;
@@ -380,7 +382,7 @@ function IntervalNames({
             <NameButton
               key={q}
               label={format.capitalize(t(`theory.quality.${q}`))}
-              shortcut={q}
+              shortcut={qualityLetter(q, locale)}
               pressed={quality === q}
               disabled={!active || !fits(q, number)}
               right={rightName?.quality === q}
@@ -410,6 +412,7 @@ function IntervalNames({
 
 // --- Naming a chord ----------------------------------------------------------------------------
 
+const NO_CHORD = { letter: null, alter: 0, signed: false, chord: null } as const;
 const ALTERS = [-1, 0, 1] as const;
 const ALTER_SIGNS = { [-1]: '♭', 0: '♮', 1: '♯' } as const;
 const ALTER_KEYS = { [-1]: '−', 0: 'N', 1: '#' } as const;
@@ -429,11 +432,9 @@ function ChordNames({
 }: NamesProps & { level: ReadChordLevel }) {
   const { t, locale } = useI18n();
   const format = useTheoryFormat();
-  const [{ letter, alter, chord }, picked, setPicked] = useSelection<{
-    letter: Letter | null;
-    alter: -1 | 0 | 1;
-    chord: number | null;
-  }>({ letter: null, alter: 0, chord: null });
+  const [{ letter, alter, chord }, picked, setPicked] = useSelection<
+    RootChoice & { chord: number | null }
+  >(NO_CHORD);
   const rightChord = right ? parseChordName(right) : null;
   const chosenChord = chosen ? parseChordName(chosen) : null;
   const same = (
@@ -442,34 +443,36 @@ function ChordNames({
   ) => !!a && a.quality === b.quality && a.inversion === b.inversion;
 
   // Read from the ref: keys typed within one frame see each other's choice.
-  function give(l: Letter, c: number, time: number) {
+  function give(l: Letter, a: -1 | 0 | 1, c: number, time: number) {
     const { quality, inversion } = level.chords[c]!;
-    const root = { step: l, alter: picked.current.alter };
-    setPicked({ letter: null, alter: 0, chord: null });
+    const root = { step: l, alter: a };
+    setPicked(NO_CHORD);
     onChoose(chordAnswerName(root, quality, inversion), time);
   }
 
-  function pickLetter(l: Letter, time: number) {
+  function pickLetter(l: Letter, time: number, sign?: -1) {
     const current = picked.current;
     if (!active) return;
-    if (current.chord !== null) give(l, current.chord, time);
-    else setPicked({ ...current, letter: current.letter === l ? null : l });
+    const root = pickRoot(current, l, sign);
+    if (current.chord !== null) give(l, root.alter, current.chord, time);
+    else setPicked({ ...current, ...root });
   }
 
   function pickChord(c: number, time: number) {
     const current = picked.current;
     if (!active || c >= level.chords.length) return;
-    if (current.letter !== null) give(current.letter, c, time);
+    if (current.letter !== null) give(current.letter, current.alter, c, time);
     else setPicked({ ...current, chord: current.chord === c ? null : c });
   }
 
   function pickAlter(a: -1 | 0 | 1) {
     const current = picked.current;
-    if (active) setPicked({ ...current, alter: current.alter === a && a !== 0 ? 0 : a });
+    if (active)
+      setPicked({ ...current, alter: current.alter === a && a !== 0 ? 0 : a, signed: false });
   }
 
   useShortcuts(chordShortcut, (shortcut, time) => {
-    if (shortcut.kind === 'letter') pickLetter(shortcut.letter, time);
+    if (shortcut.kind === 'letter') pickLetter(shortcut.letter, time, shortcut.alter);
     if (shortcut.kind === 'accidental') pickAlter(shortcut.alter);
     if (shortcut.kind === 'chord') pickChord(shortcut.index, time);
   });
@@ -554,23 +557,24 @@ function useSelection<T>(initial: T) {
 
 /** Listens for the name keys while mounted; the handler is always the latest render's. */
 function useShortcuts(
-  read: (e: KeyboardEvent) => TheoryShortcut | null,
+  read: (e: KeyboardEvent, german: boolean) => TheoryShortcut | null,
   handle: (shortcut: TheoryShortcut, time: number) => void,
 ) {
+  const german = namesNotesInGerman(useI18n().locale);
   const latest = useRef(handle);
   useLayoutEffect(() => {
     latest.current = handle;
   });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const shortcut = read(e);
+      const shortcut = read(e, german);
       if (!shortcut) return;
       e.preventDefault();
       latest.current(shortcut, e.timeStamp);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [read]);
+  }, [read, german]);
 }
 
 /** A labelled row of answer buttons; `picked`, what is chosen in it so far. */
