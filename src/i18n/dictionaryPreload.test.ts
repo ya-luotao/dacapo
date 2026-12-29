@@ -78,6 +78,8 @@ const LANGUAGES = [
   'JA',
   'ko',
   'ko-KR',
+  'de',
+  'de-AT',
   'zh',
   'zh-CN',
   'zh-SG',

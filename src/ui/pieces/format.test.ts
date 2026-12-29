@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Translate } from '../../i18n/context.ts';
+import { de } from '../../i18n/de.ts';
 import type { Dictionary } from '../../i18n/en.ts';
 import { en } from '../../i18n/en.ts';
 import { ja } from '../../i18n/ja.ts';
@@ -9,7 +10,7 @@ import { zhCN } from '../../i18n/zh-CN.ts';
 import { zhTW } from '../../i18n/zh-TW.ts';
 import { createPieceFormat } from './format.ts';
 
-const DICTIONARIES: Record<Locale, Dictionary> = { en, 'zh-CN': zhCN, 'zh-TW': zhTW, ja, ko };
+const DICTIONARIES: Record<Locale, Dictionary> = { en, 'zh-CN': zhCN, 'zh-TW': zhTW, ja, ko, de };
 
 const bar = (number: string, ending: number[] = []) => ({
   number,
@@ -115,6 +116,22 @@ describe.each([
     rhythmPlain: '마디 8–11 구간에서 빨라져요.',
     rhythmVolta: '마디 8부터 마디 12 (1번 괄호)까지 구간에서 빨라져요.',
     loopBars: '마디 8–11 반복',
+  },
+  {
+    locale: 'de',
+    plain: 'Takt 5',
+    volta: 'Takt 12 (Klammer 1)',
+    nth: 'Takt 1 (#17)',
+    nthVolta: 'Takt 2 (#18, Klammer 1, 2)',
+    repeat: 'Takt 5 (Wiederholung)',
+    loopVolta: 'Schleife: Takt 12 (Klammer 1)',
+    doneBar: 'Takt 12 (Klammer 1): 1,5 s pro Schritt, 2 falsch',
+    short: '12 (Klammer 1)',
+    picker: '1 (#17)',
+    weakLoop: 'Schwächste Takte als Schleife (8–12)',
+    rhythmPlain: 'Takte 8–11: Hier wirst du schneller.',
+    rhythmVolta: 'Takt 8 bis Takt 12 (Klammer 1): Hier wirst du schneller.',
+    loopBars: 'Schleife: Takte 8–11',
   },
 ] as const)('bar labels in $locale', (expected) => {
   const { t, format } = formatFor(expected.locale);

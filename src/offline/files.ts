@@ -39,7 +39,7 @@ const ENGLISH = /(?:^|[\\/])en\.ts$/;
 const LESSON_TEXT = /(?:^|[\\/])src[\\/]ui[\\/]learn[\\/]lessons[\\/][^\\/]+\.tsx$/;
 const TERM_TEXT = /(?:^|[\\/])src[\\/]ui[\\/]learn[\\/]terms[\\/][^\\/]+\.tsx$/;
 const LEARN_FIGURES =
-  /(?:^|[\\/])src[\\/]ui[\\/]learn[\\/](?!lessons[\\/]|terms[\\/]|(?:LearnPage|LessonPage|TermsPage|LoadBoundary|LessonLine|PracticeLinks|kit)\.tsx$|(?:progress|lesson|lessonWords\.(?:zh-TW|ja|ko))\.ts$)/;
+  /(?:^|[\\/])src[\\/]ui[\\/]learn[\\/](?!lessons[\\/]|terms[\\/]|(?:LearnPage|LessonPage|TermsPage|LoadBoundary|LessonLine|PracticeLinks|kit)\.tsx$|(?:progress|lesson|lessonWords\.(?:zh-TW|ja|ko|de))\.ts$)/;
 const ART = /(?:^|[\\/])src[\\/]ui[\\/]art[\\/]/;
 const LARGE_ICONS = new Set(['icons/icon-512.png', 'icons/icon-maskable-512.png']);
 
@@ -78,7 +78,7 @@ export function isDeferredNotation(path: string): boolean {
  */
 export function shouldWarm(
   path: string,
-  lessonLang: 'en' | 'zh-CN' | 'zh-TW' | 'ja' | 'ko',
+  lessonLang: 'en' | 'zh-CN' | 'zh-TW' | 'ja' | 'ko' | 'de',
 ): boolean {
   return (
     (path.startsWith(`assets/lessons-${lessonLang}-`) && path.endsWith('.js')) ||

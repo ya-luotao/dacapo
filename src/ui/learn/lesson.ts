@@ -21,6 +21,7 @@ import { formatMessage } from '../../i18n/locale.ts';
 import { useHubState, useInput } from '../input/context.ts';
 import { usePracticeStore } from '../practice/context.ts';
 import { writeReturning } from '../today/prefs.ts';
+import { LESSON_WORDS_DE } from './lessonWords.de.ts';
 import { LESSON_WORDS_JA } from './lessonWords.ja.ts';
 import { LESSON_WORDS_KO } from './lessonWords.ko.ts';
 import { LESSON_WORDS_ZH_TW } from './lessonWords.zh-TW.ts';
@@ -177,7 +178,7 @@ export type LessonCopyKey = keyof (typeof WRITTEN_HERE)['en'];
 
 /**
  * The figures' words in every language the app supports, the same keys in each.
- * Taiwan's, Japanese and Korean are in files of their own (`lessonWords.<locale>.ts`), which take
+ * Taiwan's, Japanese, Korean and German are in files of their own (`lessonWords.<locale>.ts`), which take
  * the keys from here.
  */
 export const LESSON_WORDS: Readonly<Record<Locale, Readonly<Record<LessonCopyKey, string>>>> = {
@@ -185,6 +186,7 @@ export const LESSON_WORDS: Readonly<Record<Locale, Readonly<Record<LessonCopyKey
   'zh-TW': LESSON_WORDS_ZH_TW,
   ja: LESSON_WORDS_JA,
   ko: LESSON_WORDS_KO,
+  de: LESSON_WORDS_DE,
 };
 
 export interface LessonContextValue {

@@ -12,6 +12,7 @@ const LOADERS: Readonly<Record<string, Readonly<Record<LessonLanguage, Loader>>>
     'zh-TW': () => import('./keyboard.zh-TW.tsx'),
     ja: () => import('./keyboard.ja.tsx'),
     ko: () => import('./keyboard.ko.tsx'),
+    de: () => import('./keyboard.de.tsx'),
   },
   staff: {
     en: () => import('./staff.en.tsx'),
@@ -19,6 +20,7 @@ const LOADERS: Readonly<Record<string, Readonly<Record<LessonLanguage, Loader>>>
     'zh-TW': () => import('./staff.zh-TW.tsx'),
     ja: () => import('./staff.ja.tsx'),
     ko: () => import('./staff.ko.tsx'),
+    de: () => import('./staff.de.tsx'),
   },
   landmarks: {
     en: () => import('./landmarks.en.tsx'),
@@ -26,6 +28,7 @@ const LOADERS: Readonly<Record<string, Readonly<Record<LessonLanguage, Loader>>>
     'zh-TW': () => import('./landmarks.zh-TW.tsx'),
     ja: () => import('./landmarks.ja.tsx'),
     ko: () => import('./landmarks.ko.tsx'),
+    de: () => import('./landmarks.de.tsx'),
   },
   rhythm: {
     en: () => import('./rhythm.en.tsx'),
@@ -33,6 +36,7 @@ const LOADERS: Readonly<Record<string, Readonly<Record<LessonLanguage, Loader>>>
     'zh-TW': () => import('./rhythm.zh-TW.tsx'),
     ja: () => import('./rhythm.ja.tsx'),
     ko: () => import('./rhythm.ko.tsx'),
+    de: () => import('./rhythm.de.tsx'),
   },
   'sharps-and-flats': {
     en: () => import('./sharps-and-flats.en.tsx'),
@@ -40,6 +44,7 @@ const LOADERS: Readonly<Record<string, Readonly<Record<LessonLanguage, Loader>>>
     'zh-TW': () => import('./sharps-and-flats.zh-TW.tsx'),
     ja: () => import('./sharps-and-flats.ja.tsx'),
     ko: () => import('./sharps-and-flats.ko.tsx'),
+    de: () => import('./sharps-and-flats.de.tsx'),
   },
   'major-scale': {
     en: () => import('./major-scale.en.tsx'),
@@ -47,6 +52,7 @@ const LOADERS: Readonly<Record<string, Readonly<Record<LessonLanguage, Loader>>>
     'zh-TW': () => import('./major-scale.zh-TW.tsx'),
     ja: () => import('./major-scale.ja.tsx'),
     ko: () => import('./major-scale.ko.tsx'),
+    de: () => import('./major-scale.de.tsx'),
   },
   inside: {
     en: () => import('./inside.en.tsx'),
@@ -54,6 +60,7 @@ const LOADERS: Readonly<Record<string, Readonly<Record<LessonLanguage, Loader>>>
     'zh-TW': () => import('./inside.zh-TW.tsx'),
     ja: () => import('./inside.ja.tsx'),
     ko: () => import('./inside.ko.tsx'),
+    de: () => import('./inside.de.tsx'),
   },
   posture: {
     en: () => import('./posture.en.tsx'),
@@ -61,6 +68,7 @@ const LOADERS: Readonly<Record<string, Readonly<Record<LessonLanguage, Loader>>>
     'zh-TW': () => import('./posture.zh-TW.tsx'),
     ja: () => import('./posture.ja.tsx'),
     ko: () => import('./posture.ko.tsx'),
+    de: () => import('./posture.de.tsx'),
   },
   'rhythm-2': {
     en: () => import('./rhythm-2.en.tsx'),
@@ -68,6 +76,7 @@ const LOADERS: Readonly<Record<string, Readonly<Record<LessonLanguage, Loader>>>
     'zh-TW': () => import('./rhythm-2.zh-TW.tsx'),
     ja: () => import('./rhythm-2.ja.tsx'),
     ko: () => import('./rhythm-2.ko.tsx'),
+    de: () => import('./rhythm-2.de.tsx'),
   },
   'minor-keys': {
     en: () => import('./minor-keys.en.tsx'),
@@ -75,6 +84,7 @@ const LOADERS: Readonly<Record<string, Readonly<Record<LessonLanguage, Loader>>>
     'zh-TW': () => import('./minor-keys.zh-TW.tsx'),
     ja: () => import('./minor-keys.ja.tsx'),
     ko: () => import('./minor-keys.ko.tsx'),
+    de: () => import('./minor-keys.de.tsx'),
   },
   dynamics: {
     en: () => import('./dynamics.en.tsx'),
@@ -82,6 +92,7 @@ const LOADERS: Readonly<Record<string, Readonly<Record<LessonLanguage, Loader>>>
     'zh-TW': () => import('./dynamics.zh-TW.tsx'),
     ja: () => import('./dynamics.ja.tsx'),
     ko: () => import('./dynamics.ko.tsx'),
+    de: () => import('./dynamics.de.tsx'),
   },
   pedals: {
     en: () => import('./pedals.en.tsx'),
@@ -89,6 +100,7 @@ const LOADERS: Readonly<Record<string, Readonly<Record<LessonLanguage, Loader>>>
     'zh-TW': () => import('./pedals.zh-TW.tsx'),
     ja: () => import('./pedals.ja.tsx'),
     ko: () => import('./pedals.ko.tsx'),
+    de: () => import('./pedals.de.tsx'),
   },
   ornaments: {
     en: () => import('./ornaments.en.tsx'),
@@ -96,6 +108,7 @@ const LOADERS: Readonly<Record<string, Readonly<Record<LessonLanguage, Loader>>>
     'zh-TW': () => import('./ornaments.zh-TW.tsx'),
     ja: () => import('./ornaments.ja.tsx'),
     ko: () => import('./ornaments.ko.tsx'),
+    de: () => import('./ornaments.de.tsx'),
   },
   chords: {
     en: () => import('./chords.en.tsx'),
@@ -103,6 +116,7 @@ const LOADERS: Readonly<Record<string, Readonly<Record<LessonLanguage, Loader>>>
     'zh-TW': () => import('./chords.zh-TW.tsx'),
     ja: () => import('./chords.ja.tsx'),
     ko: () => import('./chords.ko.tsx'),
+    de: () => import('./chords.de.tsx'),
   },
   practising: {
     en: () => import('./practising.en.tsx'),
@@ -110,6 +124,7 @@ const LOADERS: Readonly<Record<string, Readonly<Record<LessonLanguage, Loader>>>
     'zh-TW': () => import('./practising.zh-TW.tsx'),
     ja: () => import('./practising.ja.tsx'),
     ko: () => import('./practising.ko.tsx'),
+    de: () => import('./practising.de.tsx'),
   },
   styles: {
     en: () => import('./styles.en.tsx'),
@@ -117,6 +132,7 @@ const LOADERS: Readonly<Record<string, Readonly<Record<LessonLanguage, Loader>>>
     'zh-TW': () => import('./styles.zh-TW.tsx'),
     ja: () => import('./styles.ja.tsx'),
     ko: () => import('./styles.ko.tsx'),
+    de: () => import('./styles.de.tsx'),
   },
 };
 
@@ -132,6 +148,7 @@ export const LESSON_TEXTS: Readonly<
       'zh-TW': lazy(byLanguage['zh-TW']),
       ja: lazy(byLanguage.ja),
       ko: lazy(byLanguage.ko),
+      de: lazy(byLanguage.de),
     },
   ]),
 );

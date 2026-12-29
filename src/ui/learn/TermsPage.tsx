@@ -8,7 +8,7 @@ import { LoadBoundary } from './LoadBoundary.tsx';
 import { TermEntry, TermsList } from './TermEntry.tsx';
 import { TERM_TEXTS } from './terms/index.ts';
 
-// The glossary in the app: the list, and a term's page (docs/GLOSSARY.md), in all five languages.
+// The glossary in the app: the list, and a term's page (docs/GLOSSARY.md), in every language.
 
 function Back({ to, label }: { to: string; label: string }) {
   return (

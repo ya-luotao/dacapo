@@ -43,7 +43,7 @@ export function dictionaryPreloadScript(
     'if(q!==null){q=q.toLowerCase();for(k in d)if(l===null&&k.toLowerCase()===q)l=k}' +
     // The browser's language (`detectLocale`).
     'if(l===null){s=(navigator.language||"").toLowerCase().split(/[-_]/);p=s[0];' +
-    'l=p==="ja"?"ja":p==="ko"?"ko":p!=="zh"?"en":' +
+    'l=p!=="zh"?d.hasOwnProperty(p)?p:"en":' +
     's.indexOf("hant")>0?"zh-TW":s.indexOf("hans")>0?"zh-CN":' +
     's.indexOf("tw")>0||s.indexOf("hk")>0||s.indexOf("mo")>0?"zh-TW":"zh-CN"}}' +
     'if(d.hasOwnProperty(l))document.head.insertAdjacentHTML("beforeend",d[l])' +

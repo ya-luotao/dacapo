@@ -150,9 +150,9 @@ export const en = {
     'Your practice stays on this device. Sign in only to sync your own devices.',
   'home.principle.open': 'Free and open source',
   'home.principle.open.text': 'MIT-licensed and developed in the open. No ads, nothing to buy.',
-  'home.principle.languages': 'Five languages',
+  'home.principle.languages': 'Six languages',
   'home.principle.languages.text':
-    'English, 简体中文, 繁體中文, 日本語 and 한국어, each with its own music terms.',
+    'English, 简体中文, 繁體中文, 日本語, 한국어 and Deutsch, each with its own music terms.',
   'home.faq': 'Questions',
   'home.faq.midi.q': 'Do I need a MIDI keyboard?',
   'home.faq.midi.a':
@@ -196,7 +196,7 @@ export const en = {
   'learn.intro':
     'Find middle C, read your first notes and build up to chords. Try each idea on the keys as you go.',
   'learn.language':
-    'The lessons are written in English, Simplified Chinese, Traditional Chinese, Japanese and Korean; they are shown here in English.',
+    'The lessons are written in English, Simplified Chinese, Traditional Chinese, Japanese, Korean and German; they are shown here in English.',
   'learn.lesson': 'Lesson {n}',
   'learn.minutes': '{n} min',
   'learn.planned': 'In preparation',

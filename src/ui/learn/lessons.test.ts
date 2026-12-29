@@ -19,8 +19,8 @@ const WRITTEN = [...LOCALES].sort();
 /** The lessons and extras that are written: the ones that can be opened. */
 const WRITTEN_SLUGS = [...LESSONS, ...EXTRAS].filter((l) => l.ready).map((l) => l.slug);
 
-/** Every lesson's text as it is written, by its file. German is not offered yet. */
-const FILES = import.meta.glob<string>(['./lessons/*.tsx', '!./lessons/*.de.tsx'], {
+/** Every lesson's text as it is written, by its file. */
+const FILES = import.meta.glob<string>('./lessons/*.tsx', {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -60,7 +60,7 @@ describe('the lessons', () => {
     }
   });
 
-  it('are written in all five languages: a file, a title and a summary for every slug', () => {
+  it('are written in all six languages: a file, a title and a summary for every slug', () => {
     expect([...LESSON_LANGUAGES].sort()).toEqual(WRITTEN);
     // Every file of the folder is the text of a lesson that can be opened, in one of the
     // languages, and none is missing; a planned lesson has a title and a summary, and no text.
@@ -100,7 +100,7 @@ describe('the lessons', () => {
     }
   });
 
-  it('keep the same section ids and internal app links across all five languages', () => {
+  it('keep the same section ids and internal app links across all six languages', () => {
     const sectionsOf = (source: string) =>
       [...source.matchAll(/<Section\s+id="([^"]+)"/g)].map((m) => m[1]);
     const linksOf = (source: string) =>
@@ -118,7 +118,7 @@ describe('the lessons', () => {
     }
   });
 
-  it('give the figures the same words in all five languages: the same keys and placeholders', () => {
+  it('give the figures the same words in all six languages: the same keys and placeholders', () => {
     expect(Object.keys(LESSON_WORDS).sort()).toEqual([...LOCALES].sort());
     const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
     for (const language of LOCALES) {
@@ -133,6 +133,9 @@ describe('the lessons', () => {
     for (const word of Object.values(LESSON_WORDS['zh-TW'])) {
       expect(word).not.toMatch(SIMPLIFIED);
       expect(word).not.toMatch(/[“”]/u);
+    }
+    for (const word of Object.values(LESSON_WORDS.de)) {
+      expect(word).not.toMatch(/[”"]/u);
     }
     for (const word of Object.values(LESSON_WORDS.ja)) {
       expect(word).not.toMatch(/[“”‘’]/u);

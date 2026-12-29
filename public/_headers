@@ -25,6 +25,9 @@
 /ko/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
+/de/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
 # Static media and texts that keep their names from build to build: cached for a week so repeat
 # visits skip revalidation, while updates still clear promptly. The offline worker bypasses this
 # cache on install (cache: 'reload') and on Store everything (cache: 'no-cache'), so offline copies

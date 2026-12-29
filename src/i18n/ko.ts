@@ -149,9 +149,9 @@ export const ko: Dictionary = {
     '연습 기록은 이 기기에 남아요. 로그인은 내 기기끼리 동기화할 때만 필요해요.',
   'home.principle.open': '무료 오픈 소스',
   'home.principle.open.text': 'MIT 라이선스로 공개 개발해요. 광고도 결제도 없어요.',
-  'home.principle.languages': '5개 언어',
+  'home.principle.languages': '6개 언어',
   'home.principle.languages.text':
-    'English, 简体中文, 繁體中文, 日本語, 한국어. 언어마다 그 언어의 음악 용어로.',
+    'English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch. 언어마다 그 언어의 음악 용어로.',
   'home.faq': '자주 묻는 질문',
   'home.faq.midi.q': 'MIDI 키보드가 꼭 있어야 하나요?',
   'home.faq.midi.a':
@@ -193,7 +193,7 @@ export const ko: Dictionary = {
   'learn.title': '피아노 기초',
   'learn.intro': '가온다를 찾는 법부터 화음 연주까지, 하나씩 배우고 바로 건반에서 연습해 보세요.',
   'learn.language':
-    '레슨은 현재 영어, 중국어 간체, 중국어 번체, 일본어, 한국어로 쓰여 있어요. 여기서는 영어판을 보여 드려요.',
+    '레슨은 현재 영어, 중국어 간체, 중국어 번체, 일본어, 한국어, 독일어로 쓰여 있어요. 여기서는 영어판을 보여 드려요.',
   'learn.lesson': '레슨 {n}',
   'learn.minutes': '{n}분',
   'learn.planned': '준비 중',

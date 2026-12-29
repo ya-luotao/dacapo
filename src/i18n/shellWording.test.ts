@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { de } from './de.ts';
 import { en, type Dictionary, type MessageKey } from './en.ts';
 import { ja } from './ja.ts';
 import { ko } from './ko.ts';
@@ -7,7 +8,7 @@ import { APP_SUFFIX, messageFor } from './shellWording.ts';
 import { zhCN } from './zh-CN.ts';
 import { zhTW } from './zh-TW.ts';
 
-const DICTIONARIES: Record<Locale, Dictionary> = { en, 'zh-CN': zhCN, 'zh-TW': zhTW, ja, ko };
+const DICTIONARIES: Record<Locale, Dictionary> = { en, 'zh-CN': zhCN, 'zh-TW': zhTW, ja, ko, de };
 
 // Wording that only makes sense in a browser. In the Apple app it must never show (App Review
 // guideline 2.3.10 also forbids naming other platforms), so every message that uses it needs an
@@ -20,6 +21,7 @@ const BROWSER_ONLY: Record<Locale, RegExp> = {
   ja: /ブラウザ|タブ|サイトデータ|サイト設定|このサイト|ダウンロード|ページを再読み込み|ネットワーク接続|このパソコン|パソコンのヘッドホン/,
   // 탭 is also "tap" (탭하세요).
   ko: /브라우저|탭(?!하)|사이트 데이터|사이트 설정|이 사이트|내려받|페이지를 새로 고|인터넷 연결|이 컴퓨터|컴퓨터의 헤드폰/,
+  de: /Browser|Chrome|\bEdge\b|Safari|Firefox|\bTabs?\b|Website-|Websitedaten|Download|herunter(?:ge)?lad|Seite neu|Internetverbindung|diese[mnrs]? Computer|des Computers/i,
 };
 
 // Matches that are not about the browser, or never shown in the app.

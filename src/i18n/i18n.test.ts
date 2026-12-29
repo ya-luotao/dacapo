@@ -6,6 +6,7 @@ import {
   type NoteNaming,
 } from '../core/noteNames.ts';
 import { BUILT_IN_IDS } from '../pieces/library/index.ts';
+import { de } from './de.ts';
 import { en, type Dictionary, type MessageKey } from './en.ts';
 import { ja } from './ja.ts';
 import { ko } from './ko.ts';
@@ -22,7 +23,7 @@ import {
 import { zhCN } from './zh-CN.ts';
 import { zhTW } from './zh-TW.ts';
 
-const DICTIONARIES: Record<Locale, Dictionary> = { en, 'zh-CN': zhCN, 'zh-TW': zhTW, ja, ko };
+const DICTIONARIES: Record<Locale, Dictionary> = { en, 'zh-CN': zhCN, 'zh-TW': zhTW, ja, ko, de };
 const TRANSLATIONS = LOCALES.filter((l) => l !== 'en');
 
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
@@ -62,6 +63,18 @@ describe('dictionaries', () => {
     }
   });
 
+  it('de quotes with „ “, and names notes and keys the German way', () => {
+    for (const [key, value] of Object.entries(de)) {
+      expect(value, key).not.toMatch(/[”"]/);
+      expect(value.match(/„/g)?.length ?? 0, key).toBe(value.match(/“/g)?.length ?? 0);
+      // F♯ is Fis: a sign is left only in a chord's symbol (B♭7, F♯m7).
+      expect(value, key).not.toMatch(/[A-H][♯♭](?:-| (?:Dur|Moll))/u);
+      // A minor key's tonic is small: a-Moll.
+      expect(value, key).not.toMatch(/\b[A-H](?:is|es|s)?-Moll/u);
+      expect(value, key).not.toMatch(/\b[a-h](?:is|es|s)?-Dur/u);
+    }
+  });
+
   it('zh-TW has no Simplified-only characters', () => {
     const simplified =
       /[们这设说时见对开关页机录键识谱乐数网络导览显练习节弹钢从择载处该让传响还]/u;
@@ -77,6 +90,7 @@ describe('dictionaries', () => {
       'zh-TW': '繁體中文',
       ja: '日本語',
       ko: '한국어',
+      de: 'Deutsch',
     });
   });
 });
@@ -103,7 +117,11 @@ describe('detectLocale', () => {
     ['ko', 'ko'],
     ['ko-KR', 'ko'],
     ['en-US', 'en'],
-    ['de-DE', 'en'],
+    ['de', 'de'],
+    ['de-DE', 'de'],
+    ['de-AT', 'de'],
+    ['de-CH', 'de'],
+    ['fr-FR', 'en'],
     ['za', 'en'],
     ['jam', 'en'],
     ['', 'en'],
@@ -198,7 +216,7 @@ describe('loading dictionaries', () => {
 
 function failing(): DictionaryLoaders {
   const fail = () => Promise.reject(new Error('not loadable'));
-  return { en: fail, 'zh-CN': fail, 'zh-TW': fail, ja: fail, ko: fail };
+  return { en: fail, 'zh-CN': fail, 'zh-TW': fail, ja: fail, ko: fail, de: fail };
 }
 
 describe('formatMessage', () => {
@@ -250,6 +268,7 @@ describe('notes named in the dictionaries', () => {
       'zh-TW': 'C4 到 C5',
       ja: 'C4〜C5',
       ko: 'C4–C5',
+      de: 'C4 bis C5',
     };
     const inDoReMi = {
       en: 'Do4 to Do5',
@@ -257,6 +276,7 @@ describe('notes named in the dictionaries', () => {
       'zh-TW': 'Do4 到 Do5',
       ja: 'ド4〜ド5',
       ko: '도4–도5',
+      de: 'Do4 bis Do5',
     };
     expect(read('read.level.L2', 'letters')).toContain(range[locale]);
     expect(read('read.level.L2', 'solfege')).toContain(inDoReMi[locale]);
@@ -271,5 +291,6 @@ describe('notes named in the dictionaries', () => {
     expect(zhTW['settings.noteNames.solfege']).toBe('Do Re Mi');
     expect(ja['settings.noteNames.solfege']).toBe('ド レ ミ');
     expect(ko['settings.noteNames.solfege']).toBe('도 레 미');
+    expect(de['settings.noteNames.solfege']).toBe('Do Re Mi');
   });
 });

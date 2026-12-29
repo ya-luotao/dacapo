@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { de } from '../../i18n/de.ts';
 import { en, type Dictionary } from '../../i18n/en.ts';
 import { ja } from '../../i18n/ja.ts';
 import { ko } from '../../i18n/ko.ts';
@@ -67,6 +68,7 @@ describe('what to do about the MIDI status', () => {
       [zhTW, /電腦鍵盤/, /(螢幕|畫面)上的(琴鍵|鍵盤)/],
       [ja, /パソコンのキーボード/, /画面の鍵盤/],
       [ko, /컴퓨터 키보드/, /화면의 건반/],
+      [de, /Computertastatur/, /(Klaviatur|Tasten) auf dem Bildschirm/],
     ];
     for (const [dictionary, computerKeys, screenKeys] of words) {
       for (const shell of ['web', 'apple'] as const) {

@@ -70,12 +70,18 @@ beforeAll(async () => {
   for (const page of pages) read(page);
 }, 180_000);
 
+/** The pieces with a chord on B, which German prints as H: they have an image of their own. */
+const GERMAN_SCORES = ['trad-god-rest-ye-merry', 'trad-all-through-the-night'];
+const scoreOf = (page: SitePage) =>
+  scorePath(page.id!, page.locale === 'de' && GERMAN_SCORES.includes(page.id!) ? 'de' : undefined);
+
 describe('the site', () => {
   it('is a file for every page, a score for every piece, the sitemap and llms.txt', () => {
     expect(files.map((file) => file.path).sort()).toEqual(
       [
         ...pages.map((page) => pageFile(page.path)),
         ...BUILT_IN.map((piece) => scorePath(piece.id)),
+        ...GERMAN_SCORES.map((id) => scorePath(id, 'de')),
         'sitemap.xml',
         'llms.txt',
       ].sort(),
@@ -259,7 +265,7 @@ describe('every page', () => {
         expect(thing.isPartOf, page.path).toBeDefined();
       }
       if (page.kind === 'piece') {
-        expect(thing.image, page.path).toBe(`${ORIGIN}/${scorePath(page.id!)}`);
+        expect(thing.image, page.path).toBe(`${ORIGIN}/${scoreOf(page)}`);
         expect(typeof thing.musicalKey, page.path).toBe('string');
         expect(typeof thing.musicCompositionForm, page.path).toBe('string');
         const composer = thing.composer as { '@type': string; name: string } | undefined;
@@ -351,7 +357,7 @@ describe('every page', () => {
     const there = new Set(files.map((file) => file.path));
     // The app's own files that a page may name.
     const ofTheApp =
-      /^(assets\/|favicon\.svg$|icons\/|learn\/[a-z-]+\.(webp|svg)$|keeptime\/icon\.webp$|badges\/app-store-(en|zh-CN|zh-TW|ja|ko)\.svg$)/;
+      /^(assets\/|favicon\.svg$|icons\/|learn\/[a-z-]+\.(webp|svg)$|keeptime\/icon\.webp$|badges\/app-store-(en|zh-CN|zh-TW|ja|ko|de)\.svg$)/;
     for (const page of pages) {
       const doc = read(page);
       const ids = new Set(all(doc, '[id]').map((el) => el.id));
@@ -539,7 +545,7 @@ describe('a lesson’s page', () => {
     expect(koLessonLink.getAttribute('lang')).toBeNull();
   });
 
-  it('gives every glossary term and ja/ko lesson page localized navigation, cross-links and 5-language switcher', () => {
+  it('gives every glossary term and ja/ko lesson page localized navigation, cross-links and 6-language switcher', () => {
     for (const page of pages.filter((p) => p.kind === 'term')) {
       const doc = read(page);
       const open = doc.querySelector<HTMLAnchorElement>('.site-open a')!;
@@ -552,7 +558,7 @@ describe('a lesson’s page', () => {
     const jaTerms = read(pages.find((p) => p.path === 'ja/learn/terms/')!);
     expect(jaTerms.querySelector('h1')?.textContent).toBe('用語集');
     expect(all(jaTerms, '.terms-row')).toHaveLength(TERMS.length);
-    expect(all(jaTerms, '.site-languages li')).toHaveLength(5);
+    expect(all(jaTerms, '.site-languages li')).toHaveLength(6);
     const jaTempo = read(pages.find((p) => p.path === 'ja/learn/terms/tempo')!);
     expect(jaTempo.querySelector('.term-body .plate-number')?.textContent?.trim()).toBe('図');
     const jaTempoLesson = jaTempo.querySelector<HTMLAnchorElement>(
@@ -562,7 +568,7 @@ describe('a lesson’s page', () => {
     expect(jaTempoLesson.getAttribute('lang')).toBeNull();
     const koTempo = read(pages.find((p) => p.path === 'ko/learn/terms/tempo')!);
     expect(koTempo.querySelector('.term-body .plate-number')?.textContent?.trim()).toBe('그림');
-    expect(all(koTempo, '.site-languages li')).toHaveLength(5);
+    expect(all(koTempo, '.site-languages li')).toHaveLength(6);
     const koTempoLesson = koTempo.querySelector<HTMLAnchorElement>(
       '.term-links [aria-labelledby="term-lessons"] a',
     )!;
@@ -585,7 +591,7 @@ describe('a lesson’s page', () => {
         ?.textContent,
     ).toBe('용어 사전');
     const jaMajor = read(pages.find((p) => p.path === 'ja/learn/major-scale')!);
-    expect(all(jaMajor, '.site-languages li')).toHaveLength(5);
+    expect(all(jaMajor, '.site-languages li')).toHaveLength(6);
     expect(
       all(jaMajor, '[aria-labelledby="site-lesson-terms"] a').map((a) => a.getAttribute('href')),
     ).toContain('/ja/learn/terms/circle-of-fifths');
@@ -593,7 +599,7 @@ describe('a lesson’s page', () => {
       '/?lang=ja#/learn/major-scale',
     );
     const koMajor = read(pages.find((p) => p.path === 'ko/learn/major-scale')!);
-    expect(all(koMajor, '.site-languages li')).toHaveLength(5);
+    expect(all(koMajor, '.site-languages li')).toHaveLength(6);
     expect(
       all(koMajor, '[aria-labelledby="site-lesson-terms"] a').map((a) => a.getAttribute('href')),
     ).toContain('/ko/learn/terms/circle-of-fifths');
@@ -724,6 +730,27 @@ describe('the lists and the home pages', () => {
   });
 });
 
+describe('a German page', () => {
+  it('names every note the German way, in the figures of the lessons too', () => {
+    const german = pages.filter((p) => p.locale === 'de');
+    expect(german.length).toBeGreaterThan(70);
+    for (const page of german) {
+      const texts = all(read(page), 'main *')
+        .filter((el) => el.children.length === 0)
+        .map((el) => el.textContent.trim());
+      // A sign is left only in a chord's symbol: no F♯4, and no F♯ or B♭ E♭ by itself. A chord on
+      // B is H, over its bass too.
+      const english = texts.filter(
+        (text) =>
+          /[A-G][♯♭]\d(?!\d*[♯♭])/u.test(text) ||
+          /^(?:[A-G][♯♭]\s?)+$/u.test(text) ||
+          /\/B\b(?!♭)/u.test(text),
+      );
+      expect(english, page.path).toEqual([]);
+    }
+  });
+});
+
 describe('a piece’s page', () => {
   const pieces = pages.filter((page) => page.kind === 'piece');
 
@@ -761,11 +788,11 @@ describe('a piece’s page', () => {
     }
   });
 
-  it('shows the score engraved for it, one image for every language, and opens the piece', () => {
+  it('shows the score engraved for it, one image for every language that prints it so, and opens the piece', () => {
     for (const page of pieces) {
       const doc = read(page);
       const img = doc.querySelector<HTMLImageElement>('.site-score img')!;
-      expect(img.getAttribute('src'), page.path).toBe(`/${scorePath(page.id!)}`);
+      expect(img.getAttribute('src'), page.path).toBe(`/${scoreOf(page)}`);
       expect(img.alt, page.path).toContain(doc.querySelector('h1')!.textContent);
       expect(img.getAttribute('decoding'), page.path).toBe('async');
       expect(img.getAttribute('fetchpriority'), page.path).toBe('high');
@@ -798,6 +825,18 @@ describe('a piece’s page', () => {
 });
 
 describe('a score', () => {
+  it('prints a chord on B as H for a German reader, and as B for the rest', () => {
+    const words = (svg: string) =>
+      new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement.textContent;
+    const inEnglish = words(byPath.get(scorePath('trad-god-rest-ye-merry'))!);
+    const inGerman = words(byPath.get(scorePath('trad-god-rest-ye-merry', 'de'))!);
+    expect(inEnglish).toMatch(/B7/);
+    expect(inEnglish).not.toMatch(/H7/);
+    expect(inGerman).toMatch(/H7/);
+    expect(inGerman).not.toMatch(/B7/);
+    expect(words(byPath.get(scorePath('trad-all-through-the-night', 'de'))!)).toMatch(/G\/H/);
+  });
+
   it('is one image in black on nothing, named, with nothing for a script in it', () => {
     for (const piece of BUILT_IN) {
       const svg = byPath.get(scorePath(piece.id))!;
@@ -843,7 +882,8 @@ describe('the app’s page', () => {
     expect(links).toContain('/learn/terms/');
     expect(links).toContain('/pieces/');
     expect(links).toContain('https://rubycat.co/products/keeptime/');
-    for (const path of ['/zh-cn/', '/zh-tw/', '/ja/', '/ko/']) expect(links).toContain(path);
+    for (const path of ['/zh-cn/', '/zh-tw/', '/ja/', '/ko/', '/de/'])
+      expect(links).toContain(path);
     // Every link is a file of the site, a way into the app, or the recommended companion app.
     const there = new Set(files.map((file) => `/${file.path}`));
     for (const link of links) {

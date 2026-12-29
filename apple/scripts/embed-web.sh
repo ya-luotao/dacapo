@@ -37,7 +37,7 @@ mkdir -p "${dest}"
 # pieces' pages with the engraved scores, the home pages under each language's code, and the
 # sitemap. The lessons' pictures stay (learn/*.webp, learn/grand-piano.svg);
 # src/site/pages.test.ts holds this line to the site's list of files.
-rsync -a --delete --exclude _headers --exclude /sw.js --exclude /social-card.png --exclude /icons/ --exclude /manifest.webmanifest --exclude /robots.txt --exclude '/learn/*.html' --exclude /learn/terms/ --exclude /pieces/ --exclude /zh-cn/ --exclude /zh-tw/ --exclude /ja/ --exclude /ko/ --exclude /sitemap.xml --exclude /llms.txt "${src}/" "${dest}/"
+rsync -a --delete --exclude _headers --exclude /sw.js --exclude /social-card.png --exclude /icons/ --exclude /manifest.webmanifest --exclude /robots.txt --exclude '/learn/*.html' --exclude /learn/terms/ --exclude /pieces/ --exclude /zh-cn/ --exclude /zh-tw/ --exclude /ja/ --exclude /ko/ --exclude /de/ --exclude /sitemap.xml --exclude /llms.txt "${src}/" "${dest}/"
 echo "Embedded web app from ${src} ($(du -sh "${dest}" | cut -f1))"
 
 # Release: the Debug-only Info.plist keys (Config/Info.plist, DACAPO_DEBUG_HARNESS) and the

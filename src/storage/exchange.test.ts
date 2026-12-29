@@ -350,7 +350,7 @@ describe('parseImport', () => {
     expect(parsed(fileWith({ preferences: undefined })).preferences).toBeNull();
   });
 
-  it.each(['en', 'zh-CN', 'zh-TW', 'ja', 'ko'])(
+  it.each(['en', 'zh-CN', 'zh-TW', 'ja', 'ko', 'de'])(
     'accepts the %s locale in preferences',
     (locale) => {
       const file = parsed(fileWith({ preferences: { locale, theme: 'light' } }));

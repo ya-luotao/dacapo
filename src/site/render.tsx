@@ -1020,7 +1020,7 @@ function renderTerms(page: SitePage, site: Site): string {
 
 /** Each group's texts, per language: the modules the app loads when a term is opened. */
 const TERM_TEXTS = import.meta.glob<{ default: TermTexts }>(
-  '../ui/learn/terms/*.{en,zh-CN,zh-TW,ja,ko}.tsx',
+  '../ui/learn/terms/*.{en,zh-CN,zh-TW,ja,ko,de}.tsx',
   { eager: true },
 );
 
