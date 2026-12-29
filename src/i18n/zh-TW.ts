@@ -3327,9 +3327,9 @@ export const zhTW: Dictionary = {
   'about.verovio.copyright': '© Laurent Pugin and others (the Verovio contributors)',
   'about.verovio.licence':
     '授權：GNU Lesser General Public License v3.0 or later（全文見下：COPYING.LESSER、COPYING）',
-  'about.verovio.included': '取自 npm 套件 verovio@6.4.1，未經修改（{url}）',
+  'about.verovio.included': '取自 npm 套件 verovio@6.5.0，未經修改（{url}）',
   'about.verovio.contains':
-    'Verovio 內含 pugixml（MIT）、Hong Jiang 的 JSON 函式庫（MIT）、tuning-library（MIT）、zip_file（MIT）、midifile（BSD-2-Clause）和一個屬於公有領域的 CRC 模組；它們的聲明見下。',
+    'Verovio 內含 pugixml（MIT）、nlohmann/json（MIT）、tuning-library（MIT）、zip_file（MIT）、midifile（BSD-2-Clause）、HarfBuzz（Old MIT）、woff2（MIT）、Brotli（MIT）和一個屬於公有領域的 CRC 模組；它們的聲明見下。',
   'about.verovio.use': '「樂曲」頁面上的樂譜由 Verovio 排版。',
   'about.vexflow':
     'VexFlow 5 繪製「識譜」頁面上的音符閃卡。© Mohit Muthanna Cheppudira and the VexFlow contributors. MIT License.',

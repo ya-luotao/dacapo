@@ -38,9 +38,9 @@ const HOW: readonly (readonly [MessageKey, MessageKey])[] = [
 
 const LEFT_OUT: readonly MessageKey[] = ['about.out.ai', 'about.out.ads', 'about.out.falling'];
 
-const VEROVIO_NPM = 'https://www.npmjs.com/package/verovio/v/6.4.1';
+const VEROVIO_NPM = 'https://www.npmjs.com/package/verovio/v/6.5.0';
 const VEROVIO_WEBSITE = 'https://www.verovio.org';
-const VEROVIO_SOURCE = 'https://github.com/rism-digital/verovio/tree/version-6.4.1';
+const VEROVIO_SOURCE = 'https://github.com/rism-digital/verovio/tree/version-6.5.0';
 
 const SOFTWARE: readonly Credit[] = [
   {
@@ -299,7 +299,7 @@ export function AboutPage() {
         <h2 id="about-software">{t('about.software')}</h2>
         <ul className="credits">
           <li className="credit">
-            <p>{withPart(t('about.verovio.role'), 'name', <strong>Verovio 6.4.1</strong>)}</p>
+            <p>{withPart(t('about.verovio.role'), 'name', <strong>Verovio 6.5.0</strong>)}</p>
             <p>{t('about.verovio.copyright')}</p>
             <p>{t('about.verovio.licence')}</p>
             <p>{withUrl(t('about.verovio.included'), VEROVIO_NPM)}</p>
@@ -313,7 +313,7 @@ export function AboutPage() {
             <LicenceText file={{ name: 'COPYING', path: `${LICENCES}verovio/COPYING` }} />
             <LicenceText
               file={{
-                name: 'pugixml, JSON, tuning-library, zip_file, midifile, CRC',
+                name: 'pugixml, nlohmann/json, tuning-library, zip_file, midifile, HarfBuzz, woff2, Brotli, CRC',
                 path: `${LICENCES}verovio/THIRD-PARTY.txt`,
               }}
             />
