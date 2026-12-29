@@ -535,6 +535,17 @@ select {
     color var(--dur-fast) ease-out;
 }
 
+/* German labels are longer: closer together, a choice stays on one row. */
+.segmented:where(:lang(de)) span {
+  padding-inline: 0.75rem;
+}
+
+@media (max-width: 40rem) {
+  .segmented:where(:lang(de)) span {
+    padding-inline: 0.5rem;
+  }
+}
+
 .segmented label + label span {
   border-left: 1px solid var(--border);
 }
@@ -2573,6 +2584,20 @@ select {
   padding-inline: 0.625rem;
 }
 
+/* Aufwärts, Abwärts, Zusammen, Gemischt: too long for one row of the card, so two and two. */
+.ear-setup .ear-direction .segmented:lang(de) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ear-direction .segmented:lang(de) label:nth-child(odd) span {
+  border-left: 0;
+}
+
+.ear-direction .segmented:lang(de) label:nth-child(n + 3) span {
+  border-top: 1px solid var(--border);
+}
+
 .ear-sound {
   max-width: 46rem;
   margin: 1.25rem 0 0;
@@ -3897,7 +3922,7 @@ select {
 
 .progression-keys .segmented span {
   min-width: 0;
-  padding-inline: 0.25rem;
+  padding-inline: 0;
   white-space: nowrap;
 }
 
