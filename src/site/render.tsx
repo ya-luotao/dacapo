@@ -719,8 +719,8 @@ export interface PieceSheet {
   times: readonly string[];
   /** Whether the file carries a public-domain edition's fingering, our arrangement's, or none. */
   fingering: 'edition' | 'arrangement' | 'none';
-  /** The engraved score's size in CSS pixels. */
-  image: { width: number; height: number };
+  /** The engraved score's size in CSS pixels, and the languages with an image of their own. */
+  image: { width: number; height: number; own: readonly Locale[] };
 }
 
 export type PieceSheets = ReadonlyMap<BuiltInId, PieceSheet>;
@@ -843,7 +843,11 @@ function renderPiece(page: SitePage, site: Site, piece: BuiltInPiece, sheet: Pie
   const level = createPieceFormat(t, page.locale, []).level(piece.level);
   const key = keyName(t, sheet.key, page.locale);
   const time = sheet.times.join(t('app.listSeparator'));
-  const image = href(site, scorePath(piece.id));
+  const scoreImage = scorePath(
+    piece.id,
+    sheet.image.own.includes(page.locale) ? page.locale : undefined,
+  );
+  const image = href(site, scoreImage);
   const route = `/pieces/${piece.id}`;
   const { previous, next } = pieceNeighbours(piece.id);
   const pieceLink = (to: BuiltInPiece) => href(site, piecePath(page.locale, to.id));
@@ -874,7 +878,7 @@ function renderPiece(page: SitePage, site: Site, piece: BuiltInPiece, sheet: Pie
         : { composer: { '@type': 'Person', name: composer } }),
       musicalKey: key,
       musicCompositionForm: style,
-      image: absolute(at, scorePath(piece.id)),
+      image: absolute(at, scoreImage),
       isAccessibleForFree: true,
       isPartOf: partOfSite(at),
     }),

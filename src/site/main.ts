@@ -6,8 +6,10 @@
 import { parseMusicXml } from '../core/musicxml.ts';
 import type { Score } from '../core/score.ts';
 import { pieceKey } from '../core/transpose.ts';
+import { LOCALES, type Locale } from '../i18n/locale.ts';
 import { BUILT_IN, loadBuiltIn, type BuiltInId } from '../pieces/library/index.ts';
 import { rememberLibraryScore } from '../ui/learn/libraryScores.ts';
+import { chordNamesIn } from '../ui/notation/verovio.ts';
 import { scorePath } from './addresses.ts';
 import { absolute, appPageWith, hasAddress, siteOf, type SiteStylesheets } from './document.ts';
 import { llmsText } from './llms.ts';
@@ -69,8 +71,20 @@ export async function renderSite(sources: SiteSources): Promise<SiteOutput> {
     rememberLibraryScore(piece.id, score);
     // Named in English, as the file itself is.
     const title = translator('en')(`library.${piece.id}.title`);
-    const { svg, width, height } = engrave(engraver, xml, `${title}, ${piece.composer}`);
+    const name = `${title}, ${piece.composer}`;
+    const { svg, width, height } = engrave(engraver, xml, name);
     files.push({ path: scorePath(piece.id), content: svg });
+    // The languages that print this piece's chord symbols otherwise have an image of their own.
+    const own: Locale[] = [];
+    for (const locale of LOCALES) {
+      const named = chordNamesIn(xml, locale);
+      if (named === xml) continue;
+      own.push(locale);
+      files.push({
+        path: scorePath(piece.id, locale),
+        content: engrave(engraver, named, name).svg,
+      });
+    }
     const hasFingering = score.notes.some((note) => note.finger !== null);
     const ownArrangement =
       doc.querySelector('score-partwise > identification > creator[type="arranger"]')
@@ -80,7 +94,7 @@ export async function renderSite(sources: SiteSources): Promise<SiteOutput> {
       key: pieceKey(score),
       times: timesOf(score),
       fingering: !hasFingering ? 'none' : ownArrangement ? 'arrangement' : 'edition',
-      image: { width, height },
+      image: { width, height, own },
     });
   }
 

@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { layoutOptions, layoutPiece, MAX_TALL_ZOOM, scaleFor, type Toolkit } from './verovio.ts';
+import {
+  chordNamesIn,
+  layoutOptions,
+  layoutPiece,
+  MAX_TALL_ZOOM,
+  scaleFor,
+  type Toolkit,
+} from './verovio.ts';
 
 describe('scaleFor', () => {
   it('follows the width alone when no height is given', () => {
@@ -62,5 +69,23 @@ describe('layoutPiece', () => {
     expect(redoLayout).toHaveBeenCalledTimes(1);
     expect(setOptions).toHaveBeenLastCalledWith(expect.objectContaining({ scale: 58 }));
     expect(loadData).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('chordNamesIn', () => {
+  const harmony = (inner: string) => `<harmony>${inner}<kind>major</kind></harmony>`;
+
+  it('prints a root or a bass on B natural as H in German, and changes nothing else', () => {
+    const b = harmony('<root><root-step>B</root-step></root>');
+    expect(chordNamesIn(b, 'de')).toBe(harmony('<root><root-step text="H">B</root-step></root>'));
+    expect(chordNamesIn(b, 'en')).toBe(b);
+    const bass = harmony(
+      '<root><root-step>G</root-step></root><bass><bass-step>B</bass-step></bass>',
+    );
+    expect(chordNamesIn(bass, 'de')).toContain('<bass-step>H</bass-step>');
+    const flat = harmony(
+      '<root><root-step>B</root-step>\n <root-alter>-1</root-alter></root><bass><bass-step>D</bass-step></bass>',
+    );
+    expect(chordNamesIn(flat, 'de')).toBe(flat);
   });
 });

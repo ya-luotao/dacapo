@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { inHands, type HandSelection, type Score, type Step } from '../../core/score.ts';
-import { useT } from '../../i18n/index.ts';
+import { useI18n } from '../../i18n/index.ts';
 import {
+  chordNamesIn,
   layoutPiece,
   loadVerovio,
   mapNotes,
@@ -136,7 +137,7 @@ function measureBox(measure: Element, origin: DOMRect): DOMRect | null {
  * the top, with the next one below it.
  */
 export function ScoreView({
-  xml,
+  xml: written,
   score,
   title,
   step,
@@ -155,7 +156,8 @@ export function ScoreView({
   fillHeight = true,
   events = false,
 }: ScoreViewProps) {
-  const t = useT();
+  const { t, locale } = useI18n();
+  const xml = useMemo(() => chordNamesIn(written, locale), [written, locale]);
   const frame = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);

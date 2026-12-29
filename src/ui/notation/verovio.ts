@@ -5,6 +5,7 @@
 import toolkitUrl from 'verovio/esm?url';
 import moduleUrl from 'verovio/wasm?url';
 import type { Score } from '../../core/score.ts';
+import { namesNotesInGerman } from '../../core/noteNames.ts';
 import { matchNotes, writtenOnsets, type NoteMapping, type TimemapEntry } from './mapping.ts';
 
 /** The part of Verovio's toolkit we use. */
@@ -73,6 +74,21 @@ export function drawingXml(xml: string): string {
     /<(part-name|part-abbreviation)(?![^>]*print-object)(\s[^>]*)?>/g,
     (tag, name: string) => tag.replace(`<${name}`, `<${name} print-object="no"`),
   );
+}
+
+/**
+ * The MusicXML as a reader of `locale` has its chord symbols: German prints a chord on B natural
+ * as H (`symbolName`). Verovio takes a root's name from the step's `text`; a bass's it does not
+ * read, and prints the step as it stands. For drawing alone: the score is read from the file.
+ */
+export function chordNamesIn(xml: string, locale: string): string {
+  if (!namesNotesInGerman(locale) || !xml.includes('<harmony')) return xml;
+  return xml
+    .replace(
+      /<root-step>\s*B\s*<\/root-step>(?!\s*<root-alter>\s*-)/g,
+      '<root-step text="H">B</root-step>',
+    )
+    .replace(/<bass-step>\s*B\s*<\/bass-step>(?!\s*<bass-alter>\s*-)/g, '<bass-step>H</bass-step>');
 }
 
 /** The most a tall frame enlarges the staff: 40% (on an iPad in portrait, for example). */
