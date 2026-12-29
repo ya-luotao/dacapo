@@ -39,17 +39,17 @@ A planned lesson is listed as "In preparation" and cannot be opened.
 
 ## Languages
 
-Lessons are written in all five languages of the app — English, Simplified Chinese, Traditional
-Chinese as used in Taiwan, Japanese and Korean: `src/ui/learn/lessons/<slug>.<locale>.tsx`, loaded
+Lessons are written in all six languages of the app — English, Simplified Chinese, Traditional
+Chinese as used in Taiwan, Japanese, Korean and German: `src/ui/learn/lessons/<slug>.<locale>.tsx`, loaded
 when opened (`lessons/index.ts`). Every language reads its own lessons. A lesson's title and
-summary (`src/learn/lessons.ts`) are in all five languages, wherever they are shown: the Learn
+summary (`src/learn/lessons.ts`) are in all six languages, wherever they are shown: the Learn
 page, a lesson's page and its pager, today's plan, Where you are, the line on a practice's page,
 an assignment's lesson task and the week's recap. The page around a lesson (titles of the page,
 contents, next and previous) is in the app's dictionaries like any other text; the words inside
 figures (Start, "3 of 8", "That was E4") follow the lesson's language (`LESSON_WORDS` in
-`src/ui/learn/lesson.ts`; Taiwan's, Japanese and Korean are in `lessonWords.<locale>.ts`).
+`src/ui/learn/lesson.ts`; Taiwan's, Japanese, Korean and German are in `lessonWords.<locale>.ts`).
 
-All five versions say the same things with the same figures, section ids, links and exercises, in
+All six versions say the same things with the same figures, section ids, links and exercises, in
 the same order. Each non-English version is written idiomatically rather than translated
 word-for-word: mnemonics that only work in English ("Every Good Boy Does Fine") are replaced by
 what works in that language. The Traditional Chinese is written from the Simplified one, in
@@ -62,6 +62,12 @@ dictionary, [TRANSLATING.md](TRANSLATING.md)'s glossary and the 63-term music gl
 ([GLOSSARY.md](GLOSSARY.md)). Like the zh-TW texts and the ja/ko glossaries, the Japanese and
 Korean lessons await native review — the names of the piano action parts in _Inside the piano_ most
 of all.
+
+The German lessons teach the German names: H and B for B natural and B flat, Fis and Es for F♯ and
+E♭, a-Moll with a small letter. The figures name every note, key and chord symbol through
+`useLessonNames` (`src/ui/learn/lesson.ts`), in the lesson's language, never from the letters of
+their data. Where the English names its steps W and H, the German writes 1 and ½; and it counts
+sixteenths "1 e & e" and triplets "1 o le" (`countLast`, `countTrip`, `countLet`).
 
 ## Writing a lesson
 
@@ -216,8 +222,8 @@ lesson comes next; and the tick stayed on one device. G3 joins them, by the tabl
   its other choices) and opens on it, until that level is mastered: then it opens on the level
   suggested again. A page opened with settings (a task, a lesson's button, Today) still takes
   those, and stores nothing until a choice is changed.
-- **Lessons in Traditional Chinese, Japanese and Korean.** `LessonLanguage` now covers all five
-  app locales (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`), each with its own lesson texts, titles,
+- **Lessons in Traditional Chinese, Japanese, Korean and German.** `LessonLanguage` now covers all six
+  app locales (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `de`), each with its own lesson texts, titles,
   summaries and figure words (`lessonWords.<locale>.ts`). The Traditional Chinese, Japanese and
   Korean texts await native review, especially the action part names in _Inside the piano_.
 

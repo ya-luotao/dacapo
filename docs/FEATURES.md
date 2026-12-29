@@ -9,8 +9,8 @@ each practice's specification, linked below, has the details and the reasons.
   sessions (higher/lower guidance and missed-note revisits), unlocks outfits as active practice
   time grows, and purrs when petted.
 - **The basics & glossary.** Fifteen short lessons for complete beginners (plus _Inside the
-  piano_), in all five languages (English, Simplified Chinese, Traditional Chinese, Japanese and
-  Korean):
+  piano_), in all six languages (English, Simplified Chinese, Traditional Chinese, Japanese, Korean
+  and German):
   the keyboard, the staff and clefs, landmark notes and intervals, rhythm, sharps and flats, the
   major scale and key signatures, posture and fingering, dots, ties, triplets and syncopation,
   minor keys, dynamics and articulation, the pedals, ornaments, chords and harmony, how to
@@ -177,9 +177,9 @@ each practice's specification, linked below, has the details and the reasons.
   a piece (and sets it to the piece's tempo); rhythm mode pauses it for its own click.
 - **Your data stays yours.** Everything is stored in your browser (IndexedDB). Export it as a
   JSON file and import it on another computer.
-- **Five languages**: English, 简体中文, 繁體中文 (Taiwan), 日本語 and 한국어, each with its own
-  terms for the staff and the keyboard, and its own fonts. Notes are named by letter (C4, F♯) in
-  every language, or as do re mi (Do4, Fa♯) for those who choose it in Settings.
+- **Six languages**: English, 简体中文, 繁體中文 (Taiwan), 日本語, 한국어 and Deutsch, each with its own
+  terms for the staff and the keyboard, and its own fonts. Notes are named by letter (C4, F♯; in German
+  H, B and Fis) in every language, or as do re mi (Do4, Fa♯) for those who choose it in Settings.
 - Light and dark themes. Everything works from the keyboard — including skip-to-main-content
   links in the app and on every static page, a focus-trapped Quick Jump palette, and a
   roving-tabindex on-screen piano (`←`/`→`, `PageUp`/`PageDown`, `Home`/`End`, `Enter`/`Space`) —

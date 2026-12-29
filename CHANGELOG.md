@@ -6,6 +6,18 @@ which is noted when it changes.
 
 ## Unreleased
 
+### German
+
+- **dacapo in German**: the whole app, the sixteen lessons, the glossary, the site's pages
+  (`/de/…`) and the README, chosen for a German browser or in Settings.
+- **With the German names of notes.** B natural is H, B flat is B, and the sign is part of the name:
+  Fis, Es, As. Keys are C-Dur and a-Moll. Chord symbols keep their signs and change one letter
+  (Hm7, G/H, B♭7), in the engraved scores too. Intervals in shorthand are k3, g3 and r5. The octave
+  stays a number (C4 is middle C), and Do Re Mi is there as in every language.
+- **The keys follow**: the labels of the computer keyboard swap Y and Z, H and B answer a chord's
+  root in Read, and v, k, r, g and ü an interval's quality. Sixteenths are counted "1 e & e",
+  triplets "1 o le".
+
 ### Small fixes
 
 - **Linux: Midi Through is not taken for a keyboard.** ALSA's loopback port is always there and

@@ -1,7 +1,7 @@
 # dacapo
 
 [English](README.md) · [简体中文](README.zh-CN.md) · 繁體中文 · [日本語](README.ja.md) ·
-[한국어](README.ko.md)
+[한국어](README.ko.md) · [Deutsch](README.de.md)
 
 _Da capo_——「從頭開始」。
 
@@ -33,7 +33,7 @@ _Da capo_——「從頭開始」。
 - **先測量，再解釋。** 每遍彈完的建議由規則根據測量結果給出，並說明理由（[docs/ADVICE.md](docs/ADVICE.md)），不傳送給任何模型。
 - **資料屬於你。** 儲存在瀏覽器裡（IndexedDB），隨時可以匯出成檔案；只有登入後才在你的各個裝置之間同步（[docs/SYNC.md](docs/SYNC.md)）。網站統計造訪量不用 cookie，你的練習紀錄不會被擅自送出裝置。
 - **離線可用**：開啟過一次後沒有網路也能用（[docs/OFFLINE.md](docs/OFFLINE.md)），也不從任何 CDN 載入內容。
-- **五種語言**：English、简体中文、繁體中文、日本語、한국어，各有自己的譜表和鍵盤術語與字型。
+- **六種語言**：English、简体中文、繁體中文、日本語、한국어、Deutsch，各有自己的譜表和鍵盤術語與字型。
 
 ## 使用需求
 

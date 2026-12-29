@@ -150,7 +150,7 @@ list, each file with the group it is in, and a version that is the hash of the l
   `x.html` with a redirect to `x`, which cannot be stored, and one such file among the app's
   would fail every install. The build fails when its list is not sound (`listProblems`,
   `src/offline/list.ts`: the page is there, every file under `/assets/` the page names is there,
-  no other page and not `sw.js`) or when it has not written `sw.js`. The five dictionaries are
+  no other page and not `sw.js`) or when it has not written `sw.js`. The six dictionaries are
   among the files the page names: its script for the reader's dictionary
   (`src/i18n/dictionaryPreload.ts`) holds each as a whole `<link … href="…">` tag, which the
   check reads like any other, so a page is held to its build's dictionaries as to its scripts. The **licence texts**, which About fetches when one is opened, are not in the
@@ -220,7 +220,7 @@ list, each file with the group it is in, and a version that is the hash of the l
   visit the page has loaded the dictionary in use (and perhaps a lesson's pictures, the samples)
   before there is a worker. Once one is in charge, the page asks it to store the files of its
   list that the page has loaded already (`performance.getEntriesByType('resource')`,
-  `src/offline/client.ts`), so a Chinese, Japanese or Korean reader's app opens in its language
+  `src/offline/client.ts`), so a Chinese, Japanese, Korean or German reader's app opens in its language
   without a network after the first visit. Should that dictionary be missing from the store all
   the same, the app opens in English, which the install stored, and keeps the reader's choice
   for the next visit with a network.

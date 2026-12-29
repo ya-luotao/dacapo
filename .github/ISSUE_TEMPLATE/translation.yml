@@ -15,6 +15,7 @@ body:
         - 繁體中文 (zh-TW)
         - 日本語 (ja)
         - 한국어 (ko)
+        - Deutsch (de)
         - English (en)
         - A new language
     validations:
