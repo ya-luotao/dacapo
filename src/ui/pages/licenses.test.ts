@@ -41,7 +41,17 @@ describe('shipped licence texts', () => {
   });
 
   it('has the notices of every library Verovio contains', () => {
-    for (const name of ['pugixml', 'Hong Jiang', 'tuning-library', 'zip_file', 'midifile', 'CRC'])
+    for (const name of [
+      'pugixml',
+      'nlohmann/json',
+      'tuning-library',
+      'zip_file',
+      'midifile',
+      'HarfBuzz',
+      'woff2',
+      'Brotli',
+      'CRC',
+    ])
       expect(verovioNotices).toContain(name);
   });
 });

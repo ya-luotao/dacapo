@@ -3539,9 +3539,9 @@ export const en = {
   'about.verovio.copyright': '© Laurent Pugin and others (the Verovio contributors)',
   'about.verovio.licence':
     'Licence: GNU Lesser General Public License v3.0 or later (full text below: COPYING.LESSER, COPYING)',
-  'about.verovio.included': 'Included unmodified from the npm package verovio@6.4.1 ({url})',
+  'about.verovio.included': 'Included unmodified from the npm package verovio@6.5.0 ({url})',
   'about.verovio.contains':
-    'Verovio contains pugixml (MIT), a JSON library by Hong Jiang (MIT), tuning-library (MIT), zip_file (MIT), midifile (BSD-2-Clause) and a public-domain CRC module; see their notices below.',
+    'Verovio contains pugixml (MIT), nlohmann/json (MIT), tuning-library (MIT), zip_file (MIT), midifile (BSD-2-Clause), HarfBuzz (Old MIT), woff2 (MIT), Brotli (MIT) and a public-domain CRC module; see their notices below.',
   'about.verovio.use': 'Verovio engraves the scores on the Pieces pages.',
   'about.vexflow':
     'VexFlow 5 draws the flashcards on the Read page. © Mohit Muthanna Cheppudira and the VexFlow contributors. MIT License.',

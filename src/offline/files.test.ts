@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { groupOf, isDeferredNotation, shouldWarm } from './files.ts';
 
 const ROOT = '/Users/someone/dacapo';
-const VEROVIO = `${ROOT}/node_modules/.pnpm/verovio@6.4.1/node_modules/verovio/dist`;
+const VEROVIO = `${ROOT}/node_modules/.pnpm/verovio@6.5.0/node_modules/verovio/dist`;
 const BRAVURA = `${ROOT}/node_modules/.pnpm/@vexflow-fonts+bravura@1.0.6/node_modules/@vexflow-fonts/bravura`;
 const VEXFLOW = `${ROOT}/node_modules/.pnpm/vexflow@5.12.0/node_modules/vexflow/build/esm`;
 
