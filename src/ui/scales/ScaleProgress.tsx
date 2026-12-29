@@ -15,7 +15,9 @@ import { SENTENCE_GAP, useI18n } from '../../i18n/index.ts';
 import { useNoteNames } from '../noteNames.ts';
 import { useScaleRuns } from '../practice/context.ts';
 import { useLogFormat } from '../progress/format.ts';
-import { fewKeys, stepNames, tonicName, useExerciseLabel } from './format.ts';
+import { keySignature } from '../../core/keys.ts';
+import { tonicName } from '../../core/noteNames.ts';
+import { fewKeys, stepNames, useExerciseLabel } from './format.ts';
 import { useBeyondKeyboard } from './keys.ts';
 import type { LoopPlace } from './loop.ts';
 import { TrendChart } from './TrendChart.tsx';
@@ -222,7 +224,12 @@ export function YourScales({
         if (category === 'scales' && tech) return false;
         if (category === 'technique' && !tech) return false;
         if (!needle) return true;
-        const haystack = [label(e), tonicName(e.tonic), e.tonic, e.variant ?? '']
+        const haystack = [
+          label(e),
+          tonicName(e.tonic, keySignature(e.type, e.tonic).mode, locale),
+          e.tonic,
+          e.variant ?? '',
+        ]
           .join(' ')
           .toLowerCase();
         return haystack.includes(needle);

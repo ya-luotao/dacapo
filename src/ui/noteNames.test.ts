@@ -210,8 +210,6 @@ const OWN_SIGNS: Readonly<Record<string, string>> = {
   '/src/ui/harmony/SymbolText.tsx': 'a chord symbol',
   '/src/ui/progress/heatmap/StaffView.tsx': 'the accidental drawn before a note on the staff',
   '/src/ui/read/TheorySession.tsx': 'the buttons that choose a chord’s root: ♭ ♮ ♯',
-  '/src/ui/read/theoryFormat.ts': 'a chord’s root, in the chord’s name',
-  '/src/ui/scales/exerciseName.ts': 'the tonic in the name of a key or a scale',
 };
 const LESSONS = '/src/ui/learn/';
 

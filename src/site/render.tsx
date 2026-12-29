@@ -841,7 +841,7 @@ function renderPiece(page: SitePage, site: Site, piece: BuiltInPiece, sheet: Pie
   const composer = t(`library.${piece.id}.composer`);
   const style = t(`library.${piece.id}.style`);
   const level = createPieceFormat(t, page.locale, []).level(piece.level);
-  const key = keyName(t, sheet.key);
+  const key = keyName(t, sheet.key, page.locale);
   const time = sheet.times.join(t('app.listSeparator'));
   const image = href(site, scorePath(piece.id));
   const route = `/pieces/${piece.id}`;

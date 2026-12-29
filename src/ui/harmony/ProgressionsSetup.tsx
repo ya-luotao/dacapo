@@ -14,14 +14,14 @@ import {
   type ProgressionSpec,
 } from '../../core/progressions.ts';
 import { PROGRESSION_HANDS, progressionXml } from '../../core/progressionXml.ts';
-import { useT } from '../../i18n/index.ts';
+import { useI18n, useT, type Locale } from '../../i18n/index.ts';
 import { readScore } from '../../pieces/load.ts';
 import { prefetchVerovio } from '../notation/verovio.ts';
 import { PieceProgress } from '../pieces/PieceProgress.tsx';
 import { writePiecePrefs } from '../pieces/prefs.ts';
 import { usePractice } from '../practice/context.ts';
 import { Segmented } from '../Segmented.tsx';
-import { tonicName } from '../scales/format.ts';
+import { namesNotesInGerman, tonicName } from '../../core/noteNames.ts';
 import {
   PROGRESSION_TEMPOS,
   prefsKey,
@@ -30,17 +30,21 @@ import {
   type HarmonyPrefs,
 } from './prefs.ts';
 import { NumeralsText } from './NumeralsText.tsx';
-import { keySymbols, progressionPath, useProgressionFormat } from './progressionFormat.ts';
+import { progressionPath, useProgressionFormat } from './progressionFormat.ts';
 
 interface ProgressionsSetupProps {
   prefs: HarmonyPrefs;
   onPrefs: (patch: Partial<HarmonyPrefs>) => void;
 }
 
-/** A key's name on its button: `F♯`, `B♭`, and a minor key's as `f♯` would be too small: `F♯m`. */
-const keyLabel = (key: string) => {
+/**
+ * A key's name on its button: `F♯`, `B♭`, and a minor key's as `f♯` would be too small: `F♯m`.
+ * German names a minor key by its small tonic alone, `fis`, `h`.
+ */
+const keyLabel = (key: string, locale: Locale) => {
   const { tonic, mode } = keyTonic(key);
-  return `${tonicName(tonic)}${mode === 'minor' ? 'm' : ''}`;
+  const name = tonicName(tonic, mode, locale);
+  return mode === 'minor' && !namesNotesInGerman(locale) ? `${name}m` : name;
 };
 
 /**
@@ -49,7 +53,7 @@ const keyLabel = (key: string) => {
  * progressions practised lately, each with how it went.
  */
 export function ProgressionsSetup({ prefs, onPrefs }: ProgressionsSetupProps) {
-  const t = useT();
+  const { t, locale } = useI18n();
   const format = useProgressionFormat();
   const id = useId();
   const [, navigate] = useLocation();
@@ -117,7 +121,7 @@ export function ProgressionsSetup({ prefs, onPrefs }: ProgressionsSetupProps) {
                       <span className="level-range">
                         {t('harmony.progression.inKey', {
                           key: format.key(inKey),
-                          chords: keySymbols(p, inKey),
+                          chords: format.symbols(p, inKey),
                         })}
                       </span>
                     </span>
@@ -133,7 +137,7 @@ export function ProgressionsSetup({ prefs, onPrefs }: ProgressionsSetupProps) {
             className="progression-keys"
             options={progressionKeys(progression.mode).map((k) => ({
               value: k,
-              label: <span aria-label={format.key(k)}>{keyLabel(k)}</span>,
+              label: <span aria-label={format.key(k)}>{keyLabel(k, locale)}</span>,
             }))}
             value={key}
             onChange={(k) =>

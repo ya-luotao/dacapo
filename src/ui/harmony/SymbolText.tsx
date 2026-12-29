@@ -1,5 +1,7 @@
 import { rootlessSuffix, type ChordSymbol, type SymbolQuality } from '../../core/chordSymbols.ts';
+import { symbolName } from '../../core/noteNames.ts';
 import type { Root } from '../../core/theoryItems.ts';
+import { useI18n } from '../../i18n/index.ts';
 
 /**
  * How a symbol is set, as lead sheets set it: the part written on the line after the root (the
@@ -26,10 +28,11 @@ const SETTING: Readonly<Record<SymbolQuality, readonly [line: string, raised: st
 const SIGN: Readonly<Record<number, string>> = { [-1]: '♭', 1: '♯' };
 
 function Note({ note }: { note: Root }) {
+  const { locale } = useI18n();
   const sign = SIGN[note.alter];
   return (
     <>
-      {note.step}
+      {sign ? note.step : symbolName(note.step, locale)}
       {sign && <span className="sym-sign">{sign}</span>}
     </>
   );

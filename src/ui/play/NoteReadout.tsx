@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react';
 import { identifyChord, touchVelocity, velocityDynamic } from '../../core/chordDetect.ts';
 import { formatSymbol } from '../../core/chordSymbols.ts';
-import { useT } from '../../i18n/index.ts';
+import { symbolName } from '../../core/noteNames.ts';
+import { useI18n } from '../../i18n/index.ts';
 import type { HubState } from '../../input/index.ts';
 import { SymbolText } from '../harmony/SymbolText.tsx';
 import { useNoteNames } from '../noteNames.ts';
 
 /** Held notes low to high, with live chord identification and touch velocity meter. */
 export function NoteReadout({ held, lastChord }: Pick<HubState, 'held' | 'lastChord'>) {
-  const t = useT();
+  const { t, locale } = useI18n();
   const { midiName } = useNoteNames();
   const live = held.size > 0;
   const notes = useMemo(
@@ -65,7 +66,7 @@ export function NoteReadout({ held, lastChord }: Pick<HubState, 'held' | 'lastCh
         {chord && (
           <span
             className={live ? 'readout-chord is-live' : 'readout-chord'}
-            aria-label={t('play.readout.chord', { chord: formatSymbol(chord) })}
+            aria-label={t('play.readout.chord', { chord: symbolName(formatSymbol(chord), locale) })}
           >
             <SymbolText symbol={chord} />
           </span>

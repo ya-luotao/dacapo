@@ -12,6 +12,7 @@ import {
 import { isSeventh } from '../../core/earItems.ts';
 import { midiOf } from '../../core/musicxml.ts';
 import { LETTERS, pitchClass, type Letter } from '../../core/note.ts';
+import { rootName } from '../../core/noteNames.ts';
 import { signatureTonic, tonicPitch } from '../../core/keys.ts';
 import {
   chordAnswerName,
@@ -33,7 +34,7 @@ import {
   storedPrompt,
   type TheorySessionState,
 } from '../../core/theorySession.ts';
-import { useT } from '../../i18n/index.ts';
+import { useI18n, useT } from '../../i18n/index.ts';
 import { SessionTrail } from '../Coach.tsx';
 import { useHubState, useInput, useKeyboardOctave } from '../input/context.ts';
 import { useKeyboardFallback } from '../input/useKeyboardFallback.ts';
@@ -45,7 +46,7 @@ import { theoryBox, type TheoryDrawing } from '../staff/draw.ts';
 import { useEscapeToStop } from '../useEscapeToStop.ts';
 import { useReadFormat } from './format.ts';
 import type { TheoryController } from './theoryController.ts';
-import { playedNames, rootName, useTheoryFormat } from './theoryFormat.ts';
+import { playedNames, useTheoryFormat } from './theoryFormat.ts';
 import {
   chordKey,
   chordShortcut,
@@ -426,7 +427,7 @@ function ChordNames({
   chosen,
   onChoose,
 }: NamesProps & { level: ReadChordLevel }) {
-  const t = useT();
+  const { t, locale } = useI18n();
   const format = useTheoryFormat();
   const [{ letter, alter, chord }, picked, setPicked] = useSelection<{
     letter: Letter | null;
@@ -487,12 +488,12 @@ function ChordNames({
       <NameRow
         className="theory-roots"
         label={t('theory.root')}
-        picked={letter ? rootName({ step: letter, alter }) : null}
+        picked={letter ? rootName({ step: letter, alter }, locale) : null}
       >
         {LETTERS.map((l) => (
           <NameButton
             key={l}
-            label={l}
+            label={rootName({ step: l, alter: 0 }, locale)}
             pressed={letter === l}
             disabled={!active}
             right={rightChord?.root.step === l}

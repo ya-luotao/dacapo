@@ -10,7 +10,7 @@ import { PieceSession } from '../pieces/PieceSession.tsx';
 import type { OpenPiece } from '../pieces/usePiece.ts';
 import { isTodayOrigin, parseAssignmentOrigin } from '../startParams.ts';
 import { readProgressionTempo } from './prefs.ts';
-import { progressionTitle, useProgressionFormat } from './progressionFormat.ts';
+import { useProgressionFormat } from './progressionFormat.ts';
 
 /** A path segment as the route gives it: decoded once more where it still carries escapes. */
 function segment(text: string): string {
@@ -47,7 +47,7 @@ export function ProgressionPage(params: { progression: string; keyName: string; 
     const score = readScore(xml, PROGRESSION_HANDS);
     return {
       id: pieceId,
-      title: progressionTitle(t, spec),
+      title: format.title(spec),
       composer: format.pattern(spec.pattern),
       xml,
       score,
@@ -55,7 +55,7 @@ export function ProgressionPage(params: { progression: string; keyName: string; 
       builtIn: null,
       stored: null,
     };
-  }, [id, t, format]);
+  }, [id, format]);
 
   if (!piece) {
     return (

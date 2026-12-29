@@ -13,22 +13,13 @@ import {
   signatureAccidentals,
   type ReadChordQuality,
   type ReadInversion,
-  type Root,
   type TheoryLevelId,
 } from '../../core/theoryItems.ts';
 import type { TheoryMissed } from '../../core/theorySession.ts';
 import { signatureTonic } from '../../core/keys.ts';
 import { useI18n } from '../../i18n/index.ts';
 import { useNoteNames, type NoteNames } from '../noteNames.ts';
-import { tonicName } from '../scales/format.ts';
-
-const SIGNS: Readonly<Record<number, string>> = { [-2]: '𝄫', [-1]: '♭', 0: '', 1: '♯', 2: '𝄪' };
-
-/**
- * A chord's root, or its bass, as its name and its symbol write it: `F♯`. A chord's name is in
- * letters whatever the note names (docs/PERSONAL.md); a note of it is named by `useNoteNames`.
- */
-export const rootName = (root: Root) => `${root.step}${SIGNS[root.alter] ?? ''}`;
+import { rootName, tonicName } from '../../core/noteNames.ts';
 
 /**
  * Keys played for a card, low to high, each named as the card writes it where it is one of its
@@ -86,7 +77,7 @@ export function useTheoryFormat() {
 
     /** `E♭ major`, `C minor`. */
     const key = (fifths: number, mode: 'major' | 'minor') =>
-      t(`theory.key.${mode}`, { tonic: tonicName(signatureTonic(fifths, mode)) });
+      t(`theory.key.${mode}`, { tonic: tonicName(signatureTonic(fifths, mode), mode, locale) });
 
     /** `3 flats`, `no sharps or flats`. */
     const signature = (fifths: number) => {
@@ -115,7 +106,7 @@ export function useTheoryFormat() {
       const parsed = parseChordName(name);
       if (!parsed) return name;
       return t('theory.chordName', {
-        root: rootName(parsed.root),
+        root: rootName(parsed.root, locale),
         chord: chord(parsed.quality, parsed.inversion, withPosition(level)),
       });
     };
@@ -154,7 +145,7 @@ export function useTheoryFormat() {
         const root = rootOf(missed.item, notes);
         if (root) {
           return t('theory.chordName', {
-            root: rootName(root),
+            root: rootName(root, locale),
             chord: chord(parsed.quality, parsed.inversion, withPosition(level)),
           });
         }

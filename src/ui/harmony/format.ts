@@ -10,9 +10,9 @@ import {
   type SymbolQuality,
 } from '../../core/chordSymbols.ts';
 import { midiToPitch, pitchClass } from '../../core/note.ts';
+import { rootName } from '../../core/noteNames.ts';
 import { useI18n, type MessageKey } from '../../i18n/index.ts';
 import { useNoteNames, type NoteNames } from '../noteNames.ts';
-import { rootName } from '../read/theoryFormat.ts';
 
 /** The words for a quality: the Ear page's for its chords, Harmony's own for the others. */
 const QUALITY_WORDS: Readonly<Record<SymbolQuality, MessageKey>> = {
@@ -61,7 +61,7 @@ export function heldNames(
 
 /** Names on the Harmony page in the current language: levels, chords in words, notes. */
 export function useHarmonyFormat() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const names = useNoteNames();
   return useMemo(() => {
     /** `minor 7th chord`. */
@@ -73,11 +73,11 @@ export function useHarmonyFormat() {
      */
     const words = (symbol: ChordSymbol) => {
       const chord = t('theory.chordName', {
-        root: rootName(symbol.root),
+        root: rootName(symbol.root, locale),
         chord: quality(symbol.quality),
       });
       const bass = bassTone(symbol);
-      return bass ? t('harmony.chord.over', { chord, bass: rootName(bass) }) : chord;
+      return bass ? t('harmony.chord.over', { chord, bass: rootName(bass, locale) }) : chord;
     };
 
     /** A symbol as written (`Dm7`) and its words, from a label or an item; the text if neither. */
@@ -106,7 +106,7 @@ export function useHarmonyFormat() {
       levelName: (id: HarmonyLevelId) => t(`harmony.level.${id}`),
       levelDetail: (id: HarmonyLevelId) => t(`harmony.level.${id}.detail`),
     };
-  }, [t, names]);
+  }, [t, locale, names]);
 }
 
 export type HarmonyFormat = ReturnType<typeof useHarmonyFormat>;

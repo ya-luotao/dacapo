@@ -17,8 +17,10 @@ import {
   TRILL_PAIRS,
   trillForm,
 } from '../../core/technique.ts';
-import { useT } from '../../i18n/index.ts';
-import { tonicName, useVariantName } from './format.ts';
+import { useI18n } from '../../i18n/index.ts';
+import { keySignature } from '../../core/keys.ts';
+import { tonicName } from '../../core/noteNames.ts';
+import { useVariantName } from './format.ts';
 import { useBeyondKeyboard } from './keys.ts';
 import { clampTempo, type ClickPrefs } from './prefs.ts';
 import { adjacentExercise } from './stepExercise.ts';
@@ -49,7 +51,7 @@ export function ScalePicker({
   /** While a clicked run is on, its settings stay as they are. */
   disabled: boolean;
 }) {
-  const t = useT();
+  const { t, locale } = useI18n();
   const id = useId();
   // The tempo as typed: taken when it is a tempo, put right when the field is left.
   const [typed, setTyped] = useState<string | null>(null);
@@ -288,7 +290,7 @@ export function ScalePicker({
           >
             {tonics.map((tonic) => (
               <option key={tonic} value={tonic}>
-                {tonicName(tonic)}
+                {tonicName(tonic, keySignature(exercise.type, tonic).mode, locale)}
               </option>
             ))}
           </select>,

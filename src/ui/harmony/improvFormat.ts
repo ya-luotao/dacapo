@@ -12,9 +12,9 @@ import {
 } from '../../core/improv.ts';
 import type { ImprovSession } from '../../core/improvFigures.ts';
 import { keyChord } from '../../core/progressions.ts';
-import { useT, type Translate } from '../../i18n/index.ts';
+import { symbolName, tonicName } from '../../core/noteNames.ts';
+import { useI18n, type Locale, type Translate } from '../../i18n/index.ts';
 import { useNoteNames, type NoteNames } from '../noteNames.ts';
-import { tonicName } from '../scales/format.ts';
 
 // Names for Improvise in the current language: backings, keys, scales, feels, notes.
 
@@ -26,26 +26,38 @@ export const backingNumeralsText = (id: BackingId) =>
     .map((c) => `${c.numeral}${c.figure}`)
     .join('–');
 
+/** The scales named in a minor key's way: `d-Dorisch`, `a-Moll-Pentatonik` in German. */
+const MINOR_SCALES: ReadonlySet<ImprovScale> = new Set(['dorian', 'minorPentatonic']);
+
 /** `F major`, `D Dorian`. */
-export function backingKeyName(t: Translate, backing: BackingId, key: string): string {
-  const tonic = tonicName(key);
+export function backingKeyName(
+  t: Translate,
+  backing: BackingId,
+  key: string,
+  locale: Locale,
+): string {
   return BACKINGS[backing].mode === 'dorian'
-    ? t('harmony.improv.key.dorian', { tonic })
-    : t('harmony.key.major', { tonic });
+    ? t('harmony.improv.key.dorian', { tonic: tonicName(key, 'minor', locale) })
+    : t('harmony.key.major', { tonic: tonicName(key, 'major', locale) });
 }
 
 /** `12-bar blues in F major`, `I–vi–IV–V in G major`, `i7–IV7 in D Dorian`. */
-export function backingTitle(t: Translate, backing: BackingId, key: string): string {
+export function backingTitle(
+  t: Translate,
+  backing: BackingId,
+  key: string,
+  locale: Locale,
+): string {
   return t('harmony.improv.title', {
     backing: backing === 'blues' ? t('harmony.improv.backing.blues') : backingNumeralsText(backing),
-    key: backingKeyName(t, backing, key),
+    key: backingKeyName(t, backing, key, locale),
   });
 }
 
 /** The backing's chords in a key as symbols, each once: `F7 – B♭7 – C7`. */
-export const backingSymbols = (backing: BackingId, key: string) =>
+const backingSymbols = (backing: BackingId, key: string, locale: Locale) =>
   backingNumerals(backing)
-    .map((c) => keyChord(key, c).text)
+    .map((c) => symbolName(keyChord(key, c).text, locale))
     .join(' – ');
 
 /** The scale's notes as the key spells them: `F A♭ B♭ C♭ C E♭`. */
@@ -84,16 +96,19 @@ function improvNoteName(
 }
 
 export function useImprovFormat() {
-  const t = useT();
+  const { t, locale } = useI18n();
   const names = useNoteNames();
   return useMemo(
     () => ({
       backing: (id: BackingId) => t(`harmony.improv.backing.${id}`),
-      title: (backing: BackingId, key: string) => backingTitle(t, backing, key),
-      key: (backing: BackingId, key: string) => backingKeyName(t, backing, key),
+      title: (backing: BackingId, key: string) => backingTitle(t, backing, key, locale),
+      key: (backing: BackingId, key: string) => backingKeyName(t, backing, key, locale),
+      symbols: (backing: BackingId, key: string) => backingSymbols(backing, key, locale),
       scale: (scale: ImprovScale) => t(`harmony.improv.scale.${scale}`),
       scaleOf: (tonic: string, scale: ImprovScale) =>
-        t(`harmony.improv.scaleOf.${scale}`, { tonic: tonicName(tonic) }),
+        t(`harmony.improv.scaleOf.${scale}`, {
+          tonic: tonicName(tonic, MINOR_SCALES.has(scale) ? 'minor' : 'major', locale),
+        }),
       pattern: (pattern: ImprovPattern) => t(`harmony.pattern.${pattern}`),
       patternDetail: (pattern: ImprovPattern) => t(`harmony.pattern.${pattern}.detail`),
       feel: (feel: Feel) => t(`harmony.improv.feel.${feel}`),
@@ -101,6 +116,6 @@ export function useImprovFormat() {
       noteName: (midi: number, session: Pick<ImprovSession, 'backing' | 'key' | 'scale'>) =>
         improvNoteName(midi, session, names),
     }),
-    [t, names],
+    [t, locale, names],
   );
 }
