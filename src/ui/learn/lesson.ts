@@ -11,7 +11,8 @@ import {
   type PointerEvent,
   type RefObject,
 } from 'react';
-import { isPianoKey, midiName } from '../../core/note.ts';
+import { isPianoKey } from '../../core/note.ts';
+import { createNoteNames, symbolName, tonicName } from '../../core/noteNames.ts';
 import { createInputHub, type HubEvent, type InputHub } from '../../input/hub.ts';
 import type { PedalEvent } from '../../input/types.ts';
 import { createPointerInput, POINTER_VELOCITY } from '../../input/pointer.ts';
@@ -244,12 +245,38 @@ export function useCompleteLesson(): () => void {
   }, [store, slug]);
 }
 
-/** A key's name as printed: C4, F♯3. */
-export function keyName(midi: number): string {
-  return midiName(midi).replace('#', '♯');
+/** A key's name as a lesson in `language` prints it: C4, F♯3; in German Fis3. */
+export function keyName(midi: number, language: string): string {
+  return createNoteNames('letters', language).midiName(midi);
 }
 
-export function keyHint(copy: ReturnType<typeof useCopy>, played: number, target: number): string {
+/** The names the figures print, always letters, in the lesson's language: German has H, B and Fis. */
+export function useLessonNames() {
+  const { language } = useContext(LessonContext);
+  return useMemo(() => {
+    const { midiName, formatPitch, letterName } = createNoteNames('letters', language);
+    return {
+      /** A key of the keyboard: `F♯3`. */
+      keyName: (midi: number) => midiName(midi),
+      /** A written pitch: `F♯4`. */
+      pitchName: formatPitch,
+      /** The same without its octave: `F♯`. */
+      letterName,
+      /** A key's tonic: `B♭`; German writes a minor key's small. */
+      tonicName: (tonic: string, mode: 'major' | 'minor' = 'major') =>
+        tonicName(tonic, mode, language),
+      /** A chord symbol: `Bm7`, in German `Hm7`. */
+      symbolName: (text: string) => symbolName(text, language),
+    };
+  }, [language]);
+}
+
+export function keyHint(
+  copy: ReturnType<typeof useCopy>,
+  keyName: (midi: number) => string,
+  played: number,
+  target: number,
+): string {
   return copy(played < target ? 'higher' : 'lower', {
     played: keyName(played),
     answer: keyName(target),
@@ -259,6 +286,7 @@ export function keyHint(copy: ReturnType<typeof useCopy>, played: number, target
 /** A requested hint shows the same key as a correction, without recording a miss. */
 export function useKeyGuide(target: number | undefined, missed: boolean) {
   const copy = useCopy();
+  const { keyName } = useLessonNames();
   const [shown, setShown] = useState(false);
   const marked = useMemo(
     () => new Set((missed || shown) && target !== undefined ? [target] : []),

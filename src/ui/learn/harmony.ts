@@ -1,5 +1,5 @@
 import { judgeChordKeys } from '../../core/earItems.ts';
-import { LETTERS, pitchToMidi, type Accidental, type Pitch } from '../../core/note.ts';
+import { letterName, LETTERS, pitchToMidi, type Accidental, type Pitch } from '../../core/note.ts';
 import { majorScale, pitch } from './notes.ts';
 
 // Chords as the lesson on harmony spells, voices, names and judges them: triads and seventh chords
@@ -42,19 +42,17 @@ const SUFFIX: Readonly<Record<Quality, string>> = {
  */
 export const ROOTS = ['C', 'D', 'E', 'F', 'G', 'A', 'Bb'] as const;
 
-/** A note's name without its octave, as printed: B♭, F♯. */
-export function noteName(p: Pick<Pitch, 'letter' | 'accidental'>): string {
-  return `${p.letter}${p.accidental === 1 ? '♯' : p.accidental === -1 ? '♭' : ''}`;
-}
-
-/** The chord symbol: C, Am, B°, G7, Cmaj7, Dm7♭5; with a bass other than the root, F/A. */
+/**
+ * The chord symbol: C, Am, B°, G7, Cmaj7, Dm7♭5; with a bass other than the root, F/A. A figure
+ * prints it through `useLessonNames().symbolName`.
+ */
 export function chordSymbol(
   root: Pick<Pitch, 'letter' | 'accidental'>,
   quality: Quality,
   bass?: Pick<Pitch, 'letter' | 'accidental'>,
 ): string {
-  const name = `${noteName(root)}${SUFFIX[quality]}`;
-  return bass && noteName(bass) !== noteName(root) ? `${name}/${noteName(bass)}` : name;
+  const name = `${letterName(root)}${SUFFIX[quality]}`;
+  return bass && letterName(bass) !== letterName(root) ? `${name}/${letterName(bass)}` : name;
 }
 
 /**
@@ -73,7 +71,7 @@ export function spellChord(root: Pitch, quality: Quality): Pitch[] {
     };
     const accidental = low + semitones - pitchToMidi(natural);
     if (accidental < -1 || accidental > 1) {
-      throw new Error(`${noteName(root)} ${quality} needs a double accidental`);
+      throw new Error(`${letterName(root)} ${quality} needs a double accidental`);
     }
     return { ...natural, accidental: accidental as Accidental };
   });

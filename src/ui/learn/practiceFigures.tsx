@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { pitchToMidi } from '../../core/note.ts';
 import { EngravedStaff, type Duration, type StaffNote } from '../engraving/EngravedStaff.tsx';
 import { bodyStart, HEAD_WIDTH } from '../engraving/geometry.ts';
 import { formatMessage } from '../../i18n/locale.ts';
 import { Choices } from './kit.tsx';
 import { LessonPiano } from './LessonPiano.tsx';
-import { keyName, usePlayNotes, useStaticPage } from './lesson.ts';
+import { useLessonNames, usePlayNotes, useStaticPage } from './lesson.ts';
 import { pitch } from './notes.ts';
 import { splitMinutes, tempoLadder } from './practice.ts';
 
@@ -39,7 +39,6 @@ const DURATIONS: Record<number, { duration: Duration; dotted?: boolean }> = {
 };
 
 const KEYS = PHRASE.map(([p]) => pitchToMidi(pitch(p)));
-const NAMES = new Map(KEYS.map((k) => [k, keyName(k)]));
 const WIDTH = 500;
 
 /** Room for a note on the line, by its length in beats: longer notes a little wider. */
@@ -98,6 +97,7 @@ export function TempoLadder({
   const player = usePlayNotes();
   const staticPage = useStaticPage();
   const [target, setTarget] = useState<(typeof TARGETS)[number]>('100');
+  const { keyName } = useLessonNames();
   const [rung, setRung] = useState(0);
   const bpms = tempoLadder(Number(target), RUNGS);
   const notes: StaffNote[] = LAYOUT.notes.map((note, i) => ({
@@ -117,6 +117,7 @@ export function TempoLadder({
     );
   };
   const lit = new Set([...player.lit].map((i) => KEYS[i]!));
+  const names = useMemo(() => new Map(KEYS.map((k) => [k, keyName(k)])), [keyName]);
   const classes = new Map(KEYS.map((k) => [k, lit.has(k) ? 'lk-same' : 'lk-named']));
 
   return (
@@ -170,7 +171,7 @@ export function TempoLadder({
           </li>
         ))}
       </ol>
-      <LessonPiano range={[48, 83]} keyNames={NAMES} keyClasses={classes} />
+      <LessonPiano range={[48, 83]} keyNames={names} keyClasses={classes} />
     </>
   );
 }

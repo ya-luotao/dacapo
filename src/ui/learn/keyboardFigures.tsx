@@ -6,13 +6,13 @@ import { Choices } from './kit.tsx';
 import {
   exerciseMood,
   keyHint,
-  keyName,
   useCopy,
   useExercise,
   useFlash,
   useKeyGuide,
   useNoteOn,
   useStartOnPress,
+  useLessonNames,
 } from './lesson.ts';
 
 // The lessons' keyboards: the app's own piano (so every figure plays and lights like the Play
@@ -74,6 +74,7 @@ export function LetterKeys({
   range?: readonly [number, number];
   labels: Record<LetterView, string>;
 }) {
+  const { keyName } = useLessonNames();
   const [view, setView] = useState<LetterView>('c');
   const { names, classes } = useMemo(() => {
     const names = new Map<number, string>();
@@ -92,7 +93,7 @@ export function LetterKeys({
       if ((view === 'c' && pc === 0) || (view === 'f' && pc === 5)) classes.set(midi, 'lk-named');
     }
     return { names, classes };
-  }, [range, view]);
+  }, [range, view, keyName]);
 
   return (
     <>
@@ -115,6 +116,7 @@ export function LetterKeys({
  * same letter in the other octaves.
  */
 export function NameAnyKey() {
+  const { keyName } = useLessonNames();
   const copy = useCopy();
   const [last, setLast] = useState<number | null>(null);
   useNoteOn(setLast);
@@ -128,7 +130,7 @@ export function NameAnyKey() {
       }
     }
     return { names, classes };
-  }, [last]);
+  }, [last, keyName]);
 
   return (
     <>
@@ -166,6 +168,7 @@ export function FindKeys({
   prompt: ReactNode;
   onComplete?: () => void;
 }) {
+  const { keyName } = useLessonNames();
   const copy = useCopy();
   const exercise = useExercise();
   const [found, setFound] = useState<ReadonlySet<string>>(new Set());
@@ -242,7 +245,7 @@ export function FindKeys({
         retry !== null && target !== undefined
           ? found.has(groupOf(retry) ?? '')
             ? copy('repeat')
-            : keyHint(copy, retry, target)
+            : keyHint(copy, keyName, retry, target)
           : (guide.hint ?? message ?? (exercise.active ? copy('listening') : copy('ready')))
       }
       action={

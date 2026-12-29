@@ -169,7 +169,7 @@ describe('a lesson', () => {
     expect(lesson.querySelector('[data-midi="60"] .key-mark')?.textContent).toBe('C4');
     expect(lesson.querySelector('.piano')?.getAttribute('data-naming')).toBe('letters');
     // The names its figures print are the letters' own.
-    expect(keyName(66)).toBe('F♯4');
+    expect(keyName(66, 'en')).toBe('F♯4');
   });
 
   it('pins the letters for anything else that asks: LetterNames', () => {
@@ -197,10 +197,10 @@ const code = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/
 const isTest = (path: string) => /\.test\.tsx?$/.test(path);
 
 /**
- * The files of `ui/` that may take a note's name in letters from `core/note.ts`. The lessons teach
- * the letters, and every name their figures print comes from `keyName` here.
+ * The files of `ui/` that may take a note's name in letters from `core/note.ts`: the lessons' chord
+ * symbols. Every note their figures name comes from `useLessonNames`.
  */
-const LETTERS_FROM_CORE = ['/src/ui/learn/lesson.ts'];
+const LETTERS_FROM_CORE = ['/src/ui/learn/harmony.ts'];
 
 /**
  * The files of `ui/` that may write a sharp or a flat themselves, each for a name that keeps its

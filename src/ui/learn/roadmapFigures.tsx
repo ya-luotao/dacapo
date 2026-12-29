@@ -5,7 +5,7 @@ import { staffY } from '../engraving/geometry.ts';
 import { CODA, SEGNO } from '../engraving/glyphs.ts';
 import { PlayButton } from './kit.tsx';
 import { LessonPiano } from './LessonPiano.tsx';
-import { keyName, usePlaySequence } from './lesson.ts';
+import { usePlaySequence, useLessonNames } from './lesson.ts';
 import { pitch } from './notes.ts';
 
 // The glossary's figures for finding your way in a score (docs/GLOSSARY.md): a strip of bars with
@@ -285,6 +285,7 @@ export function Ottava({
   /** Under the notes as played: "As played". */
   played: string;
 }) {
+  const { keyName } = useLessonNames();
   const listen = usePlaySequence();
   const keys = SOUNDING.map((p) => pitchToMidi(pitch(p)));
   const notes: StaffNote[] = [

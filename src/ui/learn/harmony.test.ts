@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatSymbol, parseSymbol, type SymbolQuality } from '../../core/chordSymbols.ts';
-import { pitchToMidi } from '../../core/note.ts';
+import { letterName, pitchToMidi, type Pitch } from '../../core/note.ts';
 import {
   accidentalShifts,
   chordOn,
@@ -8,7 +8,6 @@ import {
   invert,
   judgeChord,
   keyChords,
-  noteName,
   ROOTS,
   SEVENTHS,
   TRIADS,
@@ -16,7 +15,7 @@ import {
 } from './harmony.ts';
 import { pitch } from './notes.ts';
 
-const names = (ps: readonly Parameters<typeof noteName>[0][]) => ps.map(noteName).join(' ');
+const names = (ps: readonly Pitch[]) => ps.map(letterName).join(' ');
 
 describe('chords for the lesson on harmony', () => {
   it('stack thirds from the root, each letter once', () => {

@@ -2,8 +2,8 @@ import { MIDDLE_C, pitchToMidi, type Pitch } from '../../core/note.ts';
 import { EngravedStaff, type StaffNote } from '../engraving/EngravedStaff.tsx';
 import { PlayButton } from './kit.tsx';
 import { LessonPiano } from './LessonPiano.tsx';
-import { keyName, usePlaySequence, useStaticPage } from './lesson.ts';
-import { pitch, pitchName } from './notes.ts';
+import { usePlaySequence, useStaticPage, useLessonNames } from './lesson.ts';
+import { pitch } from './notes.ts';
 
 // The glossary's figures for intervals (docs/GLOSSARY.md): two notes on the staff, one after the
 // other and then together, over the keyboard with the half steps between them counted; two names
@@ -40,6 +40,7 @@ export function IntervalPair({
   /** What the interval is, beside its two notes: "7 half steps". */
   readout: string;
 }) {
+  const { keyName, pitchName } = useLessonNames();
   const listen = usePlaySequence();
   const lo = pitch(low);
   const hi = pitch(high);
@@ -86,6 +87,7 @@ export function IntervalPair({
 
 /** One key under two names: both written on the staff, the key marked once. */
 export function EnharmonicPair({ a, b, label }: { a: string; b: string; label: string }) {
+  const { pitchName } = useLessonNames();
   const listen = usePlaySequence();
   const first = pitch(a);
   const second = pitch(b);
@@ -149,6 +151,7 @@ export function IntervalTable({
   /** The columns' headings: the interval, its half steps, an example. */
   head: readonly [string, string, string];
 }) {
+  const { pitchName } = useLessonNames();
   const staticPage = useStaticPage();
   const listen = usePlaySequence();
   const c = pitchToMidi(pitch('C4'));
