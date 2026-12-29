@@ -10697,6 +10697,7 @@ select.is-compact {
 
 .piece-head-tools {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   align-self: center;
