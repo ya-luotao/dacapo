@@ -8,7 +8,7 @@ import { median } from '../../core/session.ts';
 import { firstTimeRun } from '../../core/sightRead.ts';
 import type { StoredPiece } from '../../core/storedPiece.ts';
 import { WHOLE_TUNE } from '../../core/tuneList.ts';
-import { useT, type MessageKey } from '../../i18n/index.ts';
+import { useI18n, useT, type MessageKey } from '../../i18n/index.ts';
 import { isBuiltInId } from '../../pieces/library/index.ts';
 import { useEarFormat } from '../ear/format.ts';
 import { useHarmonyFormat } from '../harmony/format.ts';
@@ -185,7 +185,7 @@ function SessionRow({
   session: SessionRecord;
   existingPieceIds: ReadonlySet<string>;
 }) {
-  const t = useT();
+  const { t, locale } = useI18n();
   const log = useLogFormat();
   const read = useReadFormat();
   const ear = useEarFormat();
@@ -484,7 +484,11 @@ function SessionRow({
         ['progress.session.kind', t('progress.kind.improv')],
         [
           'progress.session.backing',
-          sessionTarget('/harmony', backingTitle(t, session.backing, session.key), 'session-piece'),
+          sessionTarget(
+            '/harmony',
+            backingTitle(t, session.backing, session.key, locale),
+            'session-piece',
+          ),
         ],
         duration,
         ['progress.session.played', t('progress.session.notes', { n: figures.notes })],
@@ -556,9 +560,10 @@ function SessionRow({
  * were called.
  */
 function PieceTitle({ session, href }: { session: PieceSessionRecord; href: string | null }) {
-  const t = useT();
+  const { t, locale } = useI18n();
   const title = isBuiltInId(session.pieceId)
     ? t(`library.${session.pieceId}.title`)
-    : (progressionPieceTitle(t, session.pieceId) ?? (session.title || t('pieces.untitled')));
+    : (progressionPieceTitle(t, session.pieceId, locale) ??
+      (session.title || t('pieces.untitled')));
   return sessionTarget(href, title, 'session-piece');
 }

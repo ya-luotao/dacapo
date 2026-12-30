@@ -4,6 +4,7 @@ import type { Translate } from '../../i18n/context.ts';
 import type { Dictionary } from '../../i18n/en.ts';
 import { en } from '../../i18n/en.ts';
 import { ja } from '../../i18n/ja.ts';
+import { de } from '../../i18n/de.ts';
 import { ko } from '../../i18n/ko.ts';
 import { formatMessage, type Locale } from '../../i18n/locale.ts';
 import { zhCN } from '../../i18n/zh-CN.ts';
@@ -11,7 +12,7 @@ import { zhTW } from '../../i18n/zh-TW.ts';
 import { createPieceFormat } from './format.ts';
 import { createPlanWords } from './planWords.ts';
 
-const DICTIONARIES: Record<Locale, Dictionary> = { en, 'zh-CN': zhCN, 'zh-TW': zhTW, ja, ko };
+const DICTIONARIES: Record<Locale, Dictionary> = { en, 'zh-CN': zhCN, 'zh-TW': zhTW, ja, ko, de };
 
 const bar = (number: string, ending: number[] = []) => ({
   number,
@@ -137,6 +138,22 @@ describe.each([
     done: '완료: 마디 5–7, 왼손',
     start: '시작: 곡 전체',
     more: '이어서 하기: 마디 5–7, 왼손',
+  },
+  {
+    locale: 'de',
+    left: 'Takte 5–7, linke Hand',
+    next: 'Als Nächstes: Takte 5–7, linke Hand',
+    together: 'Takte 0–4, zusammen',
+    inTime: 'Takte 5–7, im Takt',
+    whole: 'Das ganze Stück',
+    expression: 'Das ganze Stück mit Ausdruck',
+    volta: 'Takt 8 (Klammer 1), rechte Hand',
+    keptVolta: 'Takt 8, rechte Hand',
+    row: 'Takte 5–7',
+    stages: ['Rechte Hand', 'Linke Hand', 'Zusammen', 'Im Takt', 'Das ganze Stück', 'Ausdruck'],
+    done: 'Geschafft: Takte 5–7, linke Hand',
+    start: 'Start: das ganze Stück',
+    more: 'Weiter: Takte 5–7, linke Hand',
   },
 ] as const)('a piece’s plan in words, $locale', (expected) => {
   const { t, page, kept } = wordsFor(expected.locale);

@@ -4,6 +4,7 @@
 
 import { fillNoteNames, type NoteNaming } from '../core/noteNames.ts';
 import type { I18nContextValue, Translate } from '../i18n/context.ts';
+import { de } from '../i18n/de.ts';
 import { en, type Dictionary } from '../i18n/en.ts';
 import { ja } from '../i18n/ja.ts';
 import { ko } from '../i18n/ko.ts';
@@ -18,6 +19,7 @@ const DICTIONARIES: Readonly<Record<Locale, Dictionary>> = {
   'zh-TW': zhTW,
   ja,
   ko,
+  de,
 };
 
 const made = new Map<string, Translate>();

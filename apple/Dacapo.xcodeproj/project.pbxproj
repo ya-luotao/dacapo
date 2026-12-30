@@ -176,6 +176,7 @@
 				Base,
 				ja,
 				ko,
+				de,
 				"zh-Hans",
 				"zh-Hant",
 			);

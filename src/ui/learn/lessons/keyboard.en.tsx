@@ -129,7 +129,7 @@ export default function Lesson() {
             range={THREE_OCTAVES}
             items={[60, 62, 64, 67, 57, 53, 72, 71, 55, 65].map((key) => ({
               key,
-              ask: `Play ${keyName(key)}`,
+              ask: `Play ${keyName(key, 'en')}`,
             }))}
             onComplete={complete}
           />

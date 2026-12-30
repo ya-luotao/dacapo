@@ -47,7 +47,7 @@ describe('the pages', () => {
     expect(byKind('lessons')).toHaveLength(LESSON_LANGUAGES.length);
   });
 
-  it('have every built-in piece in each of the five languages, once', () => {
+  it('have every built-in piece in each of the six languages, once', () => {
     for (const locale of LOCALES) {
       expect(at(`${localePrefix(locale)}pieces/`)).toHaveLength(1);
       for (const piece of BUILT_IN) {
@@ -60,7 +60,7 @@ describe('the pages', () => {
     expect(byKind('pieces')).toHaveLength(LOCALES.length);
   });
 
-  it('have the glossary and every term in each of the five languages, once', () => {
+  it('have the glossary and every term in each of the six languages, once', () => {
     for (const locale of LOCALES) {
       expect(at(`${localePrefix(locale)}learn/terms/`)).toHaveLength(1);
       for (const term of TERMS) {
@@ -74,7 +74,13 @@ describe('the pages', () => {
   });
 
   it('have a home page in every language but English, whose home is the app', () => {
-    expect(byKind('home').map((page) => page.path)).toEqual(['zh-cn/', 'zh-tw/', 'ja/', 'ko/']);
+    expect(byKind('home').map((page) => page.path)).toEqual([
+      'zh-cn/',
+      'zh-tw/',
+      'ja/',
+      'ko/',
+      'de/',
+    ]);
     expect(at(APP_PATH)).toEqual([]);
   });
 
@@ -134,7 +140,7 @@ describe('the pages', () => {
     }
   });
 
-  it('exist in all five languages: lessons, terms, pieces and home', () => {
+  it('exist in all six languages: lessons, terms, pieces and home', () => {
     const codes = (page: SitePage) => page.alternates.map((a) => a.hreflang);
     expect(codes(at('learn/staff')[0]!)).toEqual([...LOCALES, 'x-default']);
     expect(codes(at('ja/learn/')[0]!)).toEqual([...LOCALES, 'x-default']);
@@ -144,7 +150,15 @@ describe('the pages', () => {
     expect(codes(at('ko/learn/terms/circle-of-fifths')[0]!)).toEqual([...LOCALES, 'x-default']);
     expect(codes(at('ja/pieces/bach-prelude-in-c')[0]!)).toEqual([...LOCALES, 'x-default']);
     expect(codes(at('ko/')[0]!)).toEqual([...LOCALES, 'x-default']);
-    expect(homeAlternates().map((a) => a.path)).toEqual(['', 'zh-cn/', 'zh-tw/', 'ja/', 'ko/', '']);
+    expect(homeAlternates().map((a) => a.path)).toEqual([
+      '',
+      'zh-cn/',
+      'zh-tw/',
+      'ja/',
+      'ko/',
+      'de/',
+      '',
+    ]);
   });
 
   it('have a title and a description of their own in their language, of a sensible length', () => {
@@ -208,6 +222,7 @@ describe('the sitemap', () => {
       ['zh-TW', 'https://playdacapo.com/zh-tw/learn/staff'],
       ['ja', 'https://playdacapo.com/ja/learn/staff'],
       ['ko', 'https://playdacapo.com/ko/learn/staff'],
+      ['de', 'https://playdacapo.com/de/learn/staff'],
       ['x-default', 'https://playdacapo.com/learn/staff'],
     ]);
     expect(text).not.toMatch(/lastmod|changefreq|priority|\d{4}-\d{2}-\d{2}/);
@@ -264,12 +279,13 @@ describe('the app’s side', () => {
     expect(pageForRoute('zh-TW', '/pieces/bach-prelude-in-c')).toBe(
       'zh-tw/pieces/bach-prelude-in-c',
     );
-    // Japanese and Korean have their own lessons, glossary and pieces.
+    // Japanese, Korean and German have their own lessons, glossary and pieces.
     expect(pageForRoute('ja', '/learn')).toBe('ja/learn/');
     expect(pageForRoute('ko', '/learn/inside')).toBe('ko/learn/inside');
     expect(pageForRoute('ja', '/learn/terms')).toBe('ja/learn/terms/');
     expect(pageForRoute('ko', '/learn/terms/tempo')).toBe('ko/learn/terms/tempo');
     expect(pageForRoute('ja', '/pieces')).toBe('ja/pieces/');
+    expect(pageForRoute('de', '/learn/minor-keys')).toBe('de/learn/minor-keys');
     expect(pageForRoute('ja', '/')).toBe('ja/');
     // The rest is the app's.
     expect(pageForRoute('en', '/')).toBeNull();
@@ -306,7 +322,16 @@ describe('what the pages must not disturb', () => {
 
   it('usernames: nobody can take a name the site has an address at (docs/PROFILE.md)', () => {
     const first = new Set(files.map((file) => file.split('/')[0]!.replace(/\.[a-z]+$/, '')));
-    expect([...first].sort()).toEqual(['ja', 'ko', 'learn', 'pieces', 'sitemap', 'zh-cn', 'zh-tw']);
+    expect([...first].sort()).toEqual([
+      'de',
+      'ja',
+      'ko',
+      'learn',
+      'pieces',
+      'sitemap',
+      'zh-cn',
+      'zh-tw',
+    ]);
     for (const name of first) {
       // Shorter than a username can be, or kept from everyone.
       const possible = name.length >= USERNAME_MIN && name.length <= USERNAME_MAX;

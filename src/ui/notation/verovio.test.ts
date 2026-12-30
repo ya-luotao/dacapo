@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { layoutOptions, layoutPiece, MAX_TALL_ZOOM, scaleFor, type Toolkit } from './verovio.ts';
+import {
+  chordNamesIn,
+  layoutOptions,
+  layoutPiece,
+  MAX_TALL_ZOOM,
+  scaleFor,
+  type Toolkit,
+} from './verovio.ts';
 
 describe('scaleFor', () => {
   it('follows the width alone when no height is given', () => {
@@ -62,5 +69,94 @@ describe('layoutPiece', () => {
     expect(redoLayout).toHaveBeenCalledTimes(1);
     expect(setOptions).toHaveBeenLastCalledWith(expect.objectContaining({ scale: 58 }));
     expect(loadData).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('chordNamesIn', () => {
+  const harmony = (inner: string, attrs = '') =>
+    `<harmony${attrs}>${inner}<kind>major</kind></harmony>`;
+
+  it('prints a root or a bass on B natural as H in German, and changes nothing else', () => {
+    const b = harmony('<root><root-step>B</root-step></root>');
+    expect(chordNamesIn(b, 'de')).toBe(harmony('<root><root-step text="H">B</root-step></root>'));
+    expect(chordNamesIn(b, 'en')).toBe(b);
+    const bass = harmony(
+      '<root><root-step>G</root-step></root><bass><bass-step>B</bass-step></bass>',
+    );
+    expect(chordNamesIn(bass, 'de')).toContain('<bass-step>H</bass-step>');
+    const flat = harmony(
+      '<root><root-step>B</root-step>\n <root-alter>-1</root-alter></root><bass><bass-step>D</bass-step></bass>',
+    );
+    expect(chordNamesIn(flat, 'de')).toBe(flat);
+  });
+
+  it('handles tag attributes, XML comments, sharps, custom display text, and multiple harmonies', () => {
+    const rootColor = harmony('<root><root-step color="#000000">B</root-step></root>');
+    expect(chordNamesIn(rootColor, 'de')).toBe(
+      harmony('<root><root-step color="#000000" text="H">B</root-step></root>'),
+    );
+
+    const rootSpaced = harmony('<root><root-step >B</root-step></root>');
+    expect(chordNamesIn(rootSpaced, 'de')).toBe(
+      harmony('<root><root-step text="H">B</root-step></root>'),
+    );
+
+    const bassColor = harmony(
+      '<root><root-step>G</root-step></root><bass><bass-step color="#000000">B</bass-step></bass>',
+    );
+    expect(chordNamesIn(bassColor, 'de')).toBe(
+      harmony(
+        '<root><root-step>G</root-step></root><bass><bass-step color="#000000">H</bass-step></bass>',
+      ),
+    );
+
+    const flatWithAttrAndComment = harmony(
+      '<root><root-step>B</root-step><!-- flat --><root-alter print-object="yes">-1</root-alter></root>' +
+        '<bass><bass-step>B</bass-step><!-- flat --><bass-alter print-object="yes">-1</bass-alter></bass>',
+    );
+    expect(chordNamesIn(flatWithAttrAndComment, 'de')).toBe(flatWithAttrAndComment);
+
+    const commentedFlat = harmony(
+      '<root><root-step>B</root-step><!-- <root-alter>-1</root-alter> --></root>',
+    );
+    expect(chordNamesIn(commentedFlat, 'de')).toBe(
+      harmony('<root><root-step text="H">B</root-step><!-- <root-alter>-1</root-alter> --></root>'),
+    );
+
+    const customText = harmony('<root><root-step text="Bb">B</root-step></root>');
+    expect(chordNamesIn(customText, 'de')).toBe(customText);
+
+    const commentedHarmony = `<!-- ${harmony('<root><root-step>B</root-step></root>')} -->`;
+    expect(chordNamesIn(commentedHarmony, 'de')).toBe(commentedHarmony);
+
+    const sharpAndMixed = [
+      '<harmony/>',
+      harmony(
+        '<root><root-step>B</root-step><root-alter>1</root-alter></root>' +
+          '<bass><bass-step>B</bass-step><bass-alter>1</bass-alter></bass>',
+        ' default-y="40"',
+      ),
+      harmony('<root><root-step>C</root-step></root>'),
+      harmony(
+        '<root><root-step>B</root-step><root-alter>-1</root-alter></root>' +
+          '<bass><bass-step>B</bass-step></bass>',
+      ),
+    ].join('');
+    expect(chordNamesIn(sharpAndMixed, 'de')).toBe(
+      [
+        '<harmony/>',
+        harmony(
+          '<root><root-step text="H">B</root-step><root-alter>1</root-alter></root>' +
+            '<bass><bass-step>H</bass-step><bass-alter>1</bass-alter></bass>',
+          ' default-y="40"',
+        ),
+        harmony('<root><root-step>C</root-step></root>'),
+        harmony(
+          '<root><root-step>B</root-step><root-alter>-1</root-alter></root>' +
+            '<bass><bass-step>H</bass-step></bass>',
+        ),
+      ].join(''),
+    );
+    expect(chordNamesIn(sharpAndMixed, 'en')).toBe(sharpAndMixed);
   });
 });

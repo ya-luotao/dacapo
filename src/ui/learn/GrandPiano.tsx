@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { FIRST_MIDI, freqOf, NAMES, PEDAL_NAMES, type PedalName } from '../../core/grandPiano.ts';
+import { FIRST_MIDI, freqOf, PEDAL_NAMES, type PedalName } from '../../core/grandPiano.ts';
 import { useHubState, useInput } from '../input/context.ts';
 import { GrandPianoLive, type FigurePhase, type Reading } from './grandPiano/live.ts';
 import { Choices } from './kit.tsx';
-import { useFigureEvents, useStaticPage } from './lesson.ts';
+import { useFigureEvents, useLessonNames, useStaticPage } from './lesson.ts';
 import { LessonPiano } from './LessonPiano.tsx';
 
 // One octave of a grand piano from the keys to the soundboard, played: every key from every
@@ -27,6 +27,7 @@ export interface GrandPianoCopy {
 type Speed = '1' | '4' | '10';
 
 export function GrandPiano({ copy }: { copy: GrandPianoCopy }) {
+  const { keyName } = useLessonNames();
   const staticPage = useStaticPage();
   const { pointer } = useInput();
   const { sustain: hubSustain } = useHubState();
@@ -186,7 +187,7 @@ export function GrandPiano({ copy }: { copy: GrandPianoCopy }) {
         })}
       </div>
       <p className="plate-readout grand-piano-readout" aria-live={shown.touring ? 'off' : 'polite'}>
-        <b>{NAMES[shown.note]}</b>
+        <b>{keyName(FIRST_MIDI + shown.note)}</b>
         <span>{Math.round(freqOf(shown.note))} Hz</span>
         <span>{copy.phases[shown.phase]}</span>
         {shown.touring && <span className="muted">{copy.touring}</span>}

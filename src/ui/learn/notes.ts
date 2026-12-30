@@ -2,6 +2,7 @@ import { parsePitch, pitchToMidi, type Pitch } from '../../core/note.ts';
 import { keySignature, MINOR_TONICS } from '../../core/keys.ts';
 import { scaleNotes } from '../../core/scales.ts';
 import type { ScaleType } from '../../core/scaleTypes.ts';
+import { createNoteNames } from '../../core/noteNames.ts';
 
 // Notes as the lessons write and print them.
 
@@ -11,15 +12,10 @@ export function pitch(text: string): Pitch {
   return parsed;
 }
 
-/** A pitch as printed: F♯4, B♭3, or without the octave: F♯. */
-export function pitchName(p: Pitch, octave = true): string {
-  const sign = p.accidental === 1 ? '♯' : p.accidental === -1 ? '♭' : '';
-  return `${p.letter}${sign}${octave ? p.octave : ''}`;
-}
-
-/** A tonic as printed: B♭, F♯. */
-export function tonicName(tonic: string): string {
-  return tonic.replace('b', '♭').replace('#', '♯');
+/** A note as a lesson's data writes it (`B4`, `Bb`), as its text prints it: B4, B♭; H4, B. */
+export function writtenNote(text: string, language: string): string {
+  const { formatPitch, letterName } = createNoteNames('letters', language);
+  return /\d$/.test(text) ? formatPitch(pitch(text)) : letterName(pitch(`${text}4`));
 }
 
 export type ScaleKind = Exclude<ScaleType, 'chromatic' | 'majorArpeggio' | 'minorArpeggio'>;

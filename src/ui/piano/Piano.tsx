@@ -11,9 +11,9 @@ import {
   type PointerEvent,
 } from 'react';
 import { MIDDLE_C, midiToPitch, PIANO_HIGHEST, PIANO_LOWEST } from '../../core/note.ts';
-import { useT } from '../../i18n/index.ts';
+import { useI18n, useT } from '../../i18n/index.ts';
 import type { MidiStatus, PointerInput } from '../../input/index.ts';
-import { DEFAULT_OCTAVE, NOTE_KEYS } from '../../input/keyboard.ts';
+import { DEFAULT_OCTAVE, NOTE_KEYS, printedKey } from '../../input/keyboard.ts';
 import { InputContext } from '../input/context.ts';
 import { useTouchOnly } from '../input/touchOnly.ts';
 import { useNoteNames } from '../noteNames.ts';
@@ -88,6 +88,7 @@ const getNoOctave = () => DEFAULT_OCTAVE;
  * keyboard fallback (no MIDI device connected and not touch-only), so players see where Z/X sits.
  */
 function useKeyboardCaps(disabled: boolean): ReadonlyMap<number, string> {
+  const { locale } = useI18n();
   const input = useContext(InputContext);
   const midi = input?.midi;
   const keyboard = input?.keyboard;
@@ -122,10 +123,10 @@ function useKeyboardCaps(disabled: boolean): ReadonlyMap<number, string> {
     const caps = new Map<number, string>();
     NOTE_KEYS.forEach(([, letter], offset) => {
       const note = (octave + 1) * 12 + offset;
-      if (note >= PIANO_LOWEST && note <= PIANO_HIGHEST) caps.set(note, letter);
+      if (note >= PIANO_LOWEST && note <= PIANO_HIGHEST) caps.set(note, printedKey(letter, locale));
     });
     return caps;
-  }, [show, octave]);
+  }, [show, octave, locale]);
 }
 
 interface PianoProps {

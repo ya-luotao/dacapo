@@ -50,6 +50,7 @@ export const LESSON_WORDS_JA: Record<LessonCopyKey, string> = {
   wholeStep: '全音',
   countTrip: 'trip',
   countLet: 'let',
+  countLast: 'a',
   skip: 'スキップ',
   fixedTouch:
     'PCキーボードやクリック、タップは常に同じ強さ（127中96）で鳴ります。強弱を感知するMIDIキーボードなら、打鍵の強さが表示されます。',

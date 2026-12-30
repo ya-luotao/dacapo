@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { chordKey, chordShortcut, intervalShortcut } from './theoryShortcuts.ts';
+import {
+  chordKey,
+  chordShortcut,
+  intervalShortcut,
+  pickRoot,
+  type RootChoice,
+} from './theoryShortcuts.ts';
 
 type Key = Parameters<typeof intervalShortcut>[0];
 
@@ -90,5 +96,54 @@ describe('chord keys', () => {
     expect(chordKey(0)).toBe('1');
     expect(chordKey(9)).toBe('0');
     expect(chordKey(10)).toBeNull();
+  });
+});
+
+describe('the keys in German', () => {
+  it('choose the quality by its German letter: vermindert, klein, rein, groß, übermäßig', () => {
+    for (const [typed, code, quality] of [
+      ['v', 'KeyV', 'd'],
+      ['k', 'KeyK', 'm'],
+      ['r', 'KeyR', 'P'],
+      ['g', 'KeyG', 'M'],
+      ['G', 'KeyG', 'M'],
+      ['ü', 'BracketLeft', 'A'],
+      ['u', 'KeyU', 'A'],
+    ] as const) {
+      expect(intervalShortcut(key(typed, code), true), typed).toEqual({ kind: 'quality', quality });
+    }
+    expect(intervalShortcut(key('m', 'KeyM'), true)).toBeNull();
+    expect(intervalShortcut(key('3', 'Digit3'), true)).toEqual({ kind: 'number', number: 3 });
+  });
+
+  it('read H as B natural and B as B flat', () => {
+    expect(chordShortcut(key('h', 'KeyH'), true)).toEqual({ kind: 'letter', letter: 'B' });
+    expect(chordShortcut(key('b', 'KeyB'), true)).toEqual({
+      kind: 'letter',
+      letter: 'B',
+      alter: -1,
+    });
+    expect(chordShortcut(key('a', 'KeyA'), true)).toEqual({ kind: 'letter', letter: 'A' });
+    expect(chordShortcut(key('h', 'KeyH'))).toBeNull();
+    expect(chordShortcut(key('b', 'KeyB'))).toEqual({ kind: 'letter', letter: 'B' });
+  });
+});
+
+describe('pickRoot', () => {
+  const none: RootChoice = { letter: null, alter: 0, signed: false };
+
+  it('takes a letter back when it is picked again, and keeps a sign chosen by itself', () => {
+    const sharp: RootChoice = { ...none, alter: 1 };
+    expect(pickRoot(sharp, 'F')).toEqual({ letter: 'F', alter: 1, signed: false });
+    expect(pickRoot(pickRoot(sharp, 'F'), 'F')).toEqual(sharp);
+    expect(pickRoot(pickRoot(sharp, 'F'), 'C')).toEqual({ letter: 'C', alter: 1, signed: false });
+  });
+
+  it('lets the flat of German’s B go with it: to H, to another letter, or when taken back', () => {
+    const b = pickRoot(none, 'B', -1);
+    expect(b).toEqual({ letter: 'B', alter: -1, signed: true });
+    expect(pickRoot(b, 'B')).toEqual({ letter: 'B', alter: 0, signed: false });
+    expect(pickRoot(b, 'A')).toEqual({ letter: 'A', alter: 0, signed: false });
+    expect(pickRoot(b, 'B', -1)).toEqual(none);
   });
 });

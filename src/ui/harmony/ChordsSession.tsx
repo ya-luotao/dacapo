@@ -9,7 +9,8 @@ import {
 } from '../../core/chordSymbols.ts';
 import type { HarmonySessionState } from '../../core/harmonySession.ts';
 import { pitchClass } from '../../core/note.ts';
-import { useT } from '../../i18n/index.ts';
+import { symbolName } from '../../core/noteNames.ts';
+import { useI18n, useT } from '../../i18n/index.ts';
 import { SessionTrail } from '../Coach.tsx';
 import { useHubState, useInput, useKeyboardOctave } from '../input/context.ts';
 import { useKeyboardFallback } from '../input/useKeyboardFallback.ts';
@@ -35,7 +36,7 @@ interface ChordsSessionProps {
 }
 
 export function ChordsSession({ session, controller, onHint }: ChordsSessionProps) {
-  const t = useT();
+  const { t, locale } = useI18n();
   const read = useReadFormat();
   const format = useHarmonyFormat();
   const names = useNoteNames();
@@ -62,7 +63,7 @@ export function ChordsSession({ session, controller, onHint }: ChordsSessionProp
 
   const voicing = useMemo(() => symbolVoicing(symbol), [symbol]);
   const bass = bassTone(symbol);
-  const written = formatSymbol(symbol);
+  const written = symbolName(formatSymbol(symbol), locale);
   const answer = session.answers.at(-1);
   const scored = answer && status !== 'waiting' ? answer : null;
   const wrongKeys = status === 'wrong' ? card.wrong : null;

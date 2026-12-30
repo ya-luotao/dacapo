@@ -143,9 +143,9 @@ export const zhTW: Dictionary = {
     '練習紀錄留在這台裝置上。只有想在自己的幾台裝置間同步時才需要登入。',
   'home.principle.open': '免費開源',
   'home.principle.open.text': 'MIT 授權，公開開發。沒有廣告，也沒有要買的東西。',
-  'home.principle.languages': '五種語言',
+  'home.principle.languages': '六種語言',
   'home.principle.languages.text':
-    'English、简体中文、繁體中文、日本語、한국어，各用各的樂理術語。',
+    'English、简体中文、繁體中文、日本語、한국어、Deutsch，各用各的樂理術語。',
   'home.faq': '常見問題',
   'home.faq.midi.q': '一定要有 MIDI 鍵盤嗎？',
   'home.faq.midi.a':
@@ -185,7 +185,7 @@ export const zhTW: Dictionary = {
 
   'learn.title': '鋼琴入門',
   'learn.intro': '從找到中央 C 到彈出和弦，每次學一點，馬上在琴鍵上試一試。',
-  'learn.language': '課程目前提供英文、簡體中文、繁體中文、日語和韓語版本。',
+  'learn.language': '課程目前提供英文、簡體中文、繁體中文、日語、韓語和德語版本。',
   'learn.lesson': '第 {n} 課',
   'learn.minutes': '{n} 分鐘',
   'learn.planned': '準備中',
@@ -522,6 +522,7 @@ export const zhTW: Dictionary = {
   'rhythm.finish': '結束',
   'rhythm.count.trip': '連',
   'rhythm.count.let': '音',
+  'rhythm.count.last': 'a',
   'rhythm.item': '{cell}（{meter}）',
   'rhythm.cell.hands': '右手{right}，左手{left}',
   'rhythm.cell.q': '四分音符',

@@ -17,7 +17,6 @@ export const world = (u: number, y: number, z: number): Point3 => [-u * MM, y * 
 
 export const NOTES = 12;
 export const FIRST_MIDI = 60;
-export const NAMES = ['C4', 'C♯4', 'D4', 'D♯4', 'E4', 'F4', 'F♯4', 'G4', 'G♯4', 'A4', 'A♯4', 'B4'];
 export const BLACK = [
   false,
   true,

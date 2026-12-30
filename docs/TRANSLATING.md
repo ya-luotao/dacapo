@@ -1,7 +1,7 @@
 # Translating dacapo
 
 dacapo is available in English (`en`), Simplified Chinese (`zh-CN`), Traditional Chinese as used
-in Taiwan (`zh-TW`), Japanese (`ja`) and Korean (`ko`). This page is for anyone who proofreads a
+in Taiwan (`zh-TW`), Japanese (`ja`), Korean (`ko`) and German (`de`). This page is for anyone who proofreads a
 translation, fixes a string or adds a language.
 
 The goal is the UI a native-speaking piano learner would expect: natural, idiomatic and
@@ -11,7 +11,7 @@ translation, rewrite it.
 ## Where the strings are
 
 - `src/i18n/en.ts` is the source of truth. Its keys define `MessageKey` and the `Dictionary` type.
-- `src/i18n/zh-CN.ts`, `zh-TW.ts`, `ja.ts` and `ko.ts` are typed as `Dictionary`: a missing or an
+- `src/i18n/zh-CN.ts`, `zh-TW.ts`, `ja.ts`, `ko.ts` and `de.ts` are typed as `Dictionary`: a missing or an
   extra key is a compile error. Keep the keys in the same order as `en.ts`; a test checks it.
 - No dictionary is part of the main bundle. Each is loaded on demand, one chunk each (see
   `LOADERS` in `src/i18n/locale.ts`), English like the others: a reader of another language
@@ -29,7 +29,7 @@ translation, rewrite it.
   dictionary at hand, and are not part of this.
 - Components read strings with `useT()`; nothing user-facing is hard-coded.
 - The lessons and the glossary are the two long-form texts outside the main dictionaries: each is
-  written whole in all five languages (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`) under
+  written whole in all six languages (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `de`) under
   `src/ui/learn/lessons/`, `src/ui/learn/terms/`, `src/learn/lessons.ts` and `src/learn/terms.ts`
   (see [LEARN.md](LEARN.md), "Languages", and [GLOSSARY.md](GLOSSARY.md)). The zh-TW, ja and ko
   lessons and glossaries await native review — especially the grand piano action part names in
@@ -37,8 +37,8 @@ translation, rewrite it.
 
 `pnpm test` checks every dictionary: same keys in the same order, the same placeholders for every
 key, no empty strings, every built-in piece named in every language, 「」 quotes in ja and zh-TW,
-and no Simplified-only characters in zh-TW. It checks the lessons and glossary too: every lesson
-and term has its text, title and summary in all five languages, the figures' words have the same
+no Simplified-only characters in zh-TW, and „ “ quotes and German key names in de. It checks the lessons and glossary too: every lesson
+and term has its text, title and summary in all six languages, the figures' words have the same
 keys and placeholders in each, section ids and internal links match across languages, zh-TW and ja
 texts use 「」 quotes, and zh-TW has no Simplified-only characters.
 
@@ -59,7 +59,8 @@ texts use 「」 quotes, and zh-TW has no Simplified-only characters.
   "middle C" or "middle Do". The letter between the braces is the note, in every language: never
   translate it. The app writes the syllables itself: Do Re Mi Fa Sol La Si in English and both
   Chinese, ド レ ミ ファ ソ ラ シ in Japanese, 도 레 미 파 솔 라 시 in Korean, the sign and the
-  octave after them. No ハニホ, no 다라마, no movable do, no numbered notation.
+  octave after them. The letters are a language's own too: German reads `{B}` as H, `{Bb}` as B and
+  `{Fs3}` as Fis3 (see German, below). No ハニホ, no 다라마, no movable do, no numbered notation.
 - **What is a name of its own keeps its letters**, written in the string as before: keys and
   scales (C major, A harmonic minor), chords and their symbols (Am, G7, F/A), roman numerals, a
   built-in piece's title and description, and the computer keys (A, W, S: the keys of a
@@ -677,6 +678,164 @@ are nouns or short forms (설정, 시작, 다시 하기, 끔/켬). Korean runs l
 Keys in titles use letters: G장조, C장조, matching the letter names in the app. Composer names
 follow the National Institute of Korean Language: 루트비히 판 베토벤, 요한 제바스티안 바흐.
 
+## German (`de`)
+
+Address the learner as du, in lower case (`du`, `dein`), friendly and direct: short main clauses, the
+verb where German puts it, no officialese and no exclamation marks the English does not have. Labels
+and buttons are nouns or infinitives (`Einstellungen`, `Weiter`, `Noch einmal hören`), never
+`Klicke hier`. German runs a third longer than English: keep controls short, and prefer the short
+word to the exact compound.
+
+- Quotes „ “, inside them ‚ ‘; a dash is an en dash with spaces ( – ), ranges are an en dash without
+  (`Takte 8–12`); `, ` for lists, no comma before `und`. A space before a unit and before `%`
+  (`{n} ms`, `{n} %`). Decimal commas and dates come from `Intl`.
+- No gendered address where a neutral word does (`Lehrkraft`, `alle, die üben`).
+- Compounds with a product or an abbreviation take a hyphen: MIDI-Keyboard, MusicXML-Datei.
+
+**German note names.** B natural is **H** and B flat is **B**. A sharp adds `-is`, a flat `-es`:
+Cis, Dis, Eis, Fis, Gis, Ais, His; Ces, Des, Es, Fes, Ges, As, B. Double: Fisis, Heses, Eses, Asas.
+The octave stays the number of scientific pitch notation: H3, B3, Fis4, middle C is C4 (not c′).
+`core/noteNames.ts` writes them (the lessons' figures too, through `useLessonNames`), so a note placeholder needs nothing: `{B}` reads H, `{Bb}` reads B.
+With do re mi chosen, notes are Do Re Mi Fa Sol La Si, as in English.
+
+`src/i18n/german.test.ts` holds the rules a pattern can check, in the dictionary, the lessons and the
+glossary: no English note, key or chord names, no string left in English, the words of the table
+below that are easily mixed up. It also fails when a component takes the name of a note or a chord
+from the English functions in `core/`. When proofreading settles on a word, add it to its list.
+
+**Keys** are written with a hyphen, major with a capital and minor with a small letter: C-Dur, B-Dur,
+H-Dur, Es-Dur, a-Moll, h-Moll, b-Moll, fis-Moll. The app hands `{tonic}` over already in the right
+case, so a template is `{tonic}-Dur` or `{tonic}-Moll`.
+
+**Chord symbols** keep their signs, as German lead sheets print them: C, Am, F♯m7, E♭7, G/H, Hm7.
+Only the letter B changes: B natural is written **H**, and B flat keeps its sign, **B♭**. So a symbol
+never shows a bare B, which readers of the two systems would take for two different chords.
+Roman numerals stay as they are.
+
+**Intervals** in shorthand go by the German qualities: k3, g3, r5, ü4, v5 for m3, M3, P5, A4, d5
+(`intervalShorthand` in `core/noteNames.ts`), and the same letters, v k r g ü, are the keys that
+answer Read's intervals. In its chords, H answers B natural and B answers B flat.
+
+**Computer keys** are named as a German keyboard prints them. The keys are physical, so the English
+Y is Z and the English Z is Y (`Y und X wechseln die Oktave`).
+
+| English                                                       | de                                                                                              |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Learn / Play / Read / Ear / Harmony (navigation)              | Lernen / Spielen / Lesen / Gehör / Harmonie                                                     |
+| Scales / Pieces / Metronome / Progress / Today                | Tonleitern / Stücke / Metronom / Fortschritt / Heute                                            |
+| Assignments / Settings / Practice / Records                   | Aufgaben / Einstellungen / Üben / Aufzeichnungen                                                |
+| to practise / practice time / session                         | üben / Übungszeit / Übung (one sitting: Übungseinheit)                                          |
+| free play                                                     | Freies Spiel                                                                                    |
+| note (written) / note (heard) / key (of the piano)            | Note / Ton / Taste                                                                              |
+| piano keyboard / computer keyboard / MIDI keyboard            | Klaviatur / Computertastatur / MIDI-Keyboard                                                    |
+| grand staff / staff / treble, bass staff                      | Klaviersystem / Notensystem / Violinsystem, Basssystem                                          |
+| treble clef / bass clef                                       | Violinschlüssel / Bassschlüssel                                                                 |
+| line / space / ledger line                                    | Linie / Zwischenraum / Hilfslinie                                                               |
+| sharp / flat / natural sign (the signs)                       | Kreuz / Be / Auflösungszeichen                                                                  |
+| sharps and flats / accidental                                 | Kreuze und Bes / Vorzeichen                                                                     |
+| double sharp / double flat                                    | Doppelkreuz / Doppel-Be                                                                         |
+| key signature / time signature                                | Vorzeichen (der Tonart) / Taktart                                                               |
+| half step / whole step                                        | Halbton (Halbtonschritt) / Ganzton (Ganztonschritt)                                             |
+| bar / beat / upbeat / barline                                 | Takt / Schlag (Zählzeit when counted) / Auftakt / Taktstrich                                    |
+| right, left, both hands / hands apart, together               | rechte, linke Hand, beide Hände / Hände einzeln, zusammen                                       |
+| whole, half, quarter, eighth, sixteenth note / rest           | Ganze, Halbe, Viertel, Achtel, Sechzehntel / Pause                                              |
+| dotted / tie / slur / triplet / syncopation                   | punktiert / Haltebogen / Bindebogen / Triole / Synkope                                          |
+| pedal: sustain / una corda / sostenuto                        | Haltepedal / Una-corda-Pedal / Sostenuto-Pedal                                                  |
+| pedal change / gap / blur                                     | Pedalwechsel / Lücke / Verwischen (verwischt)                                                   |
+| metronome / click / count-in                                  | Metronom / Klick / Einzähler (einzählen)                                                        |
+| tap tempo / subdivide / tempo trainer                         | Tempo tippen / Unterteilung / Tempotrainer                                                      |
+| accented / muted beat                                         | betont / stumm                                                                                  |
+| flashcard / level / mastered                                  | Karte / Stufe / gemeistert                                                                      |
+| wait mode / rhythm mode / in time                             | Warten / Rhythmus / im Takt                                                                     |
+| loop / repeat (sign) / first, second ending                   | Schleife / Wiederholung(szeichen) / Klammer 1, Klammer 2                                        |
+| run (of a piece) / step                                       | Durchgang / Schritt                                                                             |
+| weak bars / hard spots / hesitation / timing                  | schwache Takte / schwierige Stellen / Zögern / Timing                                           |
+| early / late / missed / rush / drag                           | zu früh / zu spät / ausgelassen / eilen / schleppen                                             |
+| wrong key / extra / played as                                 | falsche Taste / zusätzlich / gespielt als                                                       |
+| latency calibration                                           | Latenz kalibrieren (Latenzkalibrierung)                                                         |
+| demo (hear the piece)                                         | Vorspielen                                                                                      |
+| built-in piano / sound out through                            | eingebautes Klavier / Tonausgabe über                                                           |
+| import / export                                               | importieren (Import) / exportieren (Export)                                                     |
+| library (built-in pieces) / score / sheet music               | Bibliothek / Noten (Partitur never) / Noten                                                     |
+| key (of a piece) / tonic / root of a chord                    | Tonart / Grundton / Grundton                                                                    |
+| major / natural, harmonic, melodic minor                      | Dur / natürliches, harmonisches, melodisches Moll                                               |
+| D major / A natural minor / A harmonic minor (a scale)        | D-Dur / a-Moll natürlich / a-Moll harmonisch                                                    |
+| chromatic scale / arpeggio / broken chord                     | chromatische Tonleiter / Arpeggio / gebrochener Akkord                                          |
+| fingering / thumb under / finger over                         | Fingersatz / Daumenuntersatz / Übersatz                                                         |
+| contrary, parallel motion                                     | Gegenbewegung / Parallelbewegung                                                                |
+| evenness / timing spread / loudness                           | Gleichmäßigkeit / zeitliche Streuung / Lautstärke                                               |
+| focus loop / free tempo / with the click                      | Übeschleife / frei / mit Klick                                                                  |
+| Ear training / question / Hear again                          | Gehörbildung / Frage / Noch einmal hören                                                        |
+| interval: 2nd … octave, 9th … 12th                            | Sekunde, Terz, Quarte, Quinte, Sexte, Septime, Oktave, None, Dezime, Undezime, Duodezime        |
+| minor, major, perfect, diminished, augmented (interval)       | kleine, große, reine, verminderte, übermäßige (all feminine, buttons too)                       |
+| tritone / compound interval / inversion of an interval        | Tritonus / zusammengesetztes Intervall / Umkehrung (Komplementärintervall)                      |
+| step / skip, leap                                             | Schritt / Sprung                                                                                |
+| up / down / together (an interval)                            | aufwärts / abwärts / zusammen                                                                   |
+| chord / triad / seventh chord                                 | Akkord / Dreiklang / Septakkord                                                                 |
+| major, minor, diminished, augmented triad                     | Durdreiklang, Molldreiklang, verminderter, übermäßiger Dreiklang                                |
+| dominant, major, minor, half-diminished, diminished 7th       | Dominantseptakkord, Major-Septakkord, Mollseptakkord, halbverminderter, verminderter Septakkord |
+| C major triad on a root (`theory.chordName`)                  | `{chord} auf {root}`: Durdreiklang auf Fis                                                      |
+| root position / 1st, 2nd, 3rd inversion                       | Grundstellung / 1., 2., 3. Umkehrung                                                            |
+| block / broken (a chord)                                      | gleichzeitig / gebrochen                                                                        |
+| tonic, subdominant, dominant / leading note                   | Tonika, Subdominante, Dominante / Leitton                                                       |
+| scale degree / relative / parallel key                        | Stufe / Paralleltonart / gleichnamige Tonart (Variante)                                         |
+| circle of fifths / enharmonic / transpose / modulation        | Quintenzirkel / enharmonisch / transponieren / Modulation                                       |
+| cadence: authentic, plagal, half, deceptive                   | Kadenz: authentischer Schluss, plagaler Schluss, Halbschluss, Trugschluss                       |
+| Echo (the family) / melody                                    | Melodien / Melodie                                                                              |
+| Tunes (the family) / tune / phrase 3 / the whole tune         | Lieder / Lied / Phrase 3 / das ganze Lied                                                       |
+| in its key / in another key / learnt (a tune)                 | in der Originaltonart / in einer anderen Tonart / gelernt                                       |
+| rhythm dictation / cell / tap / pad                           | Rhythmusdiktat / Rhythmusmuster / tippen / Feld                                                 |
+| counting: 1 & 2 & / 1 e & a / 1 trip let                      | 1 & 2 & / 1 e & e / 1 o le (from Tri-o-le)                                                      |
+| Sight-reading / look first / read ahead                       | Blattspiel (vom Blatt spielen) / erst ansehen / vorauslesen                                     |
+| C position / position shift                                   | C-Lage / Lagenwechsel                                                                           |
+| chord symbol / slash chord / lead sheet                       | Akkordsymbol / Slash-Akkord / Leadsheet                                                         |
+| progression / roman numeral / left hand pattern               | Akkordfolge / römische Ziffer / Begleitmuster                                                   |
+| sus2, sus4 / 6, add9                                          | Sus2-Akkord, Sus4-Akkord / Sextakkord never: `Akkord mit Sexte`, Add9-Akkord                    |
+| block chords / root and fifth / waltz / Alberti bass / stride | Blockakkorde / Grundton und Quinte / Walzer / Alberti-Bass / Stride                             |
+| 12-bar blues / backing / Your turn / take                     | 12-taktiger Blues / Begleitung / Du bist dran / Aufnahme                                        |
+| chord tone / scale tone / outside                             | Akkordton / Skalenton / außerhalb                                                               |
+| blues scale / major, minor pentatonic / Dorian                | Bluestonleiter / Dur-, Mollpentatonik / Dorisch                                                 |
+| call and response / feel: straight, swing                     | Ruf und Antwort / Feeling: gerade, Swing                                                        |
+| technique / five-finger pattern / Hanon No. 3                 | Technik / Fünftonübung / Hanon Nr. 3                                                            |
+| repeated notes / trill / double notes, thirds                 | Tonrepetitionen / Triller / Doppelgriffe, Terzen                                                |
+| expression / dynamics / balance / touch                       | Ausdruck / Dynamik / Balance / Anschlag                                                         |
+| crescendo, diminuendo / hairpin / accent (the sign)           | Crescendo, Diminuendo / Gabel / Akzent                                                          |
+| articulation / legato / staccato / tenuto                     | Artikulation / Legato / Staccato / Tenuto                                                       |
+| melody / accompaniment                                        | Melodie / Begleitung                                                                            |
+| ornament / trill / mordent / inverted mordent (upper)         | Verzierung / Triller / Mordent / Pralltriller                                                   |
+| turn / acciaccatura / appoggiatura / grace note               | Doppelschlag / kurzer Vorschlag / langer Vorschlag / Vorschlagsnote                             |
+| play back (a run) / compare / as written                      | wieder anhören / vergleichen / wie notiert                                                      |
+| review (a piece) / due for review                             | auffrischen / zum Auffrischen fällig (Wiederholung is the repeat's)                             |
+| memory (mode) / prompt / peek / start anywhere                | auswendig / Hilfe / spicken / irgendwo anfangen                                                 |
+| assignment / teacher / task / checklist / due                 | Aufgabe / Lehrkraft / Teilaufgabe / Checkliste / fällig                                         |
+| report / keep (a report)                                      | Bericht / behalten                                                                              |
+| today's plan / warm up / something new / play through         | Plan für heute / Aufwärmen / Etwas Neues / Durchspielen                                         |
+| in a row (days, answers)                                      | in Folge                                                                                        |
+| Start (the page) / starting point / It is heard               | Los geht’s / Startpunkt / Man hört dich                                                         |
+| note names (the setting) / Letters / Do Re Mi                 | Notennamen / Buchstaben / Do Re Mi                                                              |
+| landmark note / brace / stem / flag / beam                    | Orientierungsnote / Akkolade / Hals / Fähnchen / Balken                                         |
+| fermata / D.C., D.S. / segno / coda                           | Fermate / D.C., D.S. / Segno / Coda                                                             |
+| fragment (to sight-read)                                      | Übungsstück                                                                                     |
+| scale degrees: 1, 4, 5, 7 / the others                        | Tonika, Subdominante, Dominante, Leitton / 2., 3., 6. Stufe                                     |
+| tuning pin / hitch pin / knuckle / toe of the jack            | Stimmwirbel / Anhangstift / Hammerrolle / Auslösearm                                            |
+| practice pedal of an upright                                  | Moderator                                                                                       |
+| grand piano / upright / hammer / string                       | Flügel / Klavier / Hammer / Saite                                                               |
+| action / key / capstan / wippen / jack                        | Mechanik / Taste / Pilote / Hebeglied / Stoßzunge                                               |
+| repetition lever / let-off button / backcheck                 | Repetierschenkel / Auslösepuppe / Fänger                                                        |
+| damper / soundboard / bridge / escapement                     | Dämpfer / Resonanzboden / Steg / Auslösung                                                      |
+| Baroque / Classical / Romantic / Impressionism and after      | Barock / Klassik / Romantik / Impressionismus und danach                                        |
+| binary, ternary, rondo form / theme and variations / sonata   | zweiteilige, dreiteilige Form, Rondo / Thema mit Variationen / Sonatenform                      |
+| lesson / glossary / term                                      | Lektion / Glossar / Begriff                                                                     |
+| hint (with, without the hint)                                 | Hilfe (mit, ohne Hilfe)                                                                         |
+| streak / grade {n}                                            | Serie / Stufe {n}                                                                               |
+| loudness as a number (velocity)                               | Anschlagstärke                                                                                  |
+| W / H (scale steps)                                           | 1 / ½, since G and H are notes                                                                  |
+| account / sync / sign in / browser tab                        | Konto / Synchronisierung (synchronisieren) / anmelden / Tab                                     |
+
+Titles of the built-in pieces use the name German players know them by, which for the German
+composers is the original: „Aller Anfang ist schwer“, „Hans ohne Sorgen“, „Ode an die Freude“. A key in
+a title is written as in the text: Menuett G-Dur, Prélude c-Moll. Opus numbers: `op. 68 Nr. 1`.
+
 ## Tempo marks
 
 The Italian tempo marks on the Metronome page (Grave … Prestissimo) stay in Italian in every
@@ -688,39 +847,39 @@ settled name for the mark, the gloss starts with it (zh: 行板, 快板 …), th
 Each piece's title, composer and one-sentence note are in every dictionary
 (`library.<id>.title`, `.composer`, `.note`), under the name learners know it by:
 
-| Piece                                 | zh-CN                           | zh-TW                        | ja                                         | ko                               |
-| ------------------------------------- | ------------------------------- | ---------------------------- | ------------------------------------------ | -------------------------------- |
-| Every Beginning Is Hard               | 万事开头难                      | 萬事起頭難                   | はじめは何でもむずかしい                   | 모든 시작은 어렵다               |
-| Ode to Joy                            | 欢乐颂                          | 快樂頌                       | 歓喜の歌                                   | 환희의 송가                      |
-| Five-Finger Exercise, Op. 599 No. 11  | 五指练习，作品 599 第 11 首     | 五指練習，作品 599 之 11     | 5指の練習（Op.599-11）                     | 다섯 손가락 연습, Op. 599 No. 11 |
-| The Lively Boy                        | 活泼的男孩                      | 活潑的男孩                   | 元気な少年                                 | 명랑한 소년                      |
-| Child’s Song, Op. 101 No. 24          | 儿歌，作品 101 第 24 首         | 兒歌，作品 101 之 24         | 子供の歌（バイエル Op.101-24）             | 어린이의 노래, Op. 101 No. 24    |
-| Carefree Hans                         | 无忧无虑的汉斯                  | 無憂無慮的漢斯               | 気楽なハンス                               | 걱정 없는 한스                   |
-| I Am So Weak and Ill                  | 我如此虚弱多病                  | 我如此虛弱多病               | わたしは弱り、病んでいる                   | 나는 이토록 지치고 아프네        |
-| To Be Sung at the Cradle              | 摇篮边的歌                      | 搖籃邊的歌                   | ゆりかごのそばで歌う                       | 요람 곁에서 부르는 노래          |
-| Evening Song, Op. 101 No. 58          | 晚歌，作品 101 第 58 首         | 晚歌，作品 101 之 58         | 夕べの歌（バイエル Op.101-58）             | 저녁 노래, Op. 101 No. 58        |
-| Allegretto in C major, Op. 101 No. 66 | C 大调小快板，作品 101 第 66 首 | C 大調小快板，作品 101 之 66 | アレグレット ハ長調（バイエル Op.101-66）  | 알레그레토 C장조, Op. 101 No. 66 |
-| Melody, Op. 68 No. 1                  | 旋律，作品 68 第 1 首           | 旋律，作品 68 之 1           | メロディー（Op.68-1）                      | 멜로디, Op. 68 No. 1             |
-| Minuet in G major                     | G 大调小步舞曲                  | G 大調小步舞曲               | メヌエット ト長調                          | 미뉴에트 G장조                   |
-| Arabesque, Op. 100 No. 2              | 阿拉伯风格曲                    | 阿拉貝斯克                   | アラベスク                                 | 아라베스크                       |
-| Soldiers' March, Op. 68 No. 2         | 士兵进行曲                      | 士兵進行曲                   | 兵士の行進                                 | 병사의 행진                      |
-| Für Elise                             | 致爱丽丝                        | 給愛麗絲                     | エリーゼのために                           | 엘리제를 위하여                  |
-| Prelude in C major, BWV 846           | C 大调前奏曲                    | C 大調前奏曲                 | 前奏曲 ハ長調                              | 전주곡 C장조                     |
-| Minuet in G minor                     | G 小调小步舞曲                  | G 小調小步舞曲               | メヌエット ト短調                          | 미뉴에트 G단조                   |
-| Musette in D major                    | D 大调风笛舞曲                  | D 大調風笛舞曲               | ミュゼット ニ長調                          | 뮈제트 D장조                     |
-| La Candeur, Op. 100 No. 1             | 纯洁                            | 純潔                         | 素直な心                                   | 순수 (La Candeur)                |
-| Old French Song, Op. 39 No. 16        | 古老的法国歌曲                  | 古老的法國歌曲               | 古いフランスの歌                           | 옛 프랑스 노래                   |
-| Morning Prayer, Op. 39 No. 1          | 晨祷                            | 晨禱                         | 朝の祈り                                   | 아침 기도                        |
-| Prelude in C minor, Op. 28 No. 20     | C 小调前奏曲                    | C 小調前奏曲                 | 前奏曲 ハ短調                              | 전주곡 C단조                     |
-| Gymnopédie No. 1                      | 裸体歌舞第 1 号                 | 裸體歌舞第 1 號              | ジムノペディ第1番                          | 짐노페디 제1번                   |
-| Twinkle, Twinkle, Little Star         | 小星星                          | 小星星                       | きらきら星                                 | 반짝반짝 작은 별                 |
-| Frère Jacques                         | 两只老虎（雅克兄弟）            | 兩隻老虎（雅克兄弟）         | フレール・ジャック                         | 프레르 자크                      |
-| Row, Row, Row Your Boat               | 划船曲                          | 划船曲                       | こげこげボート                             | 노를 저어라                      |
-| Amazing Grace                         | 奇异恩典                        | 奇異恩典                     | アメイジング・グレイス                     | 어메이징 그레이스                |
-| Jingle Bells                          | 铃儿响叮当                      | 鈴兒響叮噹                   | ジングル・ベル                             | 징글벨                           |
-| Oh! Susanna                           | 噢！苏珊娜                      | 噢！蘇珊娜                   | おお、スザンナ                             | 오! 수재너                       |
-| Auld Lang Syne                        | 友谊地久天长                    | 友誼萬歲                     | オールド・ラング・サイン（蛍の光）         | 올드 랭 사인                     |
-| Swing Low, Sweet Chariot              | 轻摇，可爱的马车                | 輕搖，可愛的馬車             | スウィング・ロウ、スウィート・チャリオット | 스윙 로, 스위트 채리엇           |
+| Piece                                 | zh-CN                           | zh-TW                        | ja                                         | ko                               | de                                   |
+| ------------------------------------- | ------------------------------- | ---------------------------- | ------------------------------------------ | -------------------------------- | ------------------------------------ |
+| Every Beginning Is Hard               | 万事开头难                      | 萬事起頭難                   | はじめは何でもむずかしい                   | 모든 시작은 어렵다               | Aller Anfang ist schwer              |
+| Ode to Joy                            | 欢乐颂                          | 快樂頌                       | 歓喜の歌                                   | 환희의 송가                      | Ode an die Freude                    |
+| Five-Finger Exercise, Op. 599 No. 11  | 五指练习，作品 599 第 11 首     | 五指練習，作品 599 之 11     | 5指の練習（Op.599-11）                     | 다섯 손가락 연습, Op. 599 No. 11 | Fünftonübung, op. 599 Nr. 11         |
+| The Lively Boy                        | 活泼的男孩                      | 活潑的男孩                   | 元気な少年                                 | 명랑한 소년                      | Der muntere Knabe                    |
+| Child’s Song, Op. 101 No. 24          | 儿歌，作品 101 第 24 首         | 兒歌，作品 101 之 24         | 子供の歌（バイエル Op.101-24）             | 어린이의 노래, Op. 101 No. 24    | Kinderlied, op. 101 Nr. 24           |
+| Carefree Hans                         | 无忧无虑的汉斯                  | 無憂無慮的漢斯               | 気楽なハンス                               | 걱정 없는 한스                   | Hans ohne Sorgen                     |
+| I Am So Weak and Ill                  | 我如此虚弱多病                  | 我如此虛弱多病               | わたしは弱り、病んでいる                   | 나는 이토록 지치고 아프네        | Ich bin so matt und krank            |
+| To Be Sung at the Cradle              | 摇篮边的歌                      | 搖籃邊的歌                   | ゆりかごのそばで歌う                       | 요람 곁에서 부르는 노래          | Bey der Wiege zu singen              |
+| Evening Song, Op. 101 No. 58          | 晚歌，作品 101 第 58 首         | 晚歌，作品 101 之 58         | 夕べの歌（バイエル Op.101-58）             | 저녁 노래, Op. 101 No. 58        | Abendlied, op. 101 Nr. 58            |
+| Allegretto in C major, Op. 101 No. 66 | C 大调小快板，作品 101 第 66 首 | C 大調小快板，作品 101 之 66 | アレグレット ハ長調（バイエル Op.101-66）  | 알레그레토 C장조, Op. 101 No. 66 | Allegretto C-Dur, op. 101 Nr. 66     |
+| Melody, Op. 68 No. 1                  | 旋律，作品 68 第 1 首           | 旋律，作品 68 之 1           | メロディー（Op.68-1）                      | 멜로디, Op. 68 No. 1             | Melodie, op. 68 Nr. 1                |
+| Minuet in G major                     | G 大调小步舞曲                  | G 大調小步舞曲               | メヌエット ト長調                          | 미뉴에트 G장조                   | Menuett G-Dur                        |
+| Arabesque, Op. 100 No. 2              | 阿拉伯风格曲                    | 阿拉貝斯克                   | アラベスク                                 | 아라베스크                       | Arabeske, op. 100 Nr. 2              |
+| Soldiers' March, Op. 68 No. 2         | 士兵进行曲                      | 士兵進行曲                   | 兵士の行進                                 | 병사의 행진                      | Soldatenmarsch, op. 68 Nr. 2         |
+| Für Elise                             | 致爱丽丝                        | 給愛麗絲                     | エリーゼのために                           | 엘리제를 위하여                  | Für Elise (A-Teil)                   |
+| Prelude in C major, BWV 846           | C 大调前奏曲                    | C 大調前奏曲                 | 前奏曲 ハ長調                              | 전주곡 C장조                     | Präludium C-Dur, BWV 846             |
+| Minuet in G minor                     | G 小调小步舞曲                  | G 小調小步舞曲               | メヌエット ト短調                          | 미뉴에트 G단조                   | Menuett g-Moll                       |
+| Musette in D major                    | D 大调风笛舞曲                  | D 大調風笛舞曲               | ミュゼット ニ長調                          | 뮈제트 D장조                     | Musette D-Dur                        |
+| La Candeur, Op. 100 No. 1             | 纯洁                            | 純潔                         | 素直な心                                   | 순수 (La Candeur)                | La Candeur, op. 100 Nr. 1            |
+| Old French Song, Op. 39 No. 16        | 古老的法国歌曲                  | 古老的法國歌曲               | 古いフランスの歌                           | 옛 프랑스 노래                   | Altfranzösisches Lied, op. 39 Nr. 16 |
+| Morning Prayer, Op. 39 No. 1          | 晨祷                            | 晨禱                         | 朝の祈り                                   | 아침 기도                        | Morgengebet, op. 39 Nr. 1            |
+| Prelude in C minor, Op. 28 No. 20     | C 小调前奏曲                    | C 小調前奏曲                 | 前奏曲 ハ短調                              | 전주곡 C단조                     | Prélude c-Moll, op. 28 Nr. 20        |
+| Gymnopédie No. 1                      | 裸体歌舞第 1 号                 | 裸體歌舞第 1 號              | ジムノペディ第1番                          | 짐노페디 제1번                   | Gymnopédie Nr. 1                     |
+| Twinkle, Twinkle, Little Star         | 小星星                          | 小星星                       | きらきら星                                 | 반짝반짝 작은 별                 | Morgen kommt der Weihnachtsmann      |
+| Frère Jacques                         | 两只老虎（雅克兄弟）            | 兩隻老虎（雅克兄弟）         | フレール・ジャック                         | 프레르 자크                      | Bruder Jakob                         |
+| Row, Row, Row Your Boat               | 划船曲                          | 划船曲                       | こげこげボート                             | 노를 저어라                      | Row, Row, Row Your Boat              |
+| Amazing Grace                         | 奇异恩典                        | 奇異恩典                     | アメイジング・グレイス                     | 어메이징 그레이스                | Amazing Grace                        |
+| Jingle Bells                          | 铃儿响叮当                      | 鈴兒響叮噹                   | ジングル・ベル                             | 징글벨                           | Jingle Bells                         |
+| Oh! Susanna                           | 噢！苏珊娜                      | 噢！蘇珊娜                   | おお、スザンナ                             | 오! 수재너                       | Oh! Susanna                          |
+| Auld Lang Syne                        | 友谊地久天长                    | 友誼萬歲                     | オールド・ラング・サイン（蛍の光）         | 올드 랭 사인                     | Auld Lang Syne                       |
+| Swing Low, Sweet Chariot              | 轻摇，可爱的马车                | 輕搖，可愛的馬車             | スウィング・ロウ、スウィート・チャリオット | 스윙 로, 스위트 채리엇           | Swing Low, Sweet Chariot             |
 
 The source and licence lines of a built-in piece stay in English: they are provenance, not UI.
 

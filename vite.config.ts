@@ -102,7 +102,7 @@ function offlineWorker(): Plugin {
           made.set(file.fileName, sources);
           if (
             isDeferredNotation(file.fileName) ||
-            /^assets\/(?:lessons-(?:en|zh-CN|zh-TW|ja|ko)|learn-figures)-[^/]+\.js$/.test(
+            /^assets\/(?:lessons-(?:en|zh-CN|zh-TW|ja|ko|de)|learn-figures)-[^/]+\.js$/.test(
               file.fileName,
             )
           ) {
@@ -116,7 +116,7 @@ function offlineWorker(): Plugin {
       const closure = new Set<string>(roots);
       const isWarmChunk = (name: string) =>
         isDeferredNotation(name) ||
-        /^assets\/(?:lessons-(?:en|zh-CN|zh-TW|ja|ko)|learn-figures)-[^/]+\.js$/.test(name);
+        /^assets\/(?:lessons-(?:en|zh-CN|zh-TW|ja|ko|de)|learn-figures)-[^/]+\.js$/.test(name);
       const walk = (seeds: readonly string[]) => {
         const queue = [...seeds];
         while (queue.length > 0) {
@@ -161,7 +161,7 @@ function offlineWorker(): Plugin {
           }
           continue;
         }
-        for (const lang of ['en', 'zh-CN', 'zh-TW', 'ja', 'ko'] as const) {
+        for (const lang of ['en', 'zh-CN', 'zh-TW', 'ja', 'ko', 'de'] as const) {
           if (!shouldWarm(chunk, lang)) continue;
           for (const dep of deps) {
             if (groupByPath.get(dep) !== 'app' && !shouldWarm(dep, lang)) {
@@ -488,13 +488,13 @@ export default defineConfig({
               includeDependenciesRecursively: false,
             },
             // Lesson texts bundled per lesson language (`lessons-en`, `lessons-zh-CN`,
-            // `lessons-zh-TW`, `lessons-ja`, `lessons-ko`), collapsing 80 tiny chunks into 5 so
+            // `lessons-zh-TW`, `lessons-ja`, `lessons-ko`, `lessons-de`), collapsing 96 tiny chunks into 6 so
             // only the active language is cached on first visit (1 request).
             {
               debugName: 'lessons',
               name(id) {
                 const match =
-                  /[\\/]src[\\/]ui[\\/]learn[\\/]lessons[\\/][^\\/]+\.(en|zh-CN|zh-TW|ja|ko)\.tsx$/.exec(
+                  /[\\/]src[\\/]ui[\\/]learn[\\/]lessons[\\/][^\\/]+\.(en|zh-CN|zh-TW|ja|ko|de)\.tsx$/.exec(
                     id,
                   );
                 return match ? `lessons-${match[1]}` : null;
@@ -502,12 +502,13 @@ export default defineConfig({
               priority: 30,
               includeDependenciesRecursively: false,
             },
-            // Glossary texts bundled per locale (`terms-en`, `terms-zh-CN`, `terms-zh-TW`, `terms-ja`, `terms-ko`).
+            // Glossary texts bundled per locale (`terms-en`, `terms-zh-CN`, `terms-zh-TW`, `terms-ja`,
+            // `terms-ko`, `terms-de`).
             {
               debugName: 'terms',
               name(id) {
                 const match =
-                  /[\\/]src[\\/]ui[\\/]learn[\\/]terms[\\/][^\\/]+\.(en|zh-CN|zh-TW|ja|ko)\.tsx$/.exec(
+                  /[\\/]src[\\/]ui[\\/]learn[\\/]terms[\\/][^\\/]+\.(en|zh-CN|zh-TW|ja|ko|de)\.tsx$/.exec(
                     id,
                   );
                 return match ? `terms-${match[1]}` : null;
@@ -519,7 +520,7 @@ export default defineConfig({
             // LessonLine, PracticeLinks, TermLinks and progress), warmed beside the active language's lesson bundle.
             {
               name: 'learn-figures',
-              test: /[\\/]src[\\/]ui[\\/]learn[\\/](?!lessons[\\/]|terms[\\/]|(?:LearnPage|LessonPage|TermsPage|LoadBoundary|LessonLine|PracticeLinks|TermLinks|kit)\.tsx$|(?:progress|lesson|lessonWords\.(?:zh-TW|ja|ko))\.ts$)/,
+              test: /[\\/]src[\\/]ui[\\/]learn[\\/](?!lessons[\\/]|terms[\\/]|(?:LearnPage|LessonPage|TermsPage|LoadBoundary|LessonLine|PracticeLinks|TermLinks|kit)\.tsx$|(?:progress|lesson|lessonWords\.(?:zh-TW|ja|ko|de))\.ts$)/,
               priority: 25,
               includeDependenciesRecursively: false,
             },
@@ -540,7 +541,7 @@ export default defineConfig({
               name: 'practice-shared',
               test: (id) =>
                 !STARTUP_MODULES.has(id) &&
-                /[\\/]src[\\/](?:core[\\/](?:today|curriculum|mastery|scaleRanking|evenness|assignments|assignmentShare|piecePlan|piecesStanding|memory|tempoLadder|advice|cadences|ornaments|transpose|scaleClick|roadmap|pianoAction|progressions|improv|theorySession|theoryFormat|sightRead|sightLevels|sightFormat|rhythmRun|rhythmFormat|playback|score|wait|review|robust|pieceRun|freePlay|levels|levelChoice|weakness|scaleAlign|scaleTypes|drift|earItems|harmonySession)\.ts$|ui[\\/](?:SummaryEnd\.tsx$|Advice\.tsx$|cardAdvice\.ts$|Calibration\.tsx$|KeyboardHint\.tsx$|DeviceStatus\.tsx$|piano[\\/]|read[\\/]|play[\\/]|start[\\/]|learn[\\/](?:lesson\.ts|lessonWords\.(?:zh-TW|ja|ko)\.ts|kit\.tsx|LoadBoundary\.tsx|LessonLine\.tsx)$|pieces[\\/]planWords\.ts$))/.test(
+                /[\\/]src[\\/](?:core[\\/](?:today|curriculum|mastery|scaleRanking|evenness|assignments|assignmentShare|piecePlan|piecesStanding|memory|tempoLadder|advice|cadences|ornaments|transpose|scaleClick|roadmap|pianoAction|progressions|improv|theorySession|theoryFormat|sightRead|sightLevels|sightFormat|rhythmRun|rhythmFormat|playback|score|wait|review|robust|pieceRun|freePlay|levels|levelChoice|weakness|scaleAlign|scaleTypes|drift|earItems|harmonySession)\.ts$|ui[\\/](?:SummaryEnd\.tsx$|Advice\.tsx$|cardAdvice\.ts$|Calibration\.tsx$|KeyboardHint\.tsx$|DeviceStatus\.tsx$|piano[\\/]|read[\\/]|play[\\/]|start[\\/]|learn[\\/](?:lesson\.ts|lessonWords\.(?:zh-TW|ja|ko|de)\.ts|kit\.tsx|LoadBoundary\.tsx|LessonLine\.tsx)$|pieces[\\/]planWords\.ts$))/.test(
                   id,
                 ),
               minShareCount: 2,

@@ -8,7 +8,7 @@ import {
   type RhythmLevelId,
   type RhythmMeter,
 } from '../../core/rhythmCells.ts';
-import type { RhythmExercise } from '../../core/rhythmExercise.ts';
+import type { CountWords, RhythmExercise } from '../../core/rhythmExercise.ts';
 import {
   inTime,
   RHYTHM_MASTERY_WINDOW,
@@ -17,8 +17,15 @@ import {
 } from '../../core/rhythmRead.ts';
 import { TENDENCY_MS } from '../../core/rhythmRun.ts';
 import { useI18n } from '../../i18n/index.ts';
-import type { MessageKey } from '../../i18n/index.ts';
+import type { MessageKey, Translate } from '../../i18n/index.ts';
 import { useReadFormat } from './format.ts';
+
+/** The words under a rhythm that is counted. */
+export const countWords = (t: Translate): CountWords => ({
+  trip: t('rhythm.count.trip'),
+  let: t('rhythm.count.let'),
+  last: t('rhythm.count.last'),
+});
 
 /** Locale-aware wording of Read's rhythm lines: levels, cells, tempos, timings. */
 export function useRhythmFormat() {

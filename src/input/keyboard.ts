@@ -21,6 +21,15 @@ export const NOTE_KEYS = [
   ['KeyK', 'K'],
 ] as const;
 
+/**
+ * The letter printed on the key an English keyboard calls `letter`, for a reader of `locale`. A
+ * key plays by its place, and a German keyboard has its Y and Z the other way round.
+ */
+export function printedKey(letter: string, locale: string): string {
+  if (locale !== 'de') return letter;
+  return letter === 'Y' ? 'Z' : letter === 'Z' ? 'Y' : letter;
+}
+
 export const OCTAVE_DOWN_KEY = 'KeyZ';
 export const OCTAVE_UP_KEY = 'KeyX';
 export const DEFAULT_OCTAVE = 4;

@@ -10,7 +10,7 @@ nothing comes from a CDN, no account, and the app itself is unchanged by this.
 Goal: to a search engine dacapo is one page. The app's pages are routes after a `#`
 (`playdacapo.com/#/learn/staff`), which are not addresses of their own, and what they show is
 drawn by scripts; `sitemap.xml` lists the home page and nothing else, truthfully. Yet the site has
-writing worth finding: sixteen lessons and sixty-three glossary terms in five languages, and forty
+writing worth finding: sixteen lessons and sixty-three glossary terms in six languages, and forty
 public-domain pieces with their notes, their fingering and where each comes from. Someone who
 searches for "how to read
 the bass clef" or "Türk Handstücke easy piano" cannot land on any of it, and a crawler that runs
@@ -23,19 +23,19 @@ the app; and a home page in each language for the same crawlers.
 Generated when the site is built, from the same sources the app shows (the lessons' own texts,
 the library's entries and scores, the dictionaries), so they cannot drift from it.
 
-| Address                                | Page                                                                | Languages                                    |
-| -------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------- |
-| `/learn/`                              | The lessons: the fifteen and Inside the piano, with their summaries | en; `/zh-cn/…`, `/zh-tw/…`, `/ja/…`, `/ko/…` |
-| `/learn/<slug>`                        | A lesson: its whole text, with its figures as they first appear     | the same five                                |
-| `/pieces/`                             | The library: every built-in piece by grade, the lead sheets after   | en; `/zh-cn/…`, `/zh-tw/…`, `/ja/…`, `/ko/…` |
-| `/pieces/<id>`                         | A piece: what it is, its note and style, its source, and its score  | the same five                                |
-| `/zh-cn/`, `/zh-tw/`, `/ja/`, `/ko/`   | The home page in that language (what a first visit shows)           | each its own                                 |
-| `/learn/terms/`, `/learn/terms/<slug>` | The glossary and each of its terms ([GLOSSARY.md](GLOSSARY.md))     | the same five                                |
+| Address                                      | Page                                                                | Languages                                             |
+| -------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------- |
+| `/learn/`                                    | The lessons: the fifteen and Inside the piano, with their summaries | en; `/zh-cn/…`, `/zh-tw/…`, `/ja/…`, `/ko/…`, `/de/…` |
+| `/learn/<slug>`                              | A lesson: its whole text, with its figures as they first appear     | the same six                                          |
+| `/pieces/`                                   | The library: every built-in piece by grade, the lead sheets after   | en; `/zh-cn/…`, `/zh-tw/…`, `/ja/…`, `/ko/…`, `/de/…` |
+| `/pieces/<id>`                               | A piece: what it is, its note and style, its source, and its score  | the same six                                          |
+| `/zh-cn/`, `/zh-tw/`, `/ja/`, `/ko/`, `/de/` | The home page in that language (what a first visit shows)           | each its own                                          |
+| `/learn/terms/`, `/learn/terms/<slug>`       | The glossary and each of its terms ([GLOSSARY.md](GLOSSARY.md))     | the same six                                          |
 
 - **English has no prefix**; the other languages are under their code in lower case. The home
   page in English stays `/`, the app itself.
-- **Lessons exist in all five languages** (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`), each under its own
-  prefix (`/learn/`, `/zh-cn/learn/`, `/zh-tw/learn/`, `/ja/learn/`, `/ko/learn/`).
+- **Lessons exist in all six languages** (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `de`), each under its own
+  prefix (`/learn/`, `/zh-cn/learn/`, `/zh-tw/learn/`, `/ja/learn/`, `/ko/learn/`, `/de/learn/`).
 - **A lesson's page** is the lesson as the app shows it when it opens, rendered once: the prose,
   the plates with their figures drawn (a staff, a keyboard, a rhythm line are SVG and need no
   script), the captions, the pictures. What needs a script is adapted without client JS: a
@@ -47,7 +47,8 @@ the library's entries and scores, the dictionaries), so they cannot drift from i
   grade, its period and form, the library's note on it, the bars, key and time, whether it carries
   its edition's fingering, where it comes from (the source edition, the encoder, the licence, as
   the About page credits them) and **its score, engraved at build time** by the engraver the app
-  uses, as an image shared by the piece's pages in every language (`/pieces/<id>.svg`), with a
+  uses, as an image shared by the piece's pages in every language (`/pieces/<id>.svg`; a piece with a
+  chord on B has a second one for German, which prints it as H: `/pieces/<id>.de.svg`), with a
   text alternative. **Practise it in dacapo** opens the piece in the app. A lead sheet's page says
   what a lead sheet is.
 - **The home pages** are what the app's home shows a first visitor in that language (the tagline,
@@ -117,16 +118,16 @@ the library's entries and scores, the dictionaries), so they cannot drift from i
 
 1. ✓ **W1 Lessons and home pages** — the build step, `/learn/…` in three languages, the home
    pages, `lang` in the app, the sitemap, the reserved names.
-2. ✓ **W2 Pieces** — `/pieces/…` in five languages with the engraved scores.
+2. ✓ **W2 Pieces** — `/pieces/…` in every language with the engraved scores.
 
 ## Clarifications (decided during W1/W2)
 
 - **The build** originally (2026-10-02, W1/W2) wrote 215 pages + 31 scores + `sitemap.xml` (247
-  files). With the 63-term glossary and 16 lessons now written in all five languages, 40 built-in
-  pieces and `llms.txt`, the site emits **614 static HTML pages** (4 home pages; 5 lesson hubs and
-  80 lessons; 5 glossary hubs and 315 term pages; 5 piece hubs and 200 piece pages), 40 engraved
-  SVG scores, `sitemap.xml` (615 URLs including `/`), `llms.txt` and 3 hashed static stylesheets
-  (659 files total).
+  files). With the 63-term glossary and 16 lessons now written in all six languages, 40 built-in
+  pieces and `llms.txt`, the site emits **737 static HTML pages** (5 home pages; 6 lesson hubs and
+  96 lessons; 6 glossary hubs and 378 term pages; 6 piece hubs and 240 piece pages), 42 engraved
+  SVG scores, `sitemap.xml` (738 URLs including `/`), `llms.txt` and 3 hashed static stylesheets
+  (784 files total).
 - **The build step** (`sitePages` in `vite.config.ts`) runs in `writeBundle`, once the app's
   files are on disk and before the offline worker's list is taken in `closeBundle`. It builds
   `src/site/main.ts` for Node (Vite's SSR build, into `node_modules/.dacapo/site/`, beside the
@@ -236,7 +237,7 @@ the library's entries and scores, the dictionaries), so they cannot drift from i
   bundled into the external hashed `assets/site-<hash>.css` rather than inlined into each page's
   `<head>`. The one inline script sets `data-theme` from `dacapo.theme` before the stylesheet is
   read.
-- **Strings.** What only the pages say is the `site.*` block of the five dictionaries (the
+- **Strings.** What only the pages say is the `site.*` block of the six dictionaries (the
   exercise's line, the two buttons and the line under each, the titles, the piece's labels,
   About's sentence); everything else is the app's own strings. In the other languages the
   exercise's line names dacapo, as the dictionaries do, where the English says "the app". Notes
@@ -317,7 +318,7 @@ script. They read every page of the site whole, but at `/`, the most linked addr
   exercise once the lesson mounts.
 - **Lesson ↔ piece cross-links & Keeptime placement**: Static lesson pages link to related
   built-in pieces (`#site-lesson-pieces`), and static piece pages link back to the lessons that
-  prepare for them (`#site-piece-lessons`, in the same language across all five locales). Quiet
+  prepare for them (`#site-piece-lessons`, in the same language across all six locales). Quiet
   `KeeptimeRecommendation` blocks also appear on the rhythm lessons (`rhythm`, `rhythm-2`) and
   tempo/metronome glossary pages, and the App Store link carries `?ct=dacapo&mt=8` attribution.
 - **Dedicated hashed static stylesheets**: Shared styles are split out of `src/ui/styles.css` into

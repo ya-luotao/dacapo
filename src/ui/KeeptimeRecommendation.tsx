@@ -8,6 +8,7 @@ const BADGE_WIDTH: Record<Locale, number> = {
   'zh-TW': 108.85157,
   ja: 108.85157,
   ko: 129.70071,
+  de: 119.66407,
 };
 
 /** A quiet recommendation at entry points, never over a practice or in the global navigation. */

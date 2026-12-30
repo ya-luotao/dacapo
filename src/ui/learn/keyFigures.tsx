@@ -1,12 +1,12 @@
 import { useState, type KeyboardEvent } from 'react';
 import { signatureTonic } from '../../core/keys.ts';
-import { pitchToMidi, type Pitch } from '../../core/note.ts';
+import { pitchToMidi, type Letter, type Pitch } from '../../core/note.ts';
 import { formatMessage } from '../../i18n/locale.ts';
 import { EngravedStaff, type StaffLabel, type StaffNote } from '../engraving/EngravedStaff.tsx';
 import { bodyStart, KEY_STEP, keySignatureX } from '../engraving/geometry.ts';
 import { Choices, PlayButton } from './kit.tsx';
-import { usePlaySequence, useStaticPage } from './lesson.ts';
-import { majorScale, pitch, pitchName, tonicName } from './notes.ts';
+import { usePlaySequence, useStaticPage, useLessonNames } from './lesson.ts';
+import { majorScale, pitch } from './notes.ts';
 
 // The glossary's figures for keys (docs/GLOSSARY.md): the circle of fifths, the sharps and flats
 // in their order, a scale with its degrees, a tune in three keys, and a modulation heard as chords.
@@ -85,6 +85,7 @@ export interface CircleLabels {
  * the keys one step either way and their relatives: the closely related keys.
  */
 export function CircleOfFifths({ labels, near = false }: { labels: CircleLabels; near?: boolean }) {
+  const { tonicName } = useLessonNames();
   const staticPage = useStaticPage();
   const listen = usePlaySequence();
   const [chosen, setChosen] = useState<{ place: number; mode: 'major' | 'minor' }>({
@@ -177,7 +178,7 @@ export function CircleOfFifths({ labels, near = false }: { labels: CircleLabels;
                 {...control(
                   place,
                   'minor',
-                  `${formatMessage(labels.minor, { tonic: tonicName(minorOf(f)) })}, ${labels.signature(f)}`,
+                  `${formatMessage(labels.minor, { tonic: tonicName(minorOf(f), 'minor') })}, ${labels.signature(f)}`,
                 )}
               >
                 <path d={wedge(place, R_IN, R_MID)} />
@@ -227,7 +228,7 @@ export function CircleOfFifths({ labels, near = false }: { labels: CircleLabels;
       <p className="plate-readout is-small" aria-live="polite">
         <span className="plate-readout-name">
           {formatMessage(labels.major, { tonic: tonicName(major) })} ·{' '}
-          {formatMessage(labels.minor, { tonic: tonicName(minor) })}
+          {formatMessage(labels.minor, { tonic: tonicName(minor, 'minor') })}
         </span>
         <span className="plate-readout-label">{labels.signature(fifths)}</span>
       </p>
@@ -249,19 +250,20 @@ export function CircleOfFifths({ labels, near = false }: { labels: CircleLabels;
 
 /** All seven sharps, or all seven flats, each named under its sign. */
 function SevenSigns({ fifths, label }: { fifths: 7 | -7; label: string }) {
-  const order = fifths > 0 ? 'FCGDAEB' : 'BEADGCF';
-  const sign = fifths > 0 ? '♯' : '♭';
-  const labels: StaffLabel[] = [...order].map((letter, i) => ({
+  const { letterName } = useLessonNames();
+  const order = [...(fifths > 0 ? 'FCGDAEB' : 'BEADGCF')] as Letter[];
+  const accidental = fifths > 0 ? 1 : -1;
+  const labels: StaffLabel[] = order.map((letter, i) => ({
     clef: 'treble',
     position: -3,
     x: keySignatureX('treble') + i * KEY_STEP + 5,
-    text: letter,
+    text: letterName({ letter, accidental: 0 }),
   }));
   return (
     <>
       <p className="plate-readout is-small">
         <span className="plate-readout-name">
-          {[...order].map((letter) => `${letter}${sign}`).join(' ')}
+          {order.map((letter) => letterName({ letter, accidental })).join(' ')}
         </span>
       </p>
       <EngravedStaff
@@ -290,6 +292,7 @@ export function SharpsAndFlats({ labels }: { labels: { sharps: string; flats: st
 
 /** The C major scale with each note's number under it, and the degrees named beside, in order. */
 export function DegreeScale({ names, label }: { names: readonly string[]; label: string }) {
+  const { letterName } = useLessonNames();
   const listen = usePlaySequence();
   const scale = majorScale('C');
   const start = bodyStart('treble') + 8;
@@ -321,7 +324,7 @@ export function DegreeScale({ names, label }: { names: readonly string[]; label:
         {names.map((name, i) => (
           <li key={name} className={listen.at === i ? 'is-current' : undefined}>
             <span className="degree-number">{i + 1}</span>
-            <span className="degree-note">{pitchName(scale[i]!.pitch, false)}</span>
+            <span className="degree-note">{letterName(scale[i]!.pitch)}</span>
             <span>{name}</span>
           </li>
         ))}

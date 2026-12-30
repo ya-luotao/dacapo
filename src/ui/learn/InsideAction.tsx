@@ -9,7 +9,7 @@ import {
 import { useHubState } from '../input/context.ts';
 import { PART_IDS, type PartId } from './actionParts.ts';
 import { Choices } from './kit.tsx';
-import { keyName, useFigureEvents, usePlayKey, useStaticPage } from './lesson.ts';
+import { useFigureEvents, usePlayKey, useStaticPage, useLessonNames } from './lesson.ts';
 import { LessonPiano } from './LessonPiano.tsx';
 import { PianoActionDrawing } from './PianoActionDrawing.tsx';
 
@@ -77,6 +77,7 @@ class StepQueue {
 }
 
 export function InsideAction({ copy }: { copy: InsideCopy }) {
+  const { keyName } = useLessonNames();
   const { sustain: pedal } = useHubState();
   const play = usePlayKey();
   const staticPage = useStaticPage();

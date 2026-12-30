@@ -238,7 +238,7 @@ describe('what the start loads', () => {
   // module names, and naming a type loads nothing.
   it('the start loads no dictionary: each comes on demand, English too', () => {
     const loader = SOURCES['/src/i18n/locale.ts']!;
-    for (const locale of ['en', 'zh-CN', 'zh-TW', 'ja', 'ko']) {
+    for (const locale of ['en', 'zh-CN', 'zh-TW', 'ja', 'ko', 'de']) {
       const dictionary = `/src/i18n/${locale}.ts`;
       expect(SOURCES[dictionary], dictionary).toBeDefined();
       for (const root of ['/src/main.tsx', ...HOME_BLOCKS])

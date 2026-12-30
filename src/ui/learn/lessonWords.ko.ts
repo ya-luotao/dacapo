@@ -49,6 +49,7 @@ export const LESSON_WORDS_KO: Record<LessonCopyKey, string> = {
   wholeStep: '온음',
   countTrip: 'trip',
   countLet: 'let',
+  countLast: 'a',
   skip: '건너뛰기',
   fixedTouch:
     '컴퓨터 키보드, 클릭, 탭은 항상 같은 세기(127 중 96)로 울려요. 터치 감도가 있는 MIDI 키보드를 쓰면 얼마나 세게 쳤는지 보여 줘요.',

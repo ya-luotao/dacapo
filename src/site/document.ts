@@ -84,6 +84,7 @@ const OG_LOCALE: Readonly<Record<Locale, string>> = {
   'zh-TW': 'zh_TW',
   ja: 'ja_JP',
   ko: 'ko_KR',
+  de: 'de_DE',
 };
 
 /**

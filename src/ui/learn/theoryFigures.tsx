@@ -3,6 +3,7 @@ import {
   midiToPitch,
   MIDDLE_C,
   pitchAtPosition,
+  type Letter,
   pitchToMidi,
   staffPosition,
   type Clef,
@@ -15,21 +16,19 @@ import { bodyStart, HEAD_WIDTH } from '../engraving/geometry.ts';
 import { Choices, Picture, PlayButton } from './kit.tsx';
 import { LessonPiano } from './LessonPiano.tsx';
 import {
-  keyName,
   useCopy,
   useNoteOn,
   usePlayKey,
   usePlaySequence,
   useStaticPage,
+  useLessonNames,
 } from './lesson.ts';
 import {
   majorScale,
   phraseIn,
   pitch,
-  pitchName,
   relativeMinor,
   scaleRun,
-  tonicName,
   type ScaleKind,
   type ScaleStep,
   type SnippetKey,
@@ -130,6 +129,7 @@ export function IntervalExplorer({
   shapes: Record<IntervalSize, string>;
   staffLabel: string;
 }) {
+  const { keyName, pitchName } = useLessonNames();
   const staticPage = useStaticPage();
   const copy = useCopy();
   const listen = usePlaySequence();
@@ -192,6 +192,7 @@ export function IntervalExplorer({
  * so you see that a half step is simply the very next key, black or white.
  */
 export function StepExplorer() {
+  const { keyName } = useLessonNames();
   const copy = useCopy();
   const [from, setFrom] = useState(64); // E4: its half step up is a white key
   const [size, setSize] = useState<'1' | '2'>('1');
@@ -211,7 +212,7 @@ export function StepExplorer() {
       [from + step, 'lk-same'],
     ]);
     return { names, classes };
-  }, [from, step]);
+  }, [from, step, keyName]);
 
   return (
     <>
@@ -243,6 +244,7 @@ export function AccidentalExplorer({
   labels: Record<Sign, string>;
   staffLabel: string;
 }) {
+  const { pitchName } = useLessonNames();
   const play = usePlayKey();
   const [position, setPosition] = useState(3); // A4
   const [sign, setSign] = useState<Sign>('sharp');
@@ -309,6 +311,7 @@ export function AccidentalExplorer({
 
 /** One black key, two names: C♯ and D♭ side by side, the same key lit below. */
 export function SameKey({ label }: { label: string }) {
+  const { pitchName } = useLessonNames();
   const listen = usePlaySequence();
   const classes = useMemo(() => new Map([[61, 'lk-named']]), []);
   return (
@@ -335,8 +338,8 @@ export function SameKey({ label }: { label: string }) {
           },
         ]}
         labels={[
-          { clef: 'treble', position: -5, x: 126, text: 'C♯4' },
-          { clef: 'treble', position: -5, x: 204, text: 'D♭4' },
+          { clef: 'treble', position: -5, x: 126, text: pitchName(pitch('C#4')) },
+          { clef: 'treble', position: -5, x: 204, text: pitchName(pitch('Db4')) },
         ]}
       />
       <div className="plate-actions">
@@ -349,6 +352,8 @@ export function SameKey({ label }: { label: string }) {
 
 /** A sharp lasts to the end of its bar: F♯, F (still sharp) | F (natural again). */
 export function BarRule({ label, sounds }: { label: string; sounds: string }) {
+  const { letterName } = useLessonNames();
+  const sharp = letterName(pitch('F#4'));
   const listen = usePlaySequence();
   const keys = [66, 66, 65];
   const tone = (i: number) => (listen.at === i ? 'accent' : 'ink') as StaffNote['tone'];
@@ -367,8 +372,8 @@ export function BarRule({ label, sounds }: { label: string; sounds: string }) {
     { id: 'c', pitch: pitch('F4'), clef: 'treble', x: 216, tone: tone(2) },
   ];
   const labels: StaffLabel[] = [
-    { clef: 'treble', position: -3, x: 102, text: 'F♯' },
-    { clef: 'treble', position: -3, x: 156, text: 'F♯' },
+    { clef: 'treble', position: -3, x: 102, text: sharp },
+    { clef: 'treble', position: -3, x: 156, text: sharp },
     { clef: 'treble', position: -3, x: 224, text: 'F' },
   ];
   return (
@@ -411,6 +416,7 @@ export function ScaleBuilder({
   };
   staffLabel: string;
 }) {
+  const { letterName, tonicName } = useLessonNames();
   const staticPage = useStaticPage();
   const listen = usePlaySequence();
   const [tonic, setTonic] = useState<string>('C');
@@ -429,8 +435,8 @@ export function ScaleBuilder({
     tone: listen.at === i ? 'accent' : 'ink',
   }));
   const names = useMemo(
-    () => new Map(scale.map((n) => [n.midi, pitchName(n.pitch, false)])),
-    [scale],
+    () => new Map(scale.map((n) => [n.midi, letterName(n.pitch)])),
+    [scale, letterName],
   );
   const classes = useMemo(() => {
     const current = listen.at === null ? null : scale[listen.at]?.midi;
@@ -464,12 +470,12 @@ export function ScaleBuilder({
       <ol className="scale-steps" aria-label={labels.steps}>
         {PATTERN.map((s, i) => (
           <li key={i} className={listen.at === i + 1 ? 'is-current' : undefined}>
-            <span>{pitchName(scale[i]!.pitch, false)}</span>
+            <span>{letterName(scale[i]!.pitch)}</span>
             <b>{s === 'W' ? labels.whole : labels.half}</b>
           </li>
         ))}
         <li className={listen.at === 0 || listen.at === 7 ? 'is-current' : undefined}>
-          <span>{pitchName(scale[7]!.pitch, false)}</span>
+          <span>{letterName(scale[7]!.pitch)}</span>
         </li>
       </ol>
       <EngravedStaff
@@ -499,12 +505,14 @@ const SIGNATURE_KEYS = ['C', 'G', 'D', 'A', 'F', 'Bb', 'Eb'] as const;
 
 /** A key's signature on the grand staff, and its sharps or flats named in order. */
 export function KeySignatures({ staffLabel, none }: { staffLabel: string; none: string }) {
+  const { letterName, tonicName } = useLessonNames();
   const [tonic, setTonic] = useState<(typeof SIGNATURE_KEYS)[number]>('G');
   const fifths = keySignature('major', tonic).fifths;
-  const order =
-    fifths > 0 ? ['F', 'C', 'G', 'D', 'A', 'E', 'B'] : ['B', 'E', 'A', 'D', 'G', 'C', 'F'];
-  const sign = fifths > 0 ? '♯' : '♭';
-  const listed = order.slice(0, Math.abs(fifths)).map((l) => `${l}${sign}`);
+  const order = [...(fifths > 0 ? 'FCGDAEB' : 'BEADGCF')] as Letter[];
+  const accidental = fifths > 0 ? 1 : -1;
+  const listed = order
+    .slice(0, Math.abs(fifths))
+    .map((letter) => letterName({ letter, accidental }));
   return (
     <>
       <Choices
@@ -702,6 +710,7 @@ export function MajorAndMinor({
   labels: { major: string; minor: string };
   staffLabel: string;
 }) {
+  const { pitchName } = useLessonNames();
   const listen = usePlaySequence();
   const [mode, setMode] = useState<'major' | 'minor'>('major');
   const tune = useMemo(
@@ -724,7 +733,10 @@ export function MajorAndMinor({
     tone: listen.at === i ? 'accent' : 'ink',
   }));
   const bars = TUNE_BARS.map((b) => (xs[b - 1]! + HEAD_WIDTH + xs[b]! - 12) / 2);
-  const names = useMemo(() => new Map(keys.map((k, i) => [k, pitchName(tune[i]!)])), [keys, tune]);
+  const names = useMemo(
+    () => new Map(keys.map((k, i) => [k, pitchName(tune[i]!)])),
+    [keys, tune, pitchName],
+  );
   const classes = useMemo(() => {
     const current = listen.at === null ? null : keys[listen.at];
     return new Map(keys.map((k) => [k, k === current ? 'lk-same' : 'lk-named']));
@@ -773,6 +785,7 @@ export function ThirdAndChord({
   };
   staffLabel: string;
 }) {
+  const { keyName, pitchName } = useLessonNames();
   const listen = usePlaySequence();
   const [mode, setMode] = useState<'major' | 'minor'>('minor');
   const [playing, setPlaying] = useState<'third' | 'chord'>('third');
@@ -857,6 +870,7 @@ export function RelativeMinor({
   };
   staffLabel: string;
 }) {
+  const { letterName, tonicName } = useLessonNames();
   const staticPage = useStaticPage();
   const listen = usePlaySequence();
   const [major, setMajor] = useState<string>('C');
@@ -896,14 +910,14 @@ export function RelativeMinor({
         }))
       : [];
   const names = useMemo(
-    () => new Map(scale.map((n) => [n.midi, pitchName(n.pitch, false)])),
-    [scale],
+    () => new Map(scale.map((n) => [n.midi, letterName(n.pitch)])),
+    [scale, letterName],
   );
   const classes = useMemo(() => {
     const current = listen.at === null ? null : scale[listen.at]?.midi;
     return new Map(scale.map((n) => [n.midi, n.midi === current ? 'lk-same' : 'lk-named']));
   }, [scale, listen.at]);
-  const vars = { major: tonicName(major), minor: tonicName(minor) };
+  const vars = { major: tonicName(major), minor: tonicName(minor, 'minor') };
 
   return (
     <>
@@ -1004,6 +1018,7 @@ export function MinorScaleBuilder({
   };
   staffLabel: string;
 }) {
+  const { letterName, tonicName } = useLessonNames();
   const staticPage = useStaticPage();
   const listen = usePlaySequence();
   const [tonic, setTonic] = useState<string>('A');
@@ -1036,7 +1051,10 @@ export function MinorScaleBuilder({
       tone: listen.at === from + j || (resting && raised[from + j]) ? 'accent' : 'ink',
     })),
   );
-  const names = useMemo(() => new Map(run.map((n) => [n.midi, pitchName(n.pitch, false)])), [run]);
+  const names = useMemo(
+    () => new Map(run.map((n) => [n.midi, letterName(n.pitch)])),
+    [run, letterName],
+  );
   const classes = useMemo(() => {
     const current = listen.at === null ? null : run[listen.at]?.midi;
     const map = new Map<number, string>();
@@ -1118,7 +1136,7 @@ export function MinorScaleBuilder({
                     listen.at === i ? 'is-current' : resting && raised[i] ? 'is-raised' : undefined
                   }
                 >
-                  <span>{pitchName(n.pitch, false)}</span>
+                  <span>{letterName(n.pitch)}</span>
                   {size !== undefined && (
                     <b className={size > 2 ? 'is-wide' : undefined}>{stepName(size)}</b>
                   )}
@@ -1176,6 +1194,7 @@ export function LeadingNote({
   };
   staffLabel: string;
 }) {
+  const { keyName, pitchName } = useLessonNames();
   const listen = usePlaySequence();
   const [seventh, setSeventh] = useState<'natural' | 'raised'>('raised');
   const [playing, setPlaying] = useState<'scale' | 'chords'>('scale');

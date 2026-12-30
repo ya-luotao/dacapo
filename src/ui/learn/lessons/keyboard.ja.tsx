@@ -119,7 +119,7 @@ export default function Lesson() {
             range={THREE_OCTAVES}
             items={[60, 62, 64, 67, 57, 53, 72, 71, 55, 65].map((key) => ({
               key,
-              ask: `${keyName(key)}を弾いてください`,
+              ask: `${keyName(key, 'ja')}を弾いてください`,
             }))}
             onComplete={complete}
           />

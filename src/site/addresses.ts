@@ -27,8 +27,12 @@ export const piecesPath = (locale: Locale): string => `${localePrefix(locale)}pi
 
 export const piecePath = (locale: Locale, id: string): string => `${piecesPath(locale)}${id}`;
 
-/** A piece's score, engraved when the site is built: one image for its page in every language. */
-export const scorePath = (id: string): string => `pieces/${id}.svg`;
+/**
+ * A piece's score, engraved when the site is built: one image for its page in every language but
+ * one that prints its chord symbols otherwise (German, a chord on B: `chordNamesIn`), named here.
+ */
+export const scorePath = (id: string, locale?: Locale): string =>
+  `pieces/${id}${locale ? `.${locale.toLowerCase()}` : ''}.svg`;
 
 /**
  * A link into the app, below the base path: the route after `#`, and `?lang=` for a page that is

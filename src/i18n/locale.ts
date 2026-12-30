@@ -1,7 +1,7 @@
 import { readPref, writePref } from '../lib/localPrefs.ts';
 import type { Dictionary } from './en.ts';
 
-export const LOCALES = ['en', 'zh-CN', 'zh-TW', 'ja', 'ko'] as const;
+export const LOCALES = ['en', 'zh-CN', 'zh-TW', 'ja', 'ko', 'de'] as const;
 export type Locale = (typeof LOCALES)[number];
 
 /** Endonyms: each language is always shown in its own script. */
@@ -11,22 +11,31 @@ export const LOCALE_NAMES: Record<Locale, string> = {
   'zh-TW': '繁體中文',
   ja: '日本語',
   ko: '한국어',
+  de: 'Deutsch',
 };
 
-/** What joins two sentences: Chinese and Japanese run them on, English and Korean use a space. */
+/** What joins two sentences: Chinese and Japanese run them on, English, Korean and German use a space. */
 export const SENTENCE_GAP: Record<Locale, string> = {
   en: ' ',
   'zh-CN': '',
   'zh-TW': '',
   ja: '',
   ko: ' ',
+  de: ' ',
 };
 
 /**
  * The first day of the week (1 Monday … 7 Sunday), as `Intl.Locale` week info gives it for these
  * locales. Written out because Firefox does not have week info yet.
  */
-export const FIRST_DAY: Record<Locale, number> = { en: 7, 'zh-CN': 1, 'zh-TW': 7, ja: 7, ko: 7 };
+export const FIRST_DAY: Record<Locale, number> = {
+  en: 7,
+  'zh-CN': 1,
+  'zh-TW': 7,
+  ja: 7,
+  ko: 7,
+  de: 1,
+};
 
 export type DictionaryLoaders = Record<Locale, () => Promise<Dictionary>>;
 
@@ -40,6 +49,7 @@ const LOADERS: DictionaryLoaders = {
   'zh-TW': () => import('./zh-TW.ts').then((m) => m.zhTW),
   ja: () => import('./ja.ts').then((m) => m.ja),
   ko: () => import('./ko.ts').then((m) => m.ko),
+  de: () => import('./de.ts').then((m) => m.de),
 };
 
 export interface LoadedLocale {
@@ -90,9 +100,7 @@ const TRADITIONAL_REGIONS = new Set(['tw', 'hk', 'mo']);
  */
 export function detectLocale(language: string | undefined): Locale {
   const [lang, ...subtags] = (language ?? '').toLowerCase().split(/[-_]/);
-  if (lang === 'ja') return 'ja';
-  if (lang === 'ko') return 'ko';
-  if (lang !== 'zh') return 'en';
+  if (lang !== 'zh') return isLocale(lang) ? lang : 'en';
   if (subtags.includes('hant')) return 'zh-TW';
   if (subtags.includes('hans')) return 'zh-CN';
   return subtags.some((s) => TRADITIONAL_REGIONS.has(s)) ? 'zh-TW' : 'zh-CN';

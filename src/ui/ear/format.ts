@@ -24,7 +24,7 @@ import { isTuneId, TUNE_IDS, WHOLE_TUNE, type TuneId, type TunePart } from '../.
 import { getTune } from '../../core/tunes.ts';
 import { useI18n } from '../../i18n/index.ts';
 import { useNoteNames } from '../noteNames.ts';
-import { tonicName } from '../scales/format.ts';
+import { symbolName, tonicName } from '../../core/noteNames.ts';
 
 /** Names of the ear-training items, levels and answers in the current language. */
 export function useEarFormat() {
@@ -190,17 +190,17 @@ export function useEarFormat() {
     const cadenceLine = (key: ProgressionKey, numerals: readonly string[]) =>
       t('ear.cadence.line', {
         numerals: numerals.join('–'),
-        key: keyName(t, key),
+        key: keyName(t, key, locale),
         chords: cadenceKeyChords(key, numerals)
-          .map((c) => c.text)
+          .map((c) => symbolName(c.text, locale))
           .join(' '),
       });
     /** `D major: D G A Bm`. */
     const cadenceChords = (key: ProgressionKey, numerals: readonly string[]) =>
       t('ear.cadence.chords', {
-        key: keyName(t, key),
+        key: keyName(t, key, locale),
         chords: cadenceKeyChords(key, numerals)
-          .map((c) => c.text)
+          .map((c) => symbolName(c.text, locale))
           .join(' '),
       });
     const missedCadence = (missed: MissedItem, level: EarLevelId): string | null => {
@@ -265,8 +265,10 @@ export function useEarFormat() {
       /** `D major`, `E minor`, `A minor (harmonic)`: the key of a melody or tune. */
       key: (tonic: Tonic, scale: MelodyScale) =>
         scale === 'minor'
-          ? t('harmony.key.minor', { tonic: tonicName(tonic) })
-          : t(`ear.echo.key.${scale}`, { tonic: tonicName(tonic) }),
+          ? t('harmony.key.minor', { tonic: tonicName(tonic, 'minor', locale) })
+          : t(`ear.echo.key.${scale}`, {
+              tonic: tonicName(tonic, scale === 'major' ? 'major' : 'minor', locale),
+            }),
       echoMiss,
       tuneTitle,
       tunePart,

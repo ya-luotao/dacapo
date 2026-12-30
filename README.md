@@ -1,7 +1,7 @@
 # dacapo
 
 [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) ·
-[한국어](README.ko.md)
+[한국어](README.ko.md) · [Deutsch](README.de.md)
 
 [![CI](https://github.com/ya-luotao/dacapo/actions/workflows/ci.yml/badge.svg)](https://github.com/ya-luotao/dacapo/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-25497b)](LICENSE)
@@ -58,8 +58,8 @@ or the [full feature guide](docs/FEATURES.md).
   site counts visits without cookies; nothing about your practice leaves the device unasked.
 - **Works without a network** once opened ([docs/OFFLINE.md](docs/OFFLINE.md)), and loads
   nothing from a CDN.
-- **Five languages**, each with its own terms for the staff and the keyboard and its own fonts:
-  English, 简体中文, 繁體中文, 日本語, 한국어.
+- **Six languages**, each with its own terms for the staff and the keyboard and its own fonts:
+  English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch.
 
 ## Requirements
 

@@ -900,6 +900,9 @@
   font-family: var(--font-serif);
   font-size: 1.25rem;
   line-height: 1.3;
+  /* A German title may be one word wider than half a phone. */
+  hyphens: auto;
+  overflow-wrap: break-word;
   transition: color var(--dur-fast) ease-out;
 }
 

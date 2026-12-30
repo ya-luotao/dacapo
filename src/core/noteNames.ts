@@ -2,6 +2,10 @@
 // always has, or as do re mi for those who ask. Fixed do: C is Do, whatever the key. A naming is
 // for display alone: ids, storage and routes keep the letters (`pitchId`, `parsePitch`), and so do
 // the names of keys and scales, of chords and their symbols.
+//
+// The letters are a language's own. German calls B natural H and B flat B, and writes a sharp or a
+// flat into the name: Fis, Es. So whatever is shown to a reader, a key or a chord symbol too, is
+// named here with the locale, never from `core/note.ts`'s letters.
 
 import { midiToPitch, type Letter, type Pitch, type Spelling } from './note.ts';
 import type { SpelledPitch } from './score.ts';
@@ -39,18 +43,99 @@ function syllables(naming: NoteNaming, locale: string): Syllables {
   return SOLFEGE_BY_LANGUAGE[locale] ?? SOLFEGE;
 }
 
+const GERMAN_ENDINGS: Readonly<Record<number, string>> = {
+  [-2]: 'eses',
+  [-1]: 'es',
+  0: '',
+  1: 'is',
+  2: 'isis',
+};
+/** The flats that are not letter + `es` (`eses`): Es, not Ees; B, not Hes. */
+const GERMAN_FLATS: Readonly<Record<string, string>> = {
+  'B-1': 'B',
+  'E-1': 'Es',
+  'A-1': 'As',
+  'E-2': 'Eses',
+  'A-2': 'Asas',
+};
+
+/** A note as German names it: C, Cis, Des, H, B, Fisis, Heses. */
+function germanName(letter: Letter, alter: number): string {
+  return (
+    GERMAN_FLATS[`${letter}${alter}`] ??
+    `${letter === 'B' ? 'H' : letter}${GERMAN_ENDINGS[alter] ?? ''}`
+  );
+}
+
+/** Whether `locale` names notes the German way (H, B, Fis). */
+export const namesNotesInGerman = (locale: string) => locale === 'de';
+
 /**
  * A note's name: the letter or the syllable, the sign after it and the octave after that, in
- * `locale`'s script: `F♯3`, `Fa♯3`, `ファ♯3`, `파♯3`; without an octave, `B♭`, `Si♭`.
+ * `locale`'s script: `F♯3`, `Fa♯3`, `ファ♯3`, `파♯3`; without an octave, `B♭`, `Si♭`. German
+ * letters take the sign into the name: `Fis3`, `B`.
  */
 export function noteName(
   note: { letter: Letter; alter: number; octave?: number | null },
   naming: NoteNaming,
   locale: string,
 ): string {
+  if (naming === 'letters' && namesNotesInGerman(locale)) {
+    return `${germanName(note.letter, note.alter)}${note.octave ?? ''}`;
+  }
   const rest = `${SIGNS[note.alter] ?? ''}${note.octave ?? ''}`;
   const joiner = naming === 'solfege' && rest !== '' && JOINED.has(locale) ? WORD_JOINER : '';
   return `${syllables(naming, locale)[note.letter]}${joiner}${rest}`;
+}
+
+/** A chord's root or bass in words, and any note named by its letters: `F♯`, `Fis`. */
+export function rootName(root: { step: Letter; alter: number }, locale: string): string {
+  return noteName({ letter: root.step, alter: root.alter }, 'letters', locale);
+}
+
+/**
+ * A tonic (`Bb`, `F#`) as the name of its key writes it: `B♭`, `F♯`. German writes a minor key's
+ * small: B-Dur, but h-Moll and fis-Moll.
+ */
+export function tonicName(
+  tonic: string | { step: Letter; alter: number },
+  mode: 'major' | 'minor',
+  locale: string,
+): string {
+  const root =
+    typeof tonic === 'string'
+      ? { step: tonic[0] as Letter, alter: tonic[1] === '#' ? 1 : tonic[1] === 'b' ? -1 : 0 }
+      : tonic;
+  const name = rootName(root, locale);
+  return mode === 'minor' && namesNotesInGerman(locale) ? name.toLowerCase() : name;
+}
+
+/**
+ * A chord symbol (`Bm7`, `G/B`, `B♭7`) as a lead sheet in `locale` prints it. German keeps the
+ * signs (F♯m7, not Fism7) and changes one letter: B natural is H (Hm7, G/H). B flat keeps its sign,
+ * so no symbol shows a bare B, which would be one chord to a German reader and another to the rest.
+ */
+export function symbolName(text: string, locale: string): string {
+  return namesNotesInGerman(locale) ? text.replace(/(^|\/)B(?![♭𝄫])/gu, '$1H') : text;
+}
+
+/** What German calls the qualities of an interval: vermindert, klein, rein, groß, übermäßig. */
+const GERMAN_QUALITIES: Readonly<Record<string, string>> = {
+  d: 'v',
+  m: 'k',
+  P: 'r',
+  M: 'g',
+  A: 'ü',
+};
+
+/** An interval's quality by its letter: `m`, `P`; in German `k`, `r`. */
+export function qualityLetter(quality: string, locale: string): string {
+  return namesNotesInGerman(locale) ? (GERMAN_QUALITIES[quality] ?? quality) : quality;
+}
+
+/** An interval's shorthand (`m3`, `P5`) as `locale` writes it: German k3, r5. `TT` is the tritone. */
+export function intervalShorthand(name: string, locale: string): string {
+  return name.replace(/^[dmPMA](?=\d)/, (quality) => qualityLetter(quality, locale));
 }
 
 /**

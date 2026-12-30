@@ -151,9 +151,9 @@ export const ja: Dictionary = {
     '練習の記録はこの端末に残ります。ログインが必要なのは、自分の端末どうしで同期するときだけです。',
   'home.principle.open': '無料でオープンソース',
   'home.principle.open.text': 'MITライセンスで、開発も公開しています。広告も課金もありません。',
-  'home.principle.languages': '5つの言語',
+  'home.principle.languages': '6つの言語',
   'home.principle.languages.text':
-    'English、简体中文、繁體中文、日本語、한국어。それぞれの言語の音楽用語で。',
+    'English、简体中文、繁體中文、日本語、한국어、Deutsch。それぞれの言語の音楽用語で。',
   'home.faq': 'よくある質問',
   'home.faq.midi.q': 'MIDIキーボードは必要ですか？',
   'home.faq.midi.a':
@@ -197,7 +197,7 @@ export const ja: Dictionary = {
   'learn.title': 'ピアノの基礎',
   'learn.intro': '真ん中のドを見つけるところから和音まで、鍵盤で試しながら一歩ずつ学びましょう。',
   'learn.language':
-    'レッスンは現在、英語・簡体字中国語・繁体字中国語・日本語・韓国語で書かれています。ここでは英語版を表示しています。',
+    'レッスンは現在、英語・簡体字中国語・繁体字中国語・日本語・韓国語・ドイツ語で書かれています。ここでは英語版を表示しています。',
   'learn.lesson': 'レッスン {n}',
   'learn.minutes': '{n}分',
   'learn.planned': '準備中',
@@ -547,6 +547,7 @@ export const ja: Dictionary = {
   'rhythm.finish': '終わる',
   'rhythm.count.trip': 'trip',
   'rhythm.count.let': 'let',
+  'rhythm.count.last': 'a',
   'rhythm.item': '{cell}（{meter}）',
   'rhythm.cell.hands': '右手{right}、左手{left}',
   'rhythm.cell.q': '4分音符',

@@ -11,7 +11,6 @@ import {
   invert,
   judgeChord,
   keyChords,
-  noteName,
   ROOTS,
   CADENCE_PHRASES,
   CADENCES,
@@ -28,7 +27,6 @@ import { Choices, PlayButton } from './kit.tsx';
 import { LessonPiano } from './LessonPiano.tsx';
 import {
   exerciseMood,
-  keyName,
   useCopy,
   useExercise,
   useFlash,
@@ -37,8 +35,9 @@ import {
   useStartOnPress,
   type TimedNote,
   useStaticPage,
+  useLessonNames,
 } from './lesson.ts';
-import { pitch, tonicName } from './notes.ts';
+import { pitch } from './notes.ts';
 
 // Figures for the lesson on chords and harmony: a chord built in thirds from any root, with its
 // inversions; the chords of a major key under their roman numerals; chords on the grand staff (a
@@ -99,12 +98,13 @@ function chordNotes(
 function keyLabels(
   pitches: readonly Pitch[],
   lit: ReadonlySet<number>,
+  letterName: (pitch: Pitch) => string,
 ): { names: Map<number, string>; classes: Map<number, string> } {
   const names = new Map<number, string>();
   const classes = new Map<number, string>();
   for (const p of pitches) {
     const midi = pitchToMidi(p);
-    names.set(midi, noteName(p));
+    names.set(midi, letterName(p));
     classes.set(midi, lit.has(midi) ? 'lk-same' : 'lk-named');
   }
   return { names, classes };
@@ -147,6 +147,7 @@ export function ChordBuilder({
   labels: BuilderLabels;
   staffLabel: string;
 }) {
+  const { letterName, symbolName, tonicName } = useLessonNames();
   const staticPage = useStaticPage();
   const player = usePlayNotes();
   const [root, setRoot] = useState<string>(initialRoot);
@@ -189,11 +190,11 @@ export function ChordBuilder({
     clef: 'treble',
     position: -5,
     x: start + i * step + HEAD_WIDTH / 2,
-    text: noteName(p),
+    text: letterName(p),
   }));
-  const { names: keyNames, classes } = keyLabels(chord, lit);
-  const symbol = chordSymbol(rootPosition[0]!, quality, chord[0]);
-  const bassNote = noteName(chord[0]!);
+  const { names: keyNames, classes } = keyLabels(chord, lit, letterName);
+  const symbol = symbolName(chordSymbol(rootPosition[0]!, quality, chord[0]));
+  const bassNote = letterName(chord[0]!);
   const choose = (next: () => void) => {
     next();
     player.stop();
@@ -239,7 +240,7 @@ export function ChordBuilder({
       <p className="plate-readout is-small" aria-live="polite">
         <span className="plate-readout-name">{symbol}</span>
         <span className="plate-readout-label">
-          {chord.map(noteName).join(' ')} · {labels.steps[quality]}
+          {chord.map(letterName).join(' ')} · {labels.steps[quality]}
           {inversion > 0 && labels.bass ? ` · ${labels.bass.replace('{note}', bassNote)}` : ''}
         </span>
       </p>
@@ -249,7 +250,7 @@ export function ChordBuilder({
           system="treble"
           width={width}
           className="plate-staff"
-          label={`${staffLabel}: ${chord.map(noteName).join(' ')}`}
+          label={`${staffLabel}: ${chord.map(letterName).join(' ')}`}
           notes={notes}
           labels={names}
           bars={[bar]}
@@ -278,6 +279,7 @@ export function KeyChords({
   labels: { key: string; qualities: Record<'major' | 'minor' | 'diminished', string> };
   staffLabel: string;
 }) {
+  const { letterName, symbolName, tonicName } = useLessonNames();
   const staticPage = useStaticPage();
   const player = usePlayNotes();
   const [tonic, setTonic] = useState<string>('C');
@@ -315,7 +317,7 @@ export function KeyChords({
       clef: 'treble',
       position: symbolAt,
       x: start + k * step + WHOLE_WIDTH / 2,
-      text: chordSymbol(c.notes[0]!, c.quality),
+      text: symbolName(chordSymbol(c.notes[0]!, c.quality)),
     },
   ]);
   const current = chords[sounding.size > 0 ? [...sounding][0]! : picked]!;
@@ -323,6 +325,7 @@ export function KeyChords({
   const { names, classes } = keyLabels(
     heard,
     new Set(sounding.size > 0 ? heard.map(pitchToMidi) : []),
+    letterName,
   );
   const play = (next: readonly number[], ms: number) => {
     setList(next);
@@ -368,10 +371,10 @@ export function KeyChords({
       </div>
       <p className="plate-readout is-small" aria-live="polite">
         <span className="plate-readout-name">
-          {current.numeral} · {chordSymbol(current.notes[0]!, current.quality)}
+          {current.numeral} · {symbolName(chordSymbol(current.notes[0]!, current.quality))}
         </span>
         <span className="plate-readout-label">
-          {current.notes.map(noteName).join(' ')} · {labels.qualities[quality]}
+          {current.notes.map(letterName).join(' ')} · {labels.qualities[quality]}
         </span>
       </p>
       <EngravedStaff
@@ -426,6 +429,7 @@ function ChordRow({
   label: string;
   bars?: boolean;
 }) {
+  const { symbolName } = useLessonNames();
   const start = bodyStart('grand') + 14;
   const unit = (width - 24 - start) / chords.length;
   const xs = chords.map((_, k) => start + k * unit + (unit - WHOLE_WIDTH) / 2 - 4);
@@ -444,7 +448,14 @@ function ChordRow({
     const x = xs[k]! + WHOLE_WIDTH / 2;
     return [
       ...(c.above
-        ? [{ clef: 'treble' as const, position: Math.max(11, top + 3), x, text: c.above }]
+        ? [
+            {
+              clef: 'treble' as const,
+              position: Math.max(11, top + 3),
+              x,
+              text: symbolName(c.above),
+            },
+          ]
         : []),
       ...(c.below
         ? [{ clef: 'bass' as const, position: Math.min(-3, low - 3), x, text: c.below }]
@@ -541,6 +552,7 @@ export function Resolution({
   readouts: Record<'triad' | 'seventh', string>;
   staffLabel: string;
 }) {
+  const { letterName } = useLessonNames();
   const player = usePlayNotes();
   const [which, setWhich] = useState<'triad' | 'seventh'>('seventh');
   const chords = which === 'seventh' ? [V7, I_AFTER_V7] : [V, I];
@@ -550,6 +562,7 @@ export function Resolution({
   const { names, classes } = keyLabels(
     at === null ? [...chords[0]!.bass, ...chords[0]!.treble].map(pitch) : all,
     new Set(sounding.map(pitchToMidi)),
+    letterName,
   );
   return (
     <>
@@ -706,6 +719,7 @@ export function ChordQuiz({
   items: readonly ChordItem[];
   onComplete?: () => void;
 }) {
+  const { keyName } = useLessonNames();
   const copy = useCopy();
   const exercise = useExercise();
   // Read and written as each key arrives, not at the next render: a MIDI keyboard's chord comes
@@ -800,5 +814,6 @@ export function ChordQuiz({
 
 /** A chord symbol printed large, as a lead sheet prints it over the tune. */
 export function SymbolCard({ symbol }: { symbol: string }) {
-  return <p className="chord-symbol">{symbol}</p>;
+  const { symbolName } = useLessonNames();
+  return <p className="chord-symbol">{symbolName(symbol)}</p>;
 }

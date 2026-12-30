@@ -6,6 +6,7 @@
 
 import { readPref, writePref } from '../lib/localPrefs.ts';
 import { currentShell } from '../lib/shell.ts';
+import { isLocale } from '../i18n/locale.ts';
 import type { LessonLanguage } from '../learn/lessons.ts';
 import { OFFLINE_GROUPS, PAGE, shouldWarm, type OfflineGroup } from './files.ts';
 import {
@@ -36,7 +37,7 @@ export interface OfflineClientOptions {
   loaded: () => Iterable<string>;
   /** Whether "Store everything" was ever chosen on this device. */
   everything: { read: () => boolean; write: () => void };
-  /** Active lesson language to warm in the background (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`), or undefined. */
+  /** Active lesson language to warm in the background (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `de`), or undefined. */
   lessonLanguage?: () => LessonLanguage;
 }
 
@@ -248,7 +249,7 @@ function askWorker(message: OfflineRequest): Promise<unknown> {
 
 function currentLessonLanguage(): LessonLanguage {
   const lang = typeof document === 'undefined' ? '' : document.documentElement.lang;
-  return lang === 'zh-CN' || lang === 'zh-TW' || lang === 'ja' || lang === 'ko' ? lang : 'en';
+  return isLocale(lang) ? lang : 'en';
 }
 
 export const offline = createOfflineClient({

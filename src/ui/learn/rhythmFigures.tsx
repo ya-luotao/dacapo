@@ -51,7 +51,8 @@ export type { Beat, Time } from '../engraving/rhythmLayout.ts';
  */
 export function RhythmLine(props: Omit<ComponentProps<typeof EngravedRhythm>, 'words'>) {
   const copy = useCopy();
-  return <EngravedRhythm {...props} words={{ trip: copy('countTrip'), let: copy('countLet') }} />;
+  const words = { trip: copy('countTrip'), let: copy('countLet'), last: copy('countLast') };
+  return <EngravedRhythm {...props} words={words} />;
 }
 
 const NOTE_KEY = 72; // C5: what a rhythm plays on the built-in piano

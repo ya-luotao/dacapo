@@ -177,11 +177,11 @@ English for all code, comments, commit messages, pull requests and issues.
 
 ## Translations (i18n)
 
-The UI is available in English, Simplified Chinese, Traditional Chinese (Taiwan), Japanese and
-Korean. Strings live in `src/i18n/`:
+The UI is available in English, Simplified Chinese, Traditional Chinese (Taiwan), Japanese,
+Korean and German. Strings live in `src/i18n/`:
 
 - `en.ts` is the source of truth.
-- `zh-CN.ts`, `zh-TW.ts`, `ja.ts` and `ko.ts` must contain exactly the same keys. A missing or
+- `zh-CN.ts`, `zh-TW.ts`, `ja.ts`, `ko.ts` and `de.ts` must contain exactly the same keys. A missing or
   extra key is a compile error.
 
 **Every user-facing string goes into every dictionary** — never hard-code text in a component.

@@ -2,15 +2,15 @@ import { useId, useMemo } from 'react';
 import { Link } from 'wouter';
 import { BACKING_IDS, BACKINGS, backingNumerals, FEELS, IMPROV_TEMPOS } from '../../core/improv.ts';
 import type { ImprovSession } from '../../core/improvFigures.ts';
-import { useT } from '../../i18n/index.ts';
+import { useI18n, useT } from '../../i18n/index.ts';
 import { usePractice } from '../practice/context.ts';
 import { useLogFormat } from '../progress/format.ts';
 import { useReadFormat } from '../read/format.ts';
-import { tonicName } from '../scales/format.ts';
+import { tonicName } from '../../core/noteNames.ts';
 import { Segmented } from '../Segmented.tsx';
 import type { ImprovController, ImprovView } from './improvController.ts';
 import { PlayBackButton, SaveImprovMidi } from './ImprovFeedback.tsx';
-import { backingSymbols, useImprovFormat } from './improvFormat.ts';
+import { useImprovFormat } from './improvFormat.ts';
 import type { BackingChoice, ImprovPrefs } from './improvPrefs.ts';
 import { NumeralsText } from './NumeralsText.tsx';
 
@@ -35,7 +35,7 @@ interface ImprovSetupProps {
  */
 export function ImprovSetup(props: ImprovSetupProps) {
   const { prefs, onPrefs } = props;
-  const t = useT();
+  const { t, locale } = useI18n();
   const format = useImprovFormat();
   const id = useId();
   const backing = BACKINGS[prefs.backing];
@@ -84,7 +84,7 @@ export function ImprovSetup(props: ImprovSetupProps) {
                       <span className="level-range">
                         {t('harmony.progression.inKey', {
                           key: format.key(b, key),
-                          chords: backingSymbols(b, key),
+                          chords: format.symbols(b, key),
                         })}
                       </span>
                     </span>
@@ -100,7 +100,7 @@ export function ImprovSetup(props: ImprovSetupProps) {
             className="improv-keys"
             options={backing.keys.map((k) => ({
               value: k,
-              label: tonicName(k),
+              label: tonicName(k, backing.mode === 'dorian' ? 'minor' : 'major', locale),
             }))}
             value={choice.key}
             onChange={(key) => choose({ key })}

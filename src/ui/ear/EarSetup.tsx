@@ -184,6 +184,7 @@ export function EarSetup({
         )}
         {prefs.family === 'interval' && (
           <Segmented
+            className="ear-direction"
             legend={t('ear.direction')}
             name={`${id}-direction`}
             options={DIRECTION_SETTINGS.map((direction) => ({

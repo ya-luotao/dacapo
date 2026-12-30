@@ -143,9 +143,9 @@ export const zhCN: Dictionary = {
     '练习记录留在这台设备上。只有想在自己的几台设备间同步时才需要登录。',
   'home.principle.open': '免费开源',
   'home.principle.open.text': 'MIT 许可，公开开发。没有广告，也没有要买的东西。',
-  'home.principle.languages': '五种语言',
+  'home.principle.languages': '六种语言',
   'home.principle.languages.text':
-    'English、简体中文、繁體中文、日本語、한국어，各用各的乐理术语。',
+    'English、简体中文、繁體中文、日本語、한국어、Deutsch，各用各的乐理术语。',
   'home.faq': '常见问题',
   'home.faq.midi.q': '一定要有 MIDI 键盘吗？',
   'home.faq.midi.a':
@@ -185,7 +185,7 @@ export const zhCN: Dictionary = {
 
   'learn.title': '钢琴入门',
   'learn.intro': '从找到中央 C 到弹出和弦，每次学一点，马上在琴键上试一试。',
-  'learn.language': '课程目前提供英文、简体中文、繁体中文、日语和韩语版本。',
+  'learn.language': '课程目前提供英文、简体中文、繁体中文、日语、韩语和德语版本。',
   'learn.lesson': '第 {n} 课',
   'learn.minutes': '{n} 分钟',
   'learn.planned': '准备中',
@@ -522,6 +522,7 @@ export const zhCN: Dictionary = {
   'rhythm.finish': '结束',
   'rhythm.count.trip': '连',
   'rhythm.count.let': '音',
+  'rhythm.count.last': 'a',
   'rhythm.item': '{cell}（{meter}）',
   'rhythm.cell.hands': '右手{right}，左手{left}',
   'rhythm.cell.q': '四分音符',

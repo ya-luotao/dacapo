@@ -3,11 +3,11 @@ import { octavesOf } from '../../core/scales.ts';
 import { stepsOf, type ScaleExercise, type ScaleNote } from '../../core/scaleTypes.ts';
 import { useT } from '../../i18n/index.ts';
 import type { NoteNames } from '../noteNames.ts';
-import { tonicName, useExerciseName } from './exerciseName.ts';
+import { useExerciseName } from './exerciseName.ts';
 
 // An exercise's name needs none of the exercises' rules: it is in exerciseName.ts, for the
 // pages that load without them.
-export { tonicName, useExerciseName };
+export { useExerciseName };
 
 /**
  * Each step of a hand's run by name, as the chart, the table and the sentences name it: a note

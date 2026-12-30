@@ -33,7 +33,7 @@ import { SymbolText } from '../../harmony/SymbolText.tsx';
 import { useRhythmFormat } from '../../read/rhythmFormat.ts';
 import { useReadFormat } from '../../read/format.ts';
 import { useTheoryFormat } from '../../read/theoryFormat.ts';
-import { tonicName } from '../../scales/format.ts';
+import { intervalShorthand, symbolName, tonicName } from '../../../core/noteNames.ts';
 import { ChordSymbol } from './ChordSymbol.tsx';
 
 const asChord = (label: string) => {
@@ -43,7 +43,7 @@ const asChord = (label: string) => {
 
 /** Names of the families, their items and the labels of their confusion tables. */
 export function useFamilyFormat() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const ear = useEarFormat();
   const theory = useTheoryFormat();
   const read = useReadFormat();
@@ -116,23 +116,23 @@ export function useFamilyFormat() {
       switch (family) {
         case 'interval':
         case 'readInterval':
-          return label;
+          return intervalShorthand(label, locale);
         case 'cadence':
           return isCadence(label) ? CADENCE_NUMERALS[label] : label;
         case 'echo':
         case 'tune': {
           const semitones = Number(label);
-          if (semitones === 0) return 'P1';
+          if (semitones === 0) return intervalShorthand('P1', locale);
           const name = intervalOfSemitones(Math.abs(semitones));
-          return `${semitones > 0 ? '↑' : '↓'}${name ?? Math.abs(semitones)}`;
+          return `${semitones > 0 ? '↑' : '↓'}${name ? intervalShorthand(name, locale) : Math.abs(semitones)}`;
         }
         case 'rhythmEar':
           return <CellFigure cell={label} label={rhythm.cell(label)} />;
         case 'keySignature': {
           const parsed = key(label);
           if (typeof parsed === 'string') return parsed;
-          const tonic = tonicName(signatureTonic(parsed.fifths, parsed.mode));
-          return parsed.mode === 'minor' ? tonic.charAt(0).toLowerCase() + tonic.slice(1) : tonic;
+          const tonic = tonicName(signatureTonic(parsed.fifths, parsed.mode), parsed.mode, locale);
+          return parsed.mode === 'minor' ? tonic.toLowerCase() : tonic;
         }
         case 'chord':
         case 'readChord':
@@ -163,7 +163,9 @@ export function useFamilyFormat() {
       }
       if (family === 'chordSymbol') {
         const symbol = parseSymbolItem(itemKey);
-        return symbol ? `${formatSymbol(symbol)} · ${harmony.words(symbol)}` : itemKey;
+        return symbol
+          ? `${symbolName(formatSymbol(symbol), locale)} · ${harmony.words(symbol)}`
+          : itemKey;
       }
       if (family === 'rhythmEar') return dictation.item(itemKey);
       const parsed = parseTheoryItem(itemKey);
@@ -218,7 +220,7 @@ export function useFamilyFormat() {
       ].filter((part) => part !== false);
 
     return { long, short, item, level, levelName, levelTag, aids, figures };
-  }, [t, ear, theory, read, harmony, rhythm, dictation]);
+  }, [t, ear, theory, read, harmony, rhythm, dictation, locale]);
 }
 
 export type FamilyFormat = ReturnType<typeof useFamilyFormat>;

@@ -16,6 +16,7 @@ const LOADERS: Readonly<Record<TermGroup, Readonly<Record<Locale, Loader>>>> = {
     'zh-TW': () => import('./intervals.zh-TW.tsx'),
     ja: () => import('./intervals.ja.tsx'),
     ko: () => import('./intervals.ko.tsx'),
+    de: () => import('./intervals.de.tsx'),
   },
   keys: {
     en: () => import('./keys.en.tsx'),
@@ -23,6 +24,7 @@ const LOADERS: Readonly<Record<TermGroup, Readonly<Record<Locale, Loader>>>> = {
     'zh-TW': () => import('./keys.zh-TW.tsx'),
     ja: () => import('./keys.ja.tsx'),
     ko: () => import('./keys.ko.tsx'),
+    de: () => import('./keys.de.tsx'),
   },
   roadmap: {
     en: () => import('./roadmap.en.tsx'),
@@ -30,6 +32,7 @@ const LOADERS: Readonly<Record<TermGroup, Readonly<Record<Locale, Loader>>>> = {
     'zh-TW': () => import('./roadmap.zh-TW.tsx'),
     ja: () => import('./roadmap.ja.tsx'),
     ko: () => import('./roadmap.ko.tsx'),
+    de: () => import('./roadmap.de.tsx'),
   },
   tempo: {
     en: () => import('./tempo.en.tsx'),
@@ -37,6 +40,7 @@ const LOADERS: Readonly<Record<TermGroup, Readonly<Record<Locale, Loader>>>> = {
     'zh-TW': () => import('./tempo.zh-TW.tsx'),
     ja: () => import('./tempo.ja.tsx'),
     ko: () => import('./tempo.ko.tsx'),
+    de: () => import('./tempo.de.tsx'),
   },
 };
 

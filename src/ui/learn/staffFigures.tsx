@@ -1,12 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  midiToPitch,
-  MIDDLE_C,
-  pitchAtPosition,
-  pitchToMidi,
-  type Clef,
-  type Pitch,
-} from '../../core/note.ts';
+import { midiToPitch, MIDDLE_C, pitchAtPosition, pitchToMidi, type Clef } from '../../core/note.ts';
 import {
   EngravedStaff,
   type StaffLabel,
@@ -20,7 +13,6 @@ import { Choices } from './kit.tsx';
 import {
   exerciseMood,
   keyHint,
-  keyName,
   useCopy,
   useExercise,
   useKeyGuide,
@@ -28,6 +20,7 @@ import {
   useNoteOn,
   usePlayKey,
   useStaticPage,
+  useLessonNames,
 } from './lesson.ts';
 
 // The lessons' staves: the lines and spaces, a clef that names them, the grand staff joined to
@@ -35,10 +28,6 @@ import {
 
 /** The keys under the staves: from C2 to C6, enough for every note the figures draw. */
 const STAFF_KEYS: readonly [number, number] = [36, 84];
-
-function nameOf(p: Pitch): string {
-  return `${p.letter}${p.accidental === 1 ? '♯' : p.accidental === -1 ? '♭' : ''}${p.octave}`;
-}
 
 // Figures.
 
@@ -173,6 +162,7 @@ export function ClefExplorer({
   labels: Record<ClefView, string>;
   staffLabel: string;
 }) {
+  const { letterName, pitchName } = useLessonNames();
   const play = usePlayKey();
   const [view, setView] = useState<ClefView>('clef');
   const [hover, setHover] = useState<number | null>(null);
@@ -190,7 +180,7 @@ export function ClefExplorer({
     clef,
     position,
     x: (view === 'clef' ? 150 : 76 + i * 44) + 27,
-    text: pitchAtPosition(clef, position).letter,
+    text: letterName(pitchAtPosition(clef, position)),
   }));
   if (hover !== null && !positions.includes(hover)) {
     notes.push({
@@ -215,7 +205,7 @@ export function ClefExplorer({
         ]}
       />
       <p className="plate-readout is-small" aria-live="polite">
-        <span className="plate-readout-name">{shown ? nameOf(shown) : ' '}</span>
+        <span className="plate-readout-name">{shown ? pitchName(shown) : ' '}</span>
       </p>
       <EngravedStaff
         system={clef}
@@ -246,6 +236,7 @@ export function GrandStaffLink({
 }: {
   labels: { play: string; middle: string; staff: string };
 }) {
+  const { keyName } = useLessonNames();
   const { held } = useLessonKeys();
   const [view, setView] = useState<'play' | 'middle'>('play');
 
@@ -317,6 +308,7 @@ export function StaffQuiz({
   ask: string;
   onComplete?: () => void;
 }) {
+  const { keyName } = useLessonNames();
   const copy = useCopy();
   const exercise = useExercise();
   const [at, setAt] = useState(0);
@@ -333,7 +325,7 @@ export function StaffQuiz({
     guide.clear();
     if (midi !== target) {
       setMissed(true);
-      setMessage(keyHint(copy, midi, target));
+      setMessage(keyHint(copy, keyName, midi, target));
       return;
     }
     const right = firstTime + (missed ? 0 : 1);

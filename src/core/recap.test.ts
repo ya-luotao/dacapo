@@ -163,7 +163,7 @@ const tick = (slug: string, day: number, hour?: number): LessonTick => ({
 });
 
 describe('the week', () => {
-  it('is the owner’s week: from Sunday, or from Monday in Simplified Chinese', () => {
+  it('is the owner’s week: from Sunday, or from Monday in Simplified Chinese and German', () => {
     // Friday 2 October 2026.
     expect(lastWeek(TODAY, 7)).toEqual({ start: '2026-09-20', end: '2026-09-26', days: 7 });
     expect(weekSoFar(TODAY, 7)).toEqual({ start: '2026-09-27', end: TODAY, days: 6 });
@@ -171,7 +171,7 @@ describe('the week', () => {
     expect(weekSoFar(TODAY, 1)).toEqual({ start: '2026-09-28', end: TODAY, days: 5 });
     for (const locale of LOCALES) {
       const first = FIRST_DAY[locale];
-      const monday = locale === 'zh-CN';
+      const monday = locale === 'zh-CN' || locale === 'de';
       expect(first, locale).toBe(monday ? 1 : 7);
       expect(lastWeek(TODAY, first).start, locale).toBe(monday ? '2026-09-21' : '2026-09-20');
       expect(weekSoFar(TODAY, first).start, locale).toBe(monday ? '2026-09-28' : '2026-09-27');

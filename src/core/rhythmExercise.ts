@@ -248,16 +248,20 @@ export function exerciseOnsets(exercise: RhythmExercise): Onset[] {
 
 // --- Counts ----------------------------------------------------------------------------------
 
-/** The words of a count that are not numbers or letters: the syllables of a triplet. */
+/**
+ * The words of a count that a language has its own for: the syllables of a triplet, and the last
+ * sixteenth of a beat (1 e & a; German counts 1 e & e).
+ */
 export interface CountWords {
   trip: string;
   let: string;
+  last: string;
 }
 
 export interface Count {
   /** Ticks from the start of the exercise. */
   tick: number;
-  /** "1", "e", "&", "a", the triplet's words; bracketed when held: "(2)". */
+  /** "1", "e", "&", "a", the triplet's words (`CountWords`); bracketed when held: "(2)". */
   text: string;
   /** Counted but not played on: written in brackets, "1 (2) & 3". */
   held: boolean;
@@ -269,7 +273,7 @@ function subCount(offset: number, words: CountWords): string {
   if (offset === q / 3) return words.trip;
   if (offset === (2 * q) / 3) return words.let;
   if (offset === q / 4) return 'e';
-  if (offset === (3 * q) / 4) return 'a';
+  if (offset === (3 * q) / 4) return words.last;
   return '&';
 }
 

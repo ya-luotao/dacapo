@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import type { CountWords } from '../../core/rhythmExercise.ts';
 import { EngravedStaff, type StaffLabel, type StaffNote } from './EngravedStaff.tsx';
 import { bodyStart, GLYPH, HEAD_WIDTH, SPACE, staffY, STEM_WIDTH, stemTop } from './geometry.ts';
 import { TUPLET_3 } from './glyphs.ts';
@@ -72,8 +73,8 @@ export function RhythmLine({
   bracket?: boolean;
   /** The width of a quarter note, when lines set one under another should share it. */
   spacing?: number;
-  /** The triplet's words in the counts: the page's language's. */
-  words: { trip: string; let: string };
+  /** The words in the counts: the page's language's. */
+  words: CountWords;
   /** The notes alone, set close, with no line, time signature or counts: a rhythm's figure. */
   bare?: boolean;
   /** Written over the notes (a timing after a run): where, in ticks, what, and in what tone. */
@@ -131,10 +132,7 @@ export function RhythmLine({
 
   const labels: StaffLabel[] =
     counts && !bare
-      ? countLabels(placed, meter, bars, bracket, {
-          trip: words.trip,
-          let: words.let,
-        }).map(({ tick, text, held }) => ({
+      ? countLabels(placed, meter, bars, bracket, words).map(({ tick, text, held }) => ({
           clef: 'treble',
           position: -1,
           x: xAt(tick) + HEAD_WIDTH / 2,

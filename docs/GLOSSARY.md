@@ -1,7 +1,7 @@
 # dacapo — Glossary specification (music theory terms)
 
 Status: built (G1–G4): the list, the pages in the app and on the site, and every term written
-with its figures in all five languages (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`). The Chinese, Japanese
+with its figures in all six languages (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `de`). The Chinese, Japanese
 and Korean await native review, like the lessons'.
 
 Goal: the words of theory a beginner meets in a score or a lesson, each explained in a few lines
@@ -22,7 +22,7 @@ Four groups, 63 terms, listed with their names, other names, one-line definition
 | Finding your way in a score | barline, repeat sign, first and second endings, D.C., D.S., Fine, coda, 8va                                                                                                                       |
 | Tempo and expression        | tempo, metronome mark, the nine tempo marks of the metronome, rit., accel., a tempo, rubato, fermata, dynamics, cresc., dim., legato, staccato, dolce, cantabile, espressivo, molto/poco/più/meno |
 
-- **Languages**: all five of the app's languages (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`). The names
+- **Languages**: all six of the app's languages (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`, `de`). The names
   are the app's own where it has them: the Ear page's interval names (纯五度 / 純五度 / 完全5度 /
   완전5도), the metronome's tempo marks (柔板 / 慢板 / アダージョ / 아다지오), and TRANSLATING.md's
   tables (zh-TW: 反覆, 一房, 斷奏, 彈性速度, 同音異名; ja: 異名同音, 平行調, 同主調, 五度圏,
@@ -47,7 +47,7 @@ Four groups, 63 terms, listed with their names, other names, one-line definition
 
 ## On the site
 
-- `/learn/terms/` and `/learn/terms/<slug>` in all five languages (`/learn/terms/`, `/zh-cn/…`,
+- `/learn/terms/` and `/learn/terms/<slug>` in all six languages (`/learn/terms/`, `/zh-cn/…`,
   `/zh-tw/…`, `/ja/…`, `/ko/…`). Under `learn/`, which is already a reserved username, so no new
   name is reserved.
 - Titles "{term} · music theory glossary · dacapo" in each language; the definition is the
@@ -106,4 +106,5 @@ offline).
 - Named examples are ones whose marking is certain: the Pathétique's Grave, the Moonlight
   Sonata's Adagio sostenuto and Presto agitato, the New World Symphony's Largo, the Larghetto of
   Mozart's Clarinet Quintet, the Andante of the Surprise Symphony; Amazing Grace's first leap
-  and Twinkle, Twinkle's, both in the library.
+  and Twinkle, Twinkle's, both in the library. The German text takes the fourth
+  from _O Tannenbaum_, which German learners know it by.

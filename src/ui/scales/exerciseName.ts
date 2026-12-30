@@ -1,21 +1,18 @@
-import { trillForm, type ScaleExercise, type Tonic } from '../../core/scaleTypes.ts';
-import { useT } from '../../i18n/index.ts';
+import { trillForm, type ScaleExercise } from '../../core/scaleTypes.ts';
+import { keySignature } from '../../core/keys.ts';
+import { tonicName } from '../../core/noteNames.ts';
+import { useI18n } from '../../i18n/index.ts';
 import { useCallback } from 'react';
-
-/** A tonic with its sign: `F♯`, `E♭`. */
-export function tonicName(tonic: Tonic): string {
-  return tonic.replace('#', '♯').replace('b', '♭');
-}
 
 /**
  * "D major", "Chromatic scale on E♭", "Hanon No. 3": one template per type, in the language's own
  * order.
  */
 export function useExerciseName() {
-  const t = useT();
+  const { t, locale } = useI18n();
   return useCallback(
     (e: Pick<ScaleExercise, 'type' | 'tonic' | 'variant'>) => {
-      const tonic = tonicName(e.tonic);
+      const tonic = tonicName(e.tonic, keySignature(e.type, e.tonic).mode, locale);
       // A form of the exercise that its name says: a trill's fingers and bars, No. 45's fingering,
       // the thirds' chromatic form.
       if (e.type === 'trill') {
@@ -37,6 +34,6 @@ export function useExerciseName() {
       if (e.type === 'thirds' && e.variant === 'chromatic') return t('scales.name.thirdsChromatic');
       return t(`scales.name.${e.type}`, { tonic, n: e.variant ?? '' });
     },
-    [t],
+    [t, locale],
   );
 }

@@ -59,7 +59,8 @@ names by default, do-re-mi for those who ask**.
 - **Fixed do**: C is Do, whatever the key. Do, Re, Mi, Fa, Sol, La, Si; the accidental after it
   and the octave after that, as with letters: Do4, Fa♯3, Si♭. Written per language: Do Re Mi Fa
   Sol La Si in English and both Chinese; ド レ ミ ファ ソ ラ シ in Japanese; 도 레 미 파 솔 라
-  시 in Korean.
+  시 in Korean. German has Do Re Mi as English does, and letters of its own: C D E F G A H, B for
+  B flat, Fis and Es (`core/noteNames.ts`), for keys and chord symbols too.
 - **It names notes and keys of the keyboard**: the labels on the keyboard, Read's names on a card
   and in its answers and summaries, the heatmap with its tables and weakest notes, Play's readout,
   the notes named in Ear's and theory's answers, the keys a Scales verdict points at ("before

@@ -7,6 +7,7 @@ import { TICKS_PER_QUARTER } from '../../core/score.ts';
 import { useT } from '../../i18n/index.ts';
 import type { StaffNote } from '../engraving/EngravedStaff.tsx';
 import { RhythmLine, type Beat } from '../engraving/RhythmLine.tsx';
+import { countWords } from '../read/rhythmFormat.ts';
 
 // Rhythm dictation's bars and cells, drawn by the lessons' rhythm line (lessons 4 and 8 write
 // rhythms the same way): the bars to choose from, the bar after an answer with each note inked by
@@ -93,7 +94,7 @@ export function BarFigure({
       label={label}
       counts={counts}
       bracket
-      words={{ trip: t('rhythm.count.trip'), let: t('rhythm.count.let') }}
+      words={countWords(t)}
       tones={ink?.tones}
       marks={ink?.marks}
       className={className}
@@ -102,7 +103,7 @@ export function BarFigure({
 }
 
 /** A figure has no counts. */
-const NO_WORDS = { trip: '', let: '' };
+const NO_WORDS = { trip: '', let: '', last: '' };
 
 /**
  * A cell alone, drawn small: its notes without a line. A cell tied from the note before shows

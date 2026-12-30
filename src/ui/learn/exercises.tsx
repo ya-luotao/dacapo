@@ -7,7 +7,6 @@ import { LessonPiano } from './LessonPiano.tsx';
 import {
   exerciseMood,
   keyHint,
-  keyName,
   useCopy,
   useExercise,
   useFlash,
@@ -18,6 +17,7 @@ import {
   useStaticExerciseHref,
   useStaticPage,
   visitExercise,
+  useLessonNames,
 } from './lesson.ts';
 
 // The lessons' exercises, which all look alike: what to do and how far along, the figure, what
@@ -154,6 +154,7 @@ export function KeyQuiz({
   onComplete?: () => void;
   piano?: PianoProps;
 }) {
+  const { keyName } = useLessonNames();
   const copy = useCopy();
   const exercise = useExercise();
   const [at, setAt] = useState(0);
@@ -172,7 +173,7 @@ export function KeyQuiz({
     if (anyOctave ? (midi - target) % 12 !== 0 : midi !== target) {
       flashWrong(midi);
       setMissed(true);
-      setMessage(keyHint(copy, midi, target));
+      setMessage(keyHint(copy, keyName, midi, target));
       return;
     }
     const right = firstTime + (missed ? 0 : 1);
@@ -240,6 +241,7 @@ export function SequenceExercise({
   prompt: ReactNode;
   onComplete?: () => void;
 }) {
+  const { keyName } = useLessonNames();
   const copy = useCopy();
   const exercise = useExercise();
   const listen = usePlaySequence();
@@ -258,7 +260,7 @@ export function SequenceExercise({
       flashWrong(midi);
       setSlips(slips + 1);
       setRetry(true);
-      setMessage(keyHint(copy, midi, target));
+      setMessage(keyHint(copy, keyName, midi, target));
       return;
     }
     setRetry(false);
