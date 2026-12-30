@@ -14,6 +14,7 @@ export interface Toolkit {
   setOptions(options: Record<string, unknown>): void;
   loadData(data: string): boolean;
   redoLayout(options?: Record<string, unknown>): void;
+  getPageCount(): number;
   renderToSVG(page?: number): string;
   renderToTimemap(options?: Record<string, unknown>): TimemapEntry[];
   getMIDIValuesForElement(id: string): { pitch: number };
@@ -218,6 +219,7 @@ export function layoutOptions(
   return {
     // Verovio lays out in its own units; the page is `width` px at our scale.
     pageWidth: Math.round((width * 100) / scale),
+    // The most Verovio takes; what is longer goes on another page (drawScore).
     pageHeight: 60000,
     adjustPageHeight: true,
     scale,
@@ -318,6 +320,14 @@ export function mapNotes(
   return matchNotes(score.notes, drawn);
 }
 
+/**
+ * The whole loaded score: one SVG, or several to stand below one another. Verovio's pages end at
+ * `pageHeight`, which it caps, and a long piece on a phone is taller than that.
+ */
+export function drawScore(tk: Toolkit): string {
+  return Array.from({ length: tk.getPageCount() }, (_, i) => tk.renderToSVG(i + 1)).join('');
+}
+
 /** Measure ids in written order, read from an SVG string (for the import check, off-screen). */
 export function measureIdsOf(svg: string): string[] {
   return [...svg.matchAll(/<g data-id="([^"]+)" data-class="measure"/g)].map((m) => m[1]!);
@@ -327,6 +337,5 @@ export function measureIdsOf(svg: string): string[] {
 export async function countUnplaced(xml: string, score: Score): Promise<number> {
   const tk = await loadVerovio();
   loadPiece(tk, xml, 1000);
-  const svg = tk.renderToSVG(1);
-  return mapNotes(tk, score, measureIdsOf(svg)).unplaced.length;
+  return mapNotes(tk, score, measureIdsOf(drawScore(tk))).unplaced.length;
 }
