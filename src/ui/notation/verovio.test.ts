@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { Score } from '../../core/score.ts';
+import { bars, note, Q, score } from '../../core/scoreFixtures.ts';
 import { loadEngraver } from '../../site/score.ts';
 import {
   chordNamesIn,
@@ -118,11 +118,8 @@ describe('mapNotes', () => {
       getMIDIValuesForElement: () => ({ pitch: 60 }),
       getElementAttr: (id: string) => attrs[id]!,
     } as unknown as Toolkit;
-    const score = {
-      measures: [{ start: 0 }],
-      notes: [{ id: 'n0.0.0', onset: 0, midi: 60, tieStop: false }],
-    } as unknown as Score;
-    expect(mapNotes(tk, score, ['m1']).notes.get('n0.0.0')).toBe('shown');
+    const shown = note(0, 0, Q, 60);
+    expect(mapNotes(tk, score(bars(1), [shown]), ['m1']).notes.get(shown.id)).toBe('shown');
   });
 });
 

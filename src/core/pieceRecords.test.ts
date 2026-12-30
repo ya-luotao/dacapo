@@ -24,6 +24,11 @@ describe('piece checksum', () => {
     expect(pieceChecksum({ notes: [notes[0]!, { ...notes[1]!, duration: 960 }] })).not.toBe(base);
     expect(fnv1a('')).toBe('811c9dc5');
   });
+
+  it('is another one when the piece is read otherwise than before', () => {
+    const notes = [note(0, 60)];
+    expect(pieceChecksum({ notes, reread: true })).not.toBe(pieceChecksum({ notes }));
+  });
 });
 
 describe('piece sessions', () => {

@@ -20,6 +20,7 @@ import {
   type StaffHands,
   type TempoMark,
 } from './score.ts';
+import { voltaStart } from './repeats.ts';
 import type { Root } from './theoryItems.ts';
 
 export interface ParseOptions {
@@ -102,6 +103,60 @@ function readParts(root: Element, parts: Element[]): PartInfo[] {
  */
 const isHidden = (note: Element) => note.getAttribute('print-object') === 'no';
 
+/** A note as it is read: its bar has no place yet, and its staff is given a hand at the end. */
+type PendingNote = Omit<ScoreNote, 'onset'>;
+
+/** What a hidden note carries that belongs to the note shown at its place. */
+interface HiddenNote {
+  /** Where it is, and its key. */
+  at: string;
+  tieStart: boolean;
+  tieStop: boolean;
+  slur: SlurEnd;
+  graces: WaitingGrace[];
+}
+
+/** A grace note waiting for its note, with the end of a slur on it. */
+interface WaitingGrace {
+  grace: GraceNote;
+  slur: SlurEnd;
+}
+
+/** Puts grace notes on the note they lead to, and the slurs on them. */
+function addGraces(note: PendingNote, graces: readonly WaitingGrace[]): void {
+  if (graces.length === 0) return;
+  note.graces = graces.map((g) => g.grace);
+  for (const { slur } of graces) slur.id = note.id;
+}
+
+/**
+ * Keeps `tieStop` only on the notes a tie reaches; `notes` are in order of onset. In its own voice
+ * a tie may go over a gap: the notes of a broken chord are tied into the chord that follows it. In
+ * another voice of the staff the one note ends where the other begins, and a note tied into a
+ * second ending comes from before the first. `unmet`: some tie reached nothing, and its note is
+ * played. `across`: some tie left its voice or came from before an ending.
+ */
+function joinTies(notes: readonly ScoreNote[], measures: readonly Measure[]) {
+  const place = (n: ScoreNote, tick: number) => `${n.part}|${n.staff}|${n.midi}|${tick}`;
+  const tied = new Set(notes.filter((n) => n.tieStart).map((n) => place(n, n.onset + n.duration)));
+  /** By voice and key: a tied note with no other end so far. */
+  const open = new Set<string>();
+  const found = { unmet: false, across: false };
+  for (const note of notes) {
+    const voice = `${note.part}|${note.staff}|${note.voice}|${note.midi}`;
+    if (note.tieStop && !open.delete(voice)) {
+      const { start } = measures[note.measure]!;
+      const before = measures[voltaStart(measures, note.measure)]!.start;
+      note.tieStop =
+        tied.has(place(note, note.onset)) ||
+        (note.onset === start && tied.has(place(note, before)));
+      found[note.tieStop ? 'across' : 'unmet'] = true;
+    }
+    if (note.tieStart) open.add(voice);
+  }
+  return found;
+}
+
 interface PartState {
   divisions: number;
   staves: number;
@@ -131,9 +186,6 @@ export function parseMusicXml(doc: Document, options: ParseOptions = {}): Score 
       .map(text)[0] ?? '';
 
   const partInfo = readParts(root, parts);
-  const detected = detectHands(partInfo);
-  if (detected.guessed && !options.hands) warnings.add('hands-guessed');
-  const hands = applyHands(detected.hands, options.hands ?? null);
 
   const measureCount = Math.max(...parts.map((p) => childrenNamed(p, 'measure').length));
   // Measure lengths are the longest any part fills, so a short part cannot shift the others.
@@ -165,18 +217,16 @@ export function parseMusicXml(doc: Document, options: ParseOptions = {}): Score 
 
   // Notes, tempo marks and markings are collected per written measure and anchored on the shared
   // frame afterwards, so a part whose measures are too short or too long cannot shift the others.
-  const pending: { measure: number; within: number; note: Omit<ScoreNote, 'onset'> }[] = [];
+  const pending: { measure: number; within: number; note: PendingNote }[] = [];
   const pendingTempos: { measure: number; within: number; bpm: number }[] = [];
   const pendingHarmonies: { measure: number; within: number; mark: Omit<HarmonyMark, 'tick'> }[] =
     [];
   /** Each part's key signatures, where they change. */
   const partKeys: KeySignature[][] = parts.map(() => []);
   const marks = createMarkingReader();
-  // A hidden note is often the copy, in another voice, of a shown one. Slur ends on hidden notes,
-  // and shown notes whose tie began on one, by where that note is and its key: they go to the note
-  // shown there, once all are read.
-  const hiddenEnds: { at: string; end: SlurEnd }[] = [];
-  const tiedToHidden: { at: string; note: Omit<ScoreNote, 'onset'> }[] = [];
+  // A hidden note is often the copy, in another voice, of a shown one: its ties, slurs and grace
+  // notes go to the note shown there, once all are read.
+  const hidden: HiddenNote[] = [];
   const placeKey = (
     n: { part: number; staff: number; measure: number },
     on: number,
@@ -185,11 +235,8 @@ export function parseMusicXml(doc: Document, options: ParseOptions = {}): Score 
 
   parts.forEach((part, partIndex) => {
     const state: PartState = { divisions: 1, staves: 1, transpose: 0, fifths: new Map() };
-    // Open ties per (staff, voice, midi) so a tie-stop is matched to its start; the value is the
-    // place of a hidden note it began on.
-    const openTies = new Map<string, string | null>();
     // Grace notes waiting for the next note of their voice, with the ends of slurs on them.
-    const waiting = new Map<string, { grace: GraceNote; slur: SlurEnd }[]>();
+    const waiting = new Map<string, WaitingGrace[]>();
     childrenNamed(part, 'measure').forEach((m, measureIndex) => {
       let cursor = 0;
       let furthest = 0;
@@ -197,7 +244,7 @@ export function parseMusicXml(doc: Document, options: ParseOptions = {}): Score 
       let noteOrder = 0;
       // Every pitch of the bar where it sounds, for the accidentals in force at an ornament.
       const sounded: { staff: number; pitch: SpelledPitch; within: number }[] = [];
-      const ornamented: { note: Omit<ScoreNote, 'onset'>; within: number; els: Element[] }[] = [];
+      const ornamented: { note: PendingNote; within: number; els: Element[] }[] = [];
       const ticks = (divs: number) => {
         const exact = (divs * TICKS_PER_QUARTER) / state.divisions;
         if (!Number.isInteger(exact)) warnings.add('finer-than-ticks');
@@ -327,25 +374,21 @@ export function parseMusicXml(doc: Document, options: ParseOptions = {}): Score 
               ...childrenNamed(el, 'tie'),
               ...notations.flatMap((n) => childrenNamed(n, 'tied')),
             ].map((t) => t.getAttribute('type'));
-            const tieKey = `${staff}|${voice}|${midi}`;
-            const tieStop = tieTypes.includes('stop') && openTies.has(tieKey);
             const tieStart = tieTypes.includes('start');
-            const tiedFrom = openTies.get(tieKey) ?? null;
-            if (tieStop) openTies.delete(tieKey);
+            const tieStop = tieTypes.includes('stop');
+            // Grace notes lead to the next note of their voice (the first of a chord).
+            const graces = (!isChord && waiting.get(voice)) || [];
+            if (!isChord) waiting.delete(voice);
             if (isHidden(el)) {
-              // It takes its time and is no note of ours; a tie may end on it or pass through it.
-              const at = placeKey(place, onset, midi);
-              if (tieStart) openTies.set(tieKey, tieStop ? tiedFrom : at);
-              const end: SlurEnd = { id: null };
-              marks.notations(el, place, { voice, end });
-              hiddenEnds.push({ at, end });
+              // It takes its time and is no note of ours.
+              const slur: SlurEnd = { id: null };
+              marks.notations(el, place, { voice, end: slur });
+              hidden.push({ at: placeKey(place, onset, midi), tieStart, tieStop, slur, graces });
               break;
             }
-            if (!tieStop && tieTypes.includes('stop')) warnings.add('tie-mismatch');
-            if (tieStart) openTies.set(tieKey, null);
             const id = `n${partIndex}.${measureIndex}.${order}`;
             const articulations = marks.notations(el, place, { voice, end: { id } });
-            const note: Omit<ScoreNote, 'onset'> = {
+            const note: PendingNote = {
               id,
               part: partIndex,
               measure: measureIndex,
@@ -353,21 +396,14 @@ export function parseMusicXml(doc: Document, options: ParseOptions = {}): Score 
               midi,
               pitch,
               staff,
-              hand: hands[staffKey(partIndex, staff)] ?? null,
+              hand: null,
               voice,
               tieStart,
               tieStop,
               finger: readFinger(el),
             };
-            if (tieStop && tiedFrom !== null) tiedToHidden.push({ at: tiedFrom, note });
             if (articulations.length > 0) note.articulations = articulations;
-            // Grace notes lead to the next note of their voice (the first of a chord).
-            const graces = isChord ? undefined : waiting.get(voice);
-            if (graces) {
-              waiting.delete(voice);
-              note.graces = graces.map((g) => g.grace);
-              for (const g of graces) g.slur.id = id;
-            }
+            addGraces(note, graces);
             const ornaments = notations.flatMap((n) => childrenNamed(n, 'ornaments'));
             if (ornaments.length > 0) ornamented.push({ note, within: onset, els: ornaments });
             sounded.push({ staff, pitch, within: onset });
@@ -401,6 +437,7 @@ export function parseMusicXml(doc: Document, options: ParseOptions = {}): Score 
 
   let start = 0;
   let ending: number[] = [];
+  let cutEnding = false;
   const partZero = childrenNamed(parts[0]!, 'measure');
   for (let i = 0; i < measureCount; i++) {
     const m = partZero[i];
@@ -413,7 +450,10 @@ export function parseMusicXml(doc: Document, options: ParseOptions = {}): Score 
     // One that is never closed ends at the next `|:` all the same: no volta reaches into another
     // repeated section.
     if (bars?.endingStart) ending = bars.endingStart;
-    else if (bars?.forward) ending = [];
+    else if (bars?.forward && ending.length > 0) {
+      ending = [];
+      cutEnding = true;
+    }
     measures.push({
       index: i,
       number: m?.getAttribute('number') ?? String(i + 1),
@@ -437,20 +477,26 @@ export function parseMusicXml(doc: Document, options: ParseOptions = {}): Score 
     start += duration;
   }
 
-  if (hiddenEnds.length > 0 || tiedToHidden.length > 0) {
-    const shown = new Map(
-      pending.map(({ within, note }) => [placeKey(note, within, note.midi), note.id]),
-    );
-    for (const { at, end } of hiddenEnds) end.id = shown.get(at) ?? null;
-    // Nothing shown began this tie, so the first note shown is the one to play.
-    for (const { at, note } of tiedToHidden) {
-      if (shown.has(at)) continue;
-      note.tieStop = false;
-      warnings.add('tie-mismatch');
-    }
+  const shown = new Map(pending.map((p) => [placeKey(p.note, p.within, p.note.midi), p.note]));
+  for (const { at, tieStart, tieStop, slur, graces } of hidden) {
+    const note = shown.get(at);
+    if (!note) continue;
+    note.tieStart ||= tieStart;
+    note.tieStop ||= tieStop;
+    slur.id = note.id;
+    if (!note.graces) addGraces(note, graces);
   }
+
+  const heard = new Set(pending.map((p) => p.note.part));
+  const detected = detectHands(partInfo, heard);
+  if (detected.guessed && !options.hands) warnings.add('hands-guessed');
+  const hands = applyHands(detected.hands, options.hands ?? null);
   for (const { measure, within, note } of pending)
-    notes.push({ ...note, onset: measures[measure]!.start + within });
+    notes.push({
+      ...note,
+      onset: measures[measure]!.start + within,
+      hand: hands[staffKey(note.part, note.staff)] ?? null,
+    });
   for (const { measure, within, bpm } of pendingTempos)
     tempos.push({ tick: measures[measure]!.start + within, bpm });
   const harmonies: HarmonyMark[] = pendingHarmonies
@@ -460,6 +506,8 @@ export function parseMusicXml(doc: Document, options: ParseOptions = {}): Score 
   notes.sort(
     (a, b) => a.onset - b.onset || a.staff - b.staff || a.part - b.part || a.midi - b.midi,
   );
+  const ties = joinTies(notes, measures);
+  if (ties.unmet) warnings.add('tie-mismatch');
   tempos.sort((a, b) => a.tick - b.tick);
   if (measures.some((m) => m.jumps.length > 0)) warnings.add('jumps');
   const practised = partInfo.find((p) =>
@@ -475,6 +523,7 @@ export function parseMusicXml(doc: Document, options: ParseOptions = {}): Score 
     notes,
     tempos,
     ...(keys.length > 0 && { keys }),
+    ...((ties.across || cutEnding) && { reread: true as const }),
     markings: marks.finish(measures),
     ...(harmonies.length > 0 && { harmonies }),
     warnings: [...warnings],

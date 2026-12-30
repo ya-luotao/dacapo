@@ -23,14 +23,16 @@ export interface DetectedHands {
 /**
  * The piano is the first part with two staves (a piano-like one preferred): staff 1 is the right
  * hand, the others the left. Otherwise two single-staff piano parts are right and left hand, in
- * score order. Failing both, the first part is the right hand and the second the left.
+ * score order. Failing both, the first part is the right hand and the second the left. Parts
+ * without a note (not in `heard`, by index) are passed over, unless one is a hand of a pair.
  */
-export function detectHands(parts: readonly PartInfo[]): DetectedHands {
+export function detectHands(parts: readonly PartInfo[], heard: ReadonlySet<number>): DetectedHands {
   const hands: Record<string, Hand | null> = {};
   for (const part of parts)
     for (let staff = 1; staff <= part.staves; staff++) hands[staffKey(part.index, staff)] = null;
 
-  const grand = parts.filter((p) => p.staves >= 2);
+  const sounds = (p: PartInfo) => heard.size === 0 || heard.has(p.index);
+  const grand = parts.filter((p) => p.staves >= 2 && sounds(p));
   const piano = grand.find(isPianoLike) ?? grand[0];
   if (piano) {
     for (let staff = 1; staff <= piano.staves; staff++)
@@ -38,9 +40,12 @@ export function detectHands(parts: readonly PartInfo[]): DetectedHands {
     return { hands, guessed: false };
   }
 
-  const single = parts.filter(isPianoLike);
+  // A left-hand study may leave the right hand's part empty: the pair stays a pair.
+  const pair = (list: readonly PartInfo[]) =>
+    list.slice(0, 2).some(sounds) ? list : list.filter(sounds);
+  const single = pair(parts.filter(isPianoLike));
   const guessed = single.length === 0;
-  const [right, left] = guessed ? parts : single;
+  const [right, left] = guessed ? pair(parts) : single;
   if (right) hands[staffKey(right.index, 1)] = 'right';
   if (left) hands[staffKey(left.index, 1)] = 'left';
   // One part alone is simply a one-staff piece, not a guess.

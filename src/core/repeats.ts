@@ -89,12 +89,19 @@ export function playOrder(measures: Bars, mode: RepeatMode): PlayedMeasure[] {
   return mode === 'play' ? performanceOrder(measures) : writtenOrder(measures);
 }
 
+/** The first measure of the run of volta measures around measure `i`; `i` itself outside one. */
+export function voltaStart(measures: Bars, i: number): number {
+  let first = i;
+  while (isVolta(measures[first]) && isVolta(measures[first - 1])) first--;
+  return first;
+}
+
+const isVolta = (m: Bars[number] | undefined) => m !== undefined && m.repeat.ending.length > 0;
+
 /** Every volta number in the run of volta measures around measure `i`. */
 function voltaGroup(measures: Bars, i: number): number[] {
-  let first = i;
-  while (first > 0 && measures[first - 1]!.repeat.ending.length > 0) first--;
   const numbers: number[] = [];
-  for (let k = first; k < measures.length && measures[k]!.repeat.ending.length > 0; k++)
+  for (let k = voltaStart(measures, i); isVolta(measures[k]); k++)
     numbers.push(...measures[k]!.repeat.ending);
   return numbers;
 }

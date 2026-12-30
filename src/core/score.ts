@@ -154,6 +154,12 @@ export interface Score {
   harmonies?: HarmonyMark[];
   /** What the parser left out or had to guess, for the import report. */
   warnings: ScoreWarning[];
+  /**
+   * Its steps are others than earlier versions made of the file, with the same notes: a tie that
+   * is now followed into another voice or a second ending, or an ending cut off at the next `|:`.
+   * Enters the checksum.
+   */
+  reread?: true;
 }
 
 export function staffKey(part: number, staff: number): string {
