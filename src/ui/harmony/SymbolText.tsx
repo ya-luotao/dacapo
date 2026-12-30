@@ -32,7 +32,7 @@ function Note({ note }: { note: Root }) {
   const sign = SIGN[note.alter];
   return (
     <>
-      {sign ? note.step : symbolName(note.step, locale)}
+      {note.alter < 0 ? note.step : symbolName(note.step, locale)}
       {sign && <span className="sym-sign">{sign}</span>}
     </>
   );

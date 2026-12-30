@@ -76,6 +76,53 @@ export function drawingXml(xml: string): string {
   );
 }
 
+const XML_COMMENT = /<!--[\s\S]*?-->/g;
+const HARMONY =
+  /<!--[\s\S]*?-->|<harmony(?:\s(?:"[^"]*"|'[^']*'|[^>"'/]|\/(?!>))*)?>[\s\S]*?<\/harmony>/g;
+const CHORD_PART =
+  /<!--[\s\S]*?-->|(<(root|bass)(?:\s(?:"[^"]*"|'[^']*'|[^>"'/]|\/(?!>))*)?>)([\s\S]*?)(<\/\2>)/g;
+const XML_ATTR = /([A-Za-z_][\w:.-]*)\s*=\s*(?:"[^"]*"|'[^']*')/g;
+const CHORD_TAGS = {
+  root: {
+    alter: /<root-alter(?:\s(?:"[^"]*"|'[^']*'|[^>"'/]|\/(?!>))*)?>\s*([^<]*?)\s*<\/root-alter>/,
+    step: /<!--[\s\S]*?-->|<root-step(\s(?:"[^"]*"|'[^']*'|[^>"'/]|\/(?!>))*)?>\s*B\s*<\/root-step>/g,
+  },
+  bass: {
+    alter: /<bass-alter(?:\s(?:"[^"]*"|'[^']*'|[^>"'/]|\/(?!>))*)?>\s*([^<]*?)\s*<\/bass-alter>/,
+    step: /<!--[\s\S]*?-->|<bass-step(\s(?:"[^"]*"|'[^']*'|[^>"'/]|\/(?!>))*)?>\s*B\s*<\/bass-step>/g,
+  },
+} as const;
+
+function hasXmlAttribute(attrs: string, name: string): boolean {
+  for (const match of attrs.matchAll(XML_ATTR)) {
+    if (match[1] === name) return true;
+  }
+  return false;
+}
+
+function germanChordPart(
+  whole: string,
+  open: string,
+  kind: 'root' | 'bass',
+  inner: string,
+  close: string,
+): string {
+  const { alter, step } = CHORD_TAGS[kind];
+  const alterMatch = alter.exec(inner.replace(XML_COMMENT, ''));
+  if (alterMatch && Number(alterMatch[1]) < 0) return whole;
+  let changed = false;
+  const next = inner.replace(step, (tag, attrs: string | undefined) => {
+    if (tag.startsWith('<!--')) return tag;
+    if (attrs && hasXmlAttribute(attrs, 'text')) return tag;
+    changed = true;
+    const kept = attrs ? attrs.trimEnd() : '';
+    return kind === 'root'
+      ? `<root-step${kept} text="H">B</root-step>`
+      : `<bass-step${kept}>H</bass-step>`;
+  });
+  return changed ? `${open}${next}${close}` : whole;
+}
+
 /**
  * The MusicXML as a reader of `locale` has its chord symbols: German prints a chord on B natural
  * as H (`symbolName`). Verovio takes a root's name from the step's `text`; a bass's it does not
@@ -83,12 +130,20 @@ export function drawingXml(xml: string): string {
  */
 export function chordNamesIn(xml: string, locale: string): string {
   if (!namesNotesInGerman(locale) || !xml.includes('<harmony')) return xml;
-  return xml
-    .replace(
-      /<root-step>\s*B\s*<\/root-step>(?!\s*<root-alter>\s*-)/g,
-      '<root-step text="H">B</root-step>',
-    )
-    .replace(/<bass-step>\s*B\s*<\/bass-step>(?!\s*<bass-alter>\s*-)/g, '<bass-step>H</bass-step>');
+  return xml.replace(HARMONY, (harmony) =>
+    harmony.startsWith('<!--')
+      ? harmony
+      : harmony.replace(
+          CHORD_PART,
+          (
+            whole,
+            open: string | undefined,
+            kind: 'root' | 'bass' | undefined,
+            inner: string,
+            close: string,
+          ) => (kind && open ? germanChordPart(whole, open, kind, inner, close) : whole),
+        ),
+  );
 }
 
 /** The most a tall frame enlarges the staff: 40% (on an iPad in portrait, for example). */

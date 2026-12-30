@@ -43,7 +43,10 @@ const NOT_GERMAN: readonly (readonly [string, RegExp])[] = [
   ['the tonic of a minor key is small: a-Moll', /(?<!\p{L})[A-H](?:is|es|s)?-Moll/u],
   ['the tonic of a major key is a capital: C-Dur', /(?<!\p{L})[a-h](?:is|es|s)?-Dur/u],
   ['a chord on B natural is H: H7, Hm', /(?<!\p{L})B(?:7|m(?!\p{L})|m7|dim|maj7|sus)/u],
-  ['a chord over B natural is G/H', /(?<=[A-G])\/B(?![\p{L}♭])/u],
+  [
+    'a chord over B natural is G/H',
+    /(?<!\p{L})[A-H](?:[♯♭]|m|maj|min|dim|aug|sus|add|[°+\d])*\/B(?![\p{L}♭𝄫])/u,
+  ],
   // The words of the glossary in docs/TRANSLATING.md.
   ['the learner is du', /(?<=[\p{Ll},] )(?:Sie|Ihnen)(?!\p{L})/u],
   ['what is played wrong is a falscher Ton', /(?<!\p{L})falschen? Noten/u],
