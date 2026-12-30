@@ -34,6 +34,8 @@ export interface OutputState {
   choice: OutputChoice;
   /** Where notes go now (`BUILTIN_OUTPUT` for the built-in piano); null: nowhere. */
   selected: OutputPort | null;
+  /** Where "auto" would send them, whatever is chosen, so Settings can name it. */
+  auto: OutputPort | null;
 }
 
 export type InterruptReason = 'route' | 'hidden';
@@ -97,6 +99,8 @@ function sameState(a: OutputState, b: OutputState): boolean {
   return (
     a.selected?.id === b.selected?.id &&
     a.selected?.name === b.selected?.name &&
+    a.auto?.id === b.auto?.id &&
+    a.auto?.name === b.auto?.name &&
     writeChoice(a.choice) === writeChoice(b.choice) &&
     a.ports.length === b.ports.length &&
     a.ports.every((p, i) => p.id === b.ports[i]!.id && p.name === b.ports[i]!.name)
@@ -143,6 +147,7 @@ export function createMidiOutput(options: MidiOutputOptions): MidiOutput {
     ports: [],
     choice: readChoice(prefs.read(OUTPUT_PREF)),
     selected: null,
+    auto: null,
   };
   const listeners = new Set<() => void>();
   const interruptListeners = new Set<(reason: InterruptReason) => void>();
@@ -191,9 +196,12 @@ export function createMidiOutput(options: MidiOutputOptions): MidiOutput {
       });
     }
     const inputNames = access ? keyboardNames(access) : [];
-    const piano =
-      active && builtin && (settled || choice.kind === 'builtin') ? BUILTIN_OUTPUT : null;
-    setState({ ports, choice, selected: resolveOutput(ports, inputNames, choice, piano) });
+    const resolve = (wanted: OutputChoice) => {
+      const piano =
+        active && builtin && (settled || wanted.kind === 'builtin') ? BUILTIN_OUTPUT : null;
+      return resolveOutput(ports, inputNames, wanted, piano);
+    };
+    setState({ ports, choice, selected: resolve(choice), auto: resolve({ kind: 'auto' }) });
   }
 
   function settle() {

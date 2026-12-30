@@ -11,6 +11,8 @@ which is noted when it changes.
 - **Linux: Midi Through is not taken for a keyboard.** ALSA's loopback port is always there and
   listed first, so "Automatic" sent demos and the other hand to it, where nothing sounds, instead
   of to the connected keyboard or the built-in piano. It can still be chosen in Settings → Sound.
+- **Settings → Sound**: "Automatic" names the output it would use while another one is chosen. It
+  said "none found" then, even with a keyboard connected.
 
 ### Accessibility and documentation
 

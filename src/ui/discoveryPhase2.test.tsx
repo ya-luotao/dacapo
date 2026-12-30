@@ -102,6 +102,7 @@ function mount(
     ports: [BUILTIN_OUTPUT],
     choice: { kind: 'auto' },
     selected: BUILTIN_OUTPUT,
+    auto: BUILTIN_OUTPUT,
   };
   const input = {
     hub: {
