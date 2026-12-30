@@ -1,8 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { Score } from '../../core/score.ts';
+import { loadEngraver } from '../../site/score.ts';
 import {
   chordNamesIn,
+  drawingXml,
   layoutOptions,
   layoutPiece,
+  loadPiece,
+  mapNotes,
+  measureIdsOf,
   MAX_TALL_ZOOM,
   scaleFor,
   type Toolkit,
@@ -69,6 +75,54 @@ describe('layoutPiece', () => {
     expect(redoLayout).toHaveBeenCalledTimes(1);
     expect(setOptions).toHaveBeenLastCalledWith(expect.objectContaining({ scale: 58 }));
     expect(loadData).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('drawingXml', () => {
+  it('draws every bar of a multi-bar rest, so a drawn bar is a bar of the score', () => {
+    const style = (inner: string) =>
+      `<attributes><measure-style>${inner}</measure-style></attributes>`;
+    expect(drawingXml(style('<multiple-rest>2</multiple-rest>'))).toBe(style(''));
+    expect(drawingXml(style('<multiple-rest use-symbols="yes"> 12 </multiple-rest>'))).toBe(
+      style(''),
+    );
+    const slash = style('<slash type="start"/>');
+    expect(drawingXml(slash)).toBe(slash);
+  });
+});
+
+describe('the engine itself', () => {
+  it('draws a two-bar rest as two bars', async () => {
+    const tk = await loadEngraver();
+    const rest = '<note><rest measure="yes"/><duration>4</duration></note>';
+    const whole =
+      '<note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><type>whole</type></note>';
+    const style = '<measure-style><multiple-rest>2</multiple-rest></measure-style>';
+    const xml =
+      '<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1">' +
+      `<measure number="1"><attributes><divisions>1</divisions>${style}</attributes>${rest}</measure>` +
+      `<measure number="2">${rest}</measure><measure number="3">${whole}</measure></part></score-partwise>`;
+    loadPiece(tk, xml, 1000);
+    expect(measureIdsOf(tk.renderToSVG(1))).toHaveLength(3);
+  });
+});
+
+describe('mapNotes', () => {
+  it('points at the note shown, not at a hidden one on the same key', () => {
+    const attrs: Record<string, Record<string, string>> = {
+      hidden: { visible: 'false' },
+      shown: {},
+    };
+    const tk = {
+      renderToTimemap: () => [{ qstamp: 0, measureOn: 'm1', on: ['hidden', 'shown'] }],
+      getMIDIValuesForElement: () => ({ pitch: 60 }),
+      getElementAttr: (id: string) => attrs[id]!,
+    } as unknown as Toolkit;
+    const score = {
+      measures: [{ start: 0 }],
+      notes: [{ id: 'n0.0.0', onset: 0, midi: 60, tieStop: false }],
+    } as unknown as Score;
+    expect(mapNotes(tk, score, ['m1']).notes.get('n0.0.0')).toBe('shown');
   });
 });
 

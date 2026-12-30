@@ -96,6 +96,12 @@ function readParts(root: Element, parts: Element[]): PartInfo[] {
   });
 }
 
+/**
+ * A note the score does not show. MuseScore scores spell trills and turns out in hidden notes, for
+ * the playback alone; nobody can be asked for a key the page does not print.
+ */
+const isHidden = (note: Element) => note.getAttribute('print-object') === 'no';
+
 interface PartState {
   divisions: number;
   staves: number;
@@ -166,11 +172,22 @@ export function parseMusicXml(doc: Document, options: ParseOptions = {}): Score 
   /** Each part's key signatures, where they change. */
   const partKeys: KeySignature[][] = parts.map(() => []);
   const marks = createMarkingReader();
+  // A hidden note is often the copy, in another voice, of a shown one. Slur ends on hidden notes,
+  // and shown notes whose tie began on one, by where that note is and its key: they go to the note
+  // shown there, once all are read.
+  const hiddenEnds: { at: string; end: SlurEnd }[] = [];
+  const tiedToHidden: { at: string; note: Omit<ScoreNote, 'onset'> }[] = [];
+  const placeKey = (
+    n: { part: number; staff: number; measure: number },
+    on: number,
+    midi: number,
+  ) => `${n.part}|${n.staff}|${n.measure}|${on}|${midi}`;
 
   parts.forEach((part, partIndex) => {
     const state: PartState = { divisions: 1, staves: 1, transpose: 0, fifths: new Map() };
-    // Open ties per (staff, voice, midi) so a tie-stop is matched to its start.
-    const openTies = new Set<string>();
+    // Open ties per (staff, voice, midi) so a tie-stop is matched to its start; the value is the
+    // place of a hidden note it began on.
+    const openTies = new Map<string, string | null>();
     // Grace notes waiting for the next note of their voice, with the ends of slurs on them.
     const waiting = new Map<string, { grace: GraceNote; slur: SlurEnd }[]>();
     childrenNamed(part, 'measure').forEach((m, measureIndex) => {
@@ -256,7 +273,7 @@ export function parseMusicXml(doc: Document, options: ParseOptions = {}): Score 
             const isChord = child(el, 'chord') !== null;
             const graceEl = child(el, 'grace');
             if (graceEl) {
-              if (child(el, 'cue')) break;
+              if (child(el, 'cue') || isHidden(el)) break;
               const grace = readGrace(el, graceEl, `g${partIndex}.${measureIndex}.${order}`);
               if (grace === 'unknown-step') warnings.add('unknown-step');
               if (!grace || grace === 'unknown-step') break;
@@ -313,9 +330,19 @@ export function parseMusicXml(doc: Document, options: ParseOptions = {}): Score 
             const tieKey = `${staff}|${voice}|${midi}`;
             const tieStop = tieTypes.includes('stop') && openTies.has(tieKey);
             const tieStart = tieTypes.includes('start');
+            const tiedFrom = openTies.get(tieKey) ?? null;
             if (tieStop) openTies.delete(tieKey);
-            else if (tieTypes.includes('stop')) warnings.add('tie-mismatch');
-            if (tieStart) openTies.add(tieKey);
+            if (isHidden(el)) {
+              // It takes its time and is no note of ours; a tie may end on it or pass through it.
+              const at = placeKey(place, onset, midi);
+              if (tieStart) openTies.set(tieKey, tieStop ? tiedFrom : at);
+              const end: SlurEnd = { id: null };
+              marks.notations(el, place, { voice, end });
+              hiddenEnds.push({ at, end });
+              break;
+            }
+            if (!tieStop && tieTypes.includes('stop')) warnings.add('tie-mismatch');
+            if (tieStart) openTies.set(tieKey, null);
             const id = `n${partIndex}.${measureIndex}.${order}`;
             const articulations = marks.notations(el, place, { voice, end: { id } });
             const note: Omit<ScoreNote, 'onset'> = {
@@ -332,6 +359,7 @@ export function parseMusicXml(doc: Document, options: ParseOptions = {}): Score 
               tieStop,
               finger: readFinger(el),
             };
+            if (tieStop && tiedFrom !== null) tiedToHidden.push({ at: tiedFrom, note });
             if (articulations.length > 0) note.articulations = articulations;
             // Grace notes lead to the next note of their voice (the first of a chord).
             const graces = isChord ? undefined : waiting.get(voice);
@@ -382,7 +410,10 @@ export function parseMusicXml(doc: Document, options: ParseOptions = {}): Score 
     const duration = lengths[i] || nominal;
     const bars = m ? readBarlines(m) : null;
     // A volta starts in one measure and may span several until its stop or discontinue.
+    // One that is never closed ends at the next `|:` all the same: no volta reaches into another
+    // repeated section.
     if (bars?.endingStart) ending = bars.endingStart;
+    else if (bars?.forward) ending = [];
     measures.push({
       index: i,
       number: m?.getAttribute('number') ?? String(i + 1),
@@ -406,6 +437,18 @@ export function parseMusicXml(doc: Document, options: ParseOptions = {}): Score 
     start += duration;
   }
 
+  if (hiddenEnds.length > 0 || tiedToHidden.length > 0) {
+    const shown = new Map(
+      pending.map(({ within, note }) => [placeKey(note, within, note.midi), note.id]),
+    );
+    for (const { at, end } of hiddenEnds) end.id = shown.get(at) ?? null;
+    // Nothing shown began this tie, so the first note shown is the one to play.
+    for (const { at, note } of tiedToHidden) {
+      if (shown.has(at)) continue;
+      note.tieStop = false;
+      warnings.add('tie-mismatch');
+    }
+  }
   for (const { measure, within, note } of pending)
     notes.push({ ...note, onset: measures[measure]!.start + within });
   for (const { measure, within, bpm } of pendingTempos)

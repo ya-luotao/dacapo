@@ -20,6 +20,14 @@ which is noted when it changes.
 
 ### Small fixes
 
+- **Imported scores with hidden notes**: notes the score does not show are no longer asked for.
+  MuseScore scores often spell a trill out in them, and wait mode stopped there for keys that were
+  nowhere on the page. A piece that has them counts as a new version: its earlier runs are kept,
+  but not compared.
+- **Imported scores with an ending that is never closed** (a _Für Elise_ in circulation) play their
+  bars in order: the ending stops where the next repeat begins.
+- **Imported scores with a multi-bar rest** draw each of its bars, so the cursor and the loop stay on
+  the right bar after it.
 - **Linux: Midi Through is not taken for a keyboard.** ALSA's loopback port is always there and
   listed first, so "Automatic" sent demos and the other hand to it, where nothing sounds, instead
   of to the connected keyboard or the built-in piano. It can still be chosen in Settings → Sound.

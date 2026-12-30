@@ -8,6 +8,7 @@ import {
   ScoreError,
   type ParseOptions,
 } from './musicxml.ts';
+import { performanceOrder } from './repeats.ts';
 import { buildSteps, TICKS_PER_QUARTER, type Score } from './score.ts';
 
 const Q = TICKS_PER_QUARTER;
@@ -212,6 +213,105 @@ describe('parseMusicXml', () => {
     expect(s.notes[0]!.ornaments).toEqual([{ kind: 'trill', upper: 71, lower: 67 }]);
   });
 
+  it('leaves out notes the score does not show, without losing their time', () => {
+    // MuseScore scores often spell a trill out in hidden notes, for the playback alone.
+    const hide = (xml: string) => xml.replace('<note>', '<note print-object="no">');
+    const slur = (type: string) => `<notations><slur type="${type}" number="1"/></notations>`;
+    const s = parse(
+      piano([
+        note('G5', 2, '<voice>1</voice><staff>1</staff>') +
+          note(
+            'F5',
+            2,
+            '<voice>1</voice><staff>1</staff><notations><ornaments><trill-mark/></ornaments></notations>',
+          ) +
+          note('E5', 4, `<voice>1</voice><staff>1</staff>${slur('start')}`) +
+          '<backup><duration>6</duration></backup>' +
+          hide(
+            '<note><grace/><pitch><step>A</step><octave>5</octave></pitch><voice>2</voice><staff>1</staff></note>',
+          ) +
+          hide(note('G5', 1, `<voice>2</voice><staff>1</staff>${slur('stop')}`)) +
+          hide(note('F5', 1, '<voice>2</voice><staff>1</staff>')) +
+          note('C5', 4, '<voice>2</voice><staff>1</staff>'),
+      ]),
+    );
+    expect(s.notes.map((n) => [n.onset, n.midi])).toEqual([
+      [0, 79],
+      [Q, 77],
+      [2 * Q, 72],
+      [2 * Q, 76],
+    ]);
+    expect(midis(s)).toEqual([[79], [77], [72, 76]]);
+    expect(s.measures[0]!.duration).toBe(4 * Q);
+    expect(s.notes[1]!.ornaments).toHaveLength(1);
+    expect(s.notes.every((n) => !n.graces)).toBe(true);
+    expect(s.markings.slurs).toEqual([]);
+    expect(s.warnings).toEqual([]);
+  });
+
+  it('gives a slur on the hidden copy of a shown note to the note shown', () => {
+    // As in a Clair de lune: a second voice repeats a note of the first, hidden, to carry a slur.
+    const slur = (type: string) => `<notations><slur type="${type}" number="1"/></notations>`;
+    const s = parse(
+      piano([
+        note('E5', 4, '<voice>1</voice>') +
+          note('C5', 4, '<voice>1</voice>') +
+          '<backup><duration>8</duration></backup>' +
+          note('E5', 4, `<voice>2</voice>${slur('start')}`).replace(
+            '<note>',
+            '<note print-object="no">',
+          ) +
+          note('A4', 4, `<voice>2</voice>${slur('stop')}`),
+      ]),
+    );
+    expect(s.markings.slurs).toMatchObject([{ from: 'n0.0.0', to: 'n0.0.3' }]);
+  });
+
+  it('does not ask again for a note tied to the hidden copy of a shown one', () => {
+    const copy = parse(
+      piano([
+        note('F4', 4, '<voice>1</voice>') +
+          '<backup><duration>4</duration></backup>' +
+          note('F4', 4, '<tie type="start"/><voice>2</voice>').replace(
+            '<note>',
+            '<note print-object="no">',
+          ) +
+          note('F4', 4, '<tie type="stop"/><voice>2</voice>'),
+      ]),
+    );
+    expect(midis(copy)).toEqual([[65]]);
+    expect(copy.warnings).toEqual([]);
+  });
+
+  it('keeps a tie across a hidden note, and plays a shown note tied to a hidden start', () => {
+    const tied = (type: string) => `<tie type="${type}"/>`;
+    const hidden = (extra: string) =>
+      note('C4', 2, extra).replace('<note>', '<note print-object="no">');
+    const across = parse(
+      piano([
+        note('C4', 2, tied('start')) +
+          hidden(tied('stop') + tied('start')) +
+          note('C4', 2, tied('stop')),
+      ]),
+    );
+    expect(midis(across)).toEqual([[60]]);
+    expect(across.warnings).toEqual([]);
+    const fromHidden = parse(
+      piano([
+        hidden(tied('start')) +
+          note('C4', 2, tied('stop') + tied('start')) +
+          note('C4', 2, tied('stop')),
+      ]),
+    );
+    expect(midis(fromHidden)).toEqual([[60]]);
+    expect(fromHidden.warnings).toEqual(['tie-mismatch']);
+    // The tie ended on the hidden note: a later stop has nothing to continue.
+    const ended = parse(
+      piano([note('C4', 2, tied('start')) + hidden(tied('stop')) + note('C4', 2, tied('stop'))]),
+    );
+    expect(midis(ended)).toEqual([[60], [60]]);
+  });
+
   it('converts durations when divisions change, and handles triplets', () => {
     const s = parse(
       piano(
@@ -288,6 +388,32 @@ describe('parseMusicXml', () => {
     expect(kind('<html/>')).toBe('not-musicxml');
     expect(kind('<score-partwise><part')).toBe('not-xml');
     expect(kind('<score-partwise><part-list/></score-partwise>')).toBe('no-parts');
+  });
+
+  it('ends a volta whose own end is missing at the next |:', () => {
+    // As in a published Für Elise: the second ending is never closed, and the next section begins
+    // in the bar after it, with endings of its own.
+    const whole = note('C4', 8);
+    const left = (inner: string) => `<barline location="left">${inner}</barline>`;
+    const right = (inner: string) => `<barline location="right">${inner}</barline>`;
+    const back = '<repeat direction="backward"/>';
+    const volta = (n: number, type: string) => `<ending number="${n}" type="${type}"/>`;
+    const s = parse(
+      piano(
+        [
+          whole,
+          left(volta(1, 'start')) + whole + right(volta(1, 'stop') + back),
+          left(volta(2, 'start')) + whole,
+          left('<repeat direction="forward"/>') + whole,
+          left(volta(1, 'start')) + whole + right(volta(1, 'stop') + back),
+          left(volta(2, 'start')) + whole + right(volta(2, 'discontinue')),
+          whole,
+        ],
+        '<divisions>2</divisions>',
+      ),
+    );
+    expect(s.measures.map((m) => m.repeat.ending)).toEqual([[], [1], [2], [], [1], [2], []]);
+    expect(performanceOrder(s.measures).map((p) => p.measure)).toEqual([0, 1, 0, 2, 3, 4, 3, 5, 6]);
   });
 
   it('warns about D.C./D.S. and reads the score as written', () => {
