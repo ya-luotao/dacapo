@@ -102,6 +102,7 @@ for drawing.
 - **Drawing.** Part names are hidden, and a tempo is drawn only if the file has one. Verovio's
   timemap is taken in written order (`expandNever`). Onsets are measured from the start of their
   measure, so a bar the engine measures differently cannot shift the rest.
+  A score taller than Verovio's tallest page is drawn as several, one below the other.
 - **Placing notes on the score.** Our notes are matched to Verovio's by written tick and pitch.
   Notes left over go to the nearest drawn note of the same key within an eighth. What still has
   no match is reported as "n notes could not be placed" and is practised all the same. The bars of

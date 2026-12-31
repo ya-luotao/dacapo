@@ -4,6 +4,7 @@ import { loadEngraver } from '../../site/score.ts';
 import {
   chordNamesIn,
   drawingXml,
+  drawScore,
   layoutOptions,
   layoutPiece,
   loadPiece,
@@ -75,6 +76,33 @@ describe('layoutPiece', () => {
     expect(redoLayout).toHaveBeenCalledTimes(1);
     expect(setOptions).toHaveBeenLastCalledWith(expect.objectContaining({ scale: 58 }));
     expect(loadData).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('drawScore', () => {
+  it('draws the pages of a piece too long for one, each bar once', async () => {
+    const tk = await loadEngraver();
+    const attributes =
+      '<attributes><divisions>1</divisions><clef><sign>G</sign><line>2</line></clef></attributes>';
+    const quarter =
+      '<note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><type>quarter</type></note>';
+    const bars = Array.from(
+      { length: 700 },
+      (_, i) =>
+        `<measure number="${i + 1}">${i === 0 ? attributes : ''}${quarter.repeat(4)}</measure>`,
+    );
+    loadPiece(
+      tk,
+      `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1">${bars.join('')}</part></score-partwise>`,
+      280,
+    );
+    expect(tk.getPageCount()).toBeGreaterThan(1);
+    const svg = drawScore(tk);
+    expect(measureIdsOf(svg)).toHaveLength(700);
+    expect(new Set(measureIdsOf(svg)).size).toBe(700);
+    // The pages share a document: a glyph's id must mean the same on each of them.
+    const defined = [...svg.matchAll(/<path id="(E[^"]+)"[^>]*>/g)];
+    expect(new Set(defined.map((m) => m[1])).size).toBe(new Set(defined.map((m) => m[0])).size);
   });
 });
 

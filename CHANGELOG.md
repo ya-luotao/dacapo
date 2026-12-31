@@ -31,6 +31,9 @@ which is noted when it changes.
 - **Imported scores with an empty piano part** take the hands from a part that has notes.
 - **Imported scores with a multi-bar rest** draw each of its bars, so the cursor and the loop stay on
   the right bar after it.
+- **Long pieces are drawn to the end.** On a phone the score stopped after some 100 to 200 bars (the
+  third movement of the _Moonlight Sonata_ at bar 159 of 201), and the cursor was gone from there
+  on.
 - **Linux: Midi Through is not taken for a keyboard.** ALSA's loopback port is always there and
   listed first, so "Automatic" sent demos and the other hand to it, where nothing sounds, instead
   of to the connected keyboard or the built-in piano. It can still be chosen in Settings → Sound.
