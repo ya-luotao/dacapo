@@ -88,13 +88,14 @@ Bildschirm weiter.
 
 ## Stand der Dinge
 
-Version 0.2.0. Alle veröffentlichten Änderungen stehen in [CHANGELOG.md](CHANGELOG.md). Bekannte
+Version 0.3.0. Alle veröffentlichten Änderungen stehen in [CHANGELOG.md](CHANGELOG.md). Bekannte
 Einschränkungen:
 
-- Für alles, was nach Lautstärke, Pedal und Haltedauer der Tasten beurteilt wird, gelten vorläufige
-  Schwellenwerte, bis sie anhand von Aufnahmen auf echten Instrumenten festgelegt sind.
+- Anschlagstärke und Polarität des Haltepedals lassen sich unter Einstellungen → Klang für jedes
+  MIDI-Keyboard einzeln kalibrieren; Schwellenwerte für die Haltedauer der Tasten sowie unkalibrierte
+  Vorgaben bleiben vorläufig.
 - Die Texte auf Japanisch, Koreanisch und in traditionellem Chinesisch sind noch nicht
-  muttersprachlich geprüft.
+  muttersprachlich geprüft; auch weiteres Gegenlesen der deutschen Ausgabe ist willkommen.
 - Die Apple-App ([docs/APPLE.md](docs/APPLE.md)) entsteht aus demselben Code und ist noch nicht im App
   Store.
 

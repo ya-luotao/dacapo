@@ -6,6 +6,31 @@ which is noted when it changes.
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.3.0 — 2026-12-31
+
+A warm-paper redesign with Ruby the white cat as coach; a full German edition with German note
+names, plus all sixteen beginner lessons and the 63-term music theory glossary in all six
+languages; a 40-piece built-in library (27 with audited public-domain fingering, 11 lead sheets
+including minor keys and seventh chords); per-device touch velocity and sustain pedal calibration
+unlocking deterministic expression and technique advice; Quick Jump (`⌘K`), a Free Play desk with
+MIDI export, guided Today and assignment flows, QR codes and local shareable practice cards, a
+much slimmer offline precache, accessibility upgrades, Verovio 6.5.0, and fixes for long pieces,
+imported MusicXML and MIDI output. The newest is first.
+
+Database version 9 (unchanged), export format version 10 (unchanged), and sync schema 23 (up from
+22 in `0.2.0`, for minor-key Ear tunes): an updated signed-in device pulls from cursor 0 once so
+it picks up records older builds skipped; forks deploying their own copy should only roll forward
+([docs/SYNC.md](docs/SYNC.md), "Builds").
+
+### Contributors
+
+- **Contributor credits in the app and READMEs**: credited recent external contributors — Martin
+  Leitner-Ankerl (`martinus`), Benedetto Marotta (`b-marotta`) and Jacky (`newbdez33`) — with
+  profile links in the About page's Thanks section across all six languages and in all six README
+  editions.
+
 ### German
 
 - **dacapo in German**: the whole app, the sixteen lessons, the glossary, the site's pages
@@ -40,11 +65,59 @@ which is noted when it changes.
 - **Settings → Sound**: "Automatic" names the output it would use while another one is chosen. It
   said "none found" then, even with a keyboard connected.
 
+### Verovio 6.5.0 and dependency updates (#60, #61)
+
+- **Verovio 6.5.0**: upgraded Verovio from 6.4.1 to 6.5.0, regenerated all 40 built-in piece
+  incipits (`public/incipits/*.svg`, `src/pieces/library/incipits.json`) with embedded Bravura
+  and zero external font requests, and updated LGPL-3.0 / third-party notices and bundle SHA-256
+  hashes in `THIRD_PARTY_NOTICES.md`, `public/licenses/verovio/` and About.
+- **Toolchain updates**: updated Vite to 8.4.6, `@vitejs/plugin-react` to 6.4.0,
+  `typescript-eslint` to 8.77.0 and `globals` to 17.15.1.
+
+### Japanese and Korean beginner lessons and music theory glossary (#55, #58)
+
+- **All 16 beginner lessons in Japanese and Korean (#58)**: added all 15 numbered lessons plus
+  _Inside the piano_ in Japanese (`ja`) and Korean (`ko`), eliminating the English fallback across
+  Learn, Quick Jump, lesson lines and glossary/piece cross-links, and generating 34 static pages
+  under `/ja/learn/` and `/ko/learn/`.
+- **63-term music theory glossary in Japanese and Korean (#55)**: added all 63 glossary terms and
+  67 shared figure words in Japanese and Korean, generating 128 static pages under
+  `/ja/learn/terms/` and `/ko/learn/terms/`.
+- **Per-language offline bundles**: `lessons-{ja,ko}` and `terms-{ja,ko}` stay in the service
+  worker's `languages` group, adding zero bytes to the initial `app` precache.
+
+### Expanded grade 2–5 repertoire and minor/seventh-chord lead sheets (#57)
+
+- **Six grade 2–5 public-domain works** with audited pre-1923 public-domain fingering —
+  Burgmüller's _La Pastorale_ (Op. 100 No. 3), Chopin's _Prelude in A major_ (Op. 28 No. 7) and
+  _Prelude in E minor_ (Op. 28 No. 4), Grieg's _Arietta_ (Op. 12 No. 1), Bach's _Invention No. 4
+  in D minor_ (BWV 775), and Mendelssohn's _Venetian Boat Song_ (Op. 30 No. 6) — bringing the
+  built-in library to 40 works (29 graded pieces, 11 lead sheets; 27 with audited fingering).
+- **Three minor-key and seventh-chord lead sheets** — _God Rest You Merry, Gentlemen_,
+  _Greensleeves_ and _All Through the Night_ — wired into Ear → Tunes with minor-key support
+  (`SYNC_SCHEMA` 22 → 23) and enharmonic chord-root respelling when transposing across all 12
+  keys.
+
+### Touch and pedal calibration, calibrated advice and advice engine fixes (#51)
+
+- **Per-device touch velocity and sustain pedal calibration (`Settings → Sound`)**: ~15-second
+  guided calibration (soft, medium and loud strokes plus pedal press/release) stored locally per
+  MIDI keyboard (`dacapo.touch`), distinguishing switch pedals from continuous half-pedals and
+  detecting normal or inverted sustain pedal polarity.
+- **Unlocked deterministic expression and technique advice**: calibrated MIDI keyboards unlock
+  expression advice (pedal blurs/gaps, dynamic contrast, melody balance, articulation) and
+  technique advice (trills, chords, repeated notes, legato connection, accents); uncalibrated
+  keyboards keep the "never guess" boundary and offer a quiet link to calibrate.
+- **Advice engine upgrades**: added deterministic improvisation advice, sight-reading / Read
+  rhythm / rhythm dictation tendency and slower-tempo advice, a one-time latency calibration offer
+  on the first uncalibrated timed run, and an adaptive fast-subdivision in-time window
+  (`inTimeWindow`, 25–50 ms).
+
 ### Accessibility and documentation
 
 - **Skip to main content** in the web app (focuses `#main` without disturbing the hash route) and
-  on all 407 static site pages (`#root > a.skip-link` before `<header>`), localised in all five
-  languages.
+  on all static site pages (`#root > a.skip-link` before `<header>`), localised in every
+  language.
 - **Quick Jump (`⌘K` / `Ctrl K`) keyboard and ARIA hardening**: `Tab` / `Shift+Tab` focus trap
   and outside-`focusin` guard while open; valid `combobox` / `listbox` / `group` / `option`
   semantics (`role="option"` on non-button rows, `Clear` moved outside `role="listbox"`, empty
