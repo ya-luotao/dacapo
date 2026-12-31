@@ -20,6 +20,17 @@ which is noted when it changes.
 
 ### Small fixes
 
+- **Imported scores with hidden notes**: notes the score does not show are no longer asked for.
+  MuseScore scores often spell a trill out in them, and wait mode stopped there for keys that were
+  nowhere on the page. A piece that has them counts as a new version: its earlier runs are kept,
+  but not compared.
+- **Imported scores with an ending that is never closed** (a _Für Elise_ in circulation) play their
+  bars in order: the ending stops where the next repeat begins. They count as a new version too.
+- **Imported scores with a tie from one voice into another**, or into a second ending, hold the
+  note: wait mode asked for the key again. These pieces too count as a new version.
+- **Imported scores with an empty piano part** take the hands from a part that has notes.
+- **Imported scores with a multi-bar rest** draw each of its bars, so the cursor and the loop stay on
+  the right bar after it.
 - **Long pieces are drawn to the end.** On a phone the score stopped after some 100 to 200 bars (the
   third movement of the _Moonlight Sonata_ at bar 159 of 201), and the cursor was gone from there
   on.

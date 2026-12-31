@@ -8,6 +8,8 @@ import {
   ScoreError,
   type ParseOptions,
 } from './musicxml.ts';
+import { performedNotes } from './playback.ts';
+import { performanceOrder } from './repeats.ts';
 import { buildSteps, TICKS_PER_QUARTER, type Score } from './score.ts';
 
 const Q = TICKS_PER_QUARTER;
@@ -33,6 +35,8 @@ function note(pitch: string, duration: number, extra = ''): string {
   const alterXml = alter ? `<alter>${alter === '#' ? 1 : -1}</alter>` : '';
   return `<note>${extra.includes('<chord/>') ? '<chord/>' : ''}<pitch><step>${step}</step>${alterXml}<octave>${octave}</octave></pitch><duration>${duration}</duration>${extra.replace('<chord/>', '')}</note>`;
 }
+
+const hide = (el: string) => el.replace('<note>', '<note print-object="no">');
 
 /** Several parts, each `[name, staves, measure XML]`, one measure each. */
 function score(parts: [name: string, staves: number, body: string, extra?: string][]): string {
@@ -150,6 +154,182 @@ describe('parseMusicXml', () => {
     expect(midis(s)).toEqual([[67]]);
   });
 
+  it('follows a tie into another voice of its staff', async () => {
+    const tied = (type: string, voice: number, staff = 1) =>
+      `<tie type="${type}"/><voice>${voice}</voice><staff>${staff}</staff>`;
+    const back = (duration: number) => `<backup><duration>${duration}</duration></backup>`;
+    const upper = (duration: number) => note('C5', duration, '<voice>1</voice><staff>1</staff>');
+    // As Schumann's "Auf einer Burg" ends: the middle voice goes on in the chord of the upper one.
+    const across = parse(
+      piano([
+        upper(8) + back(8) + note('G4', 8, tied('start', 2)),
+        note('G4', 4, tied('stop', 1)) + note('G4', 4, '<voice>1</voice><staff>1</staff>'),
+      ]),
+    );
+    expect(midis(across)).toEqual([[67, 72], [67]]);
+    expect(across.warnings).toEqual([]);
+    expect(across.reread).toBe(true);
+    // Within a bar the voice it comes from may be written after the one it goes to.
+    const later = parse(
+      piano([
+        upper(4) + note('G4', 4, tied('stop', 1)) + back(8) + note('G4', 4, tied('start', 2)),
+      ]),
+    );
+    expect(midis(later)).toEqual([[67, 72]]);
+    // Even in the same voice when XML order puts the stop before the start via forward/backup;
+    // the earlier XML-order parser asked for it again, so the checksum must update (`reread`).
+    const reordered = parse(
+      piano([
+        '<forward><duration>4</duration></forward>' +
+          note('G4', 4, tied('stop', 1)) +
+          back(8) +
+          note('G4', 4, tied('start', 1)),
+        note('C5', 4, '<voice>1</voice><staff>1</staff>'),
+      ]),
+    );
+    expect(midis(reordered)).toEqual([[67], [72]]);
+    expect(reordered.warnings).toEqual([]);
+    expect(reordered.reread).toBe(true);
+    // The notes of a broken chord are held into the chord written after it.
+    const broken = parse(
+      piano([
+        note('C4', 2, tied('start', 1)) +
+          note('E4', 2, tied('start', 1)) +
+          note('C4', 4, tied('stop', 1)) +
+          note('E4', 4, `<chord/>${tied('stop', 1)}`) +
+          note('G4', 4, '<chord/><voice>1</voice><staff>1</staff>'),
+      ]),
+    );
+    expect(midis(broken)).toEqual([[60], [64], [67]]);
+    expect(broken.reread).toBeUndefined();
+    // Not where the notes do not meet, nor in the other hand's staff.
+    for (const [until, staff] of [
+      [2, 1],
+      [4, 2],
+    ] as const) {
+      const apart = parse(
+        piano([
+          upper(4) +
+            note('G4', 4, tied('stop', 1)) +
+            back(8) +
+            note('G4', until, tied('start', 5, staff)),
+        ]),
+      );
+      expect(midis(apart)).toEqual([[67, 72], [67]]);
+      expect(apart.warnings).toEqual(['tie-mismatch']);
+    }
+    // One tie start is consumed once: a cross-voice match also closes the original voice's tie,
+    // and two tie stops at the same onset cannot share a single tie start.
+    const consumed = parse(
+      piano([
+        note('G4', 2, tied('start', 1)) +
+          note('G4', 2, tied('stop', 2)) +
+          note('G4', 2, tied('stop', 1)),
+      ]),
+    );
+    expect(midis(consumed)).toEqual([[67], [67]]);
+    expect(consumed.warnings).toEqual(['tie-mismatch']);
+    const duplicate = parse(
+      piano([
+        note('G4', 2, tied('start', 1)) +
+          note('G4', 2, tied('stop', 2)) +
+          back(2) +
+          note('G4', 2, tied('stop', 3)),
+      ]),
+    );
+    expect(midis(duplicate)).toEqual([[67], [67]]);
+    expect(duplicate.warnings).toEqual(['tie-mismatch']);
+    // A cross-voice tie in an unpractised accompaniment part is held, without moving the piano's
+    // checksum.
+    const { pieceChecksum } = await import('./pieceRecords.ts');
+    const accompaniment = parse(
+      score([
+        ['Piano', 2, note('C5', 4, '<staff>1</staff>') + note('C3', 4, '<staff>2</staff>')],
+        ['Violin', 1, note('G4', 2, tied('start', 1)) + note('G4', 2, tied('stop', 2))],
+      ]),
+    );
+    const sameVoiceAccompaniment = parse(
+      score([
+        ['Piano', 2, note('C5', 4, '<staff>1</staff>') + note('C3', 4, '<staff>2</staff>')],
+        ['Violin', 1, note('G4', 2, tied('start', 1)) + note('G4', 2, tied('stop', 1))],
+      ]),
+    );
+    expect(accompaniment.warnings).toEqual([]);
+    expect(accompaniment.notes.filter((n) => n.tieStop)).toHaveLength(1);
+    expect(accompaniment.reread).toBeUndefined();
+    expect(pieceChecksum(accompaniment)).toBe(pieceChecksum(sameVoiceAccompaniment));
+  });
+
+  it('follows a tie into the first and the second ending', () => {
+    const start = '<tie type="start"/>';
+    const stop = '<tie type="stop"/>';
+    const left = (n: number) =>
+      `<barline location="left"><ending number="${n}" type="start"/></barline>`;
+    const right = (n: number, repeat = '') =>
+      `<barline location="right"><ending number="${n}" type="stop"/>${repeat}</barline>`;
+    const ending = (n: number, body: string, repeat = '') => left(n) + body + right(n, repeat);
+    const s = parse(
+      piano([
+        note('A4', 4) + note('G4', 4, start),
+        ending(1, note('G4', 4, stop) + note('B4', 4), '<repeat direction="backward"/>'),
+        ending(2, note('G4', 8, stop)),
+        note('G4', 8, stop),
+      ]),
+    );
+    // The bar after the endings holds nothing: its tie comes from no note.
+    expect(midis(s)).toEqual([[69], [67], [71], [69], [67], [67]]);
+    expect(s.warnings).toEqual(['tie-mismatch']);
+
+    // Later bars of a multi-bar ending do not look back before the first ending, even when the
+    // first ending did not consume the pre-volta tie.
+    const multiBar = parse(
+      piano([
+        note('A4', 4) + note('G4', 4, start),
+        left(1) + note('G4', 4, stop) + note('B4', 4),
+        note('G4', 8, stop) + right(1, '<repeat direction="backward"/>'),
+        left(2) + note('G4', 4, stop) + note('C5', 4),
+        note('G4', 8, stop) + right(2),
+      ]),
+    );
+    expect(midis(multiBar)).toEqual([[69], [67], [71], [67], [69], [67], [72], [67]]);
+    expect(multiBar.warnings).toEqual(['tie-mismatch']);
+    expect(multiBar.reread).toBe(true);
+
+    const untouchedMultiBar = parse(
+      piano([
+        note('A4', 4) + note('G4', 4, start),
+        ending(1, note('A4', 8), '<repeat direction="backward"/>'),
+        left(2) + note('C5', 8),
+        note('G4', 8, stop) + right(2),
+      ]),
+    );
+    expect(midis(untouchedMultiBar)).toEqual([[69], [67], [69], [69], [67], [72], [67]]);
+    expect(untouchedMultiBar.warnings).toEqual(['tie-mismatch']);
+    expect(untouchedMultiBar.reread).toBe(true);
+
+    // A tie ending the first ending never crosses into the start of the second (same or other voice).
+    // In the same voice, the earlier parser held it, so the piece gets a new checksum (`reread`).
+    for (const [voice, reread] of [
+      [1, true],
+      [2, undefined],
+    ] as const) {
+      const crossEnding = parse(
+        piano([
+          note('A4', 8),
+          ending(
+            1,
+            note('A4', 4) + note('G4', 4, `${start}<voice>${voice}</voice>`),
+            '<repeat direction="backward"/>',
+          ),
+          ending(2, note('G4', 8, `${stop}<voice>1</voice>`)),
+        ]),
+      );
+      expect(midis(crossEnding)).toEqual([[69], [69], [67], [69], [67]]);
+      expect(crossEnding.warnings).toEqual(['tie-mismatch']);
+      expect(crossEnding.reread).toBe(reread);
+    }
+  });
+
   it('plays a tie that ends on a note it did not start from, with a warning', () => {
     const s = parse(piano([note('G4', 4, '<tie type="stop"/><staff>1</staff>')]));
     expect(midis(s)).toEqual([[67]]);
@@ -210,6 +390,125 @@ describe('parseMusicXml', () => {
       },
     ]);
     expect(s.notes[0]!.ornaments).toEqual([{ kind: 'trill', upper: 71, lower: 67 }]);
+  });
+
+  it('leaves out notes the score does not show, without losing their time', () => {
+    // MuseScore scores often spell a trill out in hidden notes, for the playback alone.
+    const slur = (type: string) => `<notations><slur type="${type}" number="1"/></notations>`;
+    const s = parse(
+      piano([
+        note('G5', 2, '<voice>1</voice><staff>1</staff>') +
+          note(
+            'F5',
+            2,
+            '<voice>1</voice><staff>1</staff><notations><ornaments><trill-mark/></ornaments></notations>',
+          ) +
+          note('E5', 4, `<voice>1</voice><staff>1</staff>${slur('start')}`) +
+          '<backup><duration>6</duration></backup>' +
+          hide(
+            '<note><grace/><pitch><step>A</step><octave>5</octave></pitch><voice>2</voice><staff>1</staff></note>',
+          ) +
+          hide(note('G5', 1, `<voice>2</voice><staff>1</staff>${slur('stop')}`)) +
+          hide(note('F5', 1, '<voice>2</voice><staff>1</staff>')) +
+          note('C5', 4, '<voice>2</voice><staff>1</staff>'),
+      ]),
+    );
+    expect(s.notes.map((n) => [n.onset, n.midi])).toEqual([
+      [0, 79],
+      [Q, 77],
+      [2 * Q, 72],
+      [2 * Q, 76],
+    ]);
+    expect(midis(s)).toEqual([[79], [77], [72, 76]]);
+    expect(s.measures[0]!.duration).toBe(4 * Q);
+    expect(s.notes[1]!.ornaments).toHaveLength(1);
+    expect(s.notes.every((n) => !n.graces)).toBe(true);
+    expect(s.markings.slurs).toEqual([]);
+    expect(s.warnings).toEqual([]);
+  });
+
+  it('gives a slur on the hidden copy of a shown note to the note shown', () => {
+    // As in a Clair de lune: a second voice repeats a note of the first, hidden, to carry a slur.
+    const slur = (type: string) => `<notations><slur type="${type}" number="1"/></notations>`;
+    const s = parse(
+      piano([
+        note('E5', 4, '<voice>1</voice>') +
+          note('C5', 4, '<voice>1</voice>') +
+          '<backup><duration>8</duration></backup>' +
+          hide(note('E5', 4, `<voice>2</voice>${slur('start')}`)) +
+          note('A4', 4, `<voice>2</voice>${slur('stop')}`),
+      ]),
+    );
+    expect(s.markings.slurs).toMatchObject([{ from: 'n0.0.0', to: 'n0.0.3' }]);
+  });
+
+  it('does not ask again for a note tied to the hidden copy of a shown one', () => {
+    const copy = parse(
+      piano([
+        note('F4', 4, '<voice>1</voice>') +
+          '<backup><duration>4</duration></backup>' +
+          hide(note('F4', 4, '<tie type="start"/><voice>2</voice>')) +
+          note('F4', 4, '<tie type="stop"/><voice>2</voice>'),
+      ]),
+    );
+    expect(midis(copy)).toEqual([[65]]);
+    expect(copy.warnings).toEqual([]);
+    // Even when the shown note has a longer duration than the hidden copy carrying the tie.
+    const differentDuration = parse(
+      piano([
+        note('F4', 8, '<voice>1</voice>') +
+          '<backup><duration>8</duration></backup>' +
+          hide(note('F4', 4, '<tie type="start"/><voice>2</voice>')) +
+          note('F4', 4, '<tie type="stop"/><voice>2</voice>'),
+      ]),
+    );
+    expect(midis(differentDuration)).toEqual([[65]]);
+    expect(differentDuration.warnings).toEqual([]);
+  });
+
+  it('lets no tie begin, pass or end on a hidden note that is the copy of none', () => {
+    const tied = (type: string) => `<tie type="${type}"/>`;
+    const fromHidden = parse(
+      piano([
+        hide(note('C4', 2, tied('start'))) +
+          note('C4', 2, tied('stop') + tied('start')) +
+          note('C4', 2, tied('stop')),
+      ]),
+    );
+    expect(midis(fromHidden)).toEqual([[60]]);
+    expect(fromHidden.warnings).toEqual(['tie-mismatch']);
+  });
+
+  it('holds a note whose tie ends on its hidden copy, and sounds it to the end', () => {
+    const s = parse(
+      piano([
+        note('F4', 8, '<tie type="start"/><voice>1</voice>'),
+        hide(note('F4', 8, '<tie type="stop"/><tie type="start"/><voice>1</voice>')) +
+          '<backup><duration>8</duration></backup>' +
+          note('F4', 8, '<voice>2</voice>'),
+        note('F4', 8, '<tie type="stop"/><voice>1</voice>'),
+      ]),
+    );
+    expect(midis(s)).toEqual([[65]]);
+    expect(s.warnings).toEqual([]);
+    const played = performedNotes(s, performanceOrder(s.measures), () => true);
+    expect(played.map((n) => [n.on, n.off])).toEqual([[0, 12 * Q]]);
+  });
+
+  it('gives the grace notes of a hidden note to the note shown, never to a later one', () => {
+    const bar = (shown: string) =>
+      piano([
+        `${shown}<backup><duration>4</duration></backup>` +
+          '<note><grace/><pitch><step>D</step><octave>5</octave></pitch><voice>2</voice></note>' +
+          hide(note('E5', 4, '<voice>2</voice>')) +
+          note('C4', 4, '<voice>2</voice>'),
+      ]);
+    const graced = (xml: string) =>
+      parse(xml)
+        .notes.filter((n) => n.graces)
+        .map((n) => [n.midi, n.graces!.map((g) => g.midi)]);
+    expect(graced(bar(note('E5', 4, '<voice>1</voice>')))).toEqual([[76, [74]]]);
+    expect(graced(bar(note('G5', 4, '<voice>1</voice>')))).toEqual([]);
   });
 
   it('converts durations when divisions change, and handles triplets', () => {
@@ -288,6 +587,33 @@ describe('parseMusicXml', () => {
     expect(kind('<html/>')).toBe('not-musicxml');
     expect(kind('<score-partwise><part')).toBe('not-xml');
     expect(kind('<score-partwise><part-list/></score-partwise>')).toBe('no-parts');
+  });
+
+  it('ends a volta whose own end is missing at the next |:', () => {
+    // As in a published Für Elise: the second ending is never closed, and the next section begins
+    // in the bar after it, with endings of its own.
+    const whole = note('C4', 8);
+    const left = (inner: string) => `<barline location="left">${inner}</barline>`;
+    const right = (inner: string) => `<barline location="right">${inner}</barline>`;
+    const back = '<repeat direction="backward"/>';
+    const volta = (n: number, type: string) => `<ending number="${n}" type="${type}"/>`;
+    const s = parse(
+      piano(
+        [
+          whole,
+          left(volta(1, 'start')) + whole + right(volta(1, 'stop') + back),
+          left(volta(2, 'start')) + whole,
+          left('<repeat direction="forward"/>') + whole,
+          left(volta(1, 'start')) + whole + right(volta(1, 'stop') + back),
+          left(volta(2, 'start')) + whole + right(volta(2, 'discontinue')),
+          whole,
+        ],
+        '<divisions>2</divisions>',
+      ),
+    );
+    expect(s.measures.map((m) => m.repeat.ending)).toEqual([[], [1], [2], [], [1], [2], []]);
+    expect(performanceOrder(s.measures).map((p) => p.measure)).toEqual([0, 1, 0, 2, 3, 4, 3, 5, 6]);
+    expect(s.reread).toBe(true);
   });
 
   it('warns about D.C./D.S. and reads the score as written', () => {
@@ -728,6 +1054,59 @@ describe('piano part detection', () => {
     expect(s.hands).toMatchObject({ '0.1': null, '0.2': null, '1.1': 'right', '1.2': 'left' });
   });
 
+  it('passes over a piano part without a note', () => {
+    const empty = '<note><rest/><duration>4</duration></note>';
+    const played = note('E5', 4, '<staff>1</staff>') + note('C3', 4, '<staff>2</staff>');
+    const s = parse(
+      score([
+        ['Piano', 2, empty],
+        ['Strings', 2, played],
+      ]),
+    );
+    expect(midis(s, 'right')).toEqual([[76]]);
+    expect(midis(s, 'left')).toEqual([[48]]);
+    // Cue notes are none to play either.
+    const cue = note('E5', 4).replace('<note>', '<note><cue/>');
+    const cued = parse(
+      score([
+        ['Piano', 2, cue],
+        ['Strings', 2, played],
+      ]),
+    );
+    expect(midis(cued)).toEqual([[76], [48]]);
+    // The empty staves can still be chosen; with no note anywhere the piano is the piano.
+    expect(s.hands).toMatchObject({ '0.1': null, '0.2': null });
+    expect(
+      parse(
+        score([
+          ['Violin', 1, empty],
+          ['Piano', 2, empty],
+        ]),
+      ).hands,
+    ).toMatchObject({
+      '1.1': 'right',
+      '1.2': 'left',
+    });
+    // An empty two-staff piano part never pairs as one hand with single-staff parts.
+    const onePiano = parse(
+      score([
+        ['Piano', 2, empty],
+        ['Piano', 1, note('E5', 4)],
+      ]),
+    );
+    expect(onePiano.hands).toEqual({ '0.1': null, '0.2': null, '1.1': 'right' });
+    expect(onePiano.warnings).toEqual([]);
+    const nonPiano = parse(
+      score([
+        ['Piano', 2, empty],
+        ['Violin', 1, note('E5', 4)],
+        ['Cello', 1, note('C3', 4)],
+      ]),
+    );
+    expect(nonPiano.hands).toEqual({ '0.1': null, '0.2': null, '1.1': 'right', '2.1': 'left' });
+    expect(nonPiano.warnings).toContain('hands-guessed');
+  });
+
   it('takes two single-staff piano parts as right and left hand', () => {
     const program = (n: number) =>
       `<score-instrument id="I"><instrument-name>Acoustic Grand</instrument-name></score-instrument><midi-instrument id="I"><midi-program>${n}</midi-program></midi-instrument>`;
@@ -740,6 +1119,24 @@ describe('piano part detection', () => {
     );
     expect(s.hands).toEqual({ '0.1': null, '1.1': 'right', '2.1': 'left' });
     expect(s.parts[1]).toMatchObject({ instrument: 'Acoustic Grand', program: 1 });
+    // A study for the left hand leaves the right hand's part empty: it stays the left hand's.
+    const study = parse(
+      score([
+        ['Piano', 1, '<note><rest/><duration>4</duration></note>'],
+        ['Piano', 1, note('C3', 4)],
+      ]),
+    );
+    expect(study.hands).toEqual({ '0.1': 'right', '1.1': 'left' });
+    // With three single-staff piano parts, an empty one is passed over for the two that play.
+    const threePianos = parse(
+      score([
+        ['Piano', 1, '<note><rest/><duration>4</duration></note>'],
+        ['Piano', 1, note('E5', 4)],
+        ['Piano', 1, note('C3', 4)],
+      ]),
+    );
+    expect(threePianos.hands).toEqual({ '0.1': null, '1.1': 'right', '2.1': 'left' });
+    expect(threePianos.warnings).toEqual([]);
   });
 
   it('guesses the first two parts when nothing looks like a piano, and says so', () => {

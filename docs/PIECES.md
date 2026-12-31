@@ -105,15 +105,25 @@ for drawing.
   A score taller than Verovio's tallest page is drawn as several, one below the other.
 - **Placing notes on the score.** Our notes are matched to Verovio's by written tick and pitch.
   Notes left over go to the nearest drawn note of the same key within an eighth. What still has
-  no match is reported as "n notes could not be placed" and is practised all the same.
+  no match is reported as "n notes could not be placed" and is practised all the same. The bars of
+  a multi-bar rest are drawn one by one, so that a drawn bar is always a bar of the file.
+- **Hidden notes** (`print-object="no"`) are left out: not asked for, not played by the demo, not
+  in the checksum. MuseScore scores use them to spell out a trill for the playback; the trill's
+  sign is on the note shown, and the demo plays it from that. They keep their time in the bar, and
+  the slurs, ties and grace notes on the hidden copy of a shown note are that note's.
+- **Ties** join two notes of a key on one staff, in whatever voices, where one ends and the other
+  begins; a note tied into a second ending comes from before the first. In one voice there may be
+  a gap, as from the notes of a broken chord to the chord after it. A tie that reaches no note is
+  not followed: the note it is written on is asked for, with a warning.
 - **Hands.** The piano is the first part with two staves (a piano-like name or MIDI program
   preferred): staff 1 is the right hand, the rest the left. Failing that, two single-staff piano
   parts are right and left hand; failing both, the first two parts, with a warning. Other parts
-  (a voice, a violin) are drawn lighter and never practised. An imported piece can reassign every
-  staff to right, left or not practised.
+  (a voice, a violin) are drawn lighter and never practised. A part without a single note is passed
+  over, unless it is one hand of such a pair. An imported piece can reassign every staff to right,
+  left or not practised.
 - **Repeats.** Performance order by default (`|: :|` with `times`, numbered voltas, a first ending
-  without its `:|`). "Skip" plays every written bar once and takes the last ending. D.C./D.S. are
-  read as written, with a warning.
+  without its `:|`; a volta the file never closes ends at the next `|:`). "Skip" plays every written
+  bar once and takes the last ending. D.C./D.S. are read as written, with a warning.
 - **Loop A–B** is chosen in written bars. It resolves to the first run from an occurrence of A to
   the next occurrence of B that stays within bars A–B. So "bars 7–9 (2nd ending)" loops the second
   pass, while the whole piece keeps both passes. "Start from bar n" is its first occurrence, inside

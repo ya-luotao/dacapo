@@ -1,11 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
+import { bars, note, Q, score } from '../../core/scoreFixtures.ts';
 import { loadEngraver } from '../../site/score.ts';
 import {
   chordNamesIn,
+  drawingXml,
   drawScore,
   layoutOptions,
   layoutPiece,
   loadPiece,
+  mapNotes,
   measureIdsOf,
   MAX_TALL_ZOOM,
   scaleFor,
@@ -100,6 +103,55 @@ describe('drawScore', () => {
     // The pages share a document: a glyph's id must mean the same on each of them.
     const defined = [...svg.matchAll(/<path id="(E[^"]+)"[^>]*>/g)];
     expect(new Set(defined.map((m) => m[1])).size).toBe(new Set(defined.map((m) => m[0])).size);
+  });
+});
+
+describe('drawingXml', () => {
+  it('draws every bar of a multi-bar rest, so a drawn bar is a bar of the score', () => {
+    const style = (inner: string) =>
+      `<attributes><measure-style>${inner}</measure-style></attributes>`;
+    expect(drawingXml(style('<multiple-rest>2</multiple-rest>'))).toBe(style(''));
+    expect(drawingXml(style('<multiple-rest use-symbols="yes"> 12 </multiple-rest>'))).toBe(
+      style(''),
+    );
+    expect(drawingXml(style('<multiple-rest>2<!-- bars --></multiple-rest>'))).toBe(style(''));
+    expect(drawingXml(style('<multiple-rest/>'))).toBe(style(''));
+    const commented = style('<!-- <multiple-rest>2</multiple-rest> -->');
+    expect(drawingXml(commented)).toBe(commented);
+    const slash = style('<slash type="start"/>');
+    expect(drawingXml(slash)).toBe(slash);
+  });
+});
+
+describe('the engine itself', () => {
+  it('draws a two-bar rest as two bars', async () => {
+    const tk = await loadEngraver();
+    const rest = '<note><rest measure="yes"/><duration>4</duration></note>';
+    const whole =
+      '<note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration><type>whole</type></note>';
+    const style = '<measure-style><multiple-rest>2</multiple-rest></measure-style>';
+    const xml =
+      '<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1">' +
+      `<measure number="1"><attributes><divisions>1</divisions>${style}</attributes>${rest}</measure>` +
+      `<measure number="2">${rest}</measure><measure number="3">${whole}</measure></part></score-partwise>`;
+    loadPiece(tk, xml, 1000);
+    expect(measureIdsOf(tk.renderToSVG(1))).toHaveLength(3);
+  });
+});
+
+describe('mapNotes', () => {
+  it('points at the note shown, not at a hidden one on the same key', () => {
+    const attrs: Record<string, Record<string, string>> = {
+      hidden: { visible: 'false' },
+      shown: {},
+    };
+    const tk = {
+      renderToTimemap: () => [{ qstamp: 0, measureOn: 'm1', on: ['hidden', 'shown'] }],
+      getMIDIValuesForElement: () => ({ pitch: 60 }),
+      getElementAttr: (id: string) => attrs[id]!,
+    } as unknown as Toolkit;
+    const shown = note(0, 0, Q, 60);
+    expect(mapNotes(tk, score(bars(1), [shown]), ['m1']).notes.get(shown.id)).toBe('shown');
   });
 });
 

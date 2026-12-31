@@ -66,15 +66,22 @@ export function prefetchVerovio(): () => void {
   return () => clearTimeout(id);
 }
 
+const MULTIPLE_REST =
+  /<!--[\s\S]*?-->|<multiple-rest(?:\s(?:"[^"]*"|'[^']*'|[^>"'/]|\/(?!>))*)?(?:\/>|>(?:<!--[\s\S]*?-->|[^<])*<\/multiple-rest>)/g;
+
 /**
  * The MusicXML as it is drawn: part names are hidden, since the practice view names the piece
- * itself and the label would only indent the first system.
+ * itself and the label would only indent the first system. The bars of a multi-bar rest are drawn
+ * one by one: Verovio would draw them as a single bar, and every bar after it would be found one
+ * or more too early (`mapNotes` counts the drawn bars).
  */
 export function drawingXml(xml: string): string {
-  return xml.replace(
-    /<(part-name|part-abbreviation)(?![^>]*print-object)(\s[^>]*)?>/g,
-    (tag, name: string) => tag.replace(`<${name}`, `<${name} print-object="no"`),
-  );
+  return xml
+    .replace(
+      /<(part-name|part-abbreviation)(?![^>]*print-object)(\s[^>]*)?>/g,
+      (tag, name: string) => tag.replace(`<${name}`, `<${name} print-object="no"`),
+    )
+    .replace(MULTIPLE_REST, (match) => (match.startsWith('<!--') ? match : ''));
 }
 
 const XML_COMMENT = /<!--[\s\S]*?-->/g;
@@ -310,11 +317,14 @@ export function mapNotes(
   for (const { id, tick } of onsets) {
     if (seen.has(id)) continue;
     seen.add(id);
+    const attrs = tk.getElementAttr(id);
+    // A hidden note (`print-object="no"`) is laid out too, often under a shown one of its key.
+    if (attrs.visible === 'false') continue;
     drawn.push({
       item: id,
       tick,
       midi: tk.getMIDIValuesForElement(id).pitch,
-      grace: 'grace' in tk.getElementAttr(id),
+      grace: 'grace' in attrs,
     });
   }
   return matchNotes(score.notes, drawn);

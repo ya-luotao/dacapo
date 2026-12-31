@@ -247,9 +247,12 @@ export function fnv1a(text: string): string {
  * encoding, another file or another hand assignment gives another checksum, and step records made
  * on the old one no longer count for the measure heatmap. A piece played in another key keeps the
  * checksum of its written key (its records say how far it was moved).
+ * A piece whose steps have moved since an earlier version read it (`reread`) has another one too:
+ * a stored run names its steps by number.
  */
-export function pieceChecksum(score: Pick<Score, 'notes'>): string {
-  return fnv1a(score.notes.map((n) => `${n.onset},${n.midi},${n.duration},${n.hand}`).join(';'));
+export function pieceChecksum(score: Pick<Score, 'notes' | 'reread'>): string {
+  const notes = score.notes.map((n) => `${n.onset},${n.midi},${n.duration},${n.hand}`).join(';');
+  return fnv1a(score.reread ? `${notes};reread` : notes);
 }
 
 /** What the library shows without opening the piece. */
