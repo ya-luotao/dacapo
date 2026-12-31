@@ -90,7 +90,7 @@ export function playOrder(measures: Bars, mode: RepeatMode): PlayedMeasure[] {
 }
 
 /** The first measure of the run of volta measures around measure `i`; `i` itself outside one. */
-export function voltaStart(measures: Bars, i: number): number {
+function voltaStart(measures: Bars, i: number): number {
   let first = i;
   while (isVolta(measures[first]) && isVolta(measures[first - 1])) first--;
   return first;

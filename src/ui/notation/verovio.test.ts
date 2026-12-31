@@ -114,6 +114,10 @@ describe('drawingXml', () => {
     expect(drawingXml(style('<multiple-rest use-symbols="yes"> 12 </multiple-rest>'))).toBe(
       style(''),
     );
+    expect(drawingXml(style('<multiple-rest>2<!-- bars --></multiple-rest>'))).toBe(style(''));
+    expect(drawingXml(style('<multiple-rest/>'))).toBe(style(''));
+    const commented = style('<!-- <multiple-rest>2</multiple-rest> -->');
+    expect(drawingXml(commented)).toBe(commented);
     const slash = style('<slash type="start"/>');
     expect(drawingXml(slash)).toBe(slash);
   });

@@ -66,6 +66,9 @@ export function prefetchVerovio(): () => void {
   return () => clearTimeout(id);
 }
 
+const MULTIPLE_REST =
+  /<!--[\s\S]*?-->|<multiple-rest(?:\s(?:"[^"]*"|'[^']*'|[^>"'/]|\/(?!>))*)?(?:\/>|>(?:<!--[\s\S]*?-->|[^<])*<\/multiple-rest>)/g;
+
 /**
  * The MusicXML as it is drawn: part names are hidden, since the practice view names the piece
  * itself and the label would only indent the first system. The bars of a multi-bar rest are drawn
@@ -78,7 +81,7 @@ export function drawingXml(xml: string): string {
       /<(part-name|part-abbreviation)(?![^>]*print-object)(\s[^>]*)?>/g,
       (tag, name: string) => tag.replace(`<${name}`, `<${name} print-object="no"`),
     )
-    .replace(/<multiple-rest(\s[^>]*)?>[^<]*<\/multiple-rest>/g, '');
+    .replace(MULTIPLE_REST, (match) => (match.startsWith('<!--') ? match : ''));
 }
 
 const XML_COMMENT = /<!--[\s\S]*?-->/g;

@@ -40,12 +40,16 @@ export function detectHands(parts: readonly PartInfo[], heard: ReadonlySet<numbe
     return { hands, guessed: false };
   }
 
-  // A left-hand study may leave the right hand's part empty: the pair stays a pair.
-  const pair = (list: readonly PartInfo[]) =>
-    list.slice(0, 2).some(sounds) ? list : list.filter(sounds);
-  const single = pair(parts.filter(isPianoLike));
+  // Any multi-staff part still here had no note and is passed over; only single-staff parts pair.
+  const oneStaff = parts.filter((p) => p.staves === 1);
+  // A left-hand study may leave the right hand's part empty: a two-part pair stays a pair.
+  const pair = (list: readonly PartInfo[]) => {
+    const sounding = list.filter(sounds);
+    return list.length === 2 && sounding.length === 1 ? list : sounding;
+  };
+  const single = pair(oneStaff.filter(isPianoLike));
   const guessed = single.length === 0;
-  const [right, left] = guessed ? pair(parts) : single;
+  const [right, left] = guessed ? pair(oneStaff) : single;
   if (right) hands[staffKey(right.index, 1)] = 'right';
   if (left) hands[staffKey(left.index, 1)] = 'left';
   // One part alone is simply a one-staff piece, not a guess.

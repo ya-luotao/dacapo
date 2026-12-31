@@ -20,7 +20,6 @@ import {
   type StaffHands,
   type TempoMark,
 } from './score.ts';
-import { voltaStart } from './repeats.ts';
 import type { Root } from './theoryItems.ts';
 
 export interface ParseOptions {
@@ -110,6 +109,8 @@ type PendingNote = Omit<ScoreNote, 'onset'>;
 interface HiddenNote {
   /** Where it is, and its key. */
   at: string;
+  voice: string;
+  duration: number;
   tieStart: boolean;
   tieStop: boolean;
   slur: SlurEnd;
@@ -129,30 +130,141 @@ function addGraces(note: PendingNote, graces: readonly WaitingGrace[]): void {
   for (const { slur } of graces) slur.id = note.id;
 }
 
+/** Tie endpoints copied from hidden duplicates onto their shown notes, by note id. */
+interface TieEndpoints {
+  ownTieStart: ReadonlySet<string>;
+  ownTieStop: ReadonlySet<string>;
+  hiddenTieStarts: ReadonlyMap<string, readonly { voice: string; duration: number }[]>;
+  hiddenTieStops: ReadonlyMap<string, readonly string[]>;
+  /** Notes whose `tieStop` was accepted by the earlier XML-order matcher (for `reread`). */
+  legacyTieStops: ReadonlySet<string>;
+}
+
+/** An unconsumed tie start: its voice key and (when duration > 0) its end-tick lookup key. */
+interface TieSource {
+  voice: string;
+  endKey: string | null;
+}
+
 /**
  * Keeps `tieStop` only on the notes a tie reaches; `notes` are in order of onset. In its own voice
  * a tie may go over a gap: the notes of a broken chord are tied into the chord that follows it. In
  * another voice of the staff the one note ends where the other begins, and a note tied into a
  * second ending comes from before the first. `unmet`: some tie reached nothing, and its note is
- * played. `across`: some tie left its voice or came from before an ending.
+ * played. `changed`: some practised note's `tieStop` differs from the earlier same-voice matcher.
  */
-function joinTies(notes: readonly ScoreNote[], measures: readonly Measure[]) {
-  const place = (n: ScoreNote, tick: number) => `${n.part}|${n.staff}|${n.midi}|${tick}`;
-  const tied = new Set(notes.filter((n) => n.tieStart).map((n) => place(n, n.onset + n.duration)));
-  /** By voice and key: a tied note with no other end so far. */
-  const open = new Set<string>();
-  const found = { unmet: false, across: false };
+function joinTies(
+  notes: readonly ScoreNote[],
+  measures: readonly Measure[],
+  endpoints: TieEndpoints,
+) {
+  const voiceKey = (n: ScoreNote, voice: string) => `${n.part}|${n.staff}|${voice}|${n.midi}`;
+  const endKey = (n: ScoreNote, tick: number) => `${n.part}|${n.staff}|${n.midi}|${tick}`;
+  const byMeasure = new Map<number, ScoreNote[]>();
   for (const note of notes) {
-    const voice = `${note.part}|${note.staff}|${note.voice}|${note.midi}`;
-    if (note.tieStop && !open.delete(voice)) {
-      const { start } = measures[note.measure]!;
-      const before = measures[voltaStart(measures, note.measure)]!.start;
-      note.tieStop =
-        tied.has(place(note, note.onset)) ||
-        (note.onset === start && tied.has(place(note, before)));
-      found[note.tieStop ? 'across' : 'unmet'] = true;
+    const list = byMeasure.get(note.measure);
+    if (list) list.push(note);
+    else byMeasure.set(note.measure, [note]);
+  }
+  /** By voice and key: the open tied note with no other end so far. */
+  const open = new Map<string, TieSource>();
+  /** Unconsumed tie-starts grouped by `(part, staff, midi, endTick)`. */
+  const ends = new Map<string, TieSource[]>();
+  const addEnd = (key: string, src: TieSource) => {
+    const list = ends.get(key);
+    if (list) list.push(src);
+    else ends.set(key, [src]);
+  };
+  const dropEnd = (key: string, src: TieSource) => {
+    const list = ends.get(key);
+    if (!list) return;
+    const i = list.indexOf(src);
+    if (i >= 0) list.splice(i, 1);
+    if (list.length === 0) ends.delete(key);
+  };
+  /** Tie-starts ending right before the current volta group, by `(part, staff, midi)`. */
+  let voltaEnds: Map<string, TieSource[]> | null = null;
+  const found = { unmet: false, changed: false };
+
+  for (let i = 0; i < measures.length; i++) {
+    const m = measures[i]!;
+    const prevEnding = measures[i - 1]?.repeat.ending ?? [];
+    const curEnding = m.repeat.ending;
+    if (prevEnding.length === 0 && curEnding.length > 0) {
+      voltaEnds = new Map();
+      const suffix = `|${m.start}`;
+      for (const [key, list] of ends) {
+        if (key.endsWith(suffix)) voltaEnds.set(key.slice(0, -suffix.length), [...list]);
+      }
+    } else if (
+      prevEnding.length > 0 &&
+      curEnding.length > 0 &&
+      prevEnding.join() !== curEnding.join()
+    ) {
+      // Switching to a later ending: nothing from before the volta or an earlier ending carries
+      // past this ending's downbeat; offer only pre-volta tie-starts right at `m.start`.
+      open.clear();
+      ends.clear();
+      if (voltaEnds) {
+        for (const [prefix, list] of voltaEnds) ends.set(`${prefix}|${m.start}`, [...list]);
+      }
+    } else if (prevEnding.length > 0 && curEnding.length === 0) {
+      voltaEnds = null;
     }
-    if (note.tieStart) open.add(voice);
+
+    for (const note of byMeasure.get(i) ?? []) {
+      const oldTieStop = endpoints.legacyTieStops.has(note.id);
+
+      if (note.tieStop) {
+        const stopVoices = [
+          ...new Set([
+            ...(endpoints.ownTieStop.has(note.id) ? [note.voice] : []),
+            ...(endpoints.hiddenTieStops.get(note.id) ?? []),
+          ]),
+        ];
+        let matched = false;
+        for (const v of stopVoices) {
+          const vk = voiceKey(note, v);
+          const same = open.get(vk);
+          if (!same) continue;
+          open.delete(vk);
+          if (same.endKey) dropEnd(same.endKey, same);
+          dropEnd(endKey(note, note.onset), same);
+          matched = true;
+        }
+        if (!matched) {
+          const key = endKey(note, note.onset);
+          const list = ends.get(key);
+          const src = list?.shift();
+          if (list?.length === 0) ends.delete(key);
+          if (src) {
+            if (open.get(src.voice) === src) open.delete(src.voice);
+            matched = true;
+          }
+        }
+        if (!matched) {
+          note.tieStop = false;
+          found.unmet = true;
+        }
+      }
+      if (note.hand !== null && note.tieStop !== oldTieStop) found.changed = true;
+
+      if (note.tieStart) {
+        const starts: { voice: string; duration: number }[] = [];
+        if (endpoints.ownTieStart.has(note.id))
+          starts.push({ voice: note.voice, duration: note.duration });
+        for (const h of endpoints.hiddenTieStarts.get(note.id) ?? []) {
+          if (!starts.some((s) => s.voice === h.voice && s.duration === h.duration)) starts.push(h);
+        }
+        for (const { voice: sv, duration: sd } of starts) {
+          const vk = voiceKey(note, sv);
+          const ek = sd > 0 ? endKey(note, note.onset + sd) : null;
+          const src: TieSource = { voice: vk, endKey: ek };
+          open.set(vk, src);
+          if (ek) addEnd(ek, src);
+        }
+      }
+    }
   }
   return found;
 }
@@ -227,6 +339,7 @@ export function parseMusicXml(doc: Document, options: ParseOptions = {}): Score 
   // A hidden note is often the copy, in another voice, of a shown one: its ties, slurs and grace
   // notes go to the note shown there, once all are read.
   const hidden: HiddenNote[] = [];
+  const legacyTieStops = new Set<string>();
   const placeKey = (
     n: { part: number; staff: number; measure: number },
     on: number,
@@ -235,6 +348,8 @@ export function parseMusicXml(doc: Document, options: ParseOptions = {}): Score 
 
   parts.forEach((part, partIndex) => {
     const state: PartState = { divisions: 1, staves: 1, transpose: 0, fifths: new Map() };
+    // Mirrors the earlier parser's XML-order tie matching so `reread` catches every step change.
+    const legacyOpen = new Set<string>();
     // Grace notes waiting for the next note of their voice, with the ends of slurs on them.
     const waiting = new Map<string, WaitingGrace[]>();
     childrenNamed(part, 'measure').forEach((m, measureIndex) => {
@@ -376,6 +491,10 @@ export function parseMusicXml(doc: Document, options: ParseOptions = {}): Score 
             ].map((t) => t.getAttribute('type'));
             const tieStart = tieTypes.includes('start');
             const tieStop = tieTypes.includes('stop');
+            const id = `n${partIndex}.${measureIndex}.${order}`;
+            const legacyKey = `${staff}|${voice}|${midi}`;
+            if (tieStop && legacyOpen.delete(legacyKey)) legacyTieStops.add(id);
+            if (tieStart) legacyOpen.add(legacyKey);
             // Grace notes lead to the next note of their voice (the first of a chord).
             const graces = (!isChord && waiting.get(voice)) || [];
             if (!isChord) waiting.delete(voice);
@@ -383,10 +502,17 @@ export function parseMusicXml(doc: Document, options: ParseOptions = {}): Score 
               // It takes its time and is no note of ours.
               const slur: SlurEnd = { id: null };
               marks.notations(el, place, { voice, end: slur });
-              hidden.push({ at: placeKey(place, onset, midi), tieStart, tieStop, slur, graces });
+              hidden.push({
+                at: placeKey(place, onset, midi),
+                voice,
+                duration,
+                tieStart,
+                tieStop,
+                slur,
+                graces,
+              });
               break;
             }
-            const id = `n${partIndex}.${measureIndex}.${order}`;
             const articulations = marks.notations(el, place, { voice, end: { id } });
             const note: PendingNote = {
               id,
@@ -477,12 +603,26 @@ export function parseMusicXml(doc: Document, options: ParseOptions = {}): Score 
     start += duration;
   }
 
+  const ownTieStart = new Set(pending.filter((p) => p.note.tieStart).map((p) => p.note.id));
+  const ownTieStop = new Set(pending.filter((p) => p.note.tieStop).map((p) => p.note.id));
+  const hiddenTieStarts = new Map<string, { voice: string; duration: number }[]>();
+  const hiddenTieStops = new Map<string, string[]>();
   const shown = new Map(pending.map((p) => [placeKey(p.note, p.within, p.note.midi), p.note]));
-  for (const { at, tieStart, tieStop, slur, graces } of hidden) {
+  for (const { at, voice, duration, tieStart, tieStop, slur, graces } of hidden) {
     const note = shown.get(at);
     if (!note) continue;
-    note.tieStart ||= tieStart;
-    note.tieStop ||= tieStop;
+    if (tieStart) {
+      note.tieStart = true;
+      const list = hiddenTieStarts.get(note.id);
+      if (list) list.push({ voice, duration });
+      else hiddenTieStarts.set(note.id, [{ voice, duration }]);
+    }
+    if (tieStop) {
+      note.tieStop = true;
+      const list = hiddenTieStops.get(note.id);
+      if (list) list.push(voice);
+      else hiddenTieStops.set(note.id, [voice]);
+    }
     slur.id = note.id;
     if (!note.graces) addGraces(note, graces);
   }
@@ -506,7 +646,13 @@ export function parseMusicXml(doc: Document, options: ParseOptions = {}): Score 
   notes.sort(
     (a, b) => a.onset - b.onset || a.staff - b.staff || a.part - b.part || a.midi - b.midi,
   );
-  const ties = joinTies(notes, measures);
+  const ties = joinTies(notes, measures, {
+    ownTieStart,
+    ownTieStop,
+    hiddenTieStarts,
+    hiddenTieStops,
+    legacyTieStops,
+  });
   if (ties.unmet) warnings.add('tie-mismatch');
   tempos.sort((a, b) => a.tick - b.tick);
   if (measures.some((m) => m.jumps.length > 0)) warnings.add('jumps');
@@ -523,7 +669,7 @@ export function parseMusicXml(doc: Document, options: ParseOptions = {}): Score 
     notes,
     tempos,
     ...(keys.length > 0 && { keys }),
-    ...((ties.across || cutEnding) && { reread: true as const }),
+    ...((ties.changed || cutEnding) && { reread: true as const }),
     markings: marks.finish(measures),
     ...(harmonies.length > 0 && { harmonies }),
     warnings: [...warnings],
