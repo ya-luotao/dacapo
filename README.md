@@ -83,11 +83,12 @@ It has a mechanical-style pendulum, works offline and keeps ticking with the scr
 
 ## Status
 
-Version 0.2.0. See [CHANGELOG.md](CHANGELOG.md) for released changes. Known limitations:
+Version 0.3.0. See [CHANGELOG.md](CHANGELOG.md) for released changes. Known limitations:
 
-- What is judged from loudness, the pedal and how long a key is held uses provisional thresholds,
-  until they are set from runs recorded on real instruments.
-- The Japanese, Korean and Traditional Chinese texts await review by native speakers.
+- Touch velocity and sustain pedal polarity can be calibrated per MIDI keyboard under Settings →
+  Sound; articulation duration thresholds and uncalibrated defaults remain provisional.
+- The Japanese, Korean and Traditional Chinese texts await review by native speakers, and further
+  review of the German edition is welcome.
 - The Apple app ([docs/APPLE.md](docs/APPLE.md)) is built from the same code and is not in the
   App Store yet.
 
