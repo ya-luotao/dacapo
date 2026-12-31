@@ -3308,6 +3308,11 @@ export const zhTW: Dictionary = {
   'about.thanks.tools': 'Steinberg 的 Bravura 字型；RISM 和 Verovio 的貢獻者們；VexFlow 的作者們。',
   'about.thanks.music':
     '哈農、蒂爾克、拜爾、徹爾尼、布格繆勒和曲庫裡的其他作曲家，以及掃描、排版、公開他們樂譜的人：Mutopia Project、IMSLP 和 PDMX 資料集。',
+  'about.thanks.contributor.martinus':
+    '{name}，貢獻了德語版與德語音名、長樂譜完整排版、MusicXML 匯入修復以及 MIDI 輸出處理。',
+  'about.thanks.contributor.bMarotta':
+    '{name}，最佳化了矮橫向螢幕下的識譜版面，並補充了多語系 README 截圖。',
+  'about.thanks.contributor.newbdez33': '{name}，修復了關閉手動按鍵聲後課程示範無聲的問題。',
   'about.thanks.people': '每一位回報問題、審閱譯文或輸入曲目的人：{link}。',
   'about.thanks.people.link': '貢獻者名單',
   'about.join': '參與',

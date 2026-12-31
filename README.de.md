@@ -114,6 +114,19 @@ Maßgeblich ist die englische [README](README.md). Wie du beitragen kannst, steh
 [CONTRIBUTING.md](CONTRIBUTING.md) (englisch), alles zum Übersetzen in
 [docs/TRANSLATING.md](docs/TRANSLATING.md).
 
+## Mitwirkende
+
+Danke an alle, die zu dacapo beigetragen haben
+([vollständige Liste](https://github.com/ya-luotao/dacapo/graphs/contributors)), darunter:
+
+- **[Martin Leitner-Ankerl](https://github.com/martinus)** (`martinus`) – deutsche Ausgabe und
+  deutsche Notennamen, vollständige Darstellung langer Stücke, Korrekturen beim MusicXML-Import und
+  Behandlung der Linux-MIDI-Ausgabe.
+- **[Benedetto Marotta](https://github.com/b-marotta)** (`b-marotta`) – kompaktes Querformat auf
+  flachen Mobilbildschirmen beim Lesen und lokalisierte README-Screenshots.
+- **[Jacky](https://github.com/newbdez33)** (`newbdez33`) – Korrektur der Lektionsbeispiele bei
+  ausgeschaltetem Tastenklang.
+
 ## Lizenz
 
 [MIT](LICENSE). Die Lizenzen der verwendeten Software, Schriften und Noten stehen in

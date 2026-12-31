@@ -79,6 +79,14 @@ pnpm dev
 기준이 되는 설명은 영어 [README](README.md)예요. 기여 방법은 [CONTRIBUTING.md](CONTRIBUTING.md)(영어), 번역은
 [docs/TRANSLATING.md](docs/TRANSLATING.md)를 보세요.
 
+## 기여자
+
+dacapo에 기여해 주신 모든 분들께 감사드립니다([전체 목록](https://github.com/ya-luotao/dacapo/graphs/contributors)):
+
+- **[Martin Leitner-Ankerl](https://github.com/martinus)**(`martinus`) — 독일어판과 독일어 음이름, 긴 악보를 끝까지 그리도록 한 수정, MusicXML 가져오기 수정, Linux MIDI 출력 처리.
+- **[Benedetto Marotta](https://github.com/b-marotta)**(`b-marotta`) — 세로가 좁은 가로 화면용 악보 읽기 레이아웃 개선과 다국어 README 스크린샷.
+- **[Jacky](https://github.com/newbdez33)**(`newbdez33`) — 수동 건반 소리를 꺼도 레슨 시범 연주가 나오도록 수정.
+
 ## 라이선스
 
 [MIT](LICENSE). 서드파티 소프트웨어, 글꼴, 악보의 라이선스는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에 있어요.

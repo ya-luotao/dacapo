@@ -150,6 +150,19 @@ Issues labelled
 are a good place to start. [CONTRIBUTING.md](CONTRIBUTING.md) has the setup and the rules, and
 everyone takes part under the [Code of Conduct](CODE_OF_CONDUCT.md).
 
+## Contributors
+
+Thanks to everyone who has contributed to dacapo
+([full list](https://github.com/ya-luotao/dacapo/graphs/contributors)), including:
+
+- **[Martin Leitner-Ankerl](https://github.com/martinus)** (`martinus`) — German edition and German
+  note names, rendering long pieces to the end, MusicXML import fixes, and Linux MIDI output
+  handling.
+- **[Benedetto Marotta](https://github.com/b-marotta)** (`b-marotta`) — compact landscape Read
+  layouts for short mobile screens and localised README screenshots.
+- **[Jacky](https://github.com/newbdez33)** (`newbdez33`) — fixing lesson demonstrations when
+  manual key sounds are turned off.
+
 ## License
 
 [MIT](LICENSE)

@@ -3519,6 +3519,12 @@ export const en = {
     'Steinberg, for Bravura; RISM and the Verovio contributors; the authors of VexFlow.',
   'about.thanks.music':
     'Hanon, Türk, Beyer, Czerny, Burgmüller and the other composers in the library, and those who scanned, typeset and published their music: the Mutopia Project, IMSLP and the PDMX dataset.',
+  'about.thanks.contributor.martinus':
+    '{name}, for the German edition and German note names, rendering long pieces to the end, MusicXML import fixes and MIDI output handling.',
+  'about.thanks.contributor.bMarotta':
+    '{name}, for the compact landscape Read layout on short screens and localised README screenshots.',
+  'about.thanks.contributor.newbdez33':
+    '{name}, for fixing lesson demonstrations when manual key sounds are turned off.',
   'about.thanks.people':
     'Everyone who has reported a bug, reviewed a translation or encoded a piece: {link}.',
   'about.thanks.people.link': 'the contributors',
