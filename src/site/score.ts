@@ -39,7 +39,7 @@ export function engrave(tk: Toolkit, xml: string, title: string): EngravedScore 
   tk.setOptions({ ...layoutOptions(SCORE_WIDTH, scaleFor(SCORE_WIDTH)), xmlIdSeed: 1 });
   if (!tk.loadData(drawingXml(xml))) throw new Error(`Verovio: ${tk.getLog()}`);
   // One page holds the tallest score the options allow; a longer one would be cut off unseen.
-  const pages = (tk as Toolkit & { getPageCount(): number }).getPageCount();
+  const pages = tk.getPageCount();
   if (pages !== 1) throw new Error(`The score of ${title} takes ${pages} pages, not one image.`);
   const drawn = tk.renderToSVG(1);
   const box = /^<svg viewBox="0 0 (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)"/.exec(drawn);

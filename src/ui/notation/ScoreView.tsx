@@ -3,6 +3,7 @@ import { inHands, type HandSelection, type Score, type Step } from '../../core/s
 import { useI18n } from '../../i18n/index.ts';
 import {
   chordNamesIn,
+  drawScore,
   layoutPiece,
   loadVerovio,
   mapNotes,
@@ -201,14 +202,15 @@ export function ScoreView({
       width = widthOf();
       scale = scaleNow();
       const reloaded = layoutPiece(tk, xml, width, scale, engravingNow.current);
-      target!.innerHTML = tk.renderToSVG(1);
+      target!.innerHTML = drawScore(tk);
       // Everything is drawn under one color="black"; CSS decides the ink instead.
       for (const el of target!.querySelectorAll('[color]')) el.removeAttribute('color');
-      const svg = target!.querySelector('svg');
-      svg?.classList.add('score-svg');
-      svg?.setAttribute('aria-hidden', 'true');
-      // For inspection: the staff size this drawing uses (verovio.ts, scaleFor).
-      svg?.setAttribute('data-scale', String(scale));
+      for (const svg of target!.querySelectorAll(':scope > svg')) {
+        svg.classList.add('score-svg');
+        svg.setAttribute('aria-hidden', 'true');
+        // For inspection: the staff size this drawing uses (verovio.ts, scaleFor).
+        svg.setAttribute('data-scale', String(scale));
+      }
       const measures = [...target!.querySelectorAll('g.measure')];
       if (!ids || reloaded) {
         const mapping = mapNotes(
