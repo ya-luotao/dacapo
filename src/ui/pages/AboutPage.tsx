@@ -28,6 +28,34 @@ const SALAMANDER = 'https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html
 const AUTHOR = { name: 'ya-luotao', url: 'https://github.com/ya-luotao' };
 const CONTRIBUTORS = `${REPO_URL}/graphs/contributors`;
 
+interface NamedContributor {
+  id: string;
+  name: string;
+  url: string;
+  key: MessageKey;
+}
+
+const NAMED_CONTRIBUTORS: readonly NamedContributor[] = [
+  {
+    id: 'martinus',
+    name: 'Martin Leitner-Ankerl',
+    url: 'https://github.com/martinus',
+    key: 'about.thanks.contributor.martinus',
+  },
+  {
+    id: 'b-marotta',
+    name: 'Benedetto Marotta',
+    url: 'https://github.com/b-marotta',
+    key: 'about.thanks.contributor.bMarotta',
+  },
+  {
+    id: 'newbdez33',
+    name: 'Jacky',
+    url: 'https://github.com/newbdez33',
+    key: 'about.thanks.contributor.newbdez33',
+  },
+];
+
 /** How dacapo is made: each a title and its line. */
 const HOW: readonly (readonly [MessageKey, MessageKey])[] = [
   ['about.how.notation', 'about.how.notation.text'],
@@ -212,6 +240,15 @@ function Preface() {
           <li>{t('about.thanks.piano')}</li>
           <li>{t('about.thanks.tools')}</li>
           <li>{t('about.thanks.music')}</li>
+          {NAMED_CONTRIBUTORS.map((contributor) => (
+            <li key={contributor.id}>
+              {withPart(
+                t(contributor.key),
+                'name',
+                <a href={contributor.url}>{contributor.name}</a>,
+              )}
+            </li>
+          ))}
           <li>
             {withPart(
               t('about.thanks.people'),

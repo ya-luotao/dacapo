@@ -70,6 +70,14 @@ pnpm dev
 
 完整說明以英文 [README](README.md) 為準；參與貢獻請看 [CONTRIBUTING.md](CONTRIBUTING.md)（英文），翻譯相關請看 [docs/TRANSLATING.md](docs/TRANSLATING.md)。
 
+## 貢獻者
+
+感謝每一位為 dacapo 做出貢獻的人（[完整名單](https://github.com/ya-luotao/dacapo/graphs/contributors)），包括：
+
+- **[Martin Leitner-Ankerl](https://github.com/martinus)**（`martinus`）——德語版與德語音名、長樂譜完整排版、MusicXML 匯入修復以及 Linux MIDI 輸出處理。
+- **[Benedetto Marotta](https://github.com/b-marotta)**（`b-marotta`）——矮橫向螢幕行動裝置的識譜版面最佳化與多語系 README 截圖。
+- **[Jacky](https://github.com/newbdez33)**（`newbdez33`）——修復關閉手動按鍵聲後課程示範無聲的問題。
+
 ## 授權
 
 [MIT](LICENSE)。第三方軟體、字型和樂譜的授權見 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

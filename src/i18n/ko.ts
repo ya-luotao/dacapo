@@ -3467,6 +3467,12 @@ export const ko: Dictionary = {
   'about.thanks.tools': 'Bravura를 만든 Steinberg, Verovio의 RISM과 기여자들, VexFlow의 저자들.',
   'about.thanks.music':
     '하농, 튀르크, 바이엘, 체르니, 부르크뮐러를 비롯한 곡집의 작곡가들, 그리고 그 악보를 스캔하고 사보하고 공개해 온 Mutopia Project, IMSLP, PDMX 데이터셋.',
+  'about.thanks.contributor.martinus':
+    '독일어판과 독일어 음이름, 긴 악보를 끝까지 그리도록 한 수정, MusicXML 가져오기 수정과 MIDI 출력 처리에 기여한 {name}.',
+  'about.thanks.contributor.bMarotta':
+    '세로가 좁은 가로 화면용 악보 읽기 레이아웃 개선과 다국어 README 스크린샷에 기여한 {name}.',
+  'about.thanks.contributor.newbdez33':
+    '수동 건반 소리를 꺼도 레슨 시범 연주가 나오도록 수정한 {name}.',
   'about.thanks.people': '버그를 알려 주고, 번역을 검토하고, 곡을 입력해 준 모든 분들: {link}.',
   'about.thanks.people.link': '기여자 목록',
   'about.join': '참여하기',

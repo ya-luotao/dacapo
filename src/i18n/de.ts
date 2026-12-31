@@ -3660,6 +3660,12 @@ export const de: Dictionary = {
     'Steinberg für Bravura; RISM und allen, die an Verovio mitwirken; allen hinter VexFlow.',
   'about.thanks.music':
     'Hanon, Türk, Beyer, Czerny, Burgmüller und den anderen Komponisten der Bibliothek sowie allen, die ihre Musik gescannt, gesetzt und veröffentlicht haben: dem Mutopia Project, IMSLP und dem PDMX-Datensatz.',
+  'about.thanks.contributor.martinus':
+    '{name} für die deutsche Ausgabe und deutsche Notennamen, die vollständige Darstellung langer Stücke sowie Korrekturen beim MusicXML-Import und der MIDI-Ausgabe.',
+  'about.thanks.contributor.bMarotta':
+    '{name} für das kompakte Querformat beim Lesen auf flachen Bildschirmen und lokalisierte README-Screenshots.',
+  'about.thanks.contributor.newbdez33':
+    '{name} für die Korrektur der Lektionsbeispiele bei ausgeschaltetem Tastenklang.',
   'about.thanks.people':
     'Allen, die einen Fehler gemeldet, eine Übersetzung geprüft oder ein Stück erfasst haben: {link}.',
   'about.thanks.people.link': 'die Mitwirkenden',

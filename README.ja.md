@@ -70,6 +70,14 @@ pnpm dev
 
 正式な説明は英語の[README](README.md)です。貢献の方法は[CONTRIBUTING.md](CONTRIBUTING.md)（英語）、翻訳については[docs/TRANSLATING.md](docs/TRANSLATING.md)をご覧ください。
 
+## 貢献者
+
+dacapoに貢献してくださった皆さまに感謝します（[貢献者一覧](https://github.com/ya-luotao/dacapo/graphs/contributors)）：
+
+- **[Martin Leitner-Ankerl](https://github.com/martinus)**（`martinus`）――ドイツ語版とドイツ語音名、長い楽譜の最後まで描画する修正、MusicXML読み込みの修正、LinuxのMIDI出力処理。
+- **[Benedetto Marotta](https://github.com/b-marotta)**（`b-marotta`）――縦幅の狭い横向き画面向け譜読みレイアウトの改善と各言語版READMEのスクリーンショット。
+- **[Jacky](https://github.com/newbdez33)**（`newbdez33`）――手動キー音をオフにしてもレッスンの見本演奏が鳴るようにする修正。
+
 ## ライセンス
 
 [MIT](LICENSE)。サードパーティのソフトウェア、フォント、楽譜のライセンスは[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)にあります。

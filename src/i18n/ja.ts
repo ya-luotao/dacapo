@@ -3510,6 +3510,12 @@ export const ja: Dictionary = {
     'Bravura の Steinberg、Verovio の RISM と貢献者の皆さん、VexFlow の作者の皆さん。',
   'about.thanks.music':
     'ハノン、テュルク、バイエル、ツェルニー、ブルクミュラーをはじめ曲集の作曲家たち、そしてその楽譜をスキャンし、浄書し、公開してきた Mutopia Project、IMSLP、PDMX データセット。',
+  'about.thanks.contributor.martinus':
+    'ドイツ語版とドイツ語音名、長い楽譜の最後まで描画する修正、MusicXML 読み込みの修正、MIDI 出力の処理に貢献してくれた {name} さん。',
+  'about.thanks.contributor.bMarotta':
+    '縦幅の狭い横向き画面向け譜読みレイアウトの改善と各言語版 README のスクリーンショットに貢献してくれた {name} さん。',
+  'about.thanks.contributor.newbdez33':
+    '手動キー音をオフにしてもレッスンの見本演奏が鳴るように修正してくれた {name} さん。',
   'about.thanks.people': 'バグを報告し、翻訳を見直し、曲を入力してくれたすべての人：{link}。',
   'about.thanks.people.link': '貢献者一覧',
   'about.join': '参加する',
